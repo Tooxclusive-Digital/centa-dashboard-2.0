@@ -3,8 +3,8 @@ import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import Link from "next/link";
 import { FaFileImage } from "react-icons/fa";
-import { Badge } from "@/components/ui/badge";
-import { formatCurrency } from "@/utils/formatCurrency";
+import { Badge } from "@/shared/ui/badge";
+import { formatCurrency } from "@/shared/utils/formatCurrency";
 
 export type Reimbursement = {
   id: string;
@@ -60,7 +60,7 @@ export const reimbursementsColumns: ColumnDef<Reimbursement>[] = [
       <Badge
         variant={
           (["approved", "rejected", "paid", "pending"].includes(
-            row.original.status
+            row.original.status,
           )
             ? row.original.status
             : "pending") as "approved" | "rejected" | "paid" | "pending"
