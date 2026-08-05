@@ -311,9 +311,9 @@ export function DataTable<TData, TValue>({
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className={
-                        (header.column.columnDef.meta as any)?.className
-                      }
+                      className={`py-3 ${
+                        (header.column.columnDef.meta as any)?.className ?? ""
+                      }`}
                     >
                       {header.isPlaceholder
                         ? null
@@ -344,7 +344,9 @@ export function DataTable<TData, TValue>({
                       <TableCell
                         key={cell.id}
                         className={`font-medium ${
-                          cell.column.id === "status" ? "p-0" : "py-1.5"
+                          // status renders its own badge, so keep px at 0 but
+                          // match the row height of every other cell
+                          cell.column.id === "status" ? "px-0 py-3" : "py-3"
                         } ${(cell.column.columnDef.meta as any)?.className ?? ""}`}
                       >
                         {cell.column.id === "actions" ? (
