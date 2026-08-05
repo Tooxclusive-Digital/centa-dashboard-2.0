@@ -4,10 +4,17 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --text-md: 0.8rem;
-  --text-xmd: 1rem;
-  --text-lg: 1.1rem;
-  --text-xl: 1.125rem;
+  /* Custom steps that sit alongside Tailwind's scale. `md` previously sat at
+     0.8rem — below Tailwind's own text-sm (0.875rem) — so "md" text rendered
+     smaller than "sm". These keep the intended order: sm < md < base < xmd. */
+  --text-md: 0.9375rem; /* 15px */
+  --text-md--line-height: calc(1.375 / 0.9375);
+  --text-xmd: 1.0625rem; /* 17px */
+  --text-xmd--line-height: calc(1.5 / 1.0625);
+  --text-lg: 1.1875rem; /* 19px */
+  --text-lg--line-height: calc(1.75 / 1.1875);
+  --text-xl: 1.25rem; /* 20px */
+  --text-xl--line-height: calc(1.75 / 1.25);
   --color-monzo-error: #fe4b60;
   --color-monzo-brand: #00626f;
   --color-monzo-brandDark: #00626f;
