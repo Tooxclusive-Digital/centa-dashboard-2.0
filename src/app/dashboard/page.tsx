@@ -11,10 +11,15 @@ import { EmployeeDepartmentPieChart } from "@/features/home/dashboard/RoleLevelB
 import QuickActions from "@/features/home/dashboard/QuickActions";
 import { AttendanceChart } from "@/features/home/dashboard/AttendanceChart";
 import { EmployeesOnLeaveCard } from "@/features/home/dashboard/EmployeesOnLeaveCard";
+import {
+  BirthdaysCard,
+  type BirthdayEntry,
+} from "@/features/home/dashboard/BirthdaysCard";
 import { Employee } from "@/types/employees.type";
 import { payrollOverview } from "@/types/analytics.type";
 import DashboardBanner from "@/features/home/dashboard/DashboardBanner";
 import OnboardingChecklist from "./OnboardingChecklist";
+import { DashboardHomeSkeleton } from "@/shared/ui/page-skeletons";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useRouter } from "next/navigation";
 
@@ -53,6 +58,7 @@ export interface SummaryData {
     late: number;
   }[];
   announcements: { id: string; title: string }[];
+  upcomingBirthdays: BirthdayEntry[];
   onboardingTaskCompleted: boolean;
 }
 
@@ -108,19 +114,11 @@ const DashboardPage = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  // ✅ Only block on session loading — not on data loading
+  // Only the session gates the whole page — summary data is optional in every
+  // card below, so each renders its own skeleton instead of blocking the
+  // header, banner and quick actions behind the slowest query.
   if (status === "loading") {
-    return (
-      <section className="px-4 space-y-4 animate-pulse">
-        <div className="h-8 w-48 bg-muted rounded" />
-        <div className="h-4 w-32 bg-muted rounded" />
-        <div className="grid grid-cols-3 gap-4">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-32 bg-muted rounded-xl" />
-          ))}
-        </div>
-      </section>
-    );
+    return <DashboardHomeSkeleton />;
   }
 
   return (
@@ -176,6 +174,9 @@ const DashboardPage = () => {
           {summary?.recentLeaves && summary.recentLeaves.length > 0 && (
             <EmployeesOnLeaveCard data={summary.recentLeaves} />
           )}
+
+          <BirthdaysCard data={summary?.upcomingBirthdays} />
+
           {!nonAdmin && (
             <QuickActions
               nextPayDate={nextPayDate}

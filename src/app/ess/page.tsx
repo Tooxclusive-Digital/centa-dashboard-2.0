@@ -17,6 +17,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { useAuth } from "@/shared/context/AuthContext";
 import ClockInTimeOffCard from "@/features/home/ess/clock-in-time-off-card";
 import MyTeamCard from "@/features/home/ess/my-team-card";
+import { BirthdaysCard } from "@/features/home/dashboard/BirthdaysCard";
 
 const Dashboard = () => {
   const { data: session, status } = useSession();
@@ -72,6 +73,7 @@ const Dashboard = () => {
           )}
 
           <ClockInTimeOffCard employee={user} />
+          <BirthdaysCard data={data.upcomingBirthdays} />
           <MyTeamCard />
 
           {data.announcements && data.announcements.length > 0 ? (

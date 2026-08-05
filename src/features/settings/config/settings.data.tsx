@@ -5,6 +5,7 @@ import {
   FaBuilding,
   FaUser,
   FaRegMoneyBillAlt,
+  FaBullhorn,
 } from "react-icons/fa";
 
 export const settingsItems = [
@@ -31,6 +32,14 @@ export const settingsItems = [
       "Configure settings related to employee expenses, including approval workflows and reimbursement policies.",
     link: "/dashboard/settings/expense-configuration",
     icon: <FaRegMoneyBillAlt size={20} />, // Using a money icon for expenses
+  },
+  {
+    category: "Company Settings",
+    title: "Announcements",
+    description:
+      "Configure automatic company announcements, including birthday celebrations for staff.",
+    link: "/dashboard/settings/announcements",
+    icon: <FaBullhorn size={20} />,
   },
   {
     category: "Security Settings",
