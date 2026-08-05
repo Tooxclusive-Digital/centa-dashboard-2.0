@@ -21,7 +21,6 @@ import {
   DrawerTitle,
   DrawerClose,
 } from "@/shared/ui/drawer";
-import Loading from "@/shared/ui/loading";
 import { axiosInstance } from "@/lib/axios";
 import {
   OnboardingTaskKey,
@@ -78,7 +77,7 @@ const OnboardingChecklist = ({
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const [userDismissed, setUserDismissed] = useState(false);
-  const isModalOpen = !onboardingTaskCompleted && !userDismissed;
+  const isModalOpen = onboardingTaskCompleted === false && !userDismissed;
 
   const {
     data: onboarding,
@@ -90,7 +89,7 @@ const OnboardingChecklist = ({
       const res = await axiosInstance.get("/api/company-settings/onboarding");
       return res.data.data;
     },
-    enabled: !!session?.backendTokens?.accessToken && !onboardingTaskCompleted,
+    enabled: !!session?.backendTokens?.accessToken && onboardingTaskCompleted === false,
   });
 
   const [progressPercentage, setProgressPercentage] = useState(0);
@@ -98,7 +97,7 @@ const OnboardingChecklist = ({
   const [totalTasks, setTotalTasks] = useState(0);
 
   useEffect(() => {
-    if (!onboarding || onboardingTaskCompleted) return;
+    if (!onboarding || onboardingTaskCompleted !== false) return;
 
     const entries = Object.entries(onboarding);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -114,8 +113,7 @@ const OnboardingChecklist = ({
     }
   }, [onboarding, onboardingTaskCompleted, queryClient]);
 
-  if (isLoading) return <Loading />;
-  if (isError) return <p>Error loading onboarding data</p>;
+  if (isLoading || isError) return null;
 
   const taskIcons: Partial<
     Record<OnboardingTaskKey, React.ComponentType<any>>
