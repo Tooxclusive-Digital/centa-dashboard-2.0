@@ -55,6 +55,9 @@ export interface Employee {
   commission?: number;
 
   department_id: string;
+  /** Resolved names returned by the list endpoint alongside the ids. */
+  department?: string;
+  jobRole?: string;
   groupId: string;
   applyNHf: boolean;
 

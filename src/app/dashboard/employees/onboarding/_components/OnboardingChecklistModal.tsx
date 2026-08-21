@@ -50,10 +50,12 @@ export default function OnboardingChecklistModal({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="cursor-pointer">
-          <Progress value={percent} />
-          <div className="text-sm text-muted-foreground mt-1">
-            {completed} of {total} tasks completed ({percent}%)
+        <div className="cursor-pointer w-32">
+          <Progress value={percent} className="h-1.5" />
+          {/* Compact form: the sentence wrapped onto three lines in a table
+              column and made every row tall. */}
+          <div className="text-xs text-muted-foreground mt-1.5 tabular-nums whitespace-nowrap">
+            {completed}/{total} · {percent}%
           </div>
         </div>
       </DialogTrigger>

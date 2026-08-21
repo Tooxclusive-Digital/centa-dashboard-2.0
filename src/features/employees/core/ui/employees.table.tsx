@@ -12,95 +12,134 @@ import DataTableRowActions from "../../../../shared/ui/data-table-row-actions";
 import { Employee } from "@/types/employees.type";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { Avatars } from "@/shared/ui/avatars";
+import { Badge } from "@/shared/ui/badge";
+
+/**
+ * Employment status → badge tone. Leavers read as neutral rather than as an
+ * error: someone resigning is an ordinary outcome, not a problem to flag.
+ */
+const STATUS_VARIANT: Record<
+  string,
+  "paid" | "pending" | "completed" | "outline" | "rejected"
+> = {
+  active: "paid",
+  probation: "pending",
+  onboarding: "pending",
+  on_leave: "pending",
+  resigned: "outline",
+  terminated: "outline",
+  inactive: "outline",
+};
+
+/** Matches the labels used elsewhere: "Resigned" reads oddly next to a count. */
+const STATUS_LABEL: Record<string, string> = {
+  active: "Active",
+  probation: "On probation",
+  onboarding: "Onboarding",
+  on_leave: "On leave",
+  resigned: "Left",
+  terminated: "Exited",
+  inactive: "Inactive",
+};
 
 export const employeeColumns: ColumnDef<Employee | undefined>[] = [
   {
-    id: "custom_id",
-    header: () => <div>#</div>,
-    cell: ({ row }) => {
-      const index = row.index + 1;
-      const formattedId = `${index.toString().padStart(2)}`;
-      return <div className="capitalize">{formattedId}</div>;
-    },
-  },
-  {
-    accessorKey: "employeeNumber",
-    header: "Employee Number",
-    cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("employeeNumber")}</div>
-    ),
-  },
-  {
     accessorKey: "firstName",
+    // Name, email and employee number are all rendered in this cell, so the
+    // filter matches all three: typing an email returned nothing when this
+    // matched firstName alone.
+    filterFn: (row, _id, value) => {
+      const q = String(value ?? "").toLowerCase();
+      if (!q) return true;
+      const e = row.original;
+      return [e?.firstName, e?.lastName, e?.email, e?.employeeNumber]
+        .filter(Boolean)
+        .some((f) => String(f).toLowerCase().includes(q));
+    },
     header: ({ column }) => (
       <Button
         variant="ghost"
         className="px-0 hover:bg-transparent"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
-        Employee Name <ChevronUpDown />
+        Employee <ChevronUpDown />
       </Button>
     ),
+    // Name, email and employee number in one cell. They are all identity — as
+    // separate columns they pushed the useful fields off to the right and left
+    // the table scrolling sideways.
     cell: ({ row }) => {
       const firstName = row.original?.firstName as string;
       const lastName = row.original?.lastName as string;
       const name = `${firstName} ${lastName}`;
 
       return (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Avatars
             name={name}
             src={row.original?.avatarUrl || undefined}
             size="md"
           />
-          <div>
+          <div className="min-w-0">
             <Link
               href={`/dashboard/employees/${row.original?.id}`}
-              className="capitalize cursor-pointer hover:underline text-brand"
+              className="capitalize cursor-pointer hover:underline text-brand font-medium block truncate"
             >
               {firstName} {lastName}
             </Link>
+            <div className="text-xs text-muted-foreground truncate">
+              {row.original?.email}
+            </div>
           </div>
         </div>
       );
     },
   },
   {
-    accessorKey: "email",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Email <ChevronUpDown />
-      </Button>
-    ),
+    accessorKey: "employeeNumber",
+    header: "ID",
     cell: ({ row }) => (
-      <div className="first-letter:uppercase">{row.getValue("email")}</div>
+      <div className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+        {row.getValue("employeeNumber")}
+      </div>
     ),
   },
   {
     accessorKey: "jobRole",
-    header: "Job Title",
+    header: "Role",
+    // Role and department stacked: you read them together to place someone in
+    // the org, and separately they were two columns of near-identical width.
     cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("jobRole")}</div>
+      <div className="min-w-0">
+        <div className="capitalize truncate">{row.getValue("jobRole")}</div>
+        {row.original?.department && (
+          <div className="text-xs text-muted-foreground capitalize truncate">
+            {row.original.department}
+          </div>
+        )}
+      </div>
     ),
   },
   {
-    accessorKey: "department",
-    header: "Department",
-    cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("department")}</div>
-    ),
+    accessorKey: "employmentStatus",
+    header: "Status",
+    cell: ({ row }) => {
+      const status = (row.getValue("employmentStatus") as string) ?? "";
+      const key = status.toLowerCase();
+      return (
+        <Badge variant={STATUS_VARIANT[key] ?? "outline"}>
+          {STATUS_LABEL[key] ?? status}
+        </Badge>
+      );
+    },
   },
   {
     accessorKey: "annualGross",
-    header: () => <div className="text-right">Salary</div>,
+    header: () => <div className="text-right">Monthly</div>,
     cell: ({ row }) => {
       const salary = Number(row.getValue("annualGross"));
       return (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(salary / 12)}
         </div>
       );
@@ -109,13 +148,15 @@ export const employeeColumns: ColumnDef<Employee | undefined>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <div className="text-right">Actions</div>,
     cell: ({ row }) => (
-      <DataTableRowActions
-        row={row}
-        basePath="employees"
-        getId={(d) => d?.id}
-      />
+      <div className="flex justify-end">
+        <DataTableRowActions
+          row={row}
+          basePath="employees"
+          getId={(d) => d?.id}
+        />
+      </div>
     ),
   },
 ];
@@ -127,7 +168,7 @@ export function EmployeesTable({ data }: { data: Employee[] | undefined }) {
       data={data ?? []}
       // If your DataTable supports search, this gives you the same “Filter name” behavior.
       filterKey="firstName"
-      filterPlaceholder="Filter name."
+      filterPlaceholder="Search name, email or ID"
     />
   );
 }

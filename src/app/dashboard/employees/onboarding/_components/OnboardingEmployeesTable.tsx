@@ -27,25 +27,26 @@ const columns: ColumnDef<OnboardingEmployee>[] = [
         className="px-0 hover:bg-transparent"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
-        Employee Name <ChevronsUpDown className="ml-1 h-4 w-4" />
+        Employee <ChevronsUpDown className="ml-1 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
       return (
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-3">
           {Avatars({
             name: row.original.employeeName,
           })}
-          <div className="capitalize font-semibold">
-            {row.original.employeeName}
+          <div className="min-w-0">
+            <div className="capitalize font-medium truncate">
+              {row.original.employeeName}
+            </div>
+            <div className="text-xs text-muted-foreground truncate">
+              {row.original.email}
+            </div>
           </div>
         </div>
       );
     },
-  },
-  {
-    accessorKey: "email",
-    header: "Email",
   },
   {
     accessorKey: "status",
@@ -66,7 +67,11 @@ const columns: ColumnDef<OnboardingEmployee>[] = [
     header: "Started",
     cell: ({ row }) => {
       const date = row.getValue("startedAt") as string;
-      return <span>{format(new Date(date), "PPP")}</span>;
+      return (
+        <span className="whitespace-nowrap text-sm">
+          {format(new Date(date), "d MMM yyyy")}
+        </span>
+      );
     },
   },
   {
