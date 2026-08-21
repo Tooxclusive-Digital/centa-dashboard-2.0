@@ -64,20 +64,20 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
   },
   {
     accessorKey: "totalPayrollCost",
-    header: () => <div className="text-right">Total Cost</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total Cost</div>,
     cell: ({ row }) => {
       const total = Number(row.getValue("totalPayrollCost") ?? 0);
       return (
-        <div className="text-right font-medium">{formatCurrency(total)}</div>
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">{formatCurrency(total)}</div>
       );
     },
   },
   {
     accessorKey: "totalGrossSalary",
-    header: () => <div className="text-right">Total Gross</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total Gross</div>,
     cell: ({ row }) => {
       return (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("totalGrossSalary"))}
         </div>
       );
@@ -86,10 +86,10 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
 
   {
     accessorKey: "totalDeductions",
-    header: () => <div className="text-right">Total Deduction</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total Deduction</div>,
     cell: ({ row }) => {
       return (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("totalDeductions"))}
         </div>
       );

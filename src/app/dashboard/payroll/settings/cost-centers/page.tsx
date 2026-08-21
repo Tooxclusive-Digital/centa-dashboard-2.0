@@ -152,7 +152,7 @@ const CostCenterSettings = () => {
                     <TableCell className="font-semibold text-green-600">
                       {formatCurrency(bonus.budget)}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right tabular-nums whitespace-nowrap">
                       <Button
                         variant={"ghost"}
                         size={"sm"}

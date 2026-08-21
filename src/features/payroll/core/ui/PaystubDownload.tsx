@@ -128,14 +128,14 @@ const PaystubDownload = <TData,>({
               <TableBody>
                 <TableRow>
                   <TableCell>Salary</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
                     {formatCurrency(paystub.grossSalary)}
                   </TableCell>
                 </TableRow>
                 {Number(paystub.bonuses) !== 0 && (
                   <TableRow>
                     <TableCell>Bonus</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right tabular-nums whitespace-nowrap">
                       {formatCurrency(paystub.bonuses)}
                     </TableCell>
                   </TableRow>
@@ -143,14 +143,14 @@ const PaystubDownload = <TData,>({
                 {paystub.reimbursements?.length > 0 && (
                   <TableRow>
                     <TableCell>Reimbursements</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right tabular-nums whitespace-nowrap">
                       {formatCurrency(totalReimbursementAmount)}
                     </TableCell>
                   </TableRow>
                 )}
                 <TableRow>
                   <TableCell>Taxable Income</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
                     {formatCurrency(paystub.taxableIncome)}
                   </TableCell>
                 </TableRow>
@@ -197,20 +197,20 @@ const PaystubDownload = <TData,>({
               <TableBody>
                 <TableRow>
                   <TableCell>PAYE Tax</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
                     {formatCurrency(paystub.payeTax)}
                   </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>Pension Contribution</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
                     {formatCurrency(paystub.pensionContribution)}
                   </TableCell>
                 </TableRow>
 
                 <TableRow>
                   <TableCell>NHF Contribution</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
                     {formatCurrency(paystub.nhfContribution)}
                   </TableCell>
                 </TableRow>
@@ -223,7 +223,7 @@ const PaystubDownload = <TData,>({
                     return (
                       <TableRow key={type.id}>
                         <TableCell>{type.name}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-right tabular-nums whitespace-nowrap">
                           {formatCurrency(Number(match.amount))}
                         </TableCell>
                       </TableRow>
@@ -232,7 +232,7 @@ const PaystubDownload = <TData,>({
                 {Number(paystub.salaryAdvance) !== 0 && (
                   <TableRow>
                     <TableCell>Salary Advance</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right tabular-nums whitespace-nowrap">
                       {formatCurrency(paystub.salaryAdvance)}
                     </TableCell>{" "}
                   </TableRow>

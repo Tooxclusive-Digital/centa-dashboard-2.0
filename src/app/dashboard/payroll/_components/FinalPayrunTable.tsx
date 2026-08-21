@@ -92,7 +92,7 @@ export function FinalPayRunTable({
       accessorKey: "grossSalary",
       header: () => <div className="text-right">Gross Salary</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("grossSalary"))}
         </div>
       ),
@@ -101,7 +101,7 @@ export function FinalPayRunTable({
       accessorKey: "payeTax",
       header: () => <div className="text-right">PAYE</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
           {formatCurrency(row.getValue("payeTax"))}
         </div>
       ),
@@ -110,7 +110,7 @@ export function FinalPayRunTable({
       accessorKey: "pensionContribution",
       header: () => <div className="text-right">Pension</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
           {formatCurrency(row.getValue("pensionContribution"))}
         </div>
       ),
@@ -119,7 +119,7 @@ export function FinalPayRunTable({
       accessorKey: "nhfContribution",
       header: () => <div className="text-right">NHF</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
           {formatCurrency(row.getValue("nhfContribution"))}
         </div>
       ),
@@ -130,7 +130,7 @@ export function FinalPayRunTable({
     accessorKey: "bonuses" as any,
     header: () => <div className="text-right">Bonus</div>,
     cell: ({ row }) => (
-      <div className="text-right font-medium">
+      <div className="text-right font-medium tabular-nums whitespace-nowrap">
         {formatCurrency(Number((row.original as any).bonuses ?? 0))}
       </div>
     ),
@@ -147,7 +147,7 @@ export function FinalPayRunTable({
         0,
       );
       return (
-        <div className="text-right font-medium">{formatCurrency(total)}</div>
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">{formatCurrency(total)}</div>
       );
     },
   };
@@ -156,7 +156,7 @@ export function FinalPayRunTable({
     accessorKey: "salaryAdvance" as any,
     header: () => <div className="text-right">Salary Advance</div>,
     cell: ({ row }) => (
-      <div className="text-right font-medium text-error">
+      <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
         {formatCurrency(Number((row.original as any).salaryAdvance ?? 0))}
       </div>
     ),
@@ -190,7 +190,7 @@ export function FinalPayRunTable({
           []) as any[];
         const deduction = deductions.find((d) => d.typeId === type.id);
         return (
-          <div className="text-right font-medium text-error">
+          <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
             {formatCurrency(Number(deduction?.amount ?? 0))}
           </div>
         );

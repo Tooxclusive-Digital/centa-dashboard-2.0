@@ -73,16 +73,16 @@ export function OffCyclePayOverviewTable({
     },
     {
       accessorKey: "grossSalary",
-      header: () => <div className="text-right">Gross Salary</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Gross Salary</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("grossSalary"))}
         </div>
       ),
     },
     {
       accessorKey: "payeTax",
-      header: () => <div className="text-right">PAYE</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">PAYE</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium text-error">
           {formatCurrency(row.getValue("payeTax"))}
@@ -91,7 +91,7 @@ export function OffCyclePayOverviewTable({
     },
     {
       accessorKey: "pensionContribution",
-      header: () => <div className="text-right">Pension</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Pension</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium text-error">
           {formatCurrency(row.getValue("pensionContribution"))}
@@ -100,7 +100,7 @@ export function OffCyclePayOverviewTable({
     },
     {
       accessorKey: "nhfContribution",
-      header: () => <div className="text-right">NHF</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">NHF</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium text-error">
           {formatCurrency(row.getValue("nhfContribution"))}
@@ -109,16 +109,16 @@ export function OffCyclePayOverviewTable({
     },
     {
       accessorKey: "bonuses",
-      header: () => <div className="text-right">Bonus</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Bonus</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("bonuses"))}
         </div>
       ),
     },
     {
       id: "reimbursements",
-      header: () => <div className="text-right">Reimbursements</div>, // The header name
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Reimbursements</div>, // The header name
       cell: ({ row }) => {
         const reimbursements = row.original.reimbursements || [];
 
@@ -129,7 +129,7 @@ export function OffCyclePayOverviewTable({
         );
 
         return (
-          <div className="text-right font-medium">
+          <div className="text-right font-medium tabular-nums whitespace-nowrap">
             {formatCurrency(totalReimbursementAmount)}
           </div>
         );
@@ -139,7 +139,7 @@ export function OffCyclePayOverviewTable({
 
   const netSalaryColumn: ColumnDef<EmployeeDetail> = {
     id: "netSalary",
-    header: () => <div className="text-right">Net Salary</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Net Salary</div>,
     cell: ({ row }) => (
       <div className="text-right font-semibold text-success">
         {formatCurrency(row.original.netSalary)}

@@ -18,8 +18,10 @@ import PageHeader from "@/shared/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import GenericSheet from "@/shared/ui/generic-sheet";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useToast } from "@/shared/hooks/use-toast";
 
 const TaxesPage = ({ taxes }: { taxes: Taxes[] | undefined }) => {
+  const { toast } = useToast();
   const [selectedTax, setSelectedTax] = useState<Taxes | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSheetOpen, setSheetOpen] = useState(false);
@@ -68,7 +70,11 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] | undefined }) => {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Error downloading file:", error);
-      alert("An error occurred while downloading the tax.");
+      toast({
+        title: "Could not download the tax filing",
+        description: "Please try again, or contact support if it persists.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
       setSelectedTax(null);
@@ -95,7 +101,11 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] | undefined }) => {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Error downloading file:", error);
-      alert("An error occurred while downloading the tax.");
+      toast({
+        title: "Could not download the tax filing",
+        description: "Please try again, or contact support if it persists.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
       setSelectedTax(null);
@@ -291,7 +301,7 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] | undefined }) => {
                 <TableRow>
                   <TableHead>Pay Period</TableHead>
                   <TableHead>Tax Amount</TableHead>
-                  <TableHead className="text-right">Status</TableHead>
+                  <TableHead className="text-right tabular-nums whitespace-nowrap">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

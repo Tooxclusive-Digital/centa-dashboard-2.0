@@ -71,7 +71,11 @@ function getColumns(data: OfferLetter[] | undefined): ColumnDef<OfferLetter>[] {
       header: "Start Date",
       cell: ({ row }) => {
         const date = row.getValue("startDate") as string;
-        return <span>{format(new Date(date), "PPP")}</span>;
+        return (
+          <span className="whitespace-nowrap text-sm">
+            {format(new Date(date), "d MMM yyyy")}
+          </span>
+        );
       },
     },
     {

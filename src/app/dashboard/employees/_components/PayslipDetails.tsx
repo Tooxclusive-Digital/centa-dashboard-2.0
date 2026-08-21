@@ -65,7 +65,11 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
         <ChevronUpDown />
       </Button>
     ),
-    cell: ({ row }) => formatCurrency(row.getValue("net_salary")),
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums whitespace-nowrap">
+        {formatCurrency(row.getValue("net_salary"))}
+      </div>
+    ),
   },
   {
     accessorKey: "gross_salary",
@@ -79,7 +83,11 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
         <ChevronUpDown />
       </Button>
     ),
-    cell: ({ row }) => formatCurrency(row.getValue("gross_salary")),
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums whitespace-nowrap">
+        {formatCurrency(row.getValue("gross_salary"))}
+      </div>
+    ),
   },
   {
     accessorKey: "totalDeduction",
@@ -93,7 +101,11 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
         <ChevronUpDown />
       </Button>
     ),
-    cell: ({ row }) => formatCurrency(row.getValue("totalDeduction")),
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums whitespace-nowrap">
+        {formatCurrency(row.getValue("totalDeduction"))}
+      </div>
+    ),
   },
   {
     accessorKey: "basic",
@@ -107,7 +119,11 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
         <ChevronUpDown />
       </Button>
     ),
-    cell: ({ row }) => formatCurrency(row.getValue("basic")),
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums whitespace-nowrap">
+        {formatCurrency(row.getValue("basic"))}
+      </div>
+    ),
   },
   {
     accessorKey: "housing",
@@ -121,7 +137,11 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
         <ChevronUpDown />
       </Button>
     ),
-    cell: ({ row }) => formatCurrency(row.getValue("housing")),
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums whitespace-nowrap">
+        {formatCurrency(row.getValue("housing"))}
+      </div>
+    ),
   },
   {
     accessorKey: "transport",
@@ -135,7 +155,11 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
         <ChevronUpDown />
       </Button>
     ),
-    cell: ({ row }) => formatCurrency(row.getValue("transport")),
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums whitespace-nowrap">
+        {formatCurrency(row.getValue("transport"))}
+      </div>
+    ),
   },
   {
     id: "others",
@@ -155,7 +179,11 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
       const housing = parseFloat(row.getValue("housing"));
       const transport = parseFloat(row.getValue("transport"));
       const others = gross - basic - housing - transport;
-      return formatCurrency(others);
+      return (
+        <div className="text-right tabular-nums whitespace-nowrap">
+          {formatCurrency(others)}
+        </div>
+      );
     },
   },
   {

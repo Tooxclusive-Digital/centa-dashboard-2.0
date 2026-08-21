@@ -87,16 +87,16 @@ export function PayslipTable({
     },
     {
       accessorKey: "grossSalary",
-      header: () => <div className="text-right">Gross Salary</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Gross Salary</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("grossSalary"))}
         </div>
       ),
     },
     {
       accessorKey: "payeTax",
-      header: () => <div className="text-right">PAYE</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">PAYE</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium text-error">
           {formatCurrency(row.getValue("payeTax"))}
@@ -105,7 +105,7 @@ export function PayslipTable({
     },
     {
       accessorKey: "pensionContribution",
-      header: () => <div className="text-right">Pension</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Pension</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium text-error">
           {formatCurrency(row.getValue("pensionContribution"))}
@@ -114,7 +114,7 @@ export function PayslipTable({
     },
     {
       accessorKey: "nhfContribution",
-      header: () => <div className="text-right">NHF</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">NHF</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium text-error">
           {formatCurrency(row.getValue("nhfContribution"))}
@@ -125,9 +125,9 @@ export function PayslipTable({
 
   const bonusesColumn: ColumnDef<EmployeeDetail> = {
     accessorKey: "bonuses",
-    header: () => <div className="text-right">Bonus</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Bonus</div>,
     cell: ({ row }) => (
-      <div className="text-right font-medium">
+      <div className="text-right font-medium tabular-nums whitespace-nowrap">
         {formatCurrency(Number(row.original.bonuses ?? 0))}
       </div>
     ),
@@ -135,7 +135,7 @@ export function PayslipTable({
 
   const reimbursementsColumn: ColumnDef<EmployeeDetail> = {
     id: "reimbursements",
-    header: () => <div className="text-right">Reimbursements</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Reimbursements</div>,
     cell: ({ row }) => {
       const reimbursements = row.original.reimbursements || [];
       const total = reimbursements.reduce(
@@ -143,14 +143,14 @@ export function PayslipTable({
         0,
       );
       return (
-        <div className="text-right font-medium">{formatCurrency(total)}</div>
+        <div className="text-right font-medium tabular-nums whitespace-nowrap">{formatCurrency(total)}</div>
       );
     },
   };
 
   const salaryAdvanceColumn: ColumnDef<EmployeeDetail> = {
     accessorKey: "salaryAdvance",
-    header: () => <div className="text-right">Salary Advance</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Salary Advance</div>,
     cell: ({ row }) => (
       <div className="text-right font-medium text-error">
         {formatCurrency(Number(row.original.salaryAdvance ?? 0))}
@@ -160,7 +160,7 @@ export function PayslipTable({
 
   const netSalaryColumn: ColumnDef<EmployeeDetail> = {
     id: "netSalary",
-    header: () => <div className="text-right">Net Salary</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Net Salary</div>,
     cell: ({ row }) => (
       <div className="text-right font-semibold text-success">
         {formatCurrency(row.original.netSalary)}
@@ -180,7 +180,7 @@ export function PayslipTable({
   const voluntaryDeductionColumns: ColumnDef<EmployeeDetail>[] =
     visibleDeductionTypes.map((type) => ({
       id: `voluntary-${type.id}`,
-      header: () => <div className="text-right">{type.name}</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">{type.name}</div>,
       cell: ({ row }) => {
         const deductions = row.original.voluntaryDeductions || [];
         const deduction = deductions.find((d) => d.typeId === type.id);
