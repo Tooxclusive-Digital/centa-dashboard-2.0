@@ -9,6 +9,8 @@ export type TerminationSession = {
 
 export type OffboardingSession = {
   id: string;
+  /** Returned by the API; needed to fetch that employee's record. */
+  employeeId: string;
   employeeName: string;
   jobRole: string;
   department: string;

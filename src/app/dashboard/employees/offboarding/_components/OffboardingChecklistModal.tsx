@@ -47,10 +47,12 @@ export default function OffboardingChecklistModal({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="cursor-pointer">
-          <Progress value={percent} />
-          <div className="text-sm text-muted-foreground mt-1">
-            {completed} of {total} tasks completed ({percent}%)
+        <div className="cursor-pointer w-32">
+          <Progress value={percent} className="h-1.5" />
+          {/* "3/3 · 100%" rather than a sentence: in a table column the long
+              form wrapped onto three lines and pushed every row tall. */}
+          <div className="text-xs text-muted-foreground mt-1.5 tabular-nums whitespace-nowrap">
+            {completed}/{total} · {percent}%
           </div>
         </div>
       </DialogTrigger>
