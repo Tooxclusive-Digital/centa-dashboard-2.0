@@ -3,6 +3,8 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
+import { safeBack } from "@/shared/utils/safe-back";
+
 import { useReport } from "@/features/reports/hooks/use-report";
 import BackButton from "@/shared/ui/back-button";
 import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
@@ -14,11 +16,6 @@ import { DetailRow, formatDay } from "../../_components/detail-row";
 import { humanize } from "../../_components/overview/types";
 
 const COLUMNS = "grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12";
-
-/** Only links back inside the app, so ?back= can't send anyone elsewhere. */
-function safeBack(value: string | null, fallback: string) {
-  return value && /^\/(dashboard|ess)\//.test(value) && !value.startsWith("//") ? value : fallback;
-}
 
 function FeedbackDetail({ id, selfService }: { id: string; selfService: boolean }) {
   const list = selfService ? "/ess/performance/feedback" : "/dashboard/performance/feedback";

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/shared/context/AuthContext";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
 import { CardLink, DashboardCard, EmptyNote, Figure, Skeleton } from "@/shared/ui/dashboard-card";
 import { focusRing } from "@/shared/ui/focus-ring";
 import { CheckCircleIcon, PencilIcon } from "@/shared/ui/icons";
@@ -279,6 +280,7 @@ export function TeamCard({ className }: { className?: string }) {
   const axios = useAxiosAuth();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const employeeId = session?.employeeId ?? session?.user?.id ?? null;
+  const { data: manages } = useApprovalsSummary();
 
   const { data, isLoading } = useQuery<TeamContext>({
     queryKey: ["my-team-context", employeeId],
@@ -305,6 +307,7 @@ export function TeamCard({ className }: { className?: string }) {
           ? `Reporting to ${data.manager.name}${data.manager.title ? ` · ${data.manager.title}` : ""}`
           : undefined
       }
+      action={manages?.hasTeam ? <CardLink href="/ess/team">People under you</CardLink> : undefined}
       className={className}
     >
       <ul className="no-scrollbar -mx-[22px] flex gap-1 overflow-x-auto px-[22px] sm:-mx-6 sm:px-6">

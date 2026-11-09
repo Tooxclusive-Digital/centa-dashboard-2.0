@@ -2,6 +2,8 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+
+import { safeBack } from "@/shared/utils/safe-back";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -60,9 +62,20 @@ type Question = {
 
 const FORM_ID = "feedback-form";
 
-function FeedbackForm({ type, selfService }: { type: FeedbackType; selfService: boolean }) {
+function FeedbackForm({
+  type,
+  selfService,
+  recipient,
+  back,
+}: {
+  type: FeedbackType;
+  selfService: boolean;
+  recipient?: string;
+  back?: string;
+}) {
   const router = useRouter();
-  const base = selfService ? "/ess/performance/feedback" : "/dashboard/performance/feedback";
+  const list = selfService ? "/ess/performance/feedback" : "/dashboard/performance/feedback";
+  const base = back ?? list;
   // In the portal the server works out who self feedback is about.
   const pickRecipient = !(selfService && type === "self");
 
@@ -77,7 +90,7 @@ function FeedbackForm({ type, selfService }: { type: FeedbackType; selfService: 
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { isAnonymous: false, shareScope: "private" },
+    defaultValues: { recipientId: recipient, isAnonymous: false, shareScope: "private" },
   });
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -114,7 +127,7 @@ function FeedbackForm({ type, selfService }: { type: FeedbackType; selfService: 
   return (
     <FormPage
       backHref={base}
-      backLabel="Back to feedback"
+      backLabel={back ? "Back" : "Back to feedback"}
       title={TITLES[type]}
       description={`${FEEDBACK_TYPE_LABELS[type]} feedback`}
       formId={FORM_ID}
@@ -211,11 +224,20 @@ function FeedbackForm({ type, selfService }: { type: FeedbackType; selfService: 
 }
 
 function FeedbackFormFromQuery({ selfService }: { selfService: boolean }) {
-  const requested = useSearchParams().get("type");
+  const params = useSearchParams();
+  const requested = params.get("type");
   const type = (FEEDBACK_TYPES as readonly string[]).includes(requested ?? "")
     ? (requested as FeedbackType)
     : "peer";
-  return <FeedbackForm key={type} type={type} selfService={selfService} />;
+  return (
+    <FeedbackForm
+      key={type}
+      type={type}
+      selfService={selfService}
+      recipient={params.get("recipient") ?? undefined}
+      back={safeBack(params.get("back")) ?? undefined}
+    />
+  );
 }
 
 /** /feedback/new?type=…, in the dashboard and the employee portal. */
