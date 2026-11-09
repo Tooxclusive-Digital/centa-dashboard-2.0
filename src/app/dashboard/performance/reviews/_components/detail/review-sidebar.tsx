@@ -26,11 +26,17 @@ export function ReviewDetailsCard({ review }: { review: ReviewDetail }) {
   );
 }
 
-export function ReviewPeopleCard({ review }: { review: ReviewDetail }) {
+export function ReviewPeopleCard({
+  review,
+  showProfileLink = true,
+}: {
+  review: ReviewDetail;
+  showProfileLink?: boolean;
+}) {
   return (
     <DashboardCard
       title="People"
-      action={<CardLink href={`/dashboard/employees/${review.revieweeId}`}>View profile</CardLink>}
+      action={showProfileLink ? <CardLink href={`/dashboard/employees/${review.revieweeId}`}>View profile</CardLink> : undefined}
     >
       <div className="flex items-center gap-3.5">
         <Avatars name={review.revieweeName} src={review.revieweeAvatar} size="lg" />

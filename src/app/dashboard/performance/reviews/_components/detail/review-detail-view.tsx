@@ -71,7 +71,7 @@ function ReviewDetailSkeleton() {
   );
 }
 
-export function ReviewDetailView({ id }: { id: string }) {
+export function ReviewDetailView({ id, selfService = false }: { id: string; selfService?: boolean }) {
   const { data: session } = useSession();
   const axios = useAxiosAuth();
   const role = session?.user?.role;
@@ -118,9 +118,11 @@ export function ReviewDetailView({ id }: { id: string }) {
     setStarting(false);
   };
 
-  const backHref = review
-    ? `/dashboard/performance/reviews/${review.cycleId}`
-    : "/dashboard/performance/reviews";
+  const backHref = selfService
+    ? "/ess/team"
+    : review
+      ? `/dashboard/performance/reviews/${review.cycleId}`
+      : "/dashboard/performance/reviews";
 
   const body = () => {
     if (isPending) return <ReviewDetailSkeleton />;
@@ -271,7 +273,7 @@ export function ReviewDetailView({ id }: { id: string }) {
 
           <div className={SIDE}>
             <ReviewDetailsCard review={review} />
-            <ReviewPeopleCard review={review} />
+            <ReviewPeopleCard review={review} showProfileLink={!selfService} />
             {review.questions && !notStarted ? (
               <CompetencyScoresCard questions={review.questions} />
             ) : null}
@@ -283,7 +285,7 @@ export function ReviewDetailView({ id }: { id: string }) {
 
   return (
     <>
-      <BackButton href={backHref} label="Back to reviews" className="mb-0" />
+      <BackButton href={backHref} label={selfService ? "Back to my team" : "Back to reviews"} className="mb-0" />
       {body()}
     </>
   );

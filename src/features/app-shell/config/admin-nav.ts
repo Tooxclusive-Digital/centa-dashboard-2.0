@@ -51,8 +51,8 @@ export type NavModule = {
   permissions: readonly string[];
   checklistKey?: ChecklistKey;
   children?: readonly NavChild[];
-  /** Approvals: a live count, and hidden from people with nothing to approve. */
-  badge?: "approvals";
+  /** Shown only to people it applies to. "approvals" also carries a live count. */
+  badge?: "approvals" | "team";
 };
 
 export type NavSection = {
@@ -269,6 +269,14 @@ export const ADMIN_NAV: readonly NavSection[] = [
         icon: InboxIcon,
         permissions: [LOGIN],
         badge: "approvals",
+      },
+      {
+        key: "team",
+        label: "My team",
+        href: "/dashboard/team",
+        icon: UsersIcon,
+        permissions: [LOGIN],
+        badge: "team",
       },
     ],
   },

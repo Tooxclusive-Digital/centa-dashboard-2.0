@@ -32,7 +32,7 @@ export type ApprovalTiming = { remindAfterDays: number; escalateAfterDays: numbe
 
 export type ApprovalsInbox = { items: ApprovalItem[]; timing: ApprovalTiming };
 
-export type ApprovalsSummary = { count: number; escalated: number; relevant: boolean };
+export type ApprovalsSummary = { count: number; escalated: number; relevant: boolean; hasTeam: boolean };
 
 export type Delegation = {
   id: string;
