@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/shared/ui/button";
-import { BiExport } from "react-icons/bi";
+import { ArrowDownIcon } from "@/shared/ui/icons";
 
 type Props = {
   onExport: () => Promise<void> | void;
@@ -18,14 +18,14 @@ export function ReportExportButton({
 }: Props) {
   return (
     <Button
-      variant="secondary"
+      variant="outline"
       onClick={() => onExport()}
       isLoading={isLoading}
       disabled={isLoading}
       aria-label={endpointLabel ? `Export ${endpointLabel}` : "Export"}
     >
-      <BiExport />
-      <span className="ml-2">{label}</span>
+      <ArrowDownIcon />
+      {label}
     </Button>
   );
 }

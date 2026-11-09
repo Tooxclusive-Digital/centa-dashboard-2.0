@@ -14,7 +14,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
           <BackButton
             href="/dashboard/performance/reports"
             className="mb-4"
-            label="Back to Performance"
+            label="Back to performance"
           />
         )}
       </div>

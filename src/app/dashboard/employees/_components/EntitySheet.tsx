@@ -87,6 +87,8 @@ interface EntitySheetProps<Schema extends ZodTypeAny> {
   initialData?: Partial<z.infer<Schema>>;
   employeeId: string;
   recordId?: string;
+  /** Employees editing their own record don't set their employment status. */
+  selfService?: boolean;
 }
 
 export function EntitySheet<Schema extends ZodTypeAny>({
@@ -94,6 +96,7 @@ export function EntitySheet<Schema extends ZodTypeAny>({
   initialData,
   employeeId,
   recordId,
+  selfService = false,
 }: EntitySheetProps<Schema>) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,11 +108,15 @@ export function EntitySheet<Schema extends ZodTypeAny>({
     endpoint: (id: string) => string;
   };
 
+  const hideStatus = selfService && entityType === "profile";
+  const schema = hideStatus ? profileSchema.omit({ status: true }) : cfg.schema;
+  const fields = hideStatus ? cfg.fields.filter((f) => f.name !== "status") : cfg.fields;
+
   const isEditing = Boolean(initialData || recordId);
   const TriggerIcon = isEditing ? Edit : Plus;
 
   const form = useForm<z.infer<Schema>>({
-    resolver: zodResolver(cfg.schema),
+    resolver: zodResolver(schema),
     defaultValues: (initialData as any) || {},
   });
 
@@ -156,7 +163,7 @@ export function EntitySheet<Schema extends ZodTypeAny>({
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-4 mt-10 mb-5"
         >
-          <DynamicFormFields control={form.control} fields={cfg.fields} />
+          <DynamicFormFields control={form.control} fields={fields} />
         </form>
         {error && <FormError message={error} />}
       </Form>

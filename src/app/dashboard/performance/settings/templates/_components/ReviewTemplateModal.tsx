@@ -164,7 +164,7 @@ export default function ReviewTemplateModal({
               <Label className="my-4 text-lg">Options</Label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
-                  { key: "includeGoals", label: "Goals" },
+                  { key: "includeGoals", label: "Tasks" },
                   { key: "includeAttendance", label: "Attendance" },
                   { key: "includeFeedback", label: "Feedback" },
                   { key: "includeQuestionnaire", label: "Questionnaire" },

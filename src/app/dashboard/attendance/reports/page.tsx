@@ -1,45 +1,44 @@
-import React from "react";
-import { timeOffReportData } from "@/features/reports/config/report.data"; // Import report data
-import { FaChevronRight } from "react-icons/fa"; // Import Chevron Down icon
 import Link from "next/link";
-import PageHeader from "@/shared/ui/page-header";
-import { Button } from "@/shared/ui/button";
 
-const ReportsPage = () => {
+import { cn } from "@/lib/utils";
+import { timeOffReportData } from "@/features/reports/config/report.data";
+import { DashboardCard } from "@/shared/ui/dashboard-card";
+import { focusRing } from "@/shared/ui/focus-ring";
+import { ChevronRightIcon } from "@/shared/ui/icons";
+import PageHeader from "@/shared/ui/page-header";
+
+export default function ReportsPage() {
   return (
-    <div className="px-6 mb-10">
+    <>
       <PageHeader
         title="Reports"
-        description="Generate and view various reports related to attendance and time off."
+        description="Generate and view reports on attendance and time off."
       />
-      {/* Categories Grid (3 Columns) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mt-10">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {timeOffReportData.map((category) => (
-          <section key={category.category}>
-            <h2 className="text-xl font-semibold mb-4">{category.category}</h2>
-            <ul className="">
+          <DashboardCard key={category.category} title={category.category}>
+            <ul className="flex flex-col">
               {category.reports.map((report) => (
-                <li
-                  key={report.title}
-                  className="flex justify-between items-center rounded-lg"
-                >
+                <li key={report.title} className="border-t border-[#EEF1F3] first:border-t-0">
                   <Link
                     href={report.link}
-                    className="flex items-center text-gray-800"
+                    className={cn(
+                      "group flex items-center justify-between gap-3 rounded-lg py-3 text-sm font-medium text-ink no-underline transition-colors hover:text-primary",
+                      focusRing,
+                    )}
                   >
-                    <Button variant={"link"} className="p-0 text-md">
-                      <FaChevronRight className="text-gray-600" size={20} />
-                      {report.title}
-                    </Button>
+                    {report.title}
+                    <ChevronRightIcon
+                      className="size-4 shrink-0 text-ink-4 transition-transform group-hover:translate-x-0.5"
+                      strokeWidth={2}
+                    />
                   </Link>
                 </li>
               ))}
             </ul>
-          </section>
+          </DashboardCard>
         ))}
       </div>
-    </div>
+    </>
   );
-};
-
-export default ReportsPage;
+}

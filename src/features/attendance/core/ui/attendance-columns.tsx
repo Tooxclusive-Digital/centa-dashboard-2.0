@@ -1,14 +1,15 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/shared/ui/button";
-import { ChevronUpDown } from "@/shared/ui/chevron-up-down";
-import { ChevronsUpDown } from "lucide-react";
 import { format } from "date-fns";
-import { formatToDisplay } from "@/shared/utils/formatToDisplay";
-import { Avatars } from "@/shared/ui/avatars";
-import { AttendanceStatusBadge } from "@/shared/ui/attendance-status-badge"; // ✅ NEW
+
 import type { AttendanceSummaryItem } from "@/features/attendance/core/types/attendance.type";
+import { AttendanceStatusBadge } from "@/shared/ui/attendance-status-badge";
+import { Avatars } from "@/shared/ui/avatars";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { UserIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { formatToDisplay } from "@/shared/utils/formatToDisplay";
 
 export function safeFormatTime(
   value?: string | Date | null,
@@ -51,74 +52,33 @@ export function safeFormatTime(
 
 export const attendanceColumns: ColumnDef<AttendanceSummaryItem>[] = [
   {
-    accessorKey: "employeeNumber",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        ID
-        <ChevronUpDown />
-      </Button>
-    ),
-    cell: ({ row }) => (
-      <span className="capitalize">{row.original.employeeNumber}</span>
-    ),
-  },
-  {
     accessorKey: "name",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Name <ChevronsUpDown />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
     cell: ({ row }) => (
-      <div className="flex items-center space-x-2">
-        {Avatars({ name: row.original.name })}
-        <div className="capitalize font-semibold">{row.original.name}</div>
+      <div className="flex items-center gap-3">
+        <Avatars name={row.original.name} size="sm" />
+        <div className="min-w-0">
+          <p className="truncate font-semibold capitalize text-ink">{row.original.name}</p>
+          <p className="truncate text-[13px] text-ink-3">{row.original.employeeNumber}</p>
+        </div>
       </div>
     ),
   },
   {
     accessorKey: "department",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Department
-        <ChevronUpDown />
-      </Button>
-    ),
-    cell: ({ row }) => (
-      <span className="capitalize">{row.original.department}</span>
-    ),
+    header: ({ column }) => <SortHeader column={column} label="Department" />,
+    cell: ({ row }) => <span className="capitalize">{row.original.department}</span>,
   },
   {
     id: "checkInTime",
     accessorKey: "checkInTime",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Check In
-        <ChevronUpDown />
-      </Button>
-    ),
-
+    header: ({ column }) => <SortHeader column={column} label="Check in" />,
     sortingFn: (rowA, rowB) => {
       const a = rowA.original.checkInTime;
       const b = rowB.original.checkInTime;
 
       // nulls last
+      if (!a && !b) return 0;
       if (!a) return 1;
       if (!b) return -1;
 
@@ -129,50 +89,39 @@ export const attendanceColumns: ColumnDef<AttendanceSummaryItem>[] = [
 
       return toMinutes(a) - toMinutes(b);
     },
-
-    cell: ({ row }) => safeFormatTime(row.original.checkInTime),
+    cell: ({ row }) => safeFormatTime(row.original.checkInTime, "h:mm a"),
+  },
+  {
+    accessorKey: "checkOutTime",
+    header: "Check out",
+    cell: ({ row }) => safeFormatTime(row.original.checkOutTime, "h:mm a"),
   },
   {
     accessorKey: "totalWorkedMinutes",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Total Worked
-        <ChevronUpDown />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader column={column} label="Worked" />,
     cell: ({ row }) => {
       const minutes = row.original.totalWorkedMinutes;
       return minutes ? formatToDisplay(minutes) : "--";
     },
   },
   {
-    accessorKey: "checkOutTime",
-    header: "Check Out",
-    cell: ({ row }) => safeFormatTime(row.original.checkOutTime),
+    accessorKey: "status",
+    header: ({ column }) => <SortHeader column={column} label="Status" />,
+    cell: ({ row }) => <AttendanceStatusBadge status={row.original.status} />,
   },
   {
-    accessorKey: "status",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Status
-        <ChevronUpDown />
-      </Button>
-    ),
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="flex justify-center">
-        <AttendanceStatusBadge
-          status={row.original.status}
-          className="min-h-11"
-        />
-      </div>
+      <RowActions
+        actions={[
+          {
+            label: "View profile",
+            icon: UserIcon,
+            href: `/dashboard/employees/${row.original.employeeId}`,
+          },
+        ]}
+      />
     ),
   },
 ];

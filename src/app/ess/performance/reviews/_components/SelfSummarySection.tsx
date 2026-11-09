@@ -1,24 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/shared/ui/button";
-import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import { RichTextEditor } from "@/shared/ui/rich-text-editor";
-import RenderHtml from "@/shared/ui/render-html";
 
-type Props = {
-  assessmentId: string;
-  initialSummary?: string;
-  disabled?: boolean;
-};
+import { hasText } from "@/app/dashboard/performance/reviews/_components/detail/types";
+import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+import { PencilIcon } from "@/shared/ui/icons";
+import RenderHtml from "@/shared/ui/render-html";
+import { RichTextEditor } from "@/shared/ui/rich-text-editor";
 
 export default function SelfSummarySection({
   assessmentId,
   initialSummary = "",
   disabled,
-}: Props) {
+}: {
+  assessmentId: string;
+  initialSummary?: string;
+  disabled?: boolean;
+}) {
   const [summary, setSummary] = useState(initialSummary);
   const [isEditing, setIsEditing] = useState(!initialSummary);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => setSummary(initialSummary), [initialSummary]);
 
@@ -28,50 +31,42 @@ export default function SelfSummarySection({
     refetchKey: "assessment",
   });
 
-  const handleSave = async () => {
-    if (!summary.trim()) return;
-    await upsert({ summary });
-    setIsEditing(false);
+  const save = async () => {
+    setSaving(true);
+    const saved = await upsert({ summary });
+    setSaving(false);
+    if (saved) setIsEditing(false);
   };
 
-  return (
-    <div className="max-w-3xl space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Self Summary</h2>
-          <p className="text-sm text-muted-foreground">
-            Summarize your impact this cycle (wins, challenges, learning, next
-            focus).
-          </p>
-        </div>
+  const editing = isEditing && !disabled;
 
-        {!disabled && initialSummary && !isEditing && (
-          <Button variant="outline" onClick={() => setIsEditing(true)}>
+  return (
+    <DashboardCard
+      title="Your summary"
+      description="Your impact this cycle: wins, challenges, what you learned and what’s next"
+      action={
+        !disabled && initialSummary && !isEditing ? (
+          <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+            <PencilIcon />
             Edit
           </Button>
-        )}
-      </div>
-
-      {isEditing && !disabled ? (
+        ) : undefined
+      }
+    >
+      {editing ? (
         <>
           <RichTextEditor value={summary} onChange={setSummary} />
           <div className="flex justify-end">
-            <Button onClick={handleSave} disabled={!summary.trim()}>
-              Save Summary
+            <Button size="sm" onClick={save} disabled={saving || !hasText(summary)}>
+              Save summary
             </Button>
           </div>
         </>
+      ) : summary ? (
+        <RenderHtml html={summary} className="my-0" />
       ) : (
-        <div className="mt-2">
-          {summary ? (
-            <RenderHtml html={summary} />
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              No summary provided.
-            </p>
-          )}
-        </div>
+        <EmptyNote>No summary added.</EmptyNote>
       )}
-    </div>
+    </DashboardCard>
   );
 }

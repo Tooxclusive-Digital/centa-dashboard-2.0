@@ -1,103 +1,72 @@
 "use client";
 
-import React from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  ResponsiveContainer,
-} from "recharts";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+import { SegmentedBar } from "@/shared/ui/segmented-bar";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/shared/ui/card";
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/shared/ui/chart";
+export type DepartmentRow = {
+  department: string;
+  present: number;
+  absent: number;
+  rate: number;
+};
 
-const chartConfig = {
-  present: {
-    label: "Present",
-    color: "#4BB78F", // monzoGreen
-  },
-  absent: {
-    label: "Absent",
-    color: "#FE4B60", // error
-  },
-} satisfies ChartConfig;
+const PRESENT = "#00809A";
+const ABSENT = "#F2546B";
 
-type DepartmentSummary = Record<
-  string,
-  {
-    present: number;
-    absent: number;
-    total: number;
-  }
->;
-
-interface Props {
-  departmentSummary: DepartmentSummary;
-}
-
-export function DepartmentAttendanceBarChart({ departmentSummary }: Props) {
-  const chartData = React.useMemo(() => {
-    const summary = departmentSummary || {};
-    return Object.entries(summary).map(([dept, values]) => ({
-      department: dept,
-      present: values.present,
-      absent: values.absent,
-    }));
-  }, [departmentSummary]);
-
+export function DepartmentAttendanceBarChart({ rows }: { rows: DepartmentRow[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardDescription>Summary of Present vs Absent</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart
-              data={chartData}
-              barCategoryGap={20}
-              margin={{ bottom: 60 }} // Increased to avoid cutoff
+    <DashboardCard
+      title="By department"
+      description="Days present and absent, lowest attendance first"
+      action={
+        <ul className="flex items-center gap-4 text-[13px] text-ink-2">
+          {[
+            { label: "Present", color: PRESENT },
+            { label: "Absent", color: ABSENT },
+          ].map(({ label, color }) => (
+            <li key={label} className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-2.5 rounded-full"
+                style={{ backgroundColor: color }}
+              />
+              {label}
+            </li>
+          ))}
+        </ul>
+      }
+    >
+      {rows.length === 0 ? (
+        <EmptyNote>No attendance recorded this month.</EmptyNote>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {rows.map(({ department, present, absent, rate }) => (
+            <li
+              key={department}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 md:grid-cols-[200px_minmax(0,1fr)_170px]"
             >
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="department"
-                tickLine={false}
-                tickMargin={10}
-                angle={-30}
-                textAnchor="end"
-                interval={0}
-              />
-              <YAxis tickLine={false} />
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent indicator="dashed" />}
-              />
-              <Bar
-                dataKey="present"
-                fill={chartConfig.present.color}
-                radius={4}
-              />
-              <Bar
-                dataKey="absent"
-                fill={chartConfig.absent.color}
-                radius={4}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartContainer>
-      </CardContent>
-    </Card>
+              <span className="min-w-0 truncate text-sm font-medium capitalize text-ink">
+                {department}
+              </span>
+              <div className="col-span-2 row-start-2 md:col-span-1 md:row-start-auto">
+                <SegmentedBar
+                  label={department}
+                  segments={[
+                    { label: "Present", value: present, color: PRESENT },
+                    { label: "Absent", value: absent, color: ABSENT },
+                  ]}
+                />
+              </div>
+              <span className="text-right text-sm tabular-nums">
+                <span className="mr-2 text-[13px] text-ink-3">
+                  {present} / {absent}
+                </span>
+                <span className="font-semibold text-ink">{rate}%</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </DashboardCard>
   );
 }

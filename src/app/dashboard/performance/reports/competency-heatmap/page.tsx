@@ -86,7 +86,7 @@ export default function CompetencyHeatmapPage() {
   if (isError) return <div>Error loading competency heatmap</div>;
 
   return (
-    <div className="px-5">
+    <div>
       <PageHeader
         title="Competency Heatmap"
         description="Visual representation of employee competencies across different levels."
@@ -123,8 +123,8 @@ export default function CompetencyHeatmapPage() {
               <Radar
                 name="Count"
                 dataKey="value"
-                stroke="#2563eb"
-                fill="#2563eb"
+                stroke="#00626F"
+                fill="#1C8792"
                 fillOpacity={0.4}
               />
               <Tooltip />

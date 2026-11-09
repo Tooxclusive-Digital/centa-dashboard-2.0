@@ -62,17 +62,17 @@ export default function PerformanceSettings() {
   const Saved = ({ k }: { k: string }) =>
     savedKey === k ? (
       <div className="flex items-center gap-1 ml-2">
-        <CheckCircle size={16} className="text-green-400" />
-        <span className="text-green-400 text-sm">Saved</span>
+        <CheckCircle size={16} className="text-success-ink" />
+        <span className="text-success-ink text-sm">Saved</span>
       </div>
     ) : null;
 
   return (
-    <div className="md:w-2/3 mt-4 mb-20 space-y-10 px-4">
+    <div className="w-full max-w-3xl space-y-8">
       <div>
         <PageHeader
           title="General Settings"
-          description="Configure settings for performance reviews, feedback, and goals."
+          description="Configure settings for performance reviews, feedback, and tasks."
         />
       </div>
       <div className="space-y-5">
@@ -232,7 +232,7 @@ export default function PerformanceSettings() {
         {/* Goal Reminder Frequency */}
         <div>
           <Label className="mb-3 flex items-center justify-between text-lg ">
-            Goal Reminder Frequency
+            Task Reminder Frequency
             <Saved k="goal_reminder_frequency" />
           </Label>
           <Select

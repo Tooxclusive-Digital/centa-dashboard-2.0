@@ -61,7 +61,7 @@ export default function OptOutDialog({
             Are you sure you want to opt out of <strong>{planName}</strong>?
             This action cannot be undone.
             <br />
-            <span className="text-sm text-muted-foreground mt-2 block">
+            <span className="text-sm text-ink-3 mt-2 block">
               Note: You must opt out at least{" "}
               <strong>one week before the end of the month</strong> for it to
               take effect in the upcoming payroll cycle.

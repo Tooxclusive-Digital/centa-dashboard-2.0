@@ -1,4 +1,10 @@
-export type AttendanceStatus = "present" | "late" | "absent" | "weekend";
+export type AttendanceStatus =
+  | "present"
+  | "late"
+  | "absent"
+  | "weekend"
+  | "holiday"
+  | "on_leave";
 
 export type AttendanceRecord = {
   date: string;

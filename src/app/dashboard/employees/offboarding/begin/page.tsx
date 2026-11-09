@@ -123,11 +123,11 @@ const BeginOffboarding = () => {
   if (status === "loading" || isLoading) return <Loading />;
   if (isError || !data)
     return (
-      <p className="text-red-600">Error loading offboarding configuration.</p>
+      <p className="text-danger">Error loading offboarding configuration.</p>
     );
 
   return (
-    <div className="p-6">
+    <div>
       <PageHeader title="Begin Offboarding" />
       <div className="mb-6">
         <h2 className="text-xl text-muted-foreground mt-2">

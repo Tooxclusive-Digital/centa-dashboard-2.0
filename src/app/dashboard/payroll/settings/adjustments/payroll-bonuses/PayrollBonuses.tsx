@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { TrashIcon } from "@/shared/ui/icons";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import {
@@ -131,7 +133,7 @@ const BonusSettings = () => {
                 <TableHead>Type</TableHead>
                 <TableHead>Employee Name</TableHead>
                 <TableHead>Amount</TableHead>
-                <TableHead className="text-center">Actions</TableHead>
+                <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -145,11 +147,16 @@ const BonusSettings = () => {
                     <TableCell className="font-semibold text-green-600">
                       {formatCurrency(bonus.amount)}
                     </TableCell>
-                    <TableCell className="text-center">
-                      <Alert
-                        icon={<Trash className="text-red-500" />}
-                        type="bonus"
-                        id={bonus.id}
+                    <TableCell>
+                      <RowActions
+                        actions={[
+                          {
+                            label: "Delete",
+                            icon: TrashIcon,
+                            destructive: true,
+                            host: <Alert icon={<Trash className="text-danger" />} type="bonus" id={bonus.id} />,
+                          },
+                        ]}
                       />
                     </TableCell>
                   </TableRow>

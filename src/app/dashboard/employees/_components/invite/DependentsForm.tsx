@@ -14,11 +14,11 @@ import { Switch } from "@/shared/ui/switch";
 
 const DependentsForm = ({ form }: { form: FormType }) => {
   return (
-    <section className="shadow-md rounded-md px-6 py-10 bg-white border border-sidebar mt-10">
-      <h3 className="text-xl font-semibold mb-4">Dependents</h3>
+    <section className="rounded-[20px] border border-line-soft bg-white px-5 py-6 sm:px-7 sm:py-8">
+      <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink mb-4">Dependents</h3>
 
       {/* Example layout for adding 1 dependent (you can extend to dynamic later) */}
-      <div className="grid grid-cols-3 gap-6 mb-6">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Name */}
         <FormField
           name="name"

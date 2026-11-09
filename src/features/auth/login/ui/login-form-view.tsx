@@ -1,23 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { Mail } from "lucide-react";
 
-import { Button } from "@/shared/ui/button";
-import { Checkbox } from "@/shared/ui/checkbox";
-import DividerWithText from "@/shared/ui/DividerWithText";
-import ApplicationLogo from "@/shared/ui/applicationLogo";
-import FormError from "@/shared/ui/form-error";
-import { Input } from "@/shared/ui/input";
-
+import { Form, FormControl, FormField, FormItem } from "@/shared/ui/form";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/shared/ui/form";
+  ArrowRightIcon,
+  AuthAlert,
+  AuthButton,
+  AuthFormMessage,
+  AuthHeaderLink,
+  AuthHeading,
+  AuthInput,
+  AuthLabel,
+  AuthPasswordInput,
+  AuthShell,
+  LockIcon,
+  MailIcon,
+  authCheckboxClass,
+  authTextLinkClass,
+} from "@/features/auth/shared";
 
 import { useLogin } from "../hooks/use-login";
 
@@ -25,40 +26,47 @@ export function LoginFormView() {
   const { form, error, onSubmit } = useLogin();
 
   return (
-    <section>
+    <AuthShell
+      aside="welcome"
+      mobileBrand
+      headerAction={
+        <AuthHeaderLink
+          prompt="New to Centa?"
+          href="/signup"
+          label="Create account"
+        />
+      }
+    >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
-          <div className="space-y-2">
-            <div className="flex items-center justify-center">
-              <ApplicationLogo
-                className="h-16 w-32 ml-2"
-                src="https://centa-hr.s3.eu-west-3.amazonaws.com/company-files/55df5e55-f3e0-44c6-a39f-390ef8466d56/9a3be800-ca54-4bf9-a3ed-72b68baf52f7/1768990436384-logo-CqG_6WrI.svg"
-                alt="Logo"
-              />
-            </div>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="flex flex-col gap-6 sm:gap-7"
+        >
+          <AuthHeading
+            title="Welcome back"
+            description="Log in to your Centa workspace."
+          />
 
-            <h1 className="text-2xl font-semibold text-center">
-              Welcome to Centa
-            </h1>
-          </div>
+          {error ? <AuthAlert title="That didn’t work.">{error}</AuthAlert> : null}
 
-          <div className="space-y-3">
+          <div className="flex flex-col gap-[18px] sm:gap-5">
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>Email Address</FormLabel>
+                  <AuthLabel>Work email</AuthLabel>
                   <FormControl>
-                    <Input
+                    <AuthInput
                       type="email"
+                      autoComplete="email"
+                      placeholder="name@company.com"
+                      leftIcon={<MailIcon />}
                       {...field}
-                      leftIcon={
-                        <Mail className="h-5 w-5 text-muted-foreground" />
-                      }
                     />
                   </FormControl>
-                  <FormMessage />
+                  <AuthFormMessage />
                 </FormItem>
               )}
             />
@@ -68,74 +76,48 @@ export function LoginFormView() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <AuthLabel>Password</AuthLabel>
+                    <Link
+                      href="/forgot-password"
+                      className={`${authTextLinkClass} text-sm`}
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <FormControl>
-                    <Input
-                      type="password"
+                    <AuthPasswordInput
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      leftIcon={<LockIcon />}
                       {...field}
-                      className="py-4"
-                      isPassword
                     />
                   </FormControl>
-                  <FormMessage />
+                  <AuthFormMessage />
                 </FormItem>
               )}
             />
 
-            {error ? <FormError message={error} /> : null}
-
-            <section className="flex justify-between">
-              <div className="flex items-center space-x-2">
-                <Checkbox id="rememberMe" />
-                <label
-                  htmlFor="rememberMe"
-                  className="text-md text-textPrimary font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Remember me
-                </label>
-              </div>
-
-              <Link href="/forgot-password">
-                <Button
-                  variant="link"
-                  className="text-buttonPrimary px-0 font-bold text-sm"
-                  type="button"
-                >
-                  Forgot password?
-                </Button>
-              </Link>
-            </section>
-
-            <div className="flex justify-end">
-              <Button
-                type="submit"
-                isLoading={form.formState.isSubmitting}
-                className="w-full"
-              >
-                Log In
-              </Button>
-            </div>
-
-            <DividerWithText className="my-10" />
-
-            <div className="text-center text-textSecondary text-md flex justify-center items-center space-x-1">
-              <p>Don&apos;t have an account?</p>
-              <Link
-                href="https://calendly.com/centapayroll/book-a-demo"
-                target="_blank"
-              >
-                <Button
-                  variant="link"
-                  className="text-buttonPrimary px-0 font-bold text-sm"
-                  type="button"
-                >
-                  Book a demo
-                </Button>
-              </Link>
-            </div>
+            <label className="flex min-h-6 cursor-pointer items-center gap-2.5 text-sm text-ink-2">
+              <input
+                type="checkbox"
+                name="rememberMe"
+                className={authCheckboxClass}
+              />
+              Keep me logged in on this device
+            </label>
           </div>
+
+          <AuthButton
+            type="submit"
+            isLoading={form.formState.isSubmitting}
+            loadingText="Logging you in…"
+          >
+            Log in
+            <ArrowRightIcon strokeWidth={2} />
+          </AuthButton>
         </form>
       </Form>
-    </section>
+    </AuthShell>
   );
 }

@@ -26,7 +26,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           type={inputType}
           className={cn(
-            "flex h-12 w-full rounded-md border border-black/40 bg-transparent px-3 py-2 text-base shadow-2xs transition-colors placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:muted-foreground  disabled:cursor-not-allowed disabled:opacity-50 md:text-md",
+            "flex h-11 w-full rounded-xl border-[1.5px] border-line bg-white px-3 py-2 text-[15px] text-ink transition-[border-color,box-shadow] placeholder:text-ink-4 hover:border-[#B8C0C9] focus-visible:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/14 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70",
             leftIcon || isPassword ? "pl-10" : "pl-5",
             rightIcon ? "pr-10" : "",
             className,

@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { TrashIcon } from "@/shared/ui/icons";
 import {
   Table,
   TableBody,
@@ -147,11 +149,16 @@ const DeductionSettings = () => {
                     <TableCell className="py-4">
                       {new Date(deduction.startDate).toLocaleDateString()}
                     </TableCell>
-                    <TableCell className="text-center">
-                      <Alert
-                        icon={<Trash className="text-red-500" />}
-                        type="deduction"
-                        id={deduction.id}
+                    <TableCell>
+                      <RowActions
+                        actions={[
+                          {
+                            label: "Delete",
+                            icon: TrashIcon,
+                            destructive: true,
+                            host: <Alert icon={<Trash className="text-danger" />} type="deduction" id={deduction.id} />,
+                          },
+                        ]}
                       />
                     </TableCell>
                   </TableRow>

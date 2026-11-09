@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { useDrag, useDrop, DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
@@ -12,8 +14,6 @@ import {
   TableBody,
   TableCell,
 } from "@/shared/ui/table";
-import { Button } from "@/shared/ui/button";
-import { FaEdit } from "react-icons/fa";
 import FeedbackQuestionModal from "./CreateFeedbackQuestionModal";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 
@@ -53,7 +53,7 @@ export default function QuestionTableWithDrag({ questions, onReorder }: Props) {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="border rounded-md">
+      <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
         <Table className="capitalize">
           <TableHeader>
             <TableRow>
@@ -142,11 +142,13 @@ function DraggableRow({
         <TableCell className="text-md">{question.question}</TableCell>
         <TableCell className="text-md">{question.inputType}</TableCell>
         <TableCell className="text-md">{question.order}</TableCell>
-        <TableCell className="text-center space-x-2">
-          <Button variant={"link"} size="icon" onClick={() => setOpen(true)}>
-            <FaEdit />
-          </Button>
-          <DeleteIconDialog type="feedback-question" itemId={question.id} />
+        <TableCell>
+          <RowActions
+            actions={[
+              { label: "Edit", icon: PencilIcon, onSelect: () => setOpen(true) },
+              { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog type="feedback-question" itemId={question.id} /> },
+            ]}
+          />
         </TableCell>
       </TableRow>{" "}
       <FeedbackQuestionModal

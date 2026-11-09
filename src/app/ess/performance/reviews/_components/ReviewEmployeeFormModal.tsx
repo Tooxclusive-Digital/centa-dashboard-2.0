@@ -23,7 +23,6 @@ import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useQuery } from "@tanstack/react-query";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import Loading from "@/shared/ui/loading";
 
 const schema = z.object({
   cycleId: z.string().uuid({ message: "Cycle is required" }),
@@ -77,14 +76,12 @@ export default function ReviewEmployeeSelfCreateModal({
     } as any);
   };
 
-  if (isLoading) return <Loading />;
-
   return (
     <Modal
       isOpen={open}
       onClose={() => setOpen(false)}
-      title="Create Self Assessment"
-      confirmText="Create"
+      title="New self assessment"
+      confirmText="Create assessment"
       cancelText="Cancel"
       onConfirm={form.handleSubmit(onSubmit)}
       isLoading={form.formState.isSubmitting}
@@ -97,11 +94,11 @@ export default function ReviewEmployeeSelfCreateModal({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Performance Cycle</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
+                <FormLabel>Performance cycle</FormLabel>
+                <Select value={field.value} onValueChange={field.onChange} disabled={isLoading}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select cycle" />
+                      <SelectValue placeholder={isLoading ? "Loading cycles…" : "Select a cycle"} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>

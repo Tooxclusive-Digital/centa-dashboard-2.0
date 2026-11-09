@@ -66,7 +66,12 @@ export const employeeProfile = z.object({
 
 export type FormType = UseFormReturn<z.infer<typeof employeeProfile>>;
 
-export const SendOnboardingInviteSheet = () => {
+export const SendOnboardingInviteSheet = ({
+  triggerVariant = "default",
+}: {
+  /** "outline" when it sits next to a stronger primary action. */
+  triggerVariant?: "default" | "outline";
+} = {}) => {
   const axiosInstance = useAxiosAuth();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
@@ -158,9 +163,9 @@ export const SendOnboardingInviteSheet = () => {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button onClick={() => setOpen(true)}>
+        <Button variant={triggerVariant} onClick={() => setOpen(true)}>
           <FaUserCheck size={16} />
-          Send Invite
+          Send onboarding invite
         </Button>
       }
       title="Send Onboarding Invite"

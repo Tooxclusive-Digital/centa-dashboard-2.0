@@ -18,7 +18,7 @@ export function useCreateLeaveRequest(onReset?: () => void) {
   const createRequest = useCreateMutation({
     endpoint: "/api/leave-request",
     successMessage: "Leave request submitted",
-    refetchKey: "leaves leave-balance",
+    refetchKey: "leaves leave-balance leaveRequests",
     onSuccess: () => {
       onReset?.();
       router.push("/ess/leave");

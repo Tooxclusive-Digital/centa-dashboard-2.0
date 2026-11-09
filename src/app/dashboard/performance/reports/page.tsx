@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 
 const ReportsPage = () => {
   return (
-    <div className="px-6 mb-10">
+    <div>
       <PageHeader
         title="Reports"
         description="View and manage various performance reports."
@@ -16,7 +16,7 @@ const ReportsPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mt-10">
         {performanceReportData.map((category) => (
           <section key={category.category}>
-            <h2 className="text-xl font-semibold mb-4">{category.category}</h2>
+            <h2 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">{category.category}</h2>
             <ul className="">
               {category.reports.map((report) => (
                 <li
@@ -25,10 +25,10 @@ const ReportsPage = () => {
                 >
                   <Link
                     href={report.link}
-                    className="flex items-center text-gray-800"
+                    className="flex items-center text-ink"
                   >
                     <Button variant={"link"} className="p-0 text-md">
-                      <FaChevronRight className="text-gray-600" size={20} />
+                      <FaChevronRight className="text-ink-2" size={20} />
                       {report.title}
                     </Button>
                   </Link>

@@ -49,7 +49,7 @@ const JobRoles = () => {
   if (isError) return <p>Error loading data</p>;
 
   return (
-    <section className="space-y-10 px-6">
+    <section className="space-y-8">
       <PageHeader title="Job Roles" description="Manage your departments here.">
         <Button onClick={() => setIsMultipleOpen(true)}>
           <LuImport size={16} />

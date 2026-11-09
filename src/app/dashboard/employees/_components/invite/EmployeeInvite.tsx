@@ -125,7 +125,7 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
   if (isError) return <p>Error loading data</p>;
 
   return (
-    <div className="px-5">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={employee ? "Edit Employee" : "Invite Employees"}
         description={
@@ -136,7 +136,7 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
       />
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 my-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <BasicInformation form={form} isEditing={isEditing} />
           <WorkInformation
             form={form}
@@ -152,7 +152,7 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
         </form>
         {error ? <FormError message={error} /> : ""}
 
-        <div className="flex items-center justify-end mt-6">
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-3 border-t border-line-soft bg-canvas/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <Button
             onClick={form.handleSubmit(onSubmit)}
             isLoading={form.formState.isSubmitting}

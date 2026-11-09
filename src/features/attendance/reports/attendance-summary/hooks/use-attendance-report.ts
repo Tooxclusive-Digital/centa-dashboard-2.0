@@ -1,19 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
+
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+
 import { attendanceReportResponseSchema } from "../schema/attendance-report.schema";
 import type { AttendanceReportResponse } from "../types/attendance-report.types";
 
-const now = new Date();
-const currentYear = now.getFullYear();
-const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
-
 export function useAttendanceReport() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const axios = useAxiosAuth();
 
   const now = new Date();
@@ -25,34 +22,22 @@ export function useAttendanceReport() {
   );
 
   const [year, setYear] = useState(String(currentYear));
-  const [month, setMonth] = useState(currentMonth);
+  const [month, setMonth] = useState(String(now.getMonth() + 1).padStart(2, "0"));
+  const yearMonth = `${year}-${month}`;
 
-  const yearMonth = useMemo(() => `${year}-${month}` as const, [year, month]);
-  const enabled = !!session?.backendTokens?.accessToken;
-
-  const fetchAttendanceCombined =
-    async (): Promise<AttendanceReportResponse> => {
-      try {
-        const res = await axios.get(
-          `/api/attendance-report/attendance/combined?yearMonth=${yearMonth}`,
-        );
-
-        // optional validation
-        return attendanceReportResponseSchema.parse(res.data.data);
-      } catch (err) {
-        if (isAxiosError(err) && err.response) return {};
-        throw err;
-      }
-    };
-
-  const query = useQuery({
+  const query = useQuery<AttendanceReportResponse>({
     queryKey: ["attendance-combined", yearMonth],
-    queryFn: fetchAttendanceCombined,
-    enabled,
+    enabled: !!session?.backendTokens?.accessToken,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const res = await axios.get(
+        `/api/attendance-report/attendance/combined?yearMonth=${yearMonth}`,
+      );
+      return attendanceReportResponseSchema.parse(res.data.data);
+    },
   });
 
   return {
-    status,
     year,
     month,
     years,
@@ -61,10 +46,9 @@ export function useAttendanceReport() {
     setMonth,
     yearMonth,
     data: query.data,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    enabled,
+    isPending: query.isPending,
+    isPlaceholderData: query.isPlaceholderData,
+    refetch: query.refetch,
     token: session?.backendTokens?.accessToken,
   };
 }

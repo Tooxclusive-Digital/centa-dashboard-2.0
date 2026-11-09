@@ -2,29 +2,28 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/** Soft, tinted status pill (2026 redesign). Same variants as before. */
 const badgeVariants = cva(
-  // ✅ Monday-like block
-  "inline-flex h-8 min-w-[92px] items-center justify-center rounded-md px-3 text-xs font-semibold capitalize text-white shadow-sm transition-colors focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-semibold capitalize transition-colors",
   {
     variants: {
       variant: {
-        // 🟡 attention
-        pending: "bg-amber-400 hover:bg-amber-500",
-        ongoing: "bg-amber-400 hover:bg-amber-500",
+        // attention
+        pending: "bg-warning-soft text-warning-ink",
+        ongoing: "bg-warning-soft text-warning-ink",
 
-        // 🟢 success
-        paid: "bg-emerald-500 hover:bg-emerald-600",
-        approved: "bg-emerald-500 hover:bg-emerald-600",
+        // success
+        paid: "bg-success-soft text-success-ink",
+        approved: "bg-success-soft text-success-ink",
 
-        // 🔵 info
-        completed: "bg-sky-500 hover:bg-sky-600",
+        // info
+        completed: "bg-[#E3EEFF] text-[#1F4E9C]",
 
-        // 🔴 problem
-        rejected: "bg-rose-500 hover:bg-rose-600",
+        // problem
+        rejected: "bg-danger-soft text-danger-ink",
 
-        // ⚪ neutral
-        outline:
-          "border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200",
+        // neutral
+        outline: "border border-line-soft bg-[#F1F3F5] text-ink-2",
       },
     },
     defaultVariants: {

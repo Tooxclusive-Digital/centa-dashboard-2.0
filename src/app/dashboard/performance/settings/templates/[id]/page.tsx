@@ -67,16 +67,16 @@ export default function Template({
   if (isError) return <p>Error loading template questions</p>;
 
   return (
-    <section className="px-4">
+    <section>
       <BackButton
         href="/dashboard/performance/settings"
-        label="Back to Settings"
+        label="Back to settings"
       />
       <PageHeader
         title="Template Questions"
         description={`Manage questions for ${data?.name}`}
       />
-      <div className="grid grid-cols-3 gap-6 mt-10">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <CompetencyList
           competencies={competencies}
           activeId={activeId}

@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, EyeIcon, SendIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { Badge } from "@/shared/ui/badge";
@@ -17,7 +19,7 @@ import {
 } from "@/shared/ui/select";
 import { OfferLetter } from "@/types/offer.type";
 import Link from "next/link";
-import { FaEdit, FaFilePdf } from "react-icons/fa";
+import { FaFilePdf } from "react-icons/fa";
 import SendOfferButton from "./SendOfferButton";
 
 function getColumns(data: OfferLetter[] | undefined): ColumnDef<OfferLetter>[] {
@@ -132,29 +134,17 @@ function getColumns(data: OfferLetter[] | undefined): ColumnDef<OfferLetter>[] {
   if (showActions) {
     baseColumns.push({
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => {
-        const offerId = row.original.id;
-        const isSigned = row.original.status === "signed";
-
+        const offer = row.original;
         return (
-          <div className="flex text-center">
-            <Link
-              href={`/dashboard/recruitment/offers/edit?offerId=${offerId}`}
-            >
-              <Button variant="link" className="p-1">
-                <FaEdit size={20} />
-              </Button>
-            </Link>
-            {isSigned && (
-              <Link
-                href={`/dashboard/recruitment/offers/view?offerId=${offerId}`}
-                className="ml-4 text-blue-600 hover:underline"
-              >
-                View Signed Offer
-              </Link>
-            )}
-          </div>
+          <RowActions
+            actions={[
+              { label: "Edit", icon: PencilIcon, href: `/dashboard/recruitment/offers/edit?offerId=${offer.id}` },
+              offer.status === "signed" && { label: "View signed offer", icon: EyeIcon, href: `/dashboard/recruitment/offers/view?offerId=${offer.id}` },
+              offer.status === "pending" && { label: "Send offer", icon: SendIcon, host: <SendOfferButton offerId={offer.id} candidateEmail={offer.candidateEmail} /> },
+            ]}
+          />
         );
       },
     });
@@ -166,15 +156,9 @@ function getColumns(data: OfferLetter[] | undefined): ColumnDef<OfferLetter>[] {
       header: "Send",
       cell: ({ row }) => {
         const offer = row.original;
-        const canSend = offer.status === "pending";
         const isSent = offer.status === "sent";
 
-        return canSend ? (
-          <SendOfferButton
-            offerId={offer.id}
-            candidateEmail={offer.candidateEmail}
-          />
-        ) : isSent ? (
+        return isSent ? (
           <Badge variant="outline">Offer Sent</Badge>
         ) : (
           <Badge variant="pending">Not Sent</Badge>

@@ -25,13 +25,13 @@ export function useUpdateAttendanceSetting() {
       );
 
       toast({
-        title: "Setting Updated",
+        title: "Setting saved",
         description: key.replace("attendance.", "").replaceAll("_", " "),
         variant: "success",
       });
     } catch {
       toast({
-        title: "Failed to update setting",
+        title: "Setting not saved",
         variant: "destructive",
       });
     }

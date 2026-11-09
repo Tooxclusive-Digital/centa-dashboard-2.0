@@ -1,16 +1,22 @@
 import React from "react";
 
+import { cn } from "@/lib/utils";
+
 interface RenderHtmlProps {
   html: string;
+  className?: string;
 }
 
-const RenderHtml: React.FC<RenderHtmlProps> = ({ html }) => {
+const RenderHtml: React.FC<RenderHtmlProps> = ({ html, className }) => {
   return (
-    <div className="text-xmd bg-muted font-bold mb-2 px-5 py-6 mt-2 flex items-start">
+    <div className={cn("my-2 rounded-xl bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink", className)}>
       <style jsx global>{`
         .content p {
           margin-bottom: 1rem;
           line-height: 1.6;
+        }
+        .content > :last-child {
+          margin-bottom: 0;
         }
         .content h3 {
           margin: 1.5rem 0 0.75rem;

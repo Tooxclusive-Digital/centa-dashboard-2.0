@@ -19,6 +19,7 @@ import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 import { FileUploadField } from "@/features/ess-layout/ui/FileUploadField";
 import Loading from "@/shared/ui/loading";
+import { SectionCard } from "@/shared/ui/page-container";
 import PageHeader from "@/shared/ui/page-header";
 import NavBackButton from "@/features/ess-layout/ui/NavBackButton";
 
@@ -56,7 +57,7 @@ export function EssAssetReportView() {
   const onSubmit = async (values: AssetReportSchema) => {
     await createAssetReport(
       {
-        employeeId: session.user.id,
+        employeeId: session.employeeId ?? session.user.id,
         assetId,
         ...values,
         documentUrl: values.document ?? "",
@@ -66,19 +67,18 @@ export function EssAssetReportView() {
   };
 
   return (
-    <div className="max-w-xl">
-      <NavBackButton href="/ess/assets">Back to Assets</NavBackButton>
+    <div className="flex flex-col gap-6">
+      <NavBackButton href="/ess/assets">Back to assets</NavBackButton>
 
       <PageHeader
-        title="Asset Report"
+        title="Report an issue"
         description="Report issues with your assets such as loss, damage, or replacement needs."
-        icon="📝"
       />
 
-      <div className="my-6">
-        <h3 className="text-lg font-semibold">Report Issue – {assetName}</h3>
+      <SectionCard className="max-w-[640px]">
+        <h2 className="mb-4 text-base font-semibold text-ink">{assetName}</h2>
 
-        <div className="mt-4">
+        <div>
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
@@ -91,7 +91,7 @@ export function EssAssetReportView() {
                 name="reportType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Report Type</FormLabel>
+                    <FormLabel>Report type</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
@@ -136,7 +136,7 @@ export function EssAssetReportView() {
                 name="document"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Upload Photo / Scan (optional)</FormLabel>
+                    <FormLabel>Photo or scan (optional)</FormLabel>
                     <FormControl>
                       <FileUploadField
                         value={field.value ?? null}
@@ -153,12 +153,12 @@ export function EssAssetReportView() {
                 className="w-full"
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? "Submitting…" : "Submit Report"}
+                {form.formState.isSubmitting ? "Submitting…" : "Submit report"}
               </Button>
             </form>
           </Form>
         </div>
-      </div>
+      </SectionCard>
     </div>
   );
 }

@@ -1,96 +1,74 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { FaPlus } from "react-icons/fa";
-import PageHeader from "@/shared/ui/page-header";
+
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Button } from "@/shared/ui/button";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import EmptyState from "@/shared/ui/empty-state";
+import { PlusIcon, WalletIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import { SectionCard } from "@/shared/ui/page-container";
+import PageHeader from "@/shared/ui/page-header";
 import { Loan } from "@/types/loans.type";
+
 import { ActiveLoanCard } from "./_components/ActiveLoanCard";
 import { SettledLoansTable } from "./_components/SettledLoansTable";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import EmptyState from "@/shared/ui/empty-state";
-import { Wallet } from "lucide-react";
 
 export default function LoansPage() {
   const { data: session } = useSession();
-  const axiosInstance = useAxiosAuth();
-  const router = useRouter();
+  const axios = useAxiosAuth();
+  const employeeId = session?.employeeId ?? session?.user?.id;
 
-  /* ───────── Fetch loans ───────── */
   const {
-    data: loans = [],
-    isLoading,
-    isError,
+    data: loans,
+    isPending,
     refetch,
   } = useQuery<Loan[]>({
-    queryKey: ["loans", session?.user.id],
-    enabled: !!session?.user.id,
+    queryKey: ["loans", employeeId],
+    enabled: !!employeeId,
     queryFn: async () => {
-      try {
-        const res = await axiosInstance.get(
-          `/api/salary-advance/employee/${session?.user.id}`,
-        );
-        return res.data.data;
-      } catch (err) {
-        if (isAxiosError(err)) return [];
-        throw err;
-      }
+      const res = await axios.get(`/api/salary-advance/employee/${employeeId}`);
+      return res.data.data;
     },
   });
 
-  /* ───────── Split lists ───────── */
-  const openLoans = loans.filter((l) => l.paymentStatus === "open");
-  const settledLoans = loans.filter((l) => l.status === "paid");
-
-  if (isLoading) return <Loading />;
-  if (isError)
-    return (
-      <p className="text-red-500">
-        Error loading loans.&nbsp;
-        <Button variant="link" onClick={() => refetch()}>
-          Retry
-        </Button>
-      </p>
-    );
+  const open = (loans ?? []).filter((loan) => loan.paymentStatus === "open");
+  const settled = (loans ?? []).filter((loan) => loan.status === "paid");
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Loans & Salary Advances"
-        description="Review active loans and history."
-      >
-        <Button onClick={() => router.push("/ess/loans/request")}>
-          <FaPlus className="mr-1" /> New Request
+    <>
+      <PageHeader title="Salary advance" description="Your active advances and history.">
+        <Button asChild>
+          <Link href="/ess/loans/request">
+            <PlusIcon />
+            New request
+          </Link>
         </Button>
       </PageHeader>
 
-      {/* ── Active loans ───────────────────────────────────── */}
-      {openLoans.length > 0 ? (
-        <div>
-          {openLoans.map((loan) => (
-            <ActiveLoanCard key={loan.loanId} loan={loan} />
-          ))}
-        </div>
+      {isPending ? (
+        <Skeleton className="h-[280px] rounded-[20px]" />
+      ) : !loans ? (
+        <LoadError message="Your salary advances didn’t load." onRetry={() => refetch()} />
       ) : (
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <EmptyState
-            title="No Active Loans"
-            description="You have no active loans or salary advances at the moment."
-            icon={<Wallet className="h-20 w-20 text-brand mx-auto" />}
-          />
-        </div>
-      )}
-
-      {/* ── Settled loans (DataTable) ──────────────────────── */}
-      {settledLoans.length > 0 && (
         <>
-          <SettledLoansTable data={settledLoans} />
+          {open.length > 0 ? (
+            open.map((loan) => <ActiveLoanCard key={loan.loanId} loan={loan} />)
+          ) : (
+            <SectionCard>
+              <EmptyState
+                title="No active advances"
+                description="You have no salary advances to repay at the moment."
+                icon={<WalletIcon className="size-14" />}
+              />
+            </SectionCard>
+          )}
+          {settled.length > 0 ? <SettledLoansTable data={settled} /> : null}
         </>
       )}
-    </div>
+    </>
   );
 }

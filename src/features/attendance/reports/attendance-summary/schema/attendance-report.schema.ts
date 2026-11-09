@@ -7,4 +7,5 @@ export const attendanceReportResponseSchema = z.object({
     })
     .optional(),
   monthlySummary: z.array(z.any()).optional(),
+  departmentSummary: z.any().optional(),
 });

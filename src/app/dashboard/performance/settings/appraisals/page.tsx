@@ -65,13 +65,13 @@ export default function AppraisalSettings() {
   const Saved = ({ k }: { k: string }) =>
     savedKey === k ? (
       <div className="flex items-center gap-1 ml-2">
-        <CheckCircle size={16} className="text-green-500" />
-        <span className="text-green-500 text-sm">Saved</span>
+        <CheckCircle size={16} className="text-success-ink" />
+        <span className="text-success-ink text-sm">Saved</span>
       </div>
     ) : null;
 
   return (
-    <div className="md:w-2/3 mt-4 mb-20 space-y-10 px-4">
+    <div className="w-full max-w-3xl space-y-8">
       <PageHeader
         title="Appraisal Settings"
         description="Customize how appraisals behave and who is notified during reviews."

@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { format } from "date-fns";
-import { MessageCircle } from "lucide-react";
-import { FaChevronCircleLeft } from "react-icons/fa";
+import BackButton from "@/shared/ui/back-button";
+import { MessageIcon } from "@/shared/ui/icons";
 import { usePathname } from "next/navigation";
-import { Button } from "@/shared/ui/button";
 import Loading from "@/shared/ui/loading";
 import { RichTextViewer } from "@/shared/ui/RichTextViewer";
 
@@ -28,41 +26,31 @@ export function AnnouncementDetailView() {
   const essPath = pathname.includes("/ess");
 
   return (
-    <div className={`max-w-4xl ${essPath ? "mb-10" : "p-5"}`}>
-      {essPath ? (
-        <Link href="/ess">
-          <Button variant="link" className="px-0 text-md mb-5">
-            <FaChevronCircleLeft />
-            Back to Home
-          </Button>
-        </Link>
-      ) : (
-        <Link href="/dashboard/announcement">
-          <Button variant="link" className="px-0 text-md mb-5">
-            <FaChevronCircleLeft />
-            Back to Announcements
-          </Button>
-        </Link>
-      )}
+    <div className={`flex max-w-[840px] flex-col gap-6 ${essPath ? "" : "p-5"}`}>
+      <BackButton
+        href={essPath ? "/ess" : "/dashboard/announcement"}
+        label={essPath ? "Back to home" : "Back to announcements"}
+        className="mb-0"
+      />
 
-      <section className="bg-white p-6 rounded-lg shadow-xs mb-10">
-        <h1 className="text-3xl font-bold mb-3">{announcement.title}</h1>
+      <section className="rounded-[20px] border border-line-soft bg-white p-5 sm:p-7">
+        <h1 className="mb-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">{announcement.title}</h1>
 
         {announcement.publishedAt ? (
-          <p className="text-gray-500 mb-4">
-            Published: {format(new Date(announcement.publishedAt), "PPP")}
+          <p className="mb-5 text-sm text-ink-3">
+            Published {format(new Date(announcement.publishedAt), "d MMMM yyyy")}
           </p>
         ) : null}
 
-        <div className="prose prose-md mb-10 rich-text-viewer">
+        <div className="prose prose-md mb-8 rich-text-viewer">
           <RichTextViewer html={announcement.body} />
         </div>
 
-        <div className="flex justify-between items-center mb-6 relative">
-          <div className="flex items-center space-x-6 text-gray-600">
-            <div className="flex items-center space-x-2">
-              <MessageCircle className="w-5 h-5" />
-              <span>{comments.length} Comments</span>
+        <div className="relative flex items-center justify-between border-t border-[#EEF1F3] pt-4">
+          <div className="flex items-center gap-6 text-ink-2">
+            <div className="flex items-center gap-2 text-sm">
+              <MessageIcon className="size-5" />
+              <span>{comments.length} {comments.length === 1 ? "comment" : "comments"}</span>
             </div>
 
             <ReactionButton
@@ -74,11 +62,11 @@ export function AnnouncementDetailView() {
         </div>
       </section>
 
-      <div className="space-y-6">
-        <h2 className="text-xl font-semibold">Discussion about this post</h2>
+      <div className="flex flex-col gap-4">
+        <h2 className="text-base font-semibold text-ink">Comments</h2>
 
         {comments.length === 0 ? (
-          <p className="text-gray-500">No comments yet.</p>
+          <p className="text-sm text-ink-3">No comments yet.</p>
         ) : null}
 
         {comments.map((comment) => (

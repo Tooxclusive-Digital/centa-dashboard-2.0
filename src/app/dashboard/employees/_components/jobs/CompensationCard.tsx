@@ -13,11 +13,13 @@ export interface Compensation {
 interface CompensationCardProps {
   compensations: Compensation;
   employeeId: string; // Add employeeId if needed for EntitySheet
+  readOnly?: boolean;
 }
 
 export function CompensationCard({
   compensations,
   employeeId,
+  readOnly,
 }: CompensationCardProps) {
   const items: KeyValueCardProps["items"] = [
     {
@@ -48,6 +50,7 @@ export function CompensationCard({
       items={items}
       fieldName="compensation"
       employeeId={employeeId}
+      readOnly={readOnly}
     />
   );
 }

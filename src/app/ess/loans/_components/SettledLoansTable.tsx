@@ -1,44 +1,70 @@
-import { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
-import { Badge } from "@/shared/ui/badge";
-import { DataTable } from "@/shared/ui/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import { DataTable, type DataTableMobileRowProps } from "@/shared/ui/data-table";
+import { MobileRow } from "@/shared/ui/mobile-row";
+import { StatusBadge } from "@/shared/ui/status-badge";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { Loan } from "@/types/loans.type";
 
-const settledColumns: ColumnDef<Loan>[] = [
-  { accessorKey: "loanNumber", header: "Loan No." },
-  { accessorKey: "name", header: "Name" },
+const columns: ColumnDef<Loan>[] = [
+  {
+    accessorKey: "name",
+    header: "Name",
+    cell: ({ row }) => (
+      <div>
+        <p className="font-semibold text-ink">{row.original.name}</p>
+        <p className="text-[13px] text-ink-3">{row.original.loanNumber}</p>
+      </div>
+    ),
+  },
   {
     accessorKey: "amount",
     header: "Amount",
     cell: ({ row }) => formatCurrency(Number(row.original.amount)),
-    meta: { className: "text-right" },
   },
   {
     accessorKey: "totalPaid",
     header: "Repaid",
     cell: ({ row }) => formatCurrency(Number(row.original.totalPaid)),
-    meta: { className: "text-right" },
   },
   {
-    accessorKey: "createAt",
+    accessorKey: "createdAt",
     header: "Created",
-    cell: ({ row }) => format(new Date(row.original.createdAt), "dd MMM yyyy"),
-    meta: { className: "text-center" },
+    cell: ({ row }) => formatDay(row.original.createdAt),
   },
   {
     accessorKey: "status",
     header: "Status",
-    cell: () => <Badge variant="approved">PAID</Badge>,
-    meta: { className: "text-center" },
+    cell: () => <StatusBadge status="paid" />,
   },
 ];
 
+function SettledMobileRow({ row }: DataTableMobileRowProps<Loan>) {
+  const loan = row.original;
+  return (
+    <MobileRow
+      title={loan.name}
+      subtitle={loan.loanNumber}
+      trailing={<StatusBadge status="paid" />}
+      details={[
+        { label: "Amount", value: formatCurrency(Number(loan.amount)) },
+        { label: "Created", value: formatDay(loan.createdAt) },
+      ]}
+    />
+  );
+}
+
 export function SettledLoansTable({ data }: { data: Loan[] }) {
   return (
-    <div className="max-w-4xl">
-      <h3 className="text-lg font-semibold">Settled Loans</h3>
-      <DataTable columns={settledColumns} data={data} />
-    </div>
+    <section aria-labelledby="settled-loans">
+      <h2
+        id="settled-loans"
+        className="font-display text-lg font-semibold tracking-[-0.01em] text-ink"
+      >
+        Settled
+      </h2>
+      <DataTable columns={columns} data={data} mobileRow={SettledMobileRow} hideTableOnMobile />
+    </section>
   );
 }

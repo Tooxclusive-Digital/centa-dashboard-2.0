@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import {
@@ -28,7 +30,7 @@ import { useQuery } from "@tanstack/react-query";
 import Loading from "@/shared/ui/loading";
 import { isAxiosError } from "@/lib/axios";
 import { useSession } from "next-auth/react";
-import { FaEdit, FaFileImport } from "react-icons/fa";
+import { FaFileImport } from "react-icons/fa";
 import PageHeader from "@/shared/ui/page-header";
 import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -152,22 +154,25 @@ const CostCenterSettings = () => {
                     <TableCell className="font-semibold text-green-600">
                       {formatCurrency(bonus.budget)}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums whitespace-nowrap">
-                      <Button
-                        variant={"ghost"}
-                        size={"sm"}
-                        onClick={() => {
-                          setIsCostCenterOpen(true);
-                          setIsEditing(true);
-                          setSelectedCostCenter(bonus);
-                        }}
-                      >
-                        <FaEdit size={20} className="text-brand" />
-                      </Button>
-                      <Alert
-                        icon={<Trash className="text-red-500" />}
-                        type="bonus"
-                        id={bonus.id}
+                    <TableCell>
+                      <RowActions
+                        actions={[
+                          {
+                            label: "Edit",
+                            icon: PencilIcon,
+                            onSelect: () => {
+                              setIsCostCenterOpen(true);
+                              setIsEditing(true);
+                              setSelectedCostCenter(bonus);
+                            },
+                          },
+                          {
+                            label: "Delete",
+                            icon: TrashIcon,
+                            destructive: true,
+                            host: <Alert icon={<Trash className="text-danger" />} type="bonus" id={bonus.id} />,
+                          },
+                        ]}
                       />
                     </TableCell>
                   </TableRow>

@@ -1,9 +1,11 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { useMemo, useState } from "react";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { FaEdit, FaSearch } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
 import { FaCirclePlus } from "react-icons/fa6";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table";
@@ -45,25 +47,21 @@ export default function ExpectationsList({
     },
     {
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
-        <div className="flex gap-1">
-          <Button
-            size="sm"
-            variant="link"
-            onClick={() => setEditing(row.original)}
-          >
-            <FaEdit />
-          </Button>
-          <DeleteIconDialog itemId={row.original.id} type="expectation" />
-        </div>
+        <RowActions
+          actions={[
+            { label: "Edit", icon: PencilIcon, onSelect: () => setEditing(row.original) },
+            { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="expectation" /> },
+          ]}
+        />
       ),
     },
   ];
 
   return (
-    <div className="col-span-2 space-y-4">
-      <h3 className="font-semibold text-lg">Expectations for {roleTitle}</h3>
+    <div className="min-w-0 space-y-4 lg:col-span-2">
+      <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Expectations for {roleTitle}</h3>
       <div className="flex justify-between items-center">
         <div>
           <Input

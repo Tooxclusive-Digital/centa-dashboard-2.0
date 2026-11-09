@@ -2,12 +2,13 @@
 
 import { useCallback } from "react";
 import { useDrop } from "react-dnd";
-import { format, parseISO } from "date-fns";
-import { FaPlus } from "react-icons/fa";
-import type {
-  ShiftEvent,
-  CreateShiftEventPrefill,
-} from "../types/shift-event.type";
+import { format, isWeekend } from "date-fns";
+
+import { cn } from "@/lib/utils";
+import { focusRing } from "@/shared/ui/focus-ring";
+import { PlusIcon } from "@/shared/ui/icons";
+
+import type { CreateShiftEventPrefill, ShiftEvent } from "../types/shift-event.type";
 import { ShiftCard } from "./shift-card";
 
 export function DayCell({
@@ -16,22 +17,15 @@ export function DayCell({
   shifts,
   onDropShift,
   onOpenShiftModal,
+  onChangeShift,
 }: {
   date: Date;
   employee: ShiftEvent;
   shifts: ShiftEvent[];
   onDropShift: (shift: ShiftEvent, newDate: Date) => void;
   onOpenShiftModal: (prefill: CreateShiftEventPrefill) => void;
+  onChangeShift: (shift: ShiftEvent) => void;
 }) {
-  const cellShifts = shifts.filter((s) => {
-    if (!s.date || isNaN(Date.parse(s.date))) return false;
-
-    return (
-      s.employeeName === employee.employeeName &&
-      format(parseISO(s.date), "yyyy-MM-dd") === format(date, "yyyy-MM-dd")
-    );
-  });
-
   const [{ isOver, canDrop }, drop] = useDrop<
     ShiftEvent,
     void,
@@ -55,29 +49,27 @@ export function DayCell({
     },
     [drop],
   );
-  const isActive = isOver && canDrop;
 
   return (
     <td
       ref={cellRef}
-      className={[
-        "border w-32 h-16 align-center text-left bg-white px-1",
-        isActive ? "bg-green-50" : "",
-        isOver && !canDrop ? "bg-red-50 opacity-50 cursor-not-allowed" : "",
-      ].join(" ")}
+      className={cn(
+        "h-[68px] border-l border-t border-[#EEF1F3] p-1.5 align-top transition-colors",
+        isWeekend(date) && "bg-surface/60",
+        isOver && canDrop && "bg-primary-soft",
+        isOver && !canDrop && "cursor-not-allowed bg-danger-soft",
+      )}
     >
-      {cellShifts.length ? (
-        cellShifts.map((shift) => (
-          <div
-            className="truncate"
-            key={`${shift.employeeId}-${shift.date}-${shift.startTime}`}
-          >
-            <ShiftCard shift={shift} />
-          </div>
-        ))
+      {shifts.length ? (
+        <div className="flex h-full flex-col gap-1">
+          {shifts.map((shift) => (
+            <ShiftCard key={shift.id} shift={shift} onChangeShift={onChangeShift} />
+          ))}
+        </div>
       ) : (
-        <div
-          className="group h-full w-full rounded bg-[repeating-linear-gradient(45deg,#e5e7eb_0px,#e5e7eb_1px,transparent_1px,transparent_6px)] flex items-center justify-center min-w-28 cursor-pointer"
+        <button
+          type="button"
+          aria-label={`Add shift for ${employee.employeeName} on ${format(date, "EEEE d MMMM")}`}
           onClick={() =>
             onOpenShiftModal({
               employeeId: employee.employeeId,
@@ -87,11 +79,13 @@ export function DayCell({
               locationId: employee.locationId,
             })
           }
+          className={cn(
+            "flex size-full cursor-pointer items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:text-primary [@media(hover:hover)]:text-transparent",
+            focusRing,
+          )}
         >
-          <p className="text-sm text-gray-500 hidden opacity-0 group-hover:opacity-100 group-hover:block">
-            <FaPlus className="w-4 h-4 text-gray-500" />
-          </p>
-        </div>
+          <PlusIcon className="size-4" strokeWidth={2} />
+        </button>
       )}
     </td>
   );

@@ -1,3 +1,5 @@
+import { RowActions } from "@/shared/ui/row-actions";
+import { ExternalLinkIcon } from "@/shared/ui/icons";
 import { useState, useMemo } from "react";
 import { DataTable } from "@/shared/ui/data-table";
 import { Input } from "@/shared/ui/input";
@@ -11,7 +13,6 @@ import {
   FaFilePowerpoint,
   FaFileAlt,
 } from "react-icons/fa";
-import Link from "next/link";
 import { formatDateHumanReadable } from "@/shared/utils/formatDateHumanReadable";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
@@ -76,19 +77,11 @@ export function FileTable({
     },
     {
       id: "actions",
-      header: "Preview",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }: { row: { original: FileItem } }) => (
-        <div className="flex items-center justify-center">
-          <Link
-            href={row.original.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:scale-110 transition-transform text-center"
-            title="Open file"
-          >
-            {getIconByExtension(row.original.url)}
-          </Link>
-        </div>
+        <RowActions
+          actions={[{ label: "Open file", icon: ExternalLinkIcon, href: row.original.url, external: true }]}
+        />
       ),
     },
     {

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
 
 import { DataTable } from "@/shared/ui/data-table";
@@ -148,7 +149,7 @@ export const employeeColumns: ColumnDef<Employee | undefined>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-right">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
       <div className="flex justify-end">
         <DataTableRowActions
@@ -162,10 +163,15 @@ export const employeeColumns: ColumnDef<Employee | undefined>[] = [
 ];
 
 export function EmployeesTable({ data }: { data: Employee[] | undefined }) {
+  const router = useRouter();
+
   return (
     <DataTable
       columns={employeeColumns}
       data={data ?? []}
+      onRowClick={(employee) => {
+        if (employee?.id) router.push(`/dashboard/employees/${employee.id}`);
+      }}
       // If your DataTable supports search, this gives you the same “Filter name” behavior.
       filterKey="firstName"
       filterPlaceholder="Search name, email or ID"

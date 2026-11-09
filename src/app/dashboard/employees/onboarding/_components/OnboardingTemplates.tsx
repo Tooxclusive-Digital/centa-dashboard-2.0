@@ -64,14 +64,14 @@ export default function OnboardingTemplates({
         <>
           {(data?.templateSummaries?.length ?? 0) > 0 && (
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-6">
-              <h2 className="text-lg font-semibold col-span-full">
+              <h2 className="col-span-full font-display text-lg font-semibold tracking-[-0.01em] text-ink">
                 Your Templates
               </h2>
               {data?.templateSummaries?.map((template) => (
                 <Card key={template.id} className="h-full">
                   <CardContent className="p-4 space-y-2">
                     <div className="flex justify-between items-start">
-                      <h2 className="text-md font-semibold truncate w-1/2">
+                      <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
                         {template.name}
                       </h2>
                       <Badge
@@ -93,7 +93,7 @@ export default function OnboardingTemplates({
                     </div>
                     <div className="flex justify-end">
                       <Link
-                        href={`/dashboard/employees/onboarding/templates/${template.id}`}
+                        href={`/dashboard/employees/onboarding-templates/${template.id}`}
                       >
                         <Button variant="outline" size="sm">
                           Edit
@@ -108,7 +108,7 @@ export default function OnboardingTemplates({
 
           {(data?.globalTemplates?.length ?? 0) > 0 && (
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-10 mb-20">
-              <h2 className="text-lg font-semibold col-span-full">
+              <h2 className="col-span-full font-display text-lg font-semibold tracking-[-0.01em] text-ink">
                 Templates You Can Clone
               </h2>
               {data?.globalTemplates?.map((template) => (

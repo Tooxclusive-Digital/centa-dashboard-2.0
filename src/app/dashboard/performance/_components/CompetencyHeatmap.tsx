@@ -67,7 +67,7 @@ export function CompetencyHeatmap({
               name="Competency Level"
               dataKey="value"
               stroke="#00626F"
-              fill="#4BB78F"
+              fill="#1C8792"
               fillOpacity={0.7}
             />
             <Tooltip />

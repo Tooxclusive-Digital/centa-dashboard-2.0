@@ -1,0 +1,120 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { cn } from "@/lib/utils";
+import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
+import { focusRing } from "@/shared/ui/focus-ring";
+import { MegaphoneIcon, SearchIcon, SettingsIcon } from "@/shared/ui/icons";
+
+import type { AdminNav } from "../model/use-admin-nav";
+import { AccountMenu, type AccountLink } from "./account-menu";
+import { MobileNav } from "./mobile-nav";
+import { NotificationsPopover } from "./notifications-popover";
+import { WorkspaceSwitch } from "./workspace-switch";
+
+const iconButton = cn(
+  "flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-[#E9EDF0] hover:text-ink",
+  focusRing,
+);
+
+export function AdminTopBar({
+  nav,
+  isFullAdmin,
+  onOpenSearch,
+  homeHref = "/dashboard",
+  announcementHref = "/dashboard/announcement",
+  showMobileMenu = true,
+  accountLinks,
+}: {
+  nav: AdminNav;
+  isFullAdmin: boolean;
+  onOpenSearch: () => void;
+  homeHref?: string;
+  /** Null hides the announcements shortcut. */
+  announcementHref?: string | null;
+  /** The employee portal uses a bottom tab bar instead of the drawer. */
+  showMobileMenu?: boolean;
+  accountLinks?: AccountLink[];
+}) {
+  const pathname = usePathname() ?? "";
+
+  return (
+    <header className="sticky top-0 z-30 flex min-h-[72px] items-center gap-2 border-b border-line-soft bg-white/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
+      {showMobileMenu ? <MobileNav nav={nav} /> : null}
+      <Link
+        href={homeHref}
+        className={cn("shrink-0 rounded-lg lg:hidden", focusRing)}
+      >
+        <Image
+          src={CENTA_LOGO_SRC}
+          alt="Centa home"
+          width={75}
+          height={26}
+          className="h-[26px] w-auto"
+        />
+      </Link>
+
+      {/* Search: full field from 640px, icon button below. */}
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        aria-label="Search Centa"
+        aria-keyshortcuts="Meta+K Control+K"
+        className={cn(
+          "hidden h-11 max-w-[460px] flex-1 cursor-text items-center gap-2.5 rounded-xl border-[1.5px] border-[#E1E5E9] bg-white pl-3.5 pr-3 text-left text-[14.5px] text-ink-3 transition-colors hover:border-[#C8CED5] sm:flex",
+          focusRing,
+        )}
+      >
+        <SearchIcon className="size-[18px]" strokeWidth={2} />
+        <span className="flex-1 truncate">Search pages and settings…</span>
+        <kbd className="hidden rounded-md border border-[#E1E5E9] bg-[#F1F3F5] px-1.5 py-0.5 font-sans text-xs font-semibold text-ink-2 md:inline">
+          ⌘K
+        </kbd>
+      </button>
+
+      <div className="flex-1" />
+
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        aria-label="Search Centa"
+        className={cn(iconButton, "sm:hidden")}
+      >
+        <SearchIcon className="size-[21px]" strokeWidth={1.9} />
+      </button>
+
+      <WorkspaceSwitch className="hidden md:flex" />
+
+      <div className="flex items-center gap-1">
+        {announcementHref ? (
+          <Link
+            href={announcementHref}
+            aria-label="Announcements"
+            aria-current={pathname.startsWith(announcementHref) ? "page" : undefined}
+            className={cn(iconButton, "hidden sm:flex")}
+          >
+            <MegaphoneIcon className="size-[21px]" />
+          </Link>
+        ) : null}
+        <NotificationsPopover />
+        {isFullAdmin ? (
+          <Link
+            href="/dashboard/settings"
+            aria-label="Settings"
+            aria-current={pathname.startsWith("/dashboard/settings") ? "page" : undefined}
+            className={cn(iconButton, "hidden sm:flex")}
+          >
+            <SettingsIcon className="size-[21px]" />
+          </Link>
+        ) : null}
+      </div>
+
+      <span aria-hidden="true" className="hidden h-7 w-px bg-[#E1E5E9] sm:block" />
+
+      <AccountMenu showAccountLinks={isFullAdmin} links={accountLinks} />
+    </header>
+  );
+}

@@ -2,35 +2,40 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/** Tinted status pill with a leading dot (2026 redesign). Same statuses as before. */
 const squareBadgeVariants = cva(
-  // ✅ Monday.com style block
-  "inline-flex h-8 min-w-[92px] items-center justify-center rounded-md px-3 text-xs font-semibold capitalize text-white shadow-sm",
+  "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-semibold capitalize",
   {
     variants: {
       status: {
-        // 🟢 success
-        active: "bg-emerald-500 border-emerald-600",
-        closed: "bg-emerald-500 border-emerald-600",
-        submitted: "bg-emerald-500 border-emerald-600",
-        completed: "bg-emerald-500 border-emerald-600",
+        // success
+        active: "bg-success-soft text-success-ink",
+        closed: "bg-success-soft text-success-ink",
+        submitted: "bg-success-soft text-success-ink",
+        completed: "bg-success-soft text-success-ink",
+        approved: "bg-success-soft text-success-ink",
+        paid: "bg-success-soft text-success-ink",
 
-        // 🟡 working / pending
-        in_progress: "bg-amber-400 border-amber-500",
-        pending_approval: "bg-amber-400 border-amber-500",
+        // working / pending
+        in_progress: "bg-warning-soft text-warning-ink",
+        pending_approval: "bg-warning-soft text-warning-ink",
+        pending: "bg-warning-soft text-warning-ink",
+        open: "bg-warning-soft text-warning-ink",
 
-        // 🔵 info
-        upcoming: "bg-sky-500 border-sky-600",
-        published: "bg-sky-500 border-sky-600",
-        all: "bg-sky-500 border-sky-600",
+        // info
+        upcoming: "bg-primary-soft text-primary",
+        published: "bg-primary-soft text-primary",
+        all: "bg-primary-soft text-primary",
 
-        // 🔴 problem
-        overdue: "bg-rose-500 border-rose-600",
+        // problem
+        overdue: "bg-danger-soft text-danger-ink",
+        rejected: "bg-danger-soft text-danger-ink",
 
-        // ⚪ neutral
-        archived: "bg-slate-200 border-slate-300 text-slate-700",
-        draft: "bg-slate-200 border-slate-300 text-slate-700",
-        not_started: "bg-slate-200 border-slate-300 text-slate-700",
-        not_submitted: "bg-slate-200 border-slate-300 text-slate-700",
+        // neutral
+        archived: "bg-[#F1F3F5] text-ink-2",
+        draft: "bg-[#F1F3F5] text-ink-2",
+        not_started: "bg-[#F1F3F5] text-ink-2",
+        not_submitted: "bg-[#F1F3F5] text-ink-2",
       },
     },
     defaultVariants: {
@@ -49,6 +54,7 @@ export function StatusBadge({ status, className, ...props }: StatusBadgeProps) {
 
   return (
     <div className={cn(squareBadgeVariants({ status }), className)} {...props}>
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {label}
     </div>
   );

@@ -28,7 +28,7 @@ export function DeleteOfficeLocationDialog({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="ghost">
-          <Trash className="text-red-500" />
+          <Trash className="text-danger" />
         </Button>
       </AlertDialogTrigger>
 
@@ -45,7 +45,7 @@ export function DeleteOfficeLocationDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            className="text-white w-1/4 bg-red-600 hover:bg-red-600"
+            className="bg-danger text-white hover:bg-[#A82034]"
             onClick={() => deleteOfficeLocation()}
             disabled={name === "Head Office"}
           >

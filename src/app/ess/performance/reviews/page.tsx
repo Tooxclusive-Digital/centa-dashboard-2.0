@@ -1,30 +1,26 @@
 "use client";
 
-import Loading from "@/shared/ui/loading";
-import PageHeader from "@/shared/ui/page-header";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import Link from "next/link";
-import { Button } from "@/shared/ui/button";
-import { format } from "date-fns";
-import { FaUser } from "react-icons/fa";
-import { StatusBadge } from "@/shared/ui/status-badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/ui/table";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useSession } from "next-auth/react";
+
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { DataTable, type DataTableMobileRowProps } from "@/shared/ui/data-table";
+import { EyeIcon, PlusIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import { MobileRow } from "@/shared/ui/mobile-row";
+import PageHeader from "@/shared/ui/page-header";
+import { RowActions } from "@/shared/ui/row-actions";
+import { StatusBadge } from "@/shared/ui/status-badge";
+
 import ReviewEmployeeFormModal from "./_components/ReviewEmployeeFormModal";
 
-type SelfAssessmentRow = {
+type Appraisal = {
   id: string;
-  cycleId: string;
   cycleName?: string | null;
   createdAt?: string | null;
   status: "not_started" | "in_progress" | "submitted";
@@ -32,149 +28,105 @@ type SelfAssessmentRow = {
   type: "self" | "peer" | "manager";
 };
 
-function badgeForStatus(status: SelfAssessmentRow["status"]) {
-  switch (status) {
-    case "submitted":
-      return { label: "Submitted", color: "submitted" as const };
-    case "in_progress":
-      return { label: "In Progress", color: "in_progress" as const };
-    case "not_started":
-    default:
-      return { label: "Not Started", color: "not_started" as const };
-  }
-}
+const hrefFor = (a: Appraisal) =>
+  a.type === "self" ? `/ess/performance/reviews/${a.id}` : undefined;
 
-function labelForType(type: SelfAssessmentRow["type"]) {
-  switch (type) {
-    case "self":
-      return "Self";
-    case "manager":
-      return "Manager";
-    case "peer":
-      return "Peer";
-    default:
-      return type;
-  }
+const columns: ColumnDef<Appraisal>[] = [
+  {
+    accessorKey: "cycleName",
+    header: "Cycle",
+    cell: ({ row }) => (
+      <span className="font-semibold text-ink">{row.original.cycleName ?? "Appraisal"}</span>
+    ),
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => <StatusBadge status={row.original.status} />,
+  },
+  {
+    accessorKey: "createdAt",
+    header: "Created",
+    cell: ({ row }) => formatDay(row.original.createdAt),
+  },
+  {
+    accessorKey: "submittedAt",
+    header: "Submitted",
+    cell: ({ row }) => formatDay(row.original.submittedAt),
+  },
+  {
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => {
+      const href = hrefFor(row.original);
+      return (
+        <RowActions
+          actions={[
+            href
+              ? {
+                  label: row.original.status === "submitted" ? "View" : "Open",
+                  icon: EyeIcon,
+                  href,
+                }
+              : null,
+          ]}
+        />
+      );
+    },
+  },
+];
+
+function AppraisalMobileRow({ row }: DataTableMobileRowProps<Appraisal>) {
+  const appraisal = row.original;
+  return (
+    <MobileRow
+      title={appraisal.cycleName ?? "Appraisal"}
+      subtitle={`Created ${formatDay(appraisal.createdAt)}`}
+      trailing={<StatusBadge status={appraisal.status} />}
+      href={hrefFor(appraisal)}
+    />
+  );
 }
 
 export default function EssSelfAssessmentsListPage() {
-  const router = useRouter();
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const axios = useAxiosAuth();
   const [open, setOpen] = useState(false);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["ess-appraisals", session?.employeeId],
-    queryFn: async () => {
-      const res = await axios.get(
-        `/api/performance-assessments/me/self/${session?.employeeId}`,
-      );
-      return res.data.data as SelfAssessmentRow[];
-    },
     enabled: !!session?.backendTokens?.accessToken && !!session?.employeeId,
+    queryFn: async () => {
+      const res = await axios.get(`/api/performance-assessments/me/self/${session?.employeeId}`);
+      return res.data.data as Appraisal[];
+    },
   });
 
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError)
-    return <p className="p-4 text-red-600">Error loading appraisals</p>;
-
   return (
-    <div className="mb-20">
-      <PageHeader
-        title="Appraisals"
-        icon={<FaUser size={26} className="text-monzo-success" />}
-        description="View and manage your performance appraisals."
-      >
-        <Button onClick={() => setOpen(true)}>New Appraisal</Button>
+    <>
+      <PageHeader title="Appraisals" description="View and manage your performance appraisals.">
+        <Button onClick={() => setOpen(true)}>
+          <PlusIcon />
+          New appraisal
+        </Button>
       </PageHeader>
 
-      <div className="mt-8">
-        {(data ?? []).length === 0 ? (
-          <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-            No appraisals available yet.
-          </div>
-        ) : (
-          <div className="rounded-lg border overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Cycle</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
+      {isPending ? (
+        <Skeleton className="h-[320px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Your appraisals didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <DataTable
+            columns={columns}
+            data={data}
+            mobileRow={AppraisalMobileRow}
+            hideTableOnMobile
+          />
+        </div>
+      )}
 
-              <TableBody>
-                {data!.map((a) => {
-                  const href = `/ess/performance/reviews/${a.id}`;
-                  const statusMeta = badgeForStatus(a.status);
-
-                  return (
-                    <TableRow key={a.id}>
-                      {/* Cycle */}
-                      <TableCell className="font-medium">
-                        {a.cycleName ?? "Appraisal"}
-                      </TableCell>
-
-                      {/* Status */}
-                      <TableCell>
-                        <StatusBadge status={statusMeta.color}>
-                          {statusMeta.label}
-                        </StatusBadge>
-                      </TableCell>
-
-                      {/* Created */}
-                      <TableCell className="text-muted-foreground">
-                        {a.createdAt
-                          ? format(new Date(a.createdAt), "MMM d, yyyy")
-                          : "—"}
-                      </TableCell>
-
-                      {/* Due / Submitted */}
-                      <TableCell>
-                        {a.submittedAt ? (
-                          <span className="text-muted-foreground">
-                            {format(new Date(a.submittedAt), "MMM d, yyyy")}
-                          </span>
-                        ) : (
-                          <StatusBadge status="not_submitted">
-                            Not submitted
-                          </StatusBadge>
-                        )}
-                      </TableCell>
-
-                      {/* Action */}
-                      <TableCell className="text-right">
-                        <Button
-                          size="sm"
-                          disabled={a.type !== "self"} // 🔒 lock non-self
-                          variant={
-                            a.type !== "self"
-                              ? "outline"
-                              : a.status === "submitted"
-                                ? "outline"
-                                : "default"
-                          }
-                          onClick={() => router.push(href)}
-                        >
-                          {a.type !== "self"
-                            ? "View"
-                            : a.status === "submitted"
-                              ? "View"
-                              : "Open"}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </div>
       <ReviewEmployeeFormModal open={open} setOpen={setOpen} />
-    </div>
+    </>
   );
 }

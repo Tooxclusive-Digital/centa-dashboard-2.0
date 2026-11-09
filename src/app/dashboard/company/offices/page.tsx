@@ -2,7 +2,7 @@ import { OfficeLocationsContainer } from "@/features/company/offices/ui/OfficeLo
 
 const page = () => {
   return (
-    <div className="px-4">
+    <div>
       <OfficeLocationsContainer />
     </div>
   );

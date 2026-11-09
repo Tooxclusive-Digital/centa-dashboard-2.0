@@ -1,7 +1,8 @@
 "use client";
 
 import { Row } from "@tanstack/react-table";
-import { Edit, Trash2 } from "lucide-react";
+import { EyeIcon, PencilIcon, TrashIcon } from "@/shared/ui/icons";
+import { RowActions, type RowAction } from "@/shared/ui/row-actions";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import {
@@ -13,11 +14,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/shared/ui/alert-dialog";
 
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
-import { Button } from "@/shared/ui/button";
 import GroupModal from "@/app/dashboard/payroll/settings/pay-groups/_components/GroupModal";
 import DepartmentModal from "@/features/company/departments/ui/DepartmentModal";
 import JobRoleModal from "@/features/company/job-roles/ui/JobRoleModal";
@@ -30,6 +29,8 @@ interface DataTableRowActionsProps<TData> {
   getName?: (data: TData) => string;
   getDescription?: (data: TData) => string;
   getLevel?: (data: TData) => string;
+  /** Actions that come before the built-in ones (e.g. a hosted Edit modal). */
+  extraActions?: RowAction[];
 }
 
 const DataTableRowActions = <TData,>({
@@ -39,6 +40,7 @@ const DataTableRowActions = <TData,>({
   getName,
   getDescription,
   getLevel,
+  extraActions = [],
 }: DataTableRowActionsProps<TData>) => {
   const router = useRouter();
 
@@ -49,6 +51,7 @@ const DataTableRowActions = <TData,>({
   const level = getLevel ? getLevel(row.original) : "";
 
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isDepartmentOpen, setIsDepartmentOpen] = React.useState(false);
   const [isLeaveRequestOpen, setIsLeaveRequestOpen] = React.useState(false);
   const [isJobRoleOpen, setIsJobRoleOpen] = React.useState(false);
@@ -106,21 +109,41 @@ const DataTableRowActions = <TData,>({
     }
   };
 
-  return (
-    <div className="flex justify-center space-x-2">
-      <div className="cursor-pointer flex justify-center items-center">
-        {basePath === "leave-policies" ||
-        basePath === "leave-types" ||
-        basePath === "groups" ? (
-          ""
-        ) : (
-          <Button variant="ghost" size="icon" onClick={() => viewItem()}>
-            <Edit size={24} />
-          </Button>
-        )}
-      </div>
+  const actions: (RowAction | false)[] = [
+    ...extraActions,
+    basePath === "employees" && {
+      label: "View profile",
+      icon: EyeIcon,
+      onSelect: viewItem,
+    },
+    (basePath === "departments" || basePath === "job-roles") && {
+      label: "Edit",
+      icon: PencilIcon,
+      onSelect: viewItem,
+    },
+    basePath === "leave-requests" && {
+      label: "Edit request",
+      icon: PencilIcon,
+      onSelect: viewItem,
+    },
+    basePath === "groups" && {
+      label: "Edit",
+      icon: PencilIcon,
+      host: <GroupModal id={id} isEditing={true} name={name} />,
+    },
+    basePath !== "leave-requests" &&
+      basePath !== "employees" && {
+        label: "Delete",
+        icon: TrashIcon,
+        destructive: true,
+        onSelect: () => setIsConfirmOpen(true),
+      },
+  ];
 
-      {/* Department Modal */}
+  return (
+    <>
+      <RowActions actions={actions} />
+
       {isDepartmentOpen && (
         <DepartmentModal
           isOpen={isDepartmentOpen}
@@ -131,7 +154,6 @@ const DataTableRowActions = <TData,>({
         />
       )}
 
-      {/* Job Roles */}
       {isJobRoleOpen && (
         <JobRoleModal
           isOpen={isJobRoleOpen}
@@ -144,12 +166,6 @@ const DataTableRowActions = <TData,>({
         />
       )}
 
-      {/* Group Modal */}
-      {basePath === "groups" && (
-        <GroupModal id={id} isEditing={true} name={name} />
-      )}
-
-      {/* Leave Request Modal */}
       {isLeaveRequestOpen && (
         <EditRequestModal
           isOpen={isLeaveRequestOpen}
@@ -158,19 +174,7 @@ const DataTableRowActions = <TData,>({
         />
       )}
 
-      {/* Alert Dialog for Delete Confirmation */}
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <div className="cursor-pointer flex justify-center items-center">
-            {basePath === "leave-requests" || basePath === "employees" ? (
-              ""
-            ) : (
-              <Button variant="ghost" size="icon">
-                <Trash2 size={16} color="red" />
-              </Button>
-            )}
-          </div>
-        </AlertDialogTrigger>
+      <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -183,14 +187,14 @@ const DataTableRowActions = <TData,>({
             <AlertDialogAction
               onClick={() => deleteItem()}
               disabled={isDeleting}
-              className="text-white bg-red-600 hover:bg-red-700 focus:ring-red-500"
+              className="bg-danger text-white hover:bg-[#A82034]"
             >
               {isDeleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 };
 

@@ -50,12 +50,12 @@ export default function ReactionButton({
       <PopoverTrigger asChild>
         <button
           className={`flex items-center space-x-1 ${
-            userHasReacted ? "text-blue-600" : "text-gray-600"
+            userHasReacted ? "text-blue-600" : "text-ink-3"
           }`}
           disabled={loading}
         >
           {totalReactions === 0 ? (
-            <FaRegSmile className="w-5 h-5 text-gray-400" />
+            <FaRegSmile className="w-5 h-5 text-ink-3" />
           ) : (
             <span className="flex space-x-1">
               {reactionCounts.map((item) => (

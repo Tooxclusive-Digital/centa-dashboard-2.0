@@ -143,7 +143,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
       <PayrollTableAction
         row={row}

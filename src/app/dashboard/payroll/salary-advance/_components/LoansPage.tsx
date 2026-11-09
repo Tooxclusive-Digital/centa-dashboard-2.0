@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon } from "@/shared/ui/icons";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
@@ -14,7 +16,7 @@ import { Progress } from "@/shared/ui/progress";
 import { Badge } from "@/shared/ui/badge";
 import LoanModal from "./LoanModal";
 import { Button } from "@/shared/ui/button";
-import { Pencil, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { Loan } from "@/types/loans.type";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import EditLoanModal from "./EditLoanModal";
@@ -172,15 +174,18 @@ const LoanTable = ({
                     />
                   </TableCell>
                   <TableCell className="py-4 text-right">
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        handleOpenModal(loan);
-                        setIsEditing(true);
-                      }}
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </Button>
+                    <RowActions
+                      actions={[
+                        {
+                          label: "Edit",
+                          icon: PencilIcon,
+                          onSelect: () => {
+                            handleOpenModal(loan);
+                            setIsEditing(true);
+                          },
+                        },
+                      ]}
+                    />
                   </TableCell>
                 </TableRow>
               ))

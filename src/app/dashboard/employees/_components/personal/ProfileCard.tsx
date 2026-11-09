@@ -32,9 +32,9 @@ interface InfoItemProps {
 function InfoItem({ icon, value }: InfoItemProps) {
   const display = value && value.trim().length > 0 ? value : "N/A";
   return (
-    <div className="flex items-center space-x-2 text-md">
-      <span className="text-muted-foreground">{icon}</span>
-      <span>{display}</span>
+    <div className="flex min-w-0 items-center gap-2 text-sm text-ink-2">
+      <span className="shrink-0 text-ink-3">{icon}</span>
+      <span className="truncate">{display}</span>
     </div>
   );
 }
@@ -45,11 +45,14 @@ interface KeyValueCardProps {
 
 export function KeyValueCard({ items }: KeyValueCardProps) {
   return (
-    <div className="space-y-3 text-md">
+    <div className="space-y-3 text-sm">
       {items.map((item) => (
-        <div key={item.label} className="flex items-center gap-10">
-          <p className="w-[30%] font-semibold">{item.label}</p>
-          <p>{item.value ?? "N/A"}</p>
+        <div
+          key={item.label}
+          className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-10"
+        >
+          <p className="font-medium text-ink-3 sm:w-[30%]">{item.label}</p>
+          <p className="min-w-0 break-words text-ink">{item.value ?? "N/A"}</p>
         </div>
       ))}
     </div>
@@ -61,9 +64,10 @@ interface ProfileCardProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   core: any; // expects at least { id, firstName, lastName, employeeNumber, email }
   avatarUrl?: string;
+  selfService?: boolean;
 }
 
-export function ProfileCard({ profile, core, avatarUrl }: ProfileCardProps) {
+export function ProfileCard({ profile, core, avatarUrl, selfService }: ProfileCardProps) {
   // Safeguard: profile can be undefined while data is loading
   const p = profile ?? {};
 
@@ -91,7 +95,7 @@ export function ProfileCard({ profile, core, avatarUrl }: ProfileCardProps) {
         address: p.address ?? "",
         state: p.state ?? "",
         country: p.country ?? "",
-        status: "",
+        ...(selfService ? {} : { status: "" }),
       }
     : undefined;
 
@@ -107,22 +111,23 @@ export function ProfileCard({ profile, core, avatarUrl }: ProfileCardProps) {
   })();
 
   return (
-    <div className="shadow-md bg-white rounded-lg p-6 mt-10 border">
+    <div className="rounded-[20px] border border-line-soft bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="capitalize font-semibold mb-6 text-xl">
+        <h2 className="mb-5 font-display text-lg font-semibold tracking-[-0.01em] text-ink first-letter:uppercase">
           Personal Information
         </h2>
         <EntitySheet
           entityType="profile"
           initialData={initialData}
           employeeId={core?.id}
+          selfService={selfService}
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
         {/* Left: Avatar + Major Details */}
-        <div className="flex items-center space-x-6">
-          <div className="w-44 h-44 relative shrink-0">
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+          <div className="relative shrink-0">
             <Avatars
               src={avatarUrl ?? p.avatarUrl}
               name={`${core?.firstName ?? ""} ${core?.lastName ?? ""}`}
@@ -130,11 +135,11 @@ export function ProfileCard({ profile, core, avatarUrl }: ProfileCardProps) {
             />
           </div>
 
-          <div>
-            <h2 className="text-xl font-semibold">
+          <div className="min-w-0 max-sm:text-center">
+            <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
               {core?.firstName ?? ""} {core?.lastName ?? ""}
             </h2>
-            <p className="text-md text-muted-foreground mb-5">
+            <p className="mb-5 text-sm text-ink-3">
               {core?.employeeNumber ?? ""}
             </p>
 

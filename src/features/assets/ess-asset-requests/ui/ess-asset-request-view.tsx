@@ -27,6 +27,7 @@ import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 
+import { SectionCard } from "@/shared/ui/page-container";
 import PageHeader from "@/shared/ui/page-header";
 import NavBackButton from "@/features/ess-layout/ui/NavBackButton";
 
@@ -56,22 +57,21 @@ export function EssAssetRequestView() {
 
   const onSubmit = async (data: AssetRequestSchema) => {
     await createAssetRequest(
-      { ...data, employeeId: session?.user.id },
+      { ...data, employeeId: session?.employeeId ?? session?.user.id },
       () => null,
     );
   };
 
   return (
-    <div className="max-w-xl">
-      <NavBackButton href="/ess/assets">Back to Assets</NavBackButton>
+    <div className="flex flex-col gap-6">
+      <NavBackButton href="/ess/assets">Back to assets</NavBackButton>
 
       <PageHeader
-        title="Asset Request"
+        title="Request an asset"
         description="Request new assets for your work needs."
-        icon="📝"
       />
 
-      <div className="my-6">
+      <SectionCard className="max-w-[640px]">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Request Date */}
@@ -80,7 +80,7 @@ export function EssAssetRequestView() {
               name="requestDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Request Date</FormLabel>
+                  <FormLabel>Request date</FormLabel>
 
                   <Popover open={dateOpen} onOpenChange={setDateOpen}>
                     <PopoverTrigger asChild>
@@ -117,7 +117,7 @@ export function EssAssetRequestView() {
               name="assetType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Asset Type</FormLabel>
+                  <FormLabel>Asset type</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
@@ -201,11 +201,11 @@ export function EssAssetRequestView() {
               className="w-full"
               disabled={form.formState.isSubmitting}
             >
-              {form.formState.isSubmitting ? "Submitting…" : "Submit Request"}
+              {form.formState.isSubmitting ? "Submitting…" : "Submit request"}
             </Button>
           </form>
         </Form>
-      </div>
+      </SectionCard>
     </div>
   );
 }

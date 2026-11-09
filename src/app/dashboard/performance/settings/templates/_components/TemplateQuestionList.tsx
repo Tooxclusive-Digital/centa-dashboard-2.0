@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { TrashIcon } from "@/shared/ui/icons";
 import { useState, useMemo } from "react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -62,25 +64,32 @@ export default function TemplateQuestionList({ templateId, questions }: Props) {
     },
     {
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
-        <div className="flex gap-1">
-          <DeleteWithTwoIdsDialog
-            id1={templateId}
-            id2={row.original.id}
-            buildEndpoint={(templateId, questionId) =>
-              `/api/templates/${templateId}/questions/${questionId}`
-            }
-            successMessage="Question removed successfully"
-            refetchKey="template-questions"
-          />
-        </div>
+        <RowActions
+          actions={[
+            {
+              label: "Remove",
+              icon: TrashIcon,
+              destructive: true,
+              host: (
+                <DeleteWithTwoIdsDialog
+                  id1={templateId}
+                  id2={row.original.id}
+                  buildEndpoint={(templateId, questionId) => `/api/templates/${templateId}/questions/${questionId}`}
+                  successMessage="Question removed successfully"
+                  refetchKey="template-questions"
+                />
+              ),
+            },
+          ]}
+        />
       ),
     },
   ];
 
   return (
-    <div className="space-y-4 col-span-2">
+    <div className="min-w-0 space-y-4 lg:col-span-2">
       <div className="flex justify-between items-center">
         <Input
           placeholder="Search questions..."

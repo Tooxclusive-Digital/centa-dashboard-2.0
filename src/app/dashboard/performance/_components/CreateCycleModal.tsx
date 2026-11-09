@@ -54,13 +54,13 @@ export default function CreateCycleModal({
   const createCycle = useCreateMutation({
     endpoint: "/api/performance-cycle",
     successMessage: "Cycle created",
-    refetchKey: "performance-cycles current-cycle",
+    refetchKey: "performance-cycles current-cycle performance-overview",
   });
 
   const updateCycle = useUpdateMutation({
     endpoint: `/api/performance-cycle/${initialData?.id}`,
     successMessage: "Cycle updated",
-    refetchKey: "performance-cycles current-cycle",
+    refetchKey: "performance-cycles current-cycle performance-overview",
   });
 
   const onSubmit = async (data: CycleInput) => {

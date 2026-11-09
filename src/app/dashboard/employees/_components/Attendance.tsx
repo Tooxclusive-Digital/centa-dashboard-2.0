@@ -48,7 +48,7 @@ const attendanceColumns: ColumnDef<AttendanceEntry>[] = [
       const status = row.getValue("status") as AttendanceEntry["status"];
       return (
         <div className="py-1">
-          <AttendanceStatusBadge status={status} className="min-h-9" />
+          <AttendanceStatusBadge status={status} />
         </div>
       );
     },
@@ -65,11 +65,11 @@ export default function AttendanceComponent({ attendance }: Props) {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold my-4">Attendance This Month</h2>
+      <h2 className="my-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Attendance This Month</h2>
       {/* Summary Cards */}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-lg shadow-lg border flex items-center gap-4">
+        <div className="flex items-center gap-4 rounded-2xl border border-line-soft bg-white p-4">
           <FiCalendar className="text-primary w-6 h-6" />
           <div>
             <p className="text-sm">Total Days</p>
@@ -77,32 +77,32 @@ export default function AttendanceComponent({ attendance }: Props) {
           </div>
         </div>
 
-        <div className="p-4 rounded-lg shadow-lg border flex items-center gap-4">
-          <FiCheckCircle className="text-green-600 w-6 h-6" />
+        <div className="flex items-center gap-4 rounded-2xl border border-line-soft bg-white p-4">
+          <FiCheckCircle className="text-success-ink w-6 h-6" />
           <div>
             <p className="text-sm">Present</p>
-            <p className="text-xl font-bold text-green-600">{present}</p>
+            <p className="text-xl font-bold text-success-ink">{present}</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-lg shadow-lg border flex items-center gap-4">
-          <FiXCircle className="text-red-600 w-6 h-6" />
+        <div className="flex items-center gap-4 rounded-2xl border border-line-soft bg-white p-4">
+          <FiXCircle className="text-danger w-6 h-6" />
           <div>
             <p className="text-sm">Absent</p>
-            <p className="text-xl font-bold text-red-600">{absent}</p>
+            <p className="text-xl font-bold text-danger">{absent}</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-lg shadow-lg border flex items-center gap-4">
-          <FiClock className="text-yellow-500 w-6 h-6" />
+        <div className="flex items-center gap-4 rounded-2xl border border-line-soft bg-white p-4">
+          <FiClock className="text-warning-ink w-6 h-6" />
           <div>
             <p className="text-sm">Late</p>
-            <p className="text-xl font-bold text-yellow-500">{late}</p>
+            <p className="text-xl font-bold text-warning-ink">{late}</p>
           </div>
         </div>
       </div>
       {/* Table */}
-      <h3 className="text-xl font-semibold mb-4">Attendance Records</h3>
+      <h3 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Attendance Records</h3>
       <DataTable columns={attendanceColumns} data={summaryList} />
     </div>
   );

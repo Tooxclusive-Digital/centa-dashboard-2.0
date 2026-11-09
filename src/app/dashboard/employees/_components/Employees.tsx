@@ -14,7 +14,7 @@ import PageHeader from "@/shared/ui/page-header";
 import { useSession } from "next-auth/react";
 import { isAxiosError } from "@/lib/axios";
 import Link from "next/link";
-import { FaUserPlus } from "react-icons/fa6";
+import { UserPlusIcon } from "@/shared/ui/icons";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import EmptyState from "@/shared/ui/empty-state";
 import { SendOnboardingInviteSheet } from "../onboarding/_components/SendOnboardingInviteSheet";
@@ -84,29 +84,29 @@ const Employees = () => {
   };
 
   return (
-    <section className="p-5">
+    <section>
       <PageHeader
         title="Employees"
         description="Manage your employees and their information."
       >
-        <SendOnboardingInviteSheet />
+        <SendOnboardingInviteSheet triggerVariant="outline" />
 
-        <Button onClick={() => setIsMultipleOpen(true)}>
+        <Button variant="outline" onClick={() => setIsMultipleOpen(true)}>
           <Upload size={16} />
-          Upload Employees
+          Upload employees
         </Button>
 
-        <Link href="/dashboard/employees/invite">
-          <Button>
-            <FaUserPlus size={16} />
-            Add Employees
-          </Button>
-        </Link>
+        <Button asChild>
+          <Link href="/dashboard/employees/invite">
+            <UserPlusIcon className="size-4" strokeWidth={2} />
+            Add employee
+          </Link>
+        </Button>
       </PageHeader>
 
       {/* Conditionally rendered Employee Cards above Tabs */}
       {allEmployees.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-6 sm:mt-7">
           <EmployeesCards data={dataByTab(activeTab)} />
         </div>
       )}

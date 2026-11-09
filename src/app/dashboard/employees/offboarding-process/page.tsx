@@ -1,9 +1,11 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { JSX, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import PageHeader from "@/shared/ui/page-header";
-import { FaCheckSquare, FaEdit, FaListAlt, FaTags } from "react-icons/fa";
+import { FaCheckSquare, FaListAlt, FaTags } from "react-icons/fa";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 import { FaCirclePlus } from "react-icons/fa6";
 import { ColumnDef } from "@tanstack/react-table";
@@ -121,7 +123,7 @@ export default function TerminationConfigPage() {
       header: "Asset Step",
       cell: ({ row }) =>
         row.original.isAssetReturnStep ? (
-          <span className="text-xs text-orange-500 font-semibold">Yes</span>
+          <span className="text-xs text-warning-ink font-semibold">Yes</span>
         ) : (
           "-"
         ),
@@ -130,23 +132,16 @@ export default function TerminationConfigPage() {
     const metaColumns: ColumnDef<Item>[] = [
       {
         id: "actions",
-        header: "Actions",
+        header: () => <span className="sr-only">Actions</span>,
         cell: ({ row }) => {
           const item = row.original;
           return (
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="link"
-                disabled={item.isGlobal}
-                onClick={() => handleEditClick(item)}
-              >
-                <FaEdit />
-              </Button>
-              {!item.isGlobal && (
-                <DeleteIconDialog itemId={item.id} type={activeTab} />
-              )}
-            </div>
+            <RowActions
+              actions={[
+                { label: "Edit", icon: PencilIcon, disabled: item.isGlobal, onSelect: () => handleEditClick(item) },
+                !item.isGlobal && { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={item.id} type={activeTab} /> },
+              ]}
+            />
           );
         },
       },
@@ -162,24 +157,24 @@ export default function TerminationConfigPage() {
   };
 
   return (
-    <section className="px-5 py-4">
+    <section>
       <PageHeader
         title="Termination Configuration"
         description="Manage termination types, reasons, and checklist items for employee offboarding."
       />
 
-      <div className="flex mt-8 gap-6">
+      <div className="mt-8 flex flex-col gap-6 lg:flex-row">
         {/* Sidebar */}
-        <div className="w-[28%] space-y-4 mt-16">
+        <div className="w-full space-y-4 lg:mt-16 lg:w-[28%]">
           <ul className="space-y-3">
             {sidebarItems.map((tab) => (
               <li key={tab.key}>
                 <button
                   onClick={() => setActiveTab(tab.key)}
-                  className={`w-full text-md text-left flex items-center p-4 rounded-md font-medium transition-colors ${
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border p-4 text-left text-sm font-medium transition-colors ${
                     activeTab === tab.key
-                      ? "bg-monzo-background text-monzo-textPrimary"
-                      : "hover:bg-white border text-black"
+                      ? "border-transparent bg-primary-soft font-semibold text-primary"
+                      : "border-line-soft bg-white text-ink hover:bg-[#F3F5F7]"
                   }`}
                 >
                   {tab.icon}

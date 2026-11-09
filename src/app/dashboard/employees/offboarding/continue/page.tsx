@@ -129,13 +129,13 @@ const ContinueOffboardingPage = () => {
   const isBusy = status === "loading" || configLoading || sessionLoading;
 
   if (!employeeId)
-    return <p className="text-red-600 p-6">Missing employeeId in URL.</p>;
+    return <p className="text-danger p-6">Missing employeeId in URL.</p>;
   if (isBusy) return <Loading />;
   if (configError || !config)
-    return <p className="text-red-600 p-6">Error loading configuration.</p>;
+    return <p className="text-danger p-6">Error loading configuration.</p>;
   if (sessionError || !sessionInfo)
     return (
-      <p className="text-red-600 p-6">
+      <p className="text-danger p-6">
         No offboarding session found for this employee.
       </p>
     );
@@ -145,7 +145,7 @@ const ContinueOffboardingPage = () => {
     : "";
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Continue Offboarding</h1>
         <p className="text-muted-foreground mt-2">
@@ -159,7 +159,7 @@ const ContinueOffboardingPage = () => {
       </div>
 
       {/* Read-only details */}
-      <div className="grid grid-cols-5 gap-4 rounded border p-8 text-center shadow-md">
+      <div className="grid grid-cols-2 gap-4 rounded-[20px] border border-line-soft bg-white p-6 text-center sm:grid-cols-3 lg:grid-cols-5">
         <div>
           <div className="text-xs uppercase text-muted-foreground">
             Employee
@@ -206,7 +206,7 @@ const ContinueOffboardingPage = () => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <h2 className="text-2xl font-semibold">
+                <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
                   Termination Checklist
                 </h2>
                 <Separator className="my-2" />
@@ -253,7 +253,7 @@ const ContinueOffboardingPage = () => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-12">
-                <h2 className="text-2xl font-semibold">Termination Note</h2>
+                <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">Termination Note</h2>
                 <Separator className="my-2" />
                 <textarea
                   {...field}

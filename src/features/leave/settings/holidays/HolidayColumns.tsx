@@ -1,3 +1,5 @@
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { HolidayModal } from "./HolidayModal";
 import { Button } from "@/shared/ui/button";
@@ -63,16 +65,14 @@ export const HolidayColumns: ColumnDef<Holiday>[] = [
   },
   {
     id: "actions",
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="text-center">
-        <HolidayModal
-          isEditing
-          initialData={row.original}
-          id={row.original.id}
-        />
-        <DeleteIconDialog itemId={row.original.id} type="holidays" />
-      </div>
+      <RowActions
+        actions={[
+          { label: "Edit", icon: PencilIcon, host: <HolidayModal isEditing initialData={row.original} id={row.original.id} /> },
+          { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="holidays" /> },
+        ]}
+      />
     ),
   },
 ];

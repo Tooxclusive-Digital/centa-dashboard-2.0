@@ -2,12 +2,13 @@
 
 import { useRef } from "react";
 
-export function useDebouncedSetting(delayMs = 2000) {
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+/** Waits per key, so editing a second field can't cancel the first save. */
+export function useDebouncedSetting(delayMs = 1000) {
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
-  const runDebounced = (fn: () => void) => {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    debounceTimer.current = setTimeout(fn, delayMs);
+  const runDebounced = (key: string, fn: () => void) => {
+    clearTimeout(timers.current[key]);
+    timers.current[key] = setTimeout(fn, delayMs);
   };
 
   return { runDebounced };

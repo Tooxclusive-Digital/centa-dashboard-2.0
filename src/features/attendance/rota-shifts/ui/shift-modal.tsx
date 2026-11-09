@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { format, parseISO } from "date-fns";
 import Modal from "@/shared/ui/modal";
-import Loading from "@/shared/ui/loading";
 import FormError from "@/shared/ui/form-error";
 
 import { useForm } from "react-hook-form";
@@ -58,8 +58,8 @@ export function ShiftModal({
   const { data: shifts, isLoading } = useShiftsQuery(isOpen);
 
   useEffect(() => {
-    if (isEditing && initialData) form.reset({ shiftId: initialData.shiftId });
-  }, [isEditing, initialData, form]);
+    if (isOpen && initialData) form.reset({ shiftId: initialData.shiftId });
+  }, [isOpen, initialData, form]);
 
   const { updateShift } = useUpdateShift(id);
   const { createEmployeeShift } = useCreateEmployeeShift(
@@ -92,27 +92,26 @@ export function ShiftModal({
     );
   };
 
-  if (isLoading) return <Loading />;
-
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? "Edit Shift" : "Add Shift"}
-      confirmText={isEditing ? "Update" : "Create"}
+      title={isEditing ? "Change shift" : "Add shift"}
+      confirmText={isEditing ? "Save change" : "Add shift"}
       onConfirm={form.handleSubmit(onSubmit)}
       isLoading={form.formState.isSubmitting}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 my-6">
-          <div>
-            <h2 className="text-lg font-semibold">
-              Select Shift for {initialData?.employeeName}
-            </h2>
-            <p className="text-sm text-gray-500">
-              Choose a shift from the list below.
+          {initialData?.date ? (
+            <p className="text-[15px] text-ink-2">
+              For{" "}
+              <span className="font-semibold capitalize text-ink">
+                {initialData.employeeName}
+              </span>{" "}
+              on {format(parseISO(initialData.date), "EEEE d MMMM")}
             </p>
-          </div>
+          ) : null}
 
           <FormField
             name="shiftId"
@@ -120,9 +119,13 @@ export function ShiftModal({
             render={({ field }) => (
               <FormItem>
                 <FormLabel required>Shift</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value}
+                  disabled={isLoading}
+                >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Shift" />
+                    <SelectValue placeholder={isLoading ? "Loading shifts…" : "Select a shift"} />
                   </SelectTrigger>
                   <SelectContent>
                     {filteredShifts.map((shift: Shift) => (

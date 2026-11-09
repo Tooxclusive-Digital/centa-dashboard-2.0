@@ -40,6 +40,5 @@ export interface ShiftBreakdownRow {
   endTime: string; // "17:00:00"
   daysScheduled: number | string;
   daysPresent: number | string;
-  daysExpected: number;
   yearMonth: string;
 }

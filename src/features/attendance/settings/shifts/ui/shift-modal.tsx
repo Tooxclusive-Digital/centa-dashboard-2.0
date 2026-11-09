@@ -5,10 +5,8 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Checkbox } from "@/shared/ui/checkbox";
 import GenericSheet from "@/shared/ui/generic-sheet";
-import Loading from "@/shared/ui/loading";
 import FormError from "@/shared/ui/form-error";
-import { Edit } from "lucide-react";
-import { FaPlus } from "react-icons/fa";
+import { PencilIcon, PlusIcon } from "@/shared/ui/icons";
 import { MultiSelect } from "@/shared/ui/multi-select";
 import {
   Form,
@@ -47,7 +45,7 @@ export function ShiftModal({
   const { form, selectedWorkingDays, setSelectedWorkingDays } =
     useShiftForm(initialData);
 
-  const { data: locations, isLoading, isError } = useOfficeLocationsQuery();
+  const { data: locations, isLoading } = useOfficeLocationsQuery();
 
   const { createShift, updateShift } = useShiftMutation({
     id,
@@ -66,10 +64,6 @@ export function ShiftModal({
     await createShift(payload, setError, form.reset);
   };
 
-  if (isLoading) return <Loading />;
-  if (isError)
-    return <div className="text-red-500">Failed to load locations</div>;
-
   return (
     <GenericSheet
       open={isOpen}
@@ -77,15 +71,16 @@ export function ShiftModal({
       trigger={
         isEditing ? (
           <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
-            <Edit size={20} />
+            <PencilIcon />
           </Button>
         ) : (
           <Button onClick={() => setIsOpen(true)}>
-            <FaPlus /> Add Shift
+            <PlusIcon />
+            Add shift
           </Button>
         )
       }
-      title={isEditing ? "Edit Shift" : "Add Shift"}
+      title={isEditing ? "Edit shift" : "Add shift"}
       footer={
         <div className="flex justify-end gap-2 mt-6">
           {error && <FormError message={error} />}
@@ -93,7 +88,7 @@ export function ShiftModal({
             Cancel
           </Button>
           <Button type="submit" form="shift-form">
-            {isEditing ? "Update" : "Save"}
+            {isEditing ? "Save changes" : "Add shift"}
           </Button>
         </div>
       }
@@ -109,7 +104,7 @@ export function ShiftModal({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>Shift Name</FormLabel>
+                <FormLabel required>Shift name</FormLabel>
                 <FormControl>
                   <Input {...field} placeholder="e.g. Morning Shift" />
                 </FormControl>
@@ -122,16 +117,17 @@ export function ShiftModal({
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Office Location</FormLabel>
+                <FormLabel>Office location</FormLabel>
                 <FormDescription>
                   Select the office location for this shift (optional)
                 </FormDescription>
                 <Select
                   onValueChange={field.onChange}
                   value={field.value || ""}
+                  disabled={isLoading}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Location" />
+                    <SelectValue placeholder={isLoading ? "Loading locations…" : "Select a location"} />
                   </SelectTrigger>
                   <SelectContent>
                     {(locations ?? []).map((loc) => (
@@ -146,13 +142,13 @@ export function ShiftModal({
             )}
           />
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               name="startTime"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>Start Time</FormLabel>
+                  <FormLabel required>Start time</FormLabel>
                   <FormControl>
                     <Input type="time" {...field} />
                   </FormControl>
@@ -166,7 +162,7 @@ export function ShiftModal({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>End Time</FormLabel>
+                  <FormLabel required>End time</FormLabel>
                   <FormControl>
                     <Input type="time" {...field} />
                   </FormControl>
@@ -181,7 +177,7 @@ export function ShiftModal({
             control={form.control}
             render={() => (
               <FormItem>
-                <FormLabel>Working Days</FormLabel>
+                <FormLabel>Working days</FormLabel>
                 <FormControl>
                   <MultiSelect
                     options={shiftDays.map((d) => ({ label: d, value: d }))}
@@ -200,7 +196,7 @@ export function ShiftModal({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Late Tolerance (mins)</FormLabel>
+                <FormLabel>Late tolerance (minutes)</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
@@ -208,13 +204,13 @@ export function ShiftModal({
             )}
           />
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               name="allowEarlyClockIn"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Allow Early Clock-In</FormLabel>
+                  <FormLabel>Allow early clock-in</FormLabel>
                   <FormControl>
                     <Checkbox
                       checked={field.value}
@@ -230,7 +226,7 @@ export function ShiftModal({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Early Clock-In Minutes</FormLabel>
+                  <FormLabel>Early clock-in (minutes)</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -239,13 +235,13 @@ export function ShiftModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               name="allowLateClockOut"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Allow Late Clock-Out</FormLabel>
+                  <FormLabel>Allow late clock-out</FormLabel>
                   <FormControl>
                     <Checkbox
                       checked={field.value}
@@ -261,7 +257,7 @@ export function ShiftModal({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Late Clock-Out Minutes</FormLabel>
+                  <FormLabel>Late clock-out (minutes)</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>

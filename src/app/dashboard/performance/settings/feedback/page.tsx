@@ -6,8 +6,8 @@ import FeedbackQuestionPanel from "./_components/FeedbackQuestionPanel";
 
 export default function PerformanceSettingsPage() {
   return (
-    <div className="px-4">
-      <h1 className="text-2xl font-bold mb-6">Performance Settings</h1>
+    <div>
+      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Performance Settings</h1>
 
       <Tabs defaultValue="feedback" className="w-full">
         <TabsList className="mb-8">

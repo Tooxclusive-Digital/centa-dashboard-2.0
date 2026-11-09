@@ -44,7 +44,7 @@ export default function DynamicFeedbackForm({
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold">Feedback Questions</h3>
+      <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Feedback Questions</h3>
       <Separator />
       {questions
         .sort((a, b) => a.order - b.order)

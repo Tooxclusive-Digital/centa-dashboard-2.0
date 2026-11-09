@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "@/lib/axios";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { format } from "date-fns";
+
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import type { AttendanceSummaryItem } from "@/features/attendance/core/types/attendance.type";
 
 export function useAttendanceSummaryQuery(
@@ -11,24 +11,16 @@ export function useAttendanceSummaryQuery(
   enabled: boolean,
 ) {
   const axiosAuth = useAxiosAuth();
+  const day = selectedDate ? format(selectedDate, "yyyy-MM-dd") : "today";
 
   return useQuery<AttendanceSummaryItem[]>({
-    queryKey: [
-      "attendance-summary",
-      selectedDate ? format(selectedDate, "yyyy-MM-dd") : "today",
-    ],
+    queryKey: ["attendance-summary", day],
     enabled: enabled && !!selectedDate,
     queryFn: async () => {
-      try {
-        const dateStr = format(selectedDate as Date, "yyyy-MM-dd");
-        const res = await axiosAuth.get(
-          `/api/clock-in-out/attendance-summary?date=${dateStr}`,
-        );
-        return (res.data.data?.summaryList ?? []) as AttendanceSummaryItem[];
-      } catch (error) {
-        if (isAxiosError(error)) return [];
-        throw error;
-      }
+      const res = await axiosAuth.get(
+        `/api/clock-in-out/attendance-summary?date=${day}`,
+      );
+      return (res.data.data?.summaryList ?? []) as AttendanceSummaryItem[];
     },
   });
 }

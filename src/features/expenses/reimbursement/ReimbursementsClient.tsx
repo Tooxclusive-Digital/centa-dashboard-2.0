@@ -1,109 +1,99 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import { Button } from "@/shared/ui/button";
-import Loading from "@/shared/ui/loading";
-import PageHeader from "@/shared/ui/page-header";
-import { DataTable } from "@/shared/ui/data-table";
-import {
-  FaListUl,
-  FaClock,
-  FaTimesCircle,
-  FaCheckCircle,
-} from "react-icons/fa";
-import EmptyState from "@/shared/ui/empty-state";
-import { useReimbursements } from "../hooks/use-reimbursements";
-import { reimbursementsColumns } from "./reimbursementsColumns";
-import { Receipt } from "lucide-react";
+import Link from "next/link";
 
-const tabOptions = [
-  {
-    value: "all",
-    label: "All",
-    icon: <FaListUl className="w-4 h-4 text-brand" />,
-  },
-  {
-    value: "pending",
-    label: "Pending",
-    icon: <FaClock className="w-4 h-4 text-error" />,
-  },
-  {
-    value: "rejected",
-    label: "Rejected",
-    icon: <FaTimesCircle className="w-4 h-4 text-error" />,
-  },
-  {
-    value: "paid",
-    label: "Paid",
-    icon: <FaCheckCircle className="w-4 h-4 text-success" />,
-  },
-];
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { DataTable, type DataTableMobileRowProps } from "@/shared/ui/data-table";
+import EmptyState from "@/shared/ui/empty-state";
+import { FilterPills, type FilterPill } from "@/shared/ui/filter-pills";
+import { PlusIcon, ReceiptIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import { MobileRow } from "@/shared/ui/mobile-row";
+import { SectionCard } from "@/shared/ui/page-container";
+import PageHeader from "@/shared/ui/page-header";
+import { StatusBadge } from "@/shared/ui/status-badge";
+
+import { useReimbursements } from "../hooks/use-reimbursements";
+import {
+  reimbursementAmount,
+  reimbursementsColumns,
+  statusOf,
+  type Reimbursement,
+} from "./reimbursementsColumns";
+
+type Filter = "all" | "pending" | "rejected" | "paid";
+
+function ReimbursementMobileRow({ row }: DataTableMobileRowProps<Reimbursement>) {
+  const item = row.original;
+  return (
+    <MobileRow
+      title={item.purpose}
+      subtitle={`${item.category || "Other"} · ${formatDay(item.createdAt)}`}
+      trailing={<StatusBadge status={statusOf(item)} />}
+      details={[{ label: "Amount", value: reimbursementAmount(item) }]}
+      href={`/ess/reimbursements/${item.id}`}
+    />
+  );
+}
 
 export default function ReimbursementsClient() {
-  const router = useRouter();
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<Filter>("all");
+  const query = useReimbursements();
+  const items = useMemo(() => (query.data ?? []) as Reimbursement[], [query.data]);
 
-  const q = useReimbursements();
-  const reimbursements = q.data ?? [];
-
-  const filtered = useMemo(() => {
-    if (filter === "all") return reimbursements;
-    return reimbursements.filter((r) => r.status.toLowerCase() === filter);
-  }, [reimbursements, filter]);
-
-  if (q.isLoading) return <Loading />;
-
-  if (q.isError)
-    return (
-      <div className="p-6">
-        Error loading reimbursements.&nbsp;
-        <Button variant="link" onClick={() => q.refetch()}>
-          Retry
-        </Button>
-      </div>
-    );
+  const count = (status: Filter) =>
+    items.filter((item) => item.status.toLowerCase() === status).length;
+  const options: FilterPill<Filter>[] = [
+    { value: "all", label: "All", count: items.length },
+    { value: "pending", label: "Pending", count: count("pending") },
+    { value: "rejected", label: "Rejected", count: count("rejected") },
+    { value: "paid", label: "Paid", count: count("paid") },
+  ];
 
   return (
-    <div>
-      <PageHeader
-        title="Reimbursements"
-        description="View and manage your reimbursement requests."
-      >
-        <Button onClick={() => router.push("/ess/reimbursements/request")}>
-          + New Request
+    <>
+      <PageHeader title="Reimbursements" description="Claim expenses and track your requests.">
+        <Button asChild>
+          <Link href="/ess/reimbursements/request">
+            <PlusIcon />
+            New request
+          </Link>
         </Button>
       </PageHeader>
 
-      {reimbursements.length === 0 ? (
-        <div className="flex min-h-[70vh] items-center justify-center">
+      {query.isLoading ? (
+        <Skeleton className="h-[320px] rounded-2xl" />
+      ) : query.isError ? (
+        <LoadError message="Your reimbursements didn’t load." onRetry={() => query.refetch()} />
+      ) : items.length === 0 ? (
+        <SectionCard>
           <EmptyState
-            title="No Reimbursements Found"
-            description="You have no active reimbursement requests at the moment."
-            icon={<Receipt className="h-20 w-20 text-brand mx-auto" />}
+            title="No reimbursements yet"
+            description="Expenses you claim will show up here."
+            icon={<ReceiptIcon className="size-14" />}
+          />
+        </SectionCard>
+      ) : (
+        <div className="-mt-5">
+          <DataTable
+            columns={reimbursementsColumns}
+            data={filter === "all" ? items : items.filter((i) => i.status.toLowerCase() === filter)}
+            mobileRow={ReimbursementMobileRow}
+            hideTableOnMobile
+            toolbarLeft={
+              <FilterPills
+                value={filter}
+                onChange={setFilter}
+                options={options}
+                label="Filter by status"
+              />
+            }
           />
         </div>
-      ) : (
-        <>
-          <Tabs value={filter} onValueChange={setFilter} className="my-6">
-            <TabsList className="justify-start">
-              {tabOptions.map(({ value, label, icon }) => (
-                <TabsTrigger
-                  key={value}
-                  value={value}
-                  className="flex items-center gap-2"
-                >
-                  {icon}
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-
-          <DataTable columns={reimbursementsColumns} data={filtered} />
-        </>
       )}
-    </div>
+    </>
   );
 }

@@ -5,27 +5,27 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
 const buttonVariants = cva(
-  "inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap rounded-md text-md font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap rounded-xl text-[14.5px] font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary/35 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-monzo-brandDark text-textInverse shadow-xs hover:bg-monzo-brandDark",
+          "bg-primary text-white shadow-[0_6px_16px_rgba(0,98,111,0.18)] hover:bg-primary-hover",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-2xs hover:bg-destructive/90 font-semibold",
+          "bg-danger text-white hover:bg-[#A82034]",
         outline:
-          "border border-input bg-monzo-innerBg shadow-2xs hover:bg-accent hover:text-accent-foreground font-semibold",
+          "border-[1.5px] border-line bg-white text-ink hover:bg-[#F3F5F7]",
         secondary:
-          "text-secondary-foreground shadow-2xs hover:bg-secondary/80 border",
-        ghost: "hover:bg-monzo-innerBg hover:text-accent-foreground",
-        link: "text-monzo-brandDark text-sm underline-offset-4 font-semibold",
-        clean: "bg-transparent hover:bg-monzo-innerBg border-black/10 border",
+          "border-[1.5px] border-line-soft bg-surface text-ink hover:bg-[#EDF0F3]",
+        ghost: "text-ink-2 hover:bg-[#EEF1F4] hover:text-ink",
+        link: "text-primary text-sm underline-offset-4 hover:text-primary-hover hover:underline",
+        clean: "border border-line-soft bg-transparent text-ink hover:bg-[#F3F5F7]",
       },
       size: {
-        default: "h-12 px-6 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        default: "h-11 px-5",
+        sm: "h-9 rounded-[10px] px-3 text-[13px]",
+        lg: "h-12 px-7 text-[15px]",
+        icon: "size-10 rounded-[10px]",
       },
     },
     defaultVariants: {
@@ -68,8 +68,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isLoading || props.disabled}
         {...props}
       >
-        {isLoading && <Loader2 className="animate-spin h-5 w-5" />}
-        {children}
+        {/* Slot (asChild) needs exactly one child, so the spinner is only
+            rendered for real <button>s. */}
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {isLoading && <Loader2 className="animate-spin h-5 w-5" />}
+            {children}
+          </>
+        )}
       </Comp>
     );
   },

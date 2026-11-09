@@ -133,6 +133,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       // ─── Workspace switch ──────────────────────────────────────────────
       if (trigger === "update") {
+        const refreshed = (session as any)?.backendTokens as
+          | Pick<BackendTokens, "accessToken" | "expiresIn">
+          | undefined;
+
+        const current = token.backendTokens as BackendTokens | undefined;
+
+        if (refreshed?.accessToken && current) {
+          token.backendTokens = {
+            ...current,
+            accessToken: refreshed.accessToken,
+            expiresIn: refreshed.expiresIn ?? current.expiresIn,
+          };
+          token.accessTokenExpires =
+            Date.now() + (refreshed.expiresIn ?? 0) * 1000;
+        }
+
         const ws = (session as any)?.activeWorkspace as Workspace | undefined;
 
         if (ws) {
@@ -161,9 +177,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       (session as any).activeWorkspace = token.activeWorkspace as Workspace;
       (session as any).employeeId = token.employeeId ?? null;
       (session as any).userAccountId = token.userAccountId ?? null;
-
-      // keep session.expires aligned (string ISO)
-      session.expires = (token as any).accessTokenExpires;
 
       return session;
     },

@@ -1,94 +1,54 @@
-import { Badge } from "@/shared/ui/badge";
-import { Progress } from "@/shared/ui/progress";
+import { addMonths, endOfMonth, format } from "date-fns";
+
+import { HeroFigure } from "@/features/attendance/core/ui/day-hero";
+import { BrandRing } from "@/shared/ui/brand-ring";
+import { PANEL_CLASS, PanelBar } from "@/shared/ui/panel-meter";
+import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { Loan } from "@/types/loans.type";
-import { addMonths, endOfMonth, format } from "date-fns";
-import { Separator } from "@/shared/ui/separator";
 
 export function ActiveLoanCard({ loan }: { loan: Loan }) {
-  const installmentAmount = Number(loan.preferredMonthlyPayment);
-  const amountRepaid = Number(loan.totalPaid);
-  const remainingAmount = Number(loan.outstandingBalance);
-  const totalInstallments = loan.tenureMonths;
-  const loanAmount = Number(loan.amount);
-
-  const installmentsPaid =
-    installmentAmount > 0 ? Math.floor(amountRepaid / installmentAmount) : 0;
-
-  const installmentsRemaining = totalInstallments - installmentsPaid;
-
-  const progressPercent = Math.min(
-    (amountRepaid / Number(loan.amount)) * 100,
-    100,
-  );
-
-  const nextInstallmentDate = format(
-    endOfMonth(addMonths(new Date(loan.createdAt), installmentsPaid)),
-    "dd MMM yyyy",
-  );
+  const installment = Number(loan.preferredMonthlyPayment);
+  const repaid = Number(loan.totalPaid);
+  const amount = Number(loan.amount);
+  const paidInstallments = installment > 0 ? Math.floor(repaid / installment) : 0;
+  const percent = amount ? Math.min(Math.round((repaid / amount) * 100), 100) : 0;
+  const nextDue = endOfMonth(addMonths(new Date(loan.createdAt), paidInstallments));
 
   return (
-    <div className="max-w-2xl px-4 py-8 space-y-6 bg-white rounded-xl border ">
-      <section>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <p className="text-2xl font-semibold">
-              {formatCurrency(loanAmount)}
-            </p>
-            <Badge
-              variant={
-                loan.paymentStatus === "overdue"
-                  ? "rejected"
-                  : loan.paymentStatus === "closed"
-                    ? "approved"
-                    : "pending"
-              }
-            >
-              {loan.paymentStatus.toUpperCase()}
-            </Badge>
-          </div>
-          <div className="w-32 mt-5">
-            <Progress value={progressPercent} />
-            <p className="text-xs text-muted-foreground mt-1 text-right">
-              {progressPercent.toFixed(0)}% paid
-            </p>
-          </div>
-        </div>
-        <h3 className="text-lg font-semibold mb-2">
-          <span>{loan.name}</span> - <span>{loan.loanNumber}</span>
-        </h3>
-        <Separator />
-      </section>
+    <section aria-label={loan.name} className={cn(PANEL_CLASS, "gap-7")}>
+      <BrandRing className="-bottom-[170px] -right-24 size-80 max-md:hidden" />
 
-      <div className="space-y-2 text-md flex justify-between items-center">
-        <div>
-          <p className="text-muted-foreground">Installment</p>
-          <p>{formatCurrency(installmentAmount)}</p>
-        </div>
-
-        <div>
-          <p className="text-muted-foreground">Amount Repaid</p>
-          <p>{formatCurrency(amountRepaid)}</p>
-        </div>
-
-        <div>
-          <p className="text-muted-foreground">Remaining</p>
-          <p>{formatCurrency(remainingAmount)}</p>
-        </div>
-      </div>
-      <div className="flex justify-between text-md">
-        <div className="flex space-x-2">
-          <span className="text-muted-foreground">Next Installment</span>
-          <span>{nextInstallmentDate}</span>
-        </div>
-
-        <div className="flex space-x-2">
-          <span className="text-muted-foreground">Installments Left</span>
-          <span>
-            {installmentsRemaining} of {totalInstallments}
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-2">
+          <span className="truncate text-sm font-medium text-panel-ink">
+            {loan.name} · {loan.loanNumber}
+          </span>
+          <span className="font-display text-[36px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-cream sm:text-[48px]">
+            {formatCurrency(amount)}
           </span>
         </div>
+        <span className="shrink-0 rounded-full bg-white/12 px-3 py-1.5 text-[13px] font-semibold capitalize text-cream">
+          {loan.paymentStatus}
+        </span>
       </div>
-    </div>
+
+      <div className="relative flex max-w-[720px] flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <PanelBar label="Repaid" percent={percent} />
+          <span className="text-sm text-panel-ink">{percent}% repaid</span>
+        </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+          <HeroFigure
+            label="Monthly"
+            value={formatCurrency(installment)}
+            hint={`${Math.max(loan.tenureMonths - paidInstallments, 0)} of ${loan.tenureMonths} left`}
+          />
+          <HeroFigure label="Repaid" value={formatCurrency(repaid)} />
+          <HeroFigure label="Remaining" value={formatCurrency(Number(loan.outstandingBalance))} />
+          <HeroFigure label="Next payment" value={format(nextDue, "d MMM")} />
+        </div>
+      </div>
+    </section>
   );
 }

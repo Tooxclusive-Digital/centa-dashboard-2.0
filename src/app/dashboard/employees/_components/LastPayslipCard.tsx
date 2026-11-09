@@ -24,9 +24,9 @@ interface Props {
 export default function LastPayslipCard({ lastPayslip }: Props) {
   if (!lastPayslip) {
     return (
-      <div className="p-4 h-full rounded-lg shadow-lg border max-w-xl mt-10 text-center">
-        <h2 className="text-lg font-semibold mb-2">Latest Payslip</h2>
-        <p className="text-gray-500">No payslip data available.</p>
+      <div className="mt-10 h-full max-w-xl rounded-[20px] border border-line-soft bg-white p-5 text-center">
+        <h2 className="mb-2 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Latest Payslip</h2>
+        <p className="text-ink-3">No payslip data available.</p>
       </div>
     );
   }
@@ -57,10 +57,10 @@ export default function LastPayslipCard({ lastPayslip }: Props) {
     parseFloat(transport);
 
   return (
-    <div className="p-4 h-full rounded-lg shadow-lg border max-w-xl mt-10">
+    <div className="mt-10 h-full max-w-xl rounded-[20px] border border-line-soft bg-white p-5">
       <div className="flex justify-between items-center mb-4">
         <div>
-          <h2 className="text-lg font-semibold mb-4">
+          <h2 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">
             Latest Payslip - {formattedMonth}
           </h2>
           <Badge

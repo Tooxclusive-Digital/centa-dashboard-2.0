@@ -30,7 +30,7 @@ export default function ViewFeedbackModal({ open, onClose, id }: Props) {
     isLoading,
     isError,
   } = useQuery<Feedback>({
-    queryKey: ["feedback"],
+    queryKey: ["feedback", id],
     queryFn: async () => {
       const res = await axios.get(`/api/feedback/${id}`);
       return res.data.data;
@@ -84,7 +84,7 @@ export default function ViewFeedbackModal({ open, onClose, id }: Props) {
               feedback.responses.map((r, i) => (
                 <div key={i} className="space-y-1">
                   <p className="font-medium ">{r.questionText}</p>
-                  <div className="bg-gray-50 p-3 rounded-md border">
+                  <div className="bg-surface p-3 rounded-md border">
                     <p className="text-xmd text-muted-foreground whitespace-pre-wrap">
                       {r.answer}
                     </p>

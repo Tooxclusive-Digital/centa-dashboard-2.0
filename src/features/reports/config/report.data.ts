@@ -176,14 +176,14 @@ export const timeOffReportData: ReportCategory[] = [
 
 export const performanceReportData: ReportCategory[] = [
   {
-    category: "Appraisal & Goal Reports",
+    category: "Appraisal & Task Reports",
     reports: [
       {
         title: "Appraisal Summary Report",
         link: "/dashboard/performance/reports/appraisal-summary",
       },
       {
-        title: "Goal Achievement Report",
+        title: "Task Achievement Report",
         link: "/dashboard/performance/reports/goal-achievement",
       },
       {

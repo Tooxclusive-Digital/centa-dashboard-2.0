@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useSession } from "next-auth/react";
-import { CardContent } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
@@ -18,6 +17,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/shared/ui/popover";
 import { Calendar } from "@/shared/ui/calendar";
 import FormError from "@/shared/ui/form-error";
 import { FileUploadField } from "@/features/ess-layout/ui/FileUploadField";
+import { SectionCard } from "@/shared/ui/page-container";
 import PageHeader from "@/shared/ui/page-header";
 import NavBackButton from "@/features/ess-layout/ui/NavBackButton";
 import { useReimbursementForm } from "../hooks/use-reimbursement-form";
@@ -35,7 +35,7 @@ export default function NewReimbursementClient() {
 
   const onSubmit = async (values: any) => {
     await create(
-      { ...values, employeeId: session?.user.id },
+      { ...values, employeeId: session?.employeeId ?? session?.user.id },
       setError,
       form.reset,
     );
@@ -43,22 +43,20 @@ export default function NewReimbursementClient() {
   };
 
   return (
-    <div className="max-w-2xl">
+    <div className="flex flex-col gap-6">
       <NavBackButton href="/ess/reimbursements">
-        Back to Reimbursements
+        Back to reimbursements
       </NavBackButton>
 
       <PageHeader
-        title="Request Reimbursement"
+        title="Claim an expense"
         description="Submit a new reimbursement request for expenses incurred."
-        icon="💰"
       />
 
-      <div className="my-6">
-        <CardContent className="p-0">
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <SectionCard className="max-w-[640px]">
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="flex flex-col gap-2">
-              <label className="font-semibold">Expense date</label>
+              <label className="text-sm font-semibold text-ink">Expense date</label>
               <Popover open={openCal} onOpenChange={setOpenCal}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" type="button" className="w-full">
@@ -80,7 +78,7 @@ export default function NewReimbursementClient() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-semibold">Category</label>
+              <label className="text-sm font-semibold text-ink">Category</label>
               <Select
                 value={form.watch("category")}
                 onValueChange={(v) => form.setValue("category", v as any)}
@@ -97,17 +95,17 @@ export default function NewReimbursementClient() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-semibold">Purpose / description</label>
+              <label className="text-sm font-semibold text-ink">Purpose / description</label>
               <Textarea {...form.register("purpose")} />
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-semibold">Amount (NGN)</label>
+              <label className="text-sm font-semibold text-ink">Amount (NGN)</label>
               <Input {...form.register("amount")} inputMode="decimal" />
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-semibold">Payment method</label>
+              <label className="text-sm font-semibold text-ink">Payment method</label>
               <Select
                 value={form.watch("paymentMethod")}
                 onValueChange={(v) => form.setValue("paymentMethod", v as any)}
@@ -124,7 +122,7 @@ export default function NewReimbursementClient() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-semibold">Receipt (optional)</label>
+              <label className="text-sm font-semibold text-ink">Receipt (optional)</label>
               <FileUploadField
                 value={form.watch("receiptUrl") as string | null}
                 onChange={(b64) => form.setValue("receiptUrl", b64)}
@@ -141,8 +139,7 @@ export default function NewReimbursementClient() {
               {form.formState.isSubmitting ? "Submitting..." : "Submit request"}
             </Button>
           </form>
-        </CardContent>
-      </div>
+      </SectionCard>
     </div>
   );
 }

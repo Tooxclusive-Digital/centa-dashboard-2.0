@@ -21,7 +21,7 @@ import {
 export const EmployeeProfileDetails = ({ form }: { form: any }) => {
   return (
     <>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField
           name="firstName"
           control={form.control}
@@ -64,9 +64,9 @@ export const EmployeeProfileDetails = ({ form }: { form: any }) => {
           </FormItem>
         )}
       />
-      <h3 className="text-xl font-semibold mt-8">Employment Details</h3>
+      <h3 className="mt-8 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Employment Details</h3>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField
           name="employmentStatus"
           control={form.control}
@@ -210,7 +210,7 @@ export const EmployeeProfileDetails = ({ form }: { form: any }) => {
         )}
       />
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <FormField
           name="address"
           control={form.control}
@@ -252,8 +252,8 @@ export const EmployeeProfileDetails = ({ form }: { form: any }) => {
         />
       </div>
 
-      <h3 className="text-xl font-semibold mt-8">Emergency Contact</h3>
-      <div className="grid grid-cols-2 gap-4 mt-2">
+      <h3 className="mt-8 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Emergency Contact</h3>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-2">
         <FormField
           name="emergencyContactName"
           control={form.control}

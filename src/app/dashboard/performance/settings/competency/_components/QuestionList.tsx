@@ -1,9 +1,11 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { useMemo, useState } from "react";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { FaEdit, FaQuestionCircle } from "react-icons/fa";
+import { FaQuestionCircle } from "react-icons/fa";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { FaCirclePlus } from "react-icons/fa6";
@@ -76,32 +78,20 @@ export default function QuestionList({
     },
     {
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
-        <div className="flex gap-1">
-          {row.original.isGlobal ? (
-            <Button size="sm" variant="link" disabled>
-              <FaEdit />
-            </Button>
-          ) : (
-            <>
-              <Button
-                size="sm"
-                variant="link"
-                onClick={() => setEditing(row.original)}
-              >
-                <FaEdit />
-              </Button>
-              <DeleteIconDialog itemId={row.original.id} type="question" />
-            </>
-          )}
-        </div>
+        <RowActions
+          actions={[
+            { label: "Edit", icon: PencilIcon, disabled: row.original.isGlobal, onSelect: () => setEditing(row.original) },
+            !row.original.isGlobal && { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="question" /> },
+          ]}
+        />
       ),
     },
   ];
 
   return (
-    <div className="col-span-2 space-y-4">
+    <div className="min-w-0 space-y-4 lg:col-span-2">
       <div className="flex justify-between items-center mb-4">
         <Input
           placeholder="Search questions..."

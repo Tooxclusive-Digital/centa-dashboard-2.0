@@ -19,6 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
+import { useToast } from "@/shared/hooks/use-toast";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import DynamicFeedbackForm from "./DynamicFeedbackForm";
 import { Switch } from "@/shared/ui/switch";
@@ -33,19 +34,27 @@ const feedbackSchema = z.object({
   shareScope: z.enum(["private", "managers", "person_managers", "team"]),
 });
 
-type FeedbackInput = z.infer<typeof feedbackSchema>;
+// In the portal the backend works out the recipient of self feedback.
+const selfServiceSchema = feedbackSchema.extend({
+  recipientId: z.string().uuid().optional(),
+});
+
+type FeedbackInput = z.infer<typeof selfServiceSchema>;
 
 type Props = {
   open: boolean;
   setOpen: (val: boolean) => void;
   type: "self" | "peer" | "manager_to_employee" | "employee_to_manager";
+  selfService?: boolean;
 };
 
-export default function FeedbackFormModal({ open, setOpen, type }: Props) {
+export default function FeedbackFormModal({ open, setOpen, type, selfService }: Props) {
   const [responses, setResponses] = useState<Record<string, string>>({});
+  const { toast } = useToast();
+  const hideRecipient = selfService && type === "self";
 
   const form = useForm<FeedbackInput>({
-    resolver: zodResolver(feedbackSchema),
+    resolver: zodResolver(selfService ? selfServiceSchema : feedbackSchema),
     defaultValues: {
       isAnonymous: false,
       shareScope: "private",
@@ -65,6 +74,15 @@ export default function FeedbackFormModal({ open, setOpen, type }: Props) {
         answer,
       }),
     );
+
+    if (selfService && formattedResponses.length === 0) {
+      toast({
+        title: "No responses",
+        description: "Please answer at least one question.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     createFeedback({
       ...data,
@@ -90,12 +108,15 @@ export default function FeedbackFormModal({ open, setOpen, type }: Props) {
     >
       <Form {...form}>
         <form className="space-y-6">
-          <EmployeeSingleSelect
-            name="recipientId"
-            label="Recipient"
-            placeholder="Select an employee"
-          />
+          {hideRecipient ? null : (
+            <EmployeeSingleSelect
+              name="recipientId"
+              label="Recipient"
+              placeholder="Select an employee"
+            />
+          )}
 
+          {hideRecipient ? null : (
           <FormField
             name="isAnonymous"
             control={form.control}
@@ -117,6 +138,7 @@ export default function FeedbackFormModal({ open, setOpen, type }: Props) {
               </FormItem>
             )}
           />
+          )}
           <FormField
             name="shareScope"
             control={form.control}

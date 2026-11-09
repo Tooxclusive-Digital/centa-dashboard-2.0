@@ -1,23 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/shared/ui/button";
+
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import PageHeader from "@/shared/ui/page-header";
-import { FaEdit } from "react-icons/fa";
-import { RichTextEditor } from "@/shared/ui/rich-text-editor";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard } from "@/shared/ui/dashboard-card";
+import { PencilIcon } from "@/shared/ui/icons";
 import RenderHtml from "@/shared/ui/render-html";
+import { RichTextEditor } from "@/shared/ui/rich-text-editor";
+
+import { hasText } from "./detail/types";
 
 type CommentFormProps = {
   name: string; // e.g., "questionnaireComment"
   comment?: string; // Optional initial comment
   assessmentId: string;
+  readOnly?: boolean;
 };
 
 export default function CommentForm({
   name,
   assessmentId,
   comment = "",
+  readOnly = false,
 }: CommentFormProps) {
   const [value, setValue] = useState(comment);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,63 +30,60 @@ export default function CommentForm({
 
   const submitComment = useCreateMutation({
     endpoint: `/api/performance-assessments/${assessmentId}/submit`,
-    successMessage: "Comment saved successfully",
+    successMessage: "Comment saved",
     refetchKey: "assessment",
   });
 
-  const handleSubmit = async () => {
-    if (!value.trim()) return;
+  if (readOnly && !comment) return null;
 
+  const handleSubmit = async () => {
     setIsSubmitting(true);
-    try {
-      await submitComment({ [name]: value });
-    } finally {
-      setIsSubmitting(false);
-    }
+    const saved = await submitComment({ [name]: value });
+    setIsSubmitting(false);
+    if (saved) setIsEditing(false);
   };
 
+  if (readOnly || !isEditing) {
+    return (
+      <DashboardCard
+        title="Reviewer’s comment"
+        action={
+          readOnly ? undefined : (
+            <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+              <PencilIcon />
+              Edit
+            </Button>
+          )
+        }
+      >
+        <RenderHtml html={value} className="my-0" />
+      </DashboardCard>
+    );
+  }
+
   return (
-    <div className="space-y-2 mt-10">
-      {isEditing ? (
-        <>
-          <PageHeader
-            title={comment ? "Edit Comment" : "Add Comment"}
-            description={
-              comment
-                ? "You are currently editing your comment. Please save or cancel your changes."
-                : "Add your comment below."
-            }
+    <DashboardCard
+      title="Reviewer’s comment"
+      description="Sum up this section in your own words"
+    >
+      <RichTextEditor value={value} onChange={setValue} placeholder="Write a comment…" />
+      <div className="flex justify-end gap-2">
+        {comment ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setValue(comment);
+              setIsEditing(false);
+            }}
           >
-            {comment && (
-              <Button onClick={() => setIsEditing(false)} variant="outline">
-                Cancel
-              </Button>
-            )}
-          </PageHeader>
-          <RichTextEditor value={value} onChange={setValue} />
-          <div className="flex justify-end">
-            <Button
-              onClick={() => {
-                handleSubmit();
-                setIsEditing(false); // Exit editing mode after saving
-              }}
-              disabled={isSubmitting || !value.trim()}
-            >
-              {isSubmitting ? "Saving..." : "Save Comment"}
-            </Button>
-          </div>
-        </>
-      ) : (
-        <div className="mt-6">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold">Comment</h3>
-            <Button onClick={() => setIsEditing(true)}>
-              <FaEdit /> Edit
-            </Button>
-          </div>
-          <RenderHtml html={value} />
-        </div>
-      )}
-    </div>
+            Cancel
+          </Button>
+        ) : null}
+        <Button size="sm" onClick={handleSubmit} disabled={isSubmitting || !hasText(value)}>
+          Save comment
+        </Button>
+      </div>
+    </DashboardCard>
   );
 }

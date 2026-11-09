@@ -1,3 +1,5 @@
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/shared/ui/button";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
@@ -64,15 +66,14 @@ export const BenefitsGroupColumns: ColumnDef<BenefitGroup>[] = [
   },
   {
     id: "actions",
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="text-center flex items-center justify-center gap-2">
-        <BenefitGroupSheet
-          groupId={row.original.id}
-          defaultValues={row.original}
-        />
-        <DeleteIconDialog itemId={row.original.id} type="benefit-groups" />
-      </div>
+      <RowActions
+        actions={[
+          { label: "Edit", icon: PencilIcon, host: <BenefitGroupSheet groupId={row.original.id} defaultValues={row.original} /> },
+          { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="benefit-groups" /> },
+        ]}
+      />
     ),
   },
 ];

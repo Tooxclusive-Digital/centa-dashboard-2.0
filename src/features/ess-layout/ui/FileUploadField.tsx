@@ -53,12 +53,12 @@ export function FileUploadField({
           ) : (
             <FileImage size={32} />
           )}
-          <p className="text-sm text-muted-foreground">{fileInfo.name}</p>
+          <p className="text-sm text-ink-3">{fileInfo.name}</p>
         </div>
       ) : isDragActive ? (
         <p className="text-primary">Drop the file here...</p>
       ) : (
-        <div className="flex flex-col items-center text-muted-foreground space-y-2">
+        <div className="flex flex-col items-center text-ink-3 space-y-2">
           <UploadCloud size={32} />
           <p>Drag & drop a PDF or image file, or click to browse</p>
         </div>

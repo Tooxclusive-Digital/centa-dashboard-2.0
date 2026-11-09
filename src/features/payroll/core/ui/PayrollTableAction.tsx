@@ -1,8 +1,10 @@
 "use client";
 
-import { Button } from "@/shared/ui/button";
 import { Row } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
+
+import { EyeIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
 
 interface PayrollTableActionProps<TData extends object> {
   row: Row<TData>;
@@ -18,22 +20,19 @@ const PayrollTableAction = <TData extends object>({
   const router = useRouter();
   const id = getId(row.original);
 
-  const handleAction = () => {
-    if (basePath === "payroll/approvals") {
-      router.push(`/dashboard/payroll/reports/summary/approvals/${id}`);
-    }
-  };
+  if (basePath !== "payroll/approvals") return null;
 
   return (
-    <div className="flex justify-center">
-      {basePath === "payroll/approvals" && (
-        <div className="cursor-pointer flex justify-center items-center">
-          <Button variant="link" onClick={() => handleAction()}>
-            View
-          </Button>
-        </div>
-      )}
-    </div>
+    <RowActions
+      actions={[
+        {
+          label: "View",
+          icon: EyeIcon,
+          onSelect: () =>
+            router.push(`/dashboard/payroll/reports/summary/approvals/${id}`),
+        },
+      ]}
+    />
   );
 };
 

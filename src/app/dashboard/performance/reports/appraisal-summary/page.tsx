@@ -69,7 +69,7 @@ const columns: ColumnDef<AppraisalReportRow>[] = [
         <div className="flex flex-col">
           <Link
             href={`/dashboard/performance/appraisals/participant/${row.original.appraisalId}`}
-            className="text-monzo-brandDark"
+            className="text-primary"
           >
             <div className="capitalize font-semibold">
               {row.original.employeeName}
@@ -186,8 +186,8 @@ const AppraisalSummaryPage = () => {
   if (isError) return <p>Error loading settings</p>;
 
   return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold mb-6">Appraisal Summary</h1>
+    <div>
+      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Appraisal Summary</h1>
       <ReportFilters
         filters={filters}
         setFilters={setFilters}

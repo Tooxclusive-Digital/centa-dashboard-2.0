@@ -1,67 +1,45 @@
-// ✅ attendanceSummaryColumns.tsx
 import type { ColumnDef } from "@tanstack/react-table";
-import { differenceInMinutes, format } from "date-fns";
-import type { AttendanceRecord } from "../types/employee-attendance.types";
-import { AttendanceStatusBadge } from "@/shared/ui/attendance-status-badge";
+import { differenceInMinutes } from "date-fns";
 
-const minutesToHHMM = (mins: number) => {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `${h}h ${m}m`;
-};
+import { safeFormatTime } from "@/features/attendance/core/ui/attendance-columns";
+import { AttendanceStatusBadge } from "@/shared/ui/attendance-status-badge";
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+
+import type { AttendanceRecord } from "../types/employee-attendance.types";
+
+export function workedTime({ checkInTime, checkOutTime, date }: AttendanceRecord) {
+  if (!checkInTime || !checkOutTime || !date) return "--";
+  const start = new Date(`${date}T${checkInTime}`);
+  const end = new Date(`${date}T${checkOutTime}`);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return "--";
+  const minutes = differenceInMinutes(end, start);
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}
 
 export const attendanceSummaryColumns: ColumnDef<AttendanceRecord>[] = [
   {
     accessorKey: "date",
     header: "Date",
-    cell: ({ row }) => format(new Date(row.original.date), "dd MMM yyyy"),
-    meta: { className: "text-center" },
+    cell: ({ row }) => <span className="font-semibold text-ink">{formatDay(row.original.date)}</span>,
   },
   {
     accessorKey: "checkInTime",
-    header: "Check In",
-    cell: ({ row }) => {
-      const { checkInTime, date } = row.original;
-      if (!checkInTime || !date) return "—";
-      const parsed = new Date(`${date}T${checkInTime}`);
-      return isNaN(parsed.getTime()) ? "—" : format(parsed, "hh:mm a");
-    },
-    meta: { className: "text-center" },
+    header: "Check in",
+    cell: ({ row }) => safeFormatTime(row.original.checkInTime, "h:mm a"),
   },
   {
     accessorKey: "checkOutTime",
-    header: "Check Out",
-    cell: ({ row }) => {
-      const { checkOutTime, date } = row.original;
-      if (!checkOutTime || !date) return "—";
-      const parsed = new Date(`${date}T${checkOutTime}`);
-      return isNaN(parsed.getTime()) ? "—" : format(parsed, "hh:mm a");
-    },
-    meta: { className: "text-center" },
+    header: "Check out",
+    cell: ({ row }) => safeFormatTime(row.original.checkOutTime, "h:mm a"),
   },
   {
     id: "totalWorked",
-    header: "Total Worked",
-    cell: ({ row }) => {
-      const { checkInTime, checkOutTime, date } = row.original;
-      if (!checkInTime || !checkOutTime || !date) return "—";
-
-      const start = new Date(`${date}T${checkInTime}`);
-      const end = new Date(`${date}T${checkOutTime}`);
-      if (isNaN(start.getTime()) || isNaN(end.getTime())) return "—";
-
-      return minutesToHHMM(differenceInMinutes(end, start));
-    },
-    meta: { className: "text-center" },
+    header: "Worked",
+    cell: ({ row }) => workedTime(row.original),
   },
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => (
-      <div className="flex justify-center p-1">
-        <AttendanceStatusBadge status={row.original.status} className="h-10" />
-      </div>
-    ),
-    meta: { className: "text-center" },
+    cell: ({ row }) => <AttendanceStatusBadge status={row.original.status} />,
   },
 ];

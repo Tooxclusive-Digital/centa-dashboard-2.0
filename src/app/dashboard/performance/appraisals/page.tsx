@@ -29,7 +29,7 @@ const AppraisalPage = () => {
   if (isError) return <p>Error loading departments</p>;
 
   return (
-    <div className="px-4">
+    <div>
       <PageHeader
         title="Appraisals"
         description="Manage appraisal cycles and performance reviews."

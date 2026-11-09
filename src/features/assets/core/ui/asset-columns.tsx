@@ -1,3 +1,5 @@
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { Asset } from "@/features/assets/core/types/asset.type";
 import { calculateDepreciatedValue } from "@/shared/utils/calculateDepreciatedValue";
@@ -144,13 +146,15 @@ export const AssetColumns: ColumnDef<Asset>[] = [
     ),
   },
   {
-    accessorKey: "",
-    header: "Actions",
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div>
-        <AssetModal isEditing initialData={row.original} id={row.original.id} />
-        <DeleteIconDialog itemId={row.original.id} type="assets" />
-      </div>
+      <RowActions
+        actions={[
+          { label: "Edit", icon: PencilIcon, host: <AssetModal isEditing initialData={row.original} id={row.original.id} /> },
+          { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="assets" /> },
+        ]}
+      />
     ),
   },
 ];

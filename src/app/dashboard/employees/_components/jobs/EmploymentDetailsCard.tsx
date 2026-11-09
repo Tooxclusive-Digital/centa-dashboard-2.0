@@ -31,13 +31,16 @@ export interface EmploymentDetails {
 interface EmploymentDetailsCardProps {
   details: EmploymentDetails;
   employeeId: string; // Optional, if you need to pass employee ID for the manager
-  employeeName: string; // Optional, if you need to pass employee name for the manager
+  employeeName?: string; // Optional, if you need to pass employee name for the manager
+  /** The employee's own view: no editing, manager changes or termination. */
+  selfService?: boolean;
 }
 
 export function EmploymentDetailsCard({
   details,
   employeeId,
-  employeeName,
+  employeeName = "",
+  selfService = false,
 }: EmploymentDetailsCardProps) {
   const items: KeyValueCardProps["items"] = [
     {
@@ -115,7 +118,7 @@ export function EmploymentDetailsCard({
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {selfService ? null : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <ManagerCard
           manager={details.employeeManager}
           employeeId={employeeId}
@@ -132,13 +135,14 @@ export function EmploymentDetailsCard({
             </Button>
           </Link>
         </div>
-      </div>
+      </div>}
 
       <KeyValueCard
         title="Employment Details"
         items={items}
         fieldName="employee"
         employeeId={employeeId} // Assuming employeeManager has an id
+        readOnly={selfService}
       />
     </>
   );

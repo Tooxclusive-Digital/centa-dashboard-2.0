@@ -1,94 +1,67 @@
-import { ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/shared/ui/button";
-import { MonthlySummary } from "@/types/attendance-reports.type";
-import { ChevronsUpDown } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { Avatars } from "@/shared/ui/avatars";
+import { UserIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { cn } from "@/lib/utils";
+import type { MonthlySummary } from "@/types/attendance-reports.type";
+
+const countColumn = (
+  key: "present" | "late" | "onLeave" | "holidays" | "penalties",
+  label: string,
+): ColumnDef<MonthlySummary> => ({
+  accessorKey: key,
+  header: ({ column }) => <SortHeader column={column} label={label} />,
+  cell: ({ row }) => <span className="tabular-nums">{row.original[key]}</span>,
+});
 
 export const MonthlySummaryColumns: ColumnDef<MonthlySummary>[] = [
   {
-    id: "index",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        #
-      </Button>
-    ),
-    cell: ({ row }) => {
-      return <div>{row.index + 1}</div>;
-    },
-  },
-  {
-    accessorKey: "employee",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Name <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const name = row.original.name as string;
-      const initials = name
-        .split(" ")
-        .map((n) => n[0])
-        .join("");
-      return (
-        <div className="flex items-center gap-2">
-          <Avatar className="w-14 h-14">
-            <AvatarFallback>
-              <div className="bg-monzo-background w-20 h-20 text-white flex items-center justify-center font-bold">
-                {initials}
-              </div>
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <div className="capitalize font-semibold">{row.original.name}</div>
-          </div>
+    accessorKey: "name",
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <Avatars name={row.original.name} size="sm" />
+        <div className="min-w-0">
+          <p className="truncate font-semibold capitalize text-ink">{row.original.name}</p>
+          <p className="truncate text-[13px] text-ink-3">{row.original.employeeId}</p>
         </div>
-      );
-    },
+      </div>
+    ),
   },
-  {
-    accessorKey: "present",
-    header: "Present",
-    cell: ({ row }) => <span>{row.original.present}</span>,
-  },
-  {
-    accessorKey: "late",
-    header: "Late",
-    cell: ({ row }) => <span>{row.original.late}</span>,
-  },
+  countColumn("present", "Present"),
+  countColumn("late", "Late"),
   {
     accessorKey: "absent",
-    header: "Absent",
+    header: ({ column }) => <SortHeader column={column} label="Absent" />,
     cell: ({ row }) => (
       <span
-        className={
-          row.original.absent > 15 ? "text-destructive font-semibold" : ""
-        }
+        className={cn(
+          "tabular-nums",
+          row.original.absent > 15 && "font-semibold text-danger-ink",
+        )}
       >
         {row.original.absent}
       </span>
     ),
   },
+  countColumn("onLeave", "On leave"),
+  countColumn("holidays", "Holidays"),
+  countColumn("penalties", "Penalties"),
   {
-    accessorKey: "onLeave",
-    header: "On Leave",
-    cell: ({ row }) => <span>{row.original.onLeave}</span>,
-  },
-  {
-    accessorKey: "holidays",
-    header: "Holidays",
-    cell: ({ row }) => <span>{row.original.holidays}</span>,
-  },
-  {
-    accessorKey: "penalties",
-    header: "Penalties",
-    cell: ({ row }) => <span>{row.original.penalties}</span>,
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          {
+            label: "View profile",
+            icon: UserIcon,
+            href: `/dashboard/employees/${row.original.employeeUuid}`,
+          },
+        ]}
+      />
+    ),
   },
 ];

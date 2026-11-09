@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/ui/badge";
 import { DataTable } from "@/shared/ui/data-table";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -117,6 +118,7 @@ export default function OffboardingEmployeesTable({
 }: {
   data: OffboardingSession[] | undefined;
 }) {
+  const router = useRouter();
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
 
@@ -170,7 +172,11 @@ export default function OffboardingEmployeesTable({
         </div>
       </div>
 
-      <DataTable columns={columns} data={filteredData ?? []} />
+      <DataTable
+        columns={columns}
+        data={filteredData ?? []}
+        onRowClick={(item) => router.push(`/dashboard/employees/${item.employeeId}`)}
+      />
     </div>
   );
 }

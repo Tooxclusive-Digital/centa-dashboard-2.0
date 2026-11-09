@@ -56,11 +56,11 @@ const CycleDetailPage = ({ params }: PageProps) => {
     return <p>Error loading appraisal data</p>;
 
   return (
-    <div className="px-4">
+    <div>
       <BackButton
         href="/dashboard/performance/appraisals"
         className="mb-4"
-        label="Back to Appraisals Cycles"
+        label="Back to appraisal cycles"
       />
 
       <CycleHeader data={cycle} />

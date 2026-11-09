@@ -1,10 +1,19 @@
 "use client";
 
-import { Input } from "@/shared/ui/input";
-import { Button } from "@/shared/ui/button";
-import type { UseFormReturn } from "react-hook-form";
+import { Controller, type UseFormReturn } from "react-hook-form";
+
+import {
+  ArrowRightIcon,
+  AuthAlert,
+  AuthButton,
+  AuthOtp,
+} from "@/features/auth/shared";
 
 type TwoFAFormValues = { code: string };
+
+const CODE_INPUT_ID = "two-fa-code";
+const CODE_HINT_ID = "two-fa-code-hint";
+const CODE_ERROR_ID = "two-fa-code-error";
 
 export function TwoFAForm({
   form,
@@ -16,28 +25,71 @@ export function TwoFAForm({
   verifyError: string | null;
 }) {
   const {
-    register,
+    control,
     handleSubmit,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
   } = form;
+
+  const fieldError = errors.code?.message;
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-4 sm:w-[70%] w-full mx-auto"
+      noValidate
+      className="flex flex-col gap-7"
     >
-      <Input
-        type="text"
-        placeholder="Enter 6-digit code"
-        className="h-12 text-3xl"
-        {...register("code", { required: true, minLength: 6, maxLength: 6 })}
-      />
+      <fieldset className="flex flex-col gap-2.5">
+        <legend className="mb-2.5 text-sm font-semibold text-ink">
+          <label htmlFor={CODE_INPUT_ID}>Verification code</label>
+        </legend>
+        <Controller
+          control={control}
+          name="code"
+          rules={{
+            required: "Enter the 6-digit code.",
+            minLength: { value: 6, message: "Enter all 6 digits." },
+          }}
+          render={({ field }) => (
+            <AuthOtp
+              id={CODE_INPUT_ID}
+              name={field.name}
+              ref={field.ref}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              invalid={Boolean(fieldError || verifyError)}
+              aria-describedby={
+                fieldError ? `${CODE_HINT_ID} ${CODE_ERROR_ID}` : CODE_HINT_ID
+              }
+            />
+          )}
+        />
+        <p
+          id={CODE_HINT_ID}
+          className="text-[13px] leading-normal text-ink-3"
+        >
+          It can take a minute or two to arrive. Check your spam folder too.
+        </p>
+        {fieldError ? (
+          <p
+            id={CODE_ERROR_ID}
+            className="text-[13px] font-medium text-danger"
+          >
+            {fieldError}
+          </p>
+        ) : null}
+      </fieldset>
 
-      {verifyError && <p className="text-red-500 text-sm">{verifyError}</p>}
+      {verifyError ? <AuthAlert>{verifyError}</AuthAlert> : null}
 
-      <Button type="submit" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Verifying..." : "Verify Code"}
-      </Button>
+      <AuthButton
+        type="submit"
+        isLoading={isSubmitting}
+        loadingText="Verifying…"
+      >
+        Verify and continue
+        <ArrowRightIcon strokeWidth={2} />
+      </AuthButton>
     </form>
   );
 }

@@ -1,71 +1,32 @@
-import { Card, CardHeader, CardTitle, CardContent } from "@/shared/ui/card";
-import { Badge } from "@/shared/ui/badge";
-import { Separator } from "@/shared/ui/separator";
-import { Asset } from "@/features/assets/core/types/asset.type";
-import { format } from "date-fns";
-import { Button } from "@/shared/ui/button";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
-import { AlertTriangle } from "lucide-react"; // optional icon
+import { DetailRow, formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import type { Asset } from "@/features/assets/core/types/asset.type";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard } from "@/shared/ui/dashboard-card";
 
 export function AssetCard({ asset }: { asset: Asset }) {
-  const assignedOn = asset.lendDate
-    ? format(new Date(asset.lendDate), "dd MMM yyyy")
-    : "—";
-
-  const router = useRouter();
+  const reportHref = `/ess/assets/report?assetId=${asset.id}&assetName=${encodeURIComponent(asset.name)}`;
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            {asset.name}
-            {asset.hasReport && (
-              <span className="flex items-center text-red-600 text-xs font-medium ml-2">
-                <AlertTriangle className="w-4 h-4 mr-1" />
-                Issue Reported
-              </span>
-            )}
-          </CardTitle>
-          <Badge>{asset.status.toUpperCase()}</Badge>
-        </div>
-      </CardHeader>
-
-      <Separator />
-
-      <CardContent className="text-sm text-muted-foreground space-y-2 pt-4">
-        <Item label="Internal ID" value={asset.internalId ?? ""} />
-        <Item label="Model" value={asset.modelName ?? ""} />
-        <Item label="Category" value={asset.category} />
-        <Item label="Serial Number" value={asset.serialNumber} />
-        <Item label="Location" value={asset.location} />
-        <Item label="Assigned On" value={assignedOn} />
-
-        <div className="flex justify-end mt-4 space-x-2">
-          <Button
-            variant="outline"
-            className="h-9"
-            disabled={asset.hasReport}
-            onClick={() =>
-              router.push(
-                `/ess/assets/report?assetId=${asset.id}&assetName=${asset.name}`,
-              )
-            }
-          >
-            Report Issue
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function Item({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between text-md">
-      <span className="text-muted-foreground">{label}:</span>
-      <span className="font-medium text-right">{value}</span>
-    </div>
+    <DashboardCard
+      title={asset.name}
+      description={asset.category}
+      action={<Badge variant={asset.hasReport ? "rejected" : "outline"}>{asset.hasReport ? "Issue reported" : asset.status}</Badge>}
+    >
+      <dl className="flex flex-col">
+        <DetailRow label="Internal ID">{asset.internalId || "–"}</DetailRow>
+        <DetailRow label="Model">{asset.modelName || "–"}</DetailRow>
+        <DetailRow label="Serial number">{asset.serialNumber || "–"}</DetailRow>
+        <DetailRow label="Location">{asset.location || "–"}</DetailRow>
+        <DetailRow label="Assigned on">{formatDay(asset.lendDate)}</DetailRow>
+      </dl>
+      {asset.hasReport ? null : (
+        <Button variant="outline" asChild className="w-full">
+          <Link href={reportHref}>Report an issue</Link>
+        </Button>
+      )}
+    </DashboardCard>
   );
 }

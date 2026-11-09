@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, ArchiveIcon, CheckCircleIcon, EyeIcon, XCircleIcon } from "@/shared/ui/icons";
 import { Goal } from "@/types/performance/goals.type";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table"; // assumes a reusable wrapper
@@ -8,16 +10,19 @@ import { format } from "date-fns";
 import { ChevronsUpDown } from "lucide-react";
 import { Avatars } from "@/shared/ui/avatars";
 import { DeleteWithTwoIdsDialog } from "@/shared/ui/delete-with-two-Ids-dialog";
-import { FaCheck, FaEdit } from "react-icons/fa";
+import { FaCheck } from "react-icons/fa";
 import Link from "next/link";
 import GoalModal from "./GoalFormModal";
 import { useState } from "react";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import GoalApprovalActions from "./GoalApprovalActions";
+import { GoalsMobileRow } from "./goals-mobile-row";
 
 interface GoalTableProps {
   goals: Goal[];
   disabledAction?: boolean;
+  /** An employee's own tasks: no employee column, links stay in the portal. */
+  selfService?: boolean;
 }
 
 interface GoalTableRowProps {
@@ -29,12 +34,13 @@ interface GoalTableRowProps {
 export default function GoalTable({
   goals,
   disabledAction = false,
+  selfService = false,
 }: GoalTableProps) {
   const [open, setOpen] = useState(false);
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
 
   const columns: ColumnDef<Goal>[] = [
-    {
+    !selfService && {
       accessorKey: "employee",
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       header: ({ column }: { column: any }) => (
@@ -55,7 +61,7 @@ export default function GoalTable({
             <div className="flex flex-col">
               <Link
                 href={`/dashboard/performance/goals/${row.original.id}`}
-                className="text-monzo-brandDark"
+                className="text-primary"
               >
                 <div className="capitalize font-semibold">
                   {row.original.employee}
@@ -71,9 +77,18 @@ export default function GoalTable({
     },
     {
       accessorKey: "title",
-      header: "Goal",
+      header: "Task",
       cell: ({ row }: GoalTableRowProps) => (
-        <div className="font-medium">{row.original.title}</div>
+        selfService && row.original.status !== "archived" ? (
+          <Link
+            href={`/ess/performance/goals/${row.original.id}`}
+            className="font-semibold capitalize text-primary"
+          >
+            {row.original.title}
+          </Link>
+        ) : (
+          <div className="font-medium">{row.original.title}</div>
+        )
       ),
     },
     {
@@ -83,9 +98,9 @@ export default function GoalTable({
         const value = row.original.progress;
 
         let color = "bg-muted-foreground";
-        if (value < 40) color = "bg-red-500";
-        else if (value < 80) color = "bg-yellow-500";
-        else color = "bg-green-600";
+        if (value < 40) color = "bg-danger";
+        else if (value < 80) color = "bg-warning";
+        else color = "bg-success";
 
         return (
           <div className="flex items-center gap-2 w-40">
@@ -97,7 +112,7 @@ export default function GoalTable({
             </div>
 
             {value === 100 ? (
-              <span className="ml-1 text-green-600 text-sm">
+              <span className="ml-1 text-success-ink text-sm">
                 <FaCheck />
               </span>
             ) : (
@@ -128,37 +143,46 @@ export default function GoalTable({
     },
     !disabledAction && {
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }: GoalTableRowProps) => {
         const goal = row.original;
-
+        if (selfService) {
+          return (
+            <RowActions
+              actions={[
+                goal.status !== "archived" && {
+                  label: "View task",
+                  icon: EyeIcon,
+                  href: `/ess/performance/goals/${goal.id}`,
+                },
+              ]}
+            />
+          );
+        }
+        const pending = goal.status === "pending_approval";
+        const active = goal.status !== "archived";
         return (
-          <div className="flex items-center">
-            <GoalApprovalActions goal={goal} />
-            {goal.status !== "archived" && (
-              <>
-                <Button
-                  size="sm"
-                  variant="link"
-                  onClick={() => {
-                    setSelectedGoal(goal);
-                    setOpen(true);
-                  }}
-                >
-                  <FaEdit />
-                </Button>
-                <DeleteWithTwoIdsDialog
-                  id1={goal.id}
-                  id2={goal.employeeId}
-                  buildEndpoint={(goalId, employeeId) =>
-                    `/api/performance-goals/${goalId}/${employeeId}/archive`
-                  }
-                  successMessage="Goal archived successfully"
-                  refetchKey="goals"
-                />
-              </>
-            )}
-          </div>
+          <RowActions
+            actions={[
+              pending && { label: "Approve", icon: CheckCircleIcon, skipRowClick: true, host: <GoalApprovalActions goal={goal} />, hostTrigger: 0 },
+              pending && { label: "Reject", icon: XCircleIcon, skipRowClick: true, host: <GoalApprovalActions goal={goal} />, hostTrigger: 1 },
+              active && { label: "Edit", icon: PencilIcon, onSelect: () => { setSelectedGoal(goal); setOpen(true); } },
+              active && {
+                label: "Archive",
+                icon: ArchiveIcon,
+                destructive: true,
+                host: (
+                  <DeleteWithTwoIdsDialog
+                    id1={goal.id}
+                    id2={goal.employeeId}
+                    buildEndpoint={(goalId, employeeId) => `/api/performance-goals/${goalId}/${employeeId}/archive`}
+                    successMessage="Task archived successfully"
+                    refetchKey="goals"
+                  />
+                ),
+              },
+            ]}
+          />
         );
       },
     },
@@ -166,7 +190,11 @@ export default function GoalTable({
 
   return (
     <div className="mt-4">
-      <DataTable columns={columns} data={goals} />
+      <DataTable
+        columns={columns}
+        data={goals}
+        mobileRow={selfService ? GoalsMobileRow : undefined}
+      />
       <GoalModal open={open} setOpen={setOpen} initialData={selectedGoal} />
     </div>
   );

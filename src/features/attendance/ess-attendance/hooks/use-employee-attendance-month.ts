@@ -17,7 +17,7 @@ export function useEmployeeAttendanceMonth() {
     () => format(currentDate, "yyyy-MM"),
     [currentDate],
   );
-  const employeeId = session?.user?.id as string | undefined;
+  const employeeId = (session?.employeeId ?? session?.user?.id) as string | undefined;
 
   const handlePrevMonth = () => setCurrentDate((d) => subMonths(d, 1));
 
@@ -43,9 +43,9 @@ export function useEmployeeAttendanceMonth() {
     employeeId,
     handlePrevMonth,
     handleNextMonth,
-    monthData: query.data ?? [],
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
+    isThisMonth: isSameMonth(new Date(), currentDate),
+    monthData: query.data,
+    isPending: query.isPending,
+    refetch: query.refetch,
   };
 }

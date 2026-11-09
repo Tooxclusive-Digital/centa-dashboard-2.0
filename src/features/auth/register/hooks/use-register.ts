@@ -101,7 +101,10 @@ export function useRegister() {
 
         if (res.status === 201) {
           toast({ variant: "success", title: "Account Created" });
-          router.push(`/verify-email`);
+          // Pass the address along so the verify screen can show where the code went.
+          router.push(
+            `/verify-email?email=${encodeURIComponent(values.email)}`,
+          );
         }
       } catch (err) {
         if (isAxiosError(err) && err.response) {

@@ -4,32 +4,30 @@ import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 import { cn } from "@/lib/utils";
 
+/** Tinted initials — same palette as PersonAvatar, so people match everywhere. */
 const avatarColors = [
-  "bg-red-500",
-  "bg-blue-500",
-  "bg-green-500",
-  "bg-yellow-500",
-  "bg-purple-500",
-  "bg-pink-500",
-  "bg-indigo-500",
-  "bg-orange-500",
+  "bg-[#FFE3D3] text-[#8A3A12]", // peach
+  "bg-[#ECE8FF] text-[#4B3AA8]", // lilac
+  "bg-[#E2F4EA] text-[#166443]", // mint
+  "bg-[#E3EEFF] text-[#1F4E9C]", // sky
+  "bg-[#FFF1D6] text-[#7A5200]", // sand
 ];
 
 const getColorClass = (name: string) => {
   if (!name || !name.trim()) return avatarColors[0];
-  const hash = Array.from(name).reduce(
-    (acc, char) => acc + char.charCodeAt(0),
-    0,
-  );
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
   return avatarColors[hash % avatarColors.length];
 };
 
 type Size = "sm" | "md" | "lg" | "xlg" | "2xl";
 
 const SIZE_MAP: Record<Size, { container: string; text: string }> = {
-  sm: { container: "w-8 h-8", text: "text-[10px]" },
-  md: { container: "w-10 h-10", text: "text-xs" },
-  lg: { container: "w-12 h-12", text: "text-sm" },
+  sm: { container: "w-8 h-8", text: "text-[11px]" },
+  md: { container: "w-10 h-10", text: "text-[13px]" },
+  lg: { container: "w-12 h-12", text: "text-[15px]" },
   xlg: { container: "w-28 h-28", text: "text-4xl" },
   "2xl": { container: "w-40 h-40", text: "text-5xl" },
 };
@@ -52,17 +50,17 @@ export function Avatars({ name, src, size = "md", className }: Props) {
         .toUpperCase()
     : "NA";
 
-  const bgClass = getColorClass(safeName);
+  const toneClass = getColorClass(safeName);
   const s = SIZE_MAP[size];
 
   return (
     <Avatar className={cn(s.container, className)}>
       {src && <AvatarImage src={src} alt={safeName} />}
-      <AvatarFallback>
+      <AvatarFallback className="bg-transparent">
         <div
           className={cn(
-            "w-full h-full rounded-full flex items-center justify-center font-semibold text-white",
-            bgClass,
+            "flex h-full w-full items-center justify-center rounded-full font-bold",
+            toneClass,
             s.text,
           )}
         >

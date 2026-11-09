@@ -67,7 +67,7 @@ export default function FeedbackQuestionManager() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-6xl  mt-10">
       {/* Left Column: Type List */}
-      <div className="h-full max-h-[70vh] border md:col-span-1">
+      <div className="h-full max-h-[70vh] overflow-hidden rounded-2xl border border-line-soft bg-white md:col-span-1">
         <div className="space-y-2">
           {types.map((type) => (
             <Button
@@ -75,12 +75,12 @@ export default function FeedbackQuestionManager() {
               variant="ghost"
               className={cn(
                 "w-full justify-start capitalize rounded-none text-left p-3",
-                selectedType === type && "bg-muted font-semibold",
+                selectedType === type && "bg-primary-soft text-primary hover:bg-primary-soft hover:text-primary",
               )}
               onClick={() => setSelectedType(type)}
             >
               {type.replace(/_/g, " ")}
-              <span className="text-md text-white px-2 py-1 muted-foreground ml-auto font-bold bg-monzo-background">
+              <span className="ml-auto rounded-full bg-[#EEF1F4] px-2 py-0.5 text-xs font-semibold text-ink-2">
                 {questions?.filter((q) => q.type === type).length}
               </span>
             </Button>

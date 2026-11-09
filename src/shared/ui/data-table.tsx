@@ -24,6 +24,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ROW_CLICK_IGNORE,
 } from "@/shared/ui/table";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -222,7 +223,7 @@ export function DataTable<TData, TValue>({
 
             {hasSelection && selectionActions.length > 0 ? (
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-ink-3">
                   {selectedRows.length} selected
                 </span>
 
@@ -267,7 +268,7 @@ export function DataTable<TData, TValue>({
                 onChange={(event) =>
                   table.getColumn(filterKey)?.setFilterValue(event.target.value)
                 }
-                className="w-full sm:w-72 placeholder:text-xs"
+                className="w-full sm:w-72"
                 leftIcon={<FaSearch size={15} />}
               />
             )}
@@ -276,7 +277,7 @@ export function DataTable<TData, TValue>({
         </div>
       ) : null}
 
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
         {MobileRow ? (
           <div className="block sm:hidden">
             {rows.length ? (
@@ -291,7 +292,7 @@ export function DataTable<TData, TValue>({
                 ))}
               </div>
             ) : (
-              <div className="p-6 text-center text-muted-foreground">
+              <div className="p-6 text-center text-ink-3">
                 <div className="flex flex-col items-center justify-center gap-2">
                   <SlSocialDropbox size={56} />
                   <span className="text-sm">No record found</span>
@@ -305,7 +306,7 @@ export function DataTable<TData, TValue>({
           className={hideTableOnMobile || MobileRow ? "hidden sm:block" : ""}
         >
           <Table>
-            <TableHeader className="text-md">
+            <TableHeader className="text-sm">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
@@ -327,16 +328,35 @@ export function DataTable<TData, TValue>({
               ))}
             </TableHeader>
 
-            <TableBody className="text-md">
+            <TableBody className="text-sm">
               {rows.length ? (
                 rows.map((row) => (
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
-                    onClick={() => onRowClick?.(row.original)}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onClick={!onRowClick ? undefined : (e) => {
+                      // Let links, buttons, checkboxes and menus inside the
+                      // row do their own thing, and don't navigate while the
+                      // user is selecting text.
+                      const target = e.target as HTMLElement;
+                      // Clicks inside portaled dialogs/menus opened from this
+                      // row still bubble here through React — ignore them.
+                      if (!e.currentTarget.contains(target)) return;
+                      if (target.closest(ROW_CLICK_IGNORE)) return;
+                      if (window.getSelection()?.toString()) return;
+                      onRowClick(row.original);
+                    }}
+                    onKeyDown={!onRowClick ? undefined : (e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onRowClick(row.original);
+                      }
+                    }}
                     className={
                       onRowClick
-                        ? "cursor-pointer hover:bg-muted/50 transition-colors"
+                        ? "cursor-pointer transition-colors hover:bg-[#F8FAFB] focus-visible:bg-primary-soft/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40"
                         : ""
                     }
                   >
@@ -390,7 +410,7 @@ export function DataTable<TData, TValue>({
                     colSpan={finalColumns.length}
                     className="h-40 text-center"
                   >
-                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                    <div className="flex flex-col items-center justify-center gap-2 text-ink-3">
                       <SlSocialDropbox size={70} />
                       <span className="text-sm">No record found</span>
                     </div>
@@ -404,16 +424,16 @@ export function DataTable<TData, TValue>({
 
       {!disableRowSelection && (
         <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-muted-foreground">
+          <div className="text-sm text-ink-3">
             {table.getFilteredRowModel().rows.length} total record(s)
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Rows:</span>
+              <span className="text-sm text-ink-3">Rows:</span>
 
               <select
-                className="h-9 rounded-md border bg-background px-2 text-sm"
+                className="h-9 cursor-pointer rounded-[10px] border-[1.5px] border-line bg-white px-2 text-sm text-ink"
                 value={customOpen ? "custom" : String(pageSize)}
                 onChange={(e) => {
                   const v = e.target.value;

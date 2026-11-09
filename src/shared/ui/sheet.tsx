@@ -21,7 +21,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-black/80 " +
+      "fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] " +
         "data-[state=open]:animate-in data-[state=closed]:animate-out " +
         "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 " +
         "data-[state=open]:[--tw-animate-duration:200ms] data-[state=closed]:[--tw-animate-duration:200ms]",
@@ -34,7 +34,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  "fixed z-50 gap-4 bg-background p-6 shadow-lg " +
+  "fixed z-50 gap-4 bg-white p-6 text-ink shadow-[0_24px_60px_rgba(20,33,43,0.18)] " +
     "data-[state=open]:animate-in data-[state=closed]:animate-out " +
     "data-[state=open]:[--tw-animate-duration:500ms] data-[state=closed]:[--tw-animate-duration:300ms]",
   {
@@ -112,7 +112,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold text-foreground", className)}
+    className={cn("font-display text-xl font-semibold tracking-[-0.01em] text-ink", className)}
     {...props}
   />
 ));
@@ -124,7 +124,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    className={cn("text-sm text-ink-2", className)}
     {...props}
   />
 ));

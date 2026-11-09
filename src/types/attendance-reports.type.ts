@@ -1,4 +1,6 @@
 export type MonthlySummary = {
+  /** Links to the profile; `employeeId` is the employee number. */
+  employeeUuid: string;
   employeeId: string;
   name: string;
   present: number;

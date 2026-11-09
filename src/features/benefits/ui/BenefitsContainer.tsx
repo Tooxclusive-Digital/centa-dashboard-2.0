@@ -1,11 +1,13 @@
 "use client";
 
+import { TableRow } from "@/shared/ui/table";
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import React, { useMemo, useState } from "react";
 import PageHeader from "@/shared/ui/page-header";
 import Loading from "@/shared/ui/loading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Plus } from "lucide-react";
-import { FaEdit } from "react-icons/fa";
 
 import {
   Select,
@@ -132,7 +134,7 @@ export function BenefitsContainer() {
                       </tr>
 
                       {plans.map((plan: any) => (
-                        <tr key={plan.id} className="border-t mb-10 text-md">
+                        <TableRow key={plan.id} className="border-t mb-10 text-md">
                           <td className="px-4 py-4 font-semibold text-lg flex justify-between items-center">
                             {plan.name}
                           </td>
@@ -155,22 +157,27 @@ export function BenefitsContainer() {
                           </td>
 
                           <td className="px-4 py-2">
-                            <button
-                              onClick={() => {
-                                setSelectedCategory(plan.category);
-                                setSelectedPlan(plan);
-                                setIsOpen(true);
-                              }}
-                            >
-                              <FaEdit className="mr-2" />
-                            </button>
-
-                            <DeleteIconDialog
-                              itemId={plan.id}
-                              type="benefits"
+                            <RowActions
+                              actions={[
+                                {
+                                  label: "Edit",
+                                  icon: PencilIcon,
+                                  onSelect: () => {
+                                    setSelectedCategory(plan.category);
+                                    setSelectedPlan(plan);
+                                    setIsOpen(true);
+                                  },
+                                },
+                                {
+                                  label: "Delete",
+                                  icon: TrashIcon,
+                                  destructive: true,
+                                  host: <DeleteIconDialog itemId={plan.id} type="benefits" />,
+                                },
+                              ]}
                             />
                           </td>
-                        </tr>
+                        </TableRow>
                       ))}
                     </React.Fragment>
                   ))}

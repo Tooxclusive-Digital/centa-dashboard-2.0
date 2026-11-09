@@ -8,12 +8,13 @@ import {
   endOfWeek,
   eachDayOfInterval,
   format,
+  isSameDay,
 } from "date-fns";
 
+const startOfThisWeek = () => startOfWeek(new Date(), { weekStartsOn: 1 });
+
 export function useShiftCalendarWeek() {
-  const [weekStart, setWeekStart] = useState<Date>(() =>
-    startOfWeek(new Date(), { weekStartsOn: 1 }),
-  );
+  const [weekStart, setWeekStart] = useState<Date>(startOfThisWeek);
 
   const weekEnd = useMemo(
     () => endOfWeek(weekStart, { weekStartsOn: 1 }),
@@ -24,19 +25,15 @@ export function useShiftCalendarWeek() {
     [weekStart, weekEnd],
   );
 
-  const startStr = format(weekStart, "yyyy-MM-dd");
-  const endStr = format(weekEnd, "yyyy-MM-dd");
-
-  const handlePrevWeek = () => setWeekStart((d) => subDays(d, 7));
-  const handleNextWeek = () => setWeekStart((d) => addDays(d, 7));
-
   return {
     weekStart,
     weekEnd,
     days,
-    startStr,
-    endStr,
-    handlePrevWeek,
-    handleNextWeek,
+    startStr: format(weekStart, "yyyy-MM-dd"),
+    endStr: format(weekEnd, "yyyy-MM-dd"),
+    isThisWeek: isSameDay(weekStart, startOfThisWeek()),
+    handlePrevWeek: () => setWeekStart((d) => subDays(d, 7)),
+    handleNextWeek: () => setWeekStart((d) => addDays(d, 7)),
+    handleThisWeek: () => setWeekStart(startOfThisWeek()),
   };
 }

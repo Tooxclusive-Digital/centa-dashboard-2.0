@@ -86,10 +86,10 @@ export const WorkInformation = ({
   };
 
   return (
-    <section>
-      <h3 className="text-xl font-semibold">Work</h3>
+    <section className="rounded-[20px] border border-line-soft bg-white px-5 py-6 sm:px-7 sm:py-8">
+      <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Work</h3>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
         <FormField
           name="departmentId"
           control={form.control}

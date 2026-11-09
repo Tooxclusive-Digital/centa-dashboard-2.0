@@ -150,7 +150,7 @@ export const columns: ColumnDef<EmployeeGroup>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
       <DataTableRowActions
         row={row}

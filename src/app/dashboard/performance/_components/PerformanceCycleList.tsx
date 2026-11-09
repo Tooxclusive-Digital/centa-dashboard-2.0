@@ -1,6 +1,8 @@
 // PerformanceCycleList.tsx
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import React, { useMemo, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/shared/ui/button";
@@ -9,7 +11,6 @@ import { format } from "date-fns";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 import Link from "next/link";
-import { FaEdit } from "react-icons/fa";
 import CreateCycleModal from "./CreateCycleModal";
 
 export type PerformanceCycle = {
@@ -80,18 +81,14 @@ export default function PerformanceCycleList({
       },
       {
         id: "actions",
-        header: () => <span className="text-left">Actions</span>,
+        header: () => <span className="sr-only">Actions</span>,
         cell: ({ row }) => (
-          <div className="flex items-center">
-            <Button
-              size="sm"
-              variant="link"
-              onClick={() => setEditing(row.original)}
-            >
-              <FaEdit className="mr-1" />
-            </Button>
-            <DeleteIconDialog itemId={row.original.id} type="cycle" />
-          </div>
+          <RowActions
+            actions={[
+              { label: "Edit", icon: PencilIcon, onSelect: () => setEditing(row.original) },
+              { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="cycle" /> },
+            ]}
+          />
         ),
       },
       {

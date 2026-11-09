@@ -91,7 +91,7 @@ export default function ManagerAssignmentModal({
 
   if (status === "loading" || isLoading) return <Loading />;
   if (isError)
-    return <p className="p-4 text-red-600">Error loading form data</p>;
+    return <p className="p-4 text-danger">Error loading form data</p>;
 
   return (
     <Modal

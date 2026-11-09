@@ -157,12 +157,12 @@ export default function CompanyPolicyForm() {
   const src = effective?._source;
 
   return (
-    <div className="px-5">
+    <div>
       <PageHeader
-        title="Goal & Check-in Policies"
-        description="Set company-wide defaults for visibility, cadence, and scheduling of performance goals."
+        title="Task & Check-in Policies"
+        description="Set company-wide defaults for visibility, cadence, and scheduling of performance tasks."
       />
-      <section className="border shadow-md rounded-md max-w-3xl mt-10">
+      <section className="mt-6 max-w-3xl rounded-[20px] border border-line-soft bg-white">
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
@@ -205,7 +205,7 @@ export default function CompanyPolicyForm() {
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Cadence */}
               <FormField
                 control={form.control}
@@ -293,7 +293,7 @@ export default function CompanyPolicyForm() {
                 )}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Anchor day of week */}
               <FormField
                 control={form.control}

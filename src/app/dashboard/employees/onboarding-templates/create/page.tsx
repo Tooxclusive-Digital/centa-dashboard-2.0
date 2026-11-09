@@ -193,7 +193,7 @@ function DraggableField({
             </div>
           </div>
           <Button variant="ghost" size="icon" onClick={removeField}>
-            <Trash className="w-4 h-4 text-red-500" />
+            <Trash className="w-4 h-4 text-danger" />
           </Button>
         </CardContent>
       </Card>

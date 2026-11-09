@@ -66,19 +66,19 @@ export default function ParticipantsPage({ params }: PageProps) {
   if (status === "loading" || isLoading || isLoadingEntries || isLoadingLevels)
     return <Loading />;
   if (isError || isErrorEntries || isErrorLevels)
-    return <p className="p-4 text-red-600">Error loading form data</p>;
+    return <p className="p-4 text-danger">Error loading form data</p>;
 
   return (
-    <div className="px-4">
+    <div>
       <BackButton
         href={`/dashboard/performance/appraisals/${data?.cycleId}`}
         className="mb-4"
-        label="Back to Appraisals"
+        label="Back to appraisals"
       />
 
       <PageHeader
         title={`Appraisal for ${data?.employeeName}`}
-        icon={<FaUser size={30} className="text-monzo-success" />}
+        icon={<FaUser size={30} className="text-primary" />}
         description="Review and manage appraisal details for the selected participant."
       >
         {data && data.finalScore ? (
@@ -95,7 +95,7 @@ export default function ParticipantsPage({ params }: PageProps) {
 
       <div className="flex gap-6 mt-4 flex-wrap">
         <div className="flex items-center gap-2">
-          <FaUserTie size={18} className="text-monzo-error" />
+          <FaUserTie size={18} className="text-primary" />
           <span className="font-medium">Manager:</span>
           <span className="font-bold">{data?.managerName}</span>
         </div>

@@ -5,7 +5,7 @@ import EmployeeGroupTable from "./_components/EmployeeGroupTable";
 
 const page = () => {
   return (
-    <div className="px-5">
+    <div>
       <EmployeeGroupTable />
     </div>
   );

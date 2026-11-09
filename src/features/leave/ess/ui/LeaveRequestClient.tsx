@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
-import Link from "next/link";
-import { FaChevronCircleLeft, FaUmbrellaBeach } from "react-icons/fa";
-import { CalendarIcon } from "lucide-react";
 
-import Loading from "@/shared/ui/loading";
+import { DetailRow } from "@/app/dashboard/performance/_components/detail-row";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import FormError from "@/shared/ui/form-error";
+import { CalendarIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import { SectionCard } from "@/shared/ui/page-container";
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
@@ -24,6 +26,8 @@ import EmptyState from "@/shared/ui/empty-state";
 import { useLeaveBalance } from "../hooks/use-leave-balance";
 import { useCreateLeaveRequest } from "../hooks/use-create-leave-request";
 import { useSession } from "next-auth/react";
+
+const LABEL = "mb-1.5 block text-sm font-semibold text-ink";
 
 export default function LeaveRequestPage() {
   const { data: session } = useSession();
@@ -76,64 +80,61 @@ export default function LeaveRequestPage() {
       endDate,
       reason: note,
       partialDay: "AM" as const,
-      employeeId: session.user.id,
+      employeeId: session.employeeId ?? session.user.id,
     };
 
     setIsSubmitting(true);
-    await createRequest(payload, setError, () => setIsSubmitting(false));
+    await createRequest(payload, setError);
+    setIsSubmitting(false);
   };
 
-  if (isLoading) return <Loading />;
+  const back = <NavBackButton href="/ess/leave">Back to leave</NavBackButton>;
 
-  if (isError)
+  if (isLoading) {
     return (
-      <div className="max-w-lg mx-auto space-y-4 p-6">
-        <Link href="/ess">
-          <Button variant="link" className="px-0 text-md">
-            <FaChevronCircleLeft className="mr-2" /> Back to Dashboard
-          </Button>
-        </Link>
-        <p className="text-red-500">Error loading leave balances.</p>
-        <Button variant="outline" onClick={() => refetch()}>
-          Retry
-        </Button>
-      </div>
+      <>
+        {back}
+        <Skeleton className="h-[420px] max-w-[640px] rounded-[20px]" />
+      </>
     );
+  }
 
-  if (!leaveBalance.length)
+  if (isError) {
     return (
-      <div className="w-full space-y-4">
-        <Link href="/ess/leave">
-          <Button variant="link" className="px-0 text-md">
-            <FaChevronCircleLeft className="mr-2" /> Back to Leave
-          </Button>
-        </Link>
-        <div className="mx-aut mt-24">
-          <div className="flex min-h-[50vh] items-center justify-center">
-            <EmptyState
-              title="No Leave Balance Found"
-              description="It seems like you have no leave balances at the moment. You can request leave to start the process."
-              icon={
-                <FaUmbrellaBeach size={56} className="text-muted-foreground" />
-              }
-            />
-          </div>
-        </div>
-      </div>
+      <>
+        {back}
+        <LoadError message="Your leave balances didn’t load." onRetry={() => refetch()} />
+      </>
     );
+  }
+
+  if (!leaveBalance.length) {
+    return (
+      <>
+        {back}
+        <SectionCard>
+          <EmptyState
+            title="No leave balance yet"
+            description="You can request leave once your balances have been set up."
+            icon={<CalendarIcon className="size-14" />}
+          />
+        </SectionCard>
+      </>
+    );
+  }
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <NavBackButton href="/ess/leave">Back to Leave Overview</NavBackButton>
+    <>
+      {back}
 
       <PageHeader
-        title="Request Leave"
+        title="Request leave"
         description="Submit a new leave request for approval."
-        icon="📝"
       />
 
+      <SectionCard className="flex max-w-[640px] flex-col gap-5">
       <div>
-        <label className="font-medium mb-1 block">Leave Type</label>
+        <label className={LABEL}>Leave type</label>
         <Select value={leaveTypeId} onValueChange={setLeaveTypeId}>
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Select leave type" />
@@ -150,14 +151,14 @@ export default function LeaveRequestPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <DatePickerInput
-          label="Start Date"
+          label="Start date"
           date={startDate}
           setDate={setStartDate}
           open={openStart}
           setOpen={setOpenStart}
         />
         <DatePickerInput
-          label="End Date"
+          label="End date"
           date={endDate}
           setDate={setEndDate}
           open={openEnd}
@@ -166,7 +167,7 @@ export default function LeaveRequestPage() {
       </div>
 
       <div>
-        <label className="font-medium mb-1 block">Reason / Notes</label>
+        <label className={LABEL}>Reason or notes</label>
         <Textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -175,25 +176,26 @@ export default function LeaveRequestPage() {
       </div>
 
       {selectedLeave && (
-        <div className="flex justify-between text-sm text-muted-foreground">
-          <p>Requested working days: {workingDays}</p>
-          <p>
-            Remaining balance: {selectedLeave.balance} /{" "}
-            {selectedLeave.entitlement}
-          </p>
-        </div>
+        <dl className="flex flex-col rounded-xl bg-surface px-4 py-3">
+          <DetailRow label="Working days requested">{workingDays}</DetailRow>
+          <DetailRow label="Balance left">
+            {selectedLeave.balance} of {selectedLeave.entitlement}
+          </DetailRow>
+        </dl>
       )}
 
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {error ? <FormError message={error} /> : null}
 
       <Button
         onClick={handleSubmit}
         disabled={!leaveTypeId || !startDate || !endDate}
         isLoading={isSubmitting}
+        className="w-full"
       >
-        Submit Request
+        Submit request
       </Button>
-    </div>
+      </SectionCard>
+    </>
   );
 }
 
@@ -212,11 +214,11 @@ function DatePickerInput({
 }) {
   return (
     <div>
-      <label className="font-medium mb-1 block">{label}</label>
+      <label className={LABEL}>{label}</label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button variant="outline" className="w-full justify-start text-left">
-            <CalendarIcon className="mr-2 h-4 w-4" />
+            <CalendarIcon className="size-4" />
             {date ? format(date, "PPP") : "Pick a date"}
           </Button>
         </PopoverTrigger>

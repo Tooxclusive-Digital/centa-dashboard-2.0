@@ -1,22 +1,27 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { TrashIcon, EyeIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table";
 import { Button } from "@/shared/ui/button";
 import { format } from "date-fns";
-import { FaEye } from "react-icons/fa";
 import { Avatars } from "@/shared/ui/avatars";
 import { Feedback } from "@/types/performance/feedback.type";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 import ViewFeedbackModal from "./ViewFeedbackModal";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { DataTableMobileRowProps } from "@/shared/ui/data-table";
+import { MobileRow } from "@/shared/ui/mobile-row";
 
 type Props = {
   feedbacks: Feedback[];
   disabledAction?: boolean;
+  /** An employee's own feedback: only self feedback can be deleted. */
+  selfService?: boolean;
 };
 
-export default function FeedbackList({ feedbacks, disabledAction }: Props) {
+export default function FeedbackList({ feedbacks, disabledAction, selfService }: Props) {
   const [open, setOpen] = useState(false);
   const [selectedFeedbackId, setSelectedFeedbackId] = useState<string | null>(
     null,
@@ -26,7 +31,9 @@ export default function FeedbackList({ feedbacks, disabledAction }: Props) {
     {
       accessorKey: "employeeName",
       header: "Employee",
-      cell: ({ row }) => (
+      cell: ({ row }) => selfService && row.original.type === "self" ? (
+        <span className="font-semibold text-ink">Your feedback</span>
+      ) : (
         <div className="flex items-center gap-3">
           <div> {Avatars({ name: row.original.employeeName })}</div>
 
@@ -80,34 +87,63 @@ export default function FeedbackList({ feedbacks, disabledAction }: Props) {
     },
     {
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => {
         const feedback = row.original;
         return (
-          <div className="flex items-center">
-            <Button
-              size="sm"
-              variant="link"
-              type="button"
-              onClick={() => {
-                setSelectedFeedbackId(feedback.id);
-                setOpen(true);
-              }}
-            >
-              <FaEye className="mr-1" />
-            </Button>
-            {!disabledAction && (
-              <DeleteIconDialog itemId={feedback.id} type="feedback" />
-            )}
-          </div>
+          <RowActions
+            actions={[
+              { label: "View", icon: EyeIcon, onSelect: () => { setSelectedFeedbackId(feedback.id); setOpen(true); } },
+              !disabledAction && (!selfService || feedback.type === "self") && { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={feedback.id} type="feedback" /> },
+            ]}
+          />
         );
       },
     },
   ];
 
+  const SelfServiceRow = useMemo(
+    () =>
+      function FeedbackMobileRow({ row }: DataTableMobileRowProps<Feedback>) {
+        const item = row.original;
+        const isSelf = item.type === "self";
+        return (
+          <MobileRow
+            title={isSelf ? "Your feedback" : item.employeeName}
+            subtitle={`${item.type.replaceAll("_", " ")} · ${format(new Date(item.createdAt), "d MMM yyyy")}`}
+            trailing={
+              <RowActions
+                actions={[
+                  {
+                    label: "View",
+                    icon: EyeIcon,
+                    onSelect: () => {
+                      setSelectedFeedbackId(item.id);
+                      setOpen(true);
+                    },
+                  },
+                  !disabledAction && isSelf && {
+                    label: "Delete",
+                    icon: TrashIcon,
+                    destructive: true,
+                    host: <DeleteIconDialog itemId={item.id} type="feedback" />,
+                  },
+                ]}
+              />
+            }
+          />
+        );
+      },
+    [disabledAction],
+  );
+
   return (
     <>
-      <DataTable columns={columns} data={feedbacks} />
+      <DataTable
+        columns={columns}
+        data={feedbacks}
+        mobileRow={selfService ? SelfServiceRow : undefined}
+      />
       {open && selectedFeedbackId && (
         <ViewFeedbackModal
           open={open}

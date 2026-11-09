@@ -1,208 +1,202 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormControl,
-  FormMessage,
-} from "@/shared/ui/form";
-import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
+import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef } from "react";
+
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useToast } from "@/shared/hooks/use-toast";
-import { isAxiosError } from "@/lib/axios";
-import StarRatingInput from "./StarRatingInput";
-import CommentForm from "./CommentForm";
-import { Separator } from "@/shared/ui/separator";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+import { CheckIcon } from "@/shared/ui/icons";
+import { Label } from "@/shared/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
+import { Textarea } from "@/shared/ui/textarea";
+import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
-type Question = {
-  questionId: string;
-  question: string;
-  type: "rating" | "yes_no" | "text";
-  response?: number | string | null;
-  competency?: string;
-};
+import CommentForm from "./CommentForm";
+import StarRatingInput from "./StarRatingInput";
+import type { QuestionGroups, ReviewQuestion } from "./detail/types";
+
+const SAVE_DELAY_MS = 600;
 
 type QuestionnaireFormProps = {
-  questions: Record<string, Question[]>; // Grouped by competency name
+  questions: QuestionGroups;
   assessmentId: string;
   comment?: string;
+  readOnly?: boolean;
 };
+
+function YesNoInput({
+  question,
+  value,
+  disabled,
+  onChange,
+}: {
+  question: ReviewQuestion;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <RadioGroup
+      aria-label={question.question}
+      value={value}
+      onValueChange={onChange}
+      disabled={disabled}
+      className="flex gap-6"
+    >
+      {["yes", "no"].map((option) => (
+        <div key={option} className="flex items-center gap-2">
+          <RadioGroupItem value={option} id={`${option}-${question.questionId}`} />
+          <Label
+            htmlFor={`${option}-${question.questionId}`}
+            className="cursor-pointer text-sm capitalize text-ink-2"
+          >
+            {option}
+          </Label>
+        </div>
+      ))}
+    </RadioGroup>
+  );
+}
 
 export default function QuestionnaireForm({
   questions,
   assessmentId,
   comment,
+  readOnly = false,
 }: QuestionnaireFormProps) {
   const axios = useAxiosAuth();
   const { toast } = useToast();
-  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
   const queryClient = useQueryClient();
 
-  // Flatten the grouped questions into a single array
-  const flatQuestions = Object.values(questions).flat();
-
-  // Create Zod schema dynamically
-  const schema = z.object(
-    flatQuestions.reduce(
-      (acc, q) => {
-        acc[q.questionId] =
-          q.type === "rating"
-            ? z.number().min(0).max(5).or(z.nan())
-            : q.type === "yes_no"
-              ? z.enum(["yes", "no"])
-              : z.string().optional(); // for text
-        return acc;
-      },
-      {} as Record<string, z.ZodTypeAny>,
+  const [answers, setAnswers] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      Object.values(questions)
+        .flat()
+        .map((q) => [q.questionId, String(q.response ?? "")]),
     ),
   );
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
 
-  type FormValues = z.infer<typeof schema>;
+  // One timer per question, so answering a second question can't cancel the first.
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const unsaved = useRef(0);
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: flatQuestions.reduce((acc, q) => {
-      if (q.type === "rating") acc[q.questionId] = q.response ?? 0;
-      else if (q.type === "yes_no") acc[q.questionId] = q.response ?? "no";
-      else acc[q.questionId] = q.response ?? ""; // text
-      return acc;
-    }, {} as FormValues),
-  });
+  const answer = (questionId: string, response: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: response }));
+    setSaveState("saving");
 
-  const submitResponse = (questionId: string, response: string | number) => {
-    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
+    if (timers.current[questionId]) clearTimeout(timers.current[questionId]);
+    else unsaved.current += 1;
 
-    debounceTimeout.current = setTimeout(async () => {
+    timers.current[questionId] = setTimeout(async () => {
+      delete timers.current[questionId];
       try {
-        const res = await axios.post(
-          `/api/assessment-responses/${assessmentId}/save`,
-          {
-            questionId,
-            response: String(response),
-          },
-        );
-        console.log(res);
-        if (res.status === 201) {
-          queryClient.invalidateQueries({
-            queryKey: ["assessment", assessmentId],
-          });
-        }
-        toast({
-          title: "Response saved",
-          description: "Your response has been saved successfully.",
-          variant: "success",
+        await axios.post(`/api/assessment-responses/${assessmentId}/save`, {
+          questionId,
+          response,
         });
+        queryClient.invalidateQueries({ queryKey: ["assessment", assessmentId] });
+        unsaved.current -= 1;
+        if (unsaved.current === 0) setSaveState("saved");
       } catch (error) {
-        if (isAxiosError(error) && error.response) {
-          toast({
-            title: "Submission failed",
-            description: `Failed to save response: ${error.message}`,
-            variant: "destructive",
-          });
-        }
+        unsaved.current -= 1;
+        setSaveState("idle");
+        toast({
+          title: "Answer not saved",
+          description: extractErrorMessage(error),
+          variant: "destructive",
+        });
       }
-    }, 1000);
+    }, SAVE_DELAY_MS);
   };
 
+  const groups = Object.entries(questions);
+
   return (
-    <>
-      <Form {...form}>
-        <form className="space-y-10 max-w-3xl">
-          {Object.entries(questions).map(([competency, groupQuestions]) => (
-            <div key={competency}>
-              <h3 className="text-xl font-bold mb-3 uppercase">{competency}</h3>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <DashboardCard
+        title="Values"
+        description={readOnly ? "Answers given in this review" : "Answers save as you go"}
+        action={
+          saveState === "saving" ? (
+            <span role="status" className="text-[13px] text-ink-3">
+              Saving…
+            </span>
+          ) : saveState === "saved" ? (
+            <span role="status" className="flex items-center gap-1.5 text-[13px] text-success-ink">
+              <CheckIcon className="size-3.5" strokeWidth={2.5} />
+              Saved
+            </span>
+          ) : undefined
+        }
+      >
+        {groups.length === 0 ? <EmptyNote>No questions on this review.</EmptyNote> : null}
 
-              <Separator className="my-2" />
-
-              <div className="space-y-6">
-                {groupQuestions.map((q) => (
-                  <FormField
-                    key={q.questionId}
-                    name={q.questionId}
-                    control={form.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <h4 className="font-medium text-xmd">{q.question}</h4>
-                        <FormControl>
-                          {q.type === "rating" ? (
-                            <StarRatingInput
-                              value={field.value}
-                              onChange={(val) => {
-                                field.onChange(val);
-                                submitResponse(q.questionId, val);
-                              }}
-                            />
-                          ) : q.type === "yes_no" ? (
-                            <RadioGroup
-                              value={field.value || ""}
-                              onValueChange={(val) => {
-                                field.onChange(val);
-                                submitResponse(q.questionId, val);
-                              }}
-                              className="flex gap-6"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem
-                                  value="yes"
-                                  id={`yes-${q.questionId}`}
-                                />
-                                <label
-                                  htmlFor={`yes-${q.questionId}`}
-                                  className="text-xmd"
-                                >
-                                  Yes
-                                </label>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem
-                                  value="no"
-                                  id={`no-${q.questionId}`}
-                                />
-                                <label
-                                  htmlFor={`no-${q.questionId}`}
-                                  className="text-xmd"
-                                >
-                                  No
-                                </label>
-                              </div>
-                            </RadioGroup>
-                          ) : (
-                            <textarea
-                              className="w-full mt-2 rounded-md border px-3 py-2 text-sm"
-                              rows={4}
-                              value={field.value || ""}
-                              onChange={(e) => {
-                                field.onChange(e.target.value);
-                                submitResponse(q.questionId, e.target.value);
-                              }}
-                              placeholder="Enter your response..."
-                            />
-                          )}
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                ))}
+        {groups.map(([competency, items]) => {
+          const answered = items.filter((q) => answers[q.questionId]?.trim()).length;
+          return (
+            <section
+              key={competency}
+              aria-label={competency}
+              className="flex flex-col gap-5 border-t border-[#EEF1F3] pt-5 first-of-type:border-t-0 first-of-type:pt-0"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">
+                  {competency}
+                </h3>
+                <span className="shrink-0 text-[13px] tabular-nums text-ink-3">
+                  {answered} of {items.length} answered
+                </span>
               </div>
-            </div>
-          ))}
-        </form>
-      </Form>
 
-      <Separator className="my-8" />
+              <ul className="flex flex-col gap-6">
+                {items.map((q) => {
+                  const value = answers[q.questionId] ?? "";
+                  return (
+                    <li key={q.questionId} className="flex flex-col gap-2.5">
+                      <p className="text-[15px] font-medium leading-snug text-ink">
+                        {q.question}
+                      </p>
+                      {q.type === "rating" ? (
+                        <StarRatingInput
+                          label={q.question}
+                          value={Number(value) || 0}
+                          disabled={readOnly}
+                          onChange={(rating) => answer(q.questionId, String(rating))}
+                        />
+                      ) : q.type === "yes_no" ? (
+                        <YesNoInput
+                          question={q}
+                          value={value}
+                          disabled={readOnly}
+                          onChange={(choice) => answer(q.questionId, choice)}
+                        />
+                      ) : (
+                        <Textarea
+                          aria-label={q.question}
+                          placeholder="Write your answer…"
+                          value={value}
+                          disabled={readOnly}
+                          onChange={(e) => answer(q.questionId, e.target.value)}
+                          className="h-24 resize-none"
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </DashboardCard>
 
       <CommentForm
         name="questionnaireComment"
         assessmentId={assessmentId}
         comment={comment}
+        readOnly={readOnly}
       />
-    </>
+    </div>
   );
 }

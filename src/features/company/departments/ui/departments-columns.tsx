@@ -44,7 +44,7 @@ export const departmentsColumns: ColumnDef<Department>[] = [
           <span className="capitalize font-medium">{head.name}</span>
         </div>
       ) : (
-        <span className="text-gray-400">—</span>
+        <span className="text-ink-3">—</span>
       );
     },
   },
@@ -53,7 +53,7 @@ export const departmentsColumns: ColumnDef<Department>[] = [
     header: "Members",
     cell: ({ row }) => {
       const employees = row.original.employees || [];
-      if (!employees.length) return <span className="text-gray-400">—</span>;
+      if (!employees.length) return <span className="text-ink-3">—</span>;
 
       return (
         <div className="flex -space-x-5">
@@ -61,7 +61,7 @@ export const departmentsColumns: ColumnDef<Department>[] = [
             <Link
               key={emp.id}
               href={`/dashboard/employees/${emp.id}`}
-              className="avatar-stack-link inline-block border-2 border-white rounded-full bg-gray-100 transition-transform hover:-translate-y-1 focus:outline-hidden"
+              className="avatar-stack-link inline-block border-2 border-white rounded-full bg-surface transition-transform hover:-translate-y-1 focus:outline-hidden"
               style={{ zIndex: 10 - idx }}
               title={emp.name}
             >
@@ -70,7 +70,7 @@ export const departmentsColumns: ColumnDef<Department>[] = [
           ))}
 
           {employees.length > 5 && (
-            <span className="ml-2 text-xs text-gray-600">
+            <span className="ml-2 text-xs text-ink-2">
               +{employees.length - 5}
             </span>
           )}
@@ -110,7 +110,7 @@ export const departmentsColumns: ColumnDef<Department>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
       <DataTableRowActions
         row={row}

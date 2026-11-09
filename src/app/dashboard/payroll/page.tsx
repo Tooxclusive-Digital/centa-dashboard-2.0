@@ -28,6 +28,7 @@ import { FinalPayRunTable } from "./_components/FinalPayrunTable";
 import { PayrollHistory } from "./_components/PayrollHistory";
 import { MdOutlineSync } from "react-icons/md";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useNextPayDate } from "@/shared/hooks/use-next-pay-date";
 import { FaTrash } from "react-icons/fa6";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { ClientGuard } from "@/lib/guard/ClientGuard";
@@ -68,18 +69,6 @@ export default function Payroll() {
       localStorage.getItem(`payrollSent:${payrollRunId}`) === "true";
     setActiveStep(sentAlready ? 2 : 1);
   }, [payrollRunId]);
-
-  const fetchNextPayDate = async () => {
-    try {
-      const res = await axiosInstance.get("/api/pay-schedules/next-pay-date");
-      const raw = res.data.data as string | null | undefined;
-      const dateOnly = raw ? raw.slice(0, 10) : "";
-      return dateOnly;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) return "";
-      return "";
-    }
-  };
 
   const fetchApprovalStatus = async (id: string) => {
     try {
@@ -142,18 +131,15 @@ export default function Payroll() {
     enabled: !!payrollRunId && !!session?.backendTokens?.accessToken,
   });
 
-  const { isLoading, isError } = useQuery({
-    queryKey: ["nextPayDate"],
-    queryFn: async () => {
-      const dateOnly = await fetchNextPayDate();
-      setNextPayDate(dateOnly);
-      return dateOnly;
-    },
-    enabled: !!session?.backendTokens?.accessToken,
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
-  });
+  const {
+    data: fetchedPayDate,
+    isLoading,
+    isError,
+  } = useNextPayDate({ staleTime: 0 });
+
+  useEffect(() => {
+    if (fetchedPayDate !== undefined) setNextPayDate(fetchedPayDate);
+  }, [fetchedPayDate]);
 
   const createPayroll = useCreateMutation({
     endpoint: `/api/payroll/calculate-payroll-for-company/${nextPayDate}`,

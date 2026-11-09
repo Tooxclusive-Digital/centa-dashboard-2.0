@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -23,12 +25,12 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "[&_tr]:border-b bg-monzo-background ",
+      "[&_tr]:border-b [&_tr]:border-[#EEF1F3] bg-[#F8FAFB] ",
       "[&_tr:hover]:bg-transparent",
       // force header text + buttons to your color
-      "[&_th]:text-monzo-textPrimary",
-      "[&_button]:text-monzo-textPrimary",
-      "[&_button:hover]:text-monzo-success",
+      "[&_th]:text-ink-2",
+      "[&_button]:text-ink-2",
+      "[&_button:hover]:text-ink",
       "[&_button:hover]:bg-transparent",
       className,
     )}
@@ -64,19 +66,97 @@ const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = "TableFooter";
 
+/** Elements inside a clickable row that keep their own click behaviour. */
+export const ROW_CLICK_IGNORE =
+  "a, button, input, select, textarea, label, summary, [role='checkbox'], [role='switch'], [role='combobox'], [role='menuitem'], [role='menu'], [data-row-click-ignore]";
+
+/**
+ * What clicking a row should activate: an in-app link in the row, else the
+ * row's primary ⋯ action, else an external link. Null means nothing to open.
+ */
+function findRowTarget(row: HTMLElement): HTMLElement | null {
+  const links = Array.from(
+    row.querySelectorAll<HTMLAnchorElement>("a[href]"),
+  ).filter((a) => {
+    const href = a.getAttribute("href") ?? "";
+    return (
+      !a.closest("[data-row-actions]") &&
+      !a.hasAttribute("download") &&
+      href !== "" &&
+      href !== "#" &&
+      !href.startsWith("mailto:") &&
+      !href.startsWith("tel:")
+    );
+  });
+  return (
+    links.find((a) => a.target !== "_blank") ??
+    row.querySelector<HTMLElement>("[data-row-primary]") ??
+    links[0] ??
+    null
+  );
+}
+
+/**
+ * Body rows are clickable automatically when they have something to open.
+ * Pass your own `onClick` to take over completely.
+ */
 const TableRow = React.forwardRef<
   HTMLTableRowElement,
   React.HTMLAttributes<HTMLTableRowElement>
->(({ className, ...props }, ref) => (
-  <tr
-    ref={ref}
-    className={cn(
-      "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
-      className,
-    )}
-    {...props}
-  />
-));
+>(({ className, onClick, onKeyDown, ...props }, ref) => {
+  const localRef = React.useRef<HTMLTableRowElement>(null);
+  React.useImperativeHandle(ref, () => localRef.current as HTMLTableRowElement);
+  const isCustom = Boolean(onClick);
+
+  // Depends on what the cells rendered, so re-check after every render.
+  React.useEffect(() => {
+    const row = localRef.current;
+    if (!row || isCustom || row.closest("thead, tfoot")) return;
+    if (findRowTarget(row)) {
+      row.setAttribute("data-row-clickable", "");
+      row.tabIndex = 0;
+    } else {
+      row.removeAttribute("data-row-clickable");
+      row.removeAttribute("tabindex");
+    }
+  });
+
+  return (
+    <tr
+      ref={localRef}
+      onClick={(e) => {
+        if (onClick) {
+          onClick(e);
+          return;
+        }
+        const row = e.currentTarget;
+        const target = e.target as HTMLElement;
+        if (row.closest("thead, tfoot")) return;
+        // Clicks in portaled dialogs/menus bubble here through React.
+        if (!row.contains(target)) return;
+        if (target.closest(ROW_CLICK_IGNORE)) return;
+        if (window.getSelection()?.toString()) return;
+        findRowTarget(row)?.click();
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (isCustom || e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          const rowTarget = findRowTarget(e.currentTarget);
+          if (rowTarget) {
+            e.preventDefault();
+            rowTarget.click();
+          }
+        }
+      }}
+      className={cn(
+        "border-b border-[#EEF1F3] transition-colors hover:bg-[#F8FAFB] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40 data-[row-clickable]:cursor-pointer data-[state=selected]:bg-primary-soft/50",
+        className,
+      )}
+      {...props}
+    />
+  );
+});
 TableRow.displayName = "TableRow";
 
 const TableHead = React.forwardRef<
@@ -86,7 +166,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-2 text-left align-middle text-monzo-textPrimary  font-medium [&:has([role=checkbox])]:pr-0 [[role=checkbox]]:*:translate-y-0.5",
+      "h-11 px-4 text-left align-middle text-[13px] font-semibold text-ink-2 [&:has([role=checkbox])]:pr-0 [[role=checkbox]]:*:translate-y-0.5",
       className,
     )}
     {...props}
@@ -101,7 +181,7 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "p-2 align-middle [&:has([role=checkbox])]:pr-0 [[role=checkbox]]:*:translate-y-0.5",
+      "px-4 py-3 align-middle text-ink [&:has([role=checkbox])]:pr-0 [[role=checkbox]]:*:translate-y-0.5",
       className,
     )}
     {...props}

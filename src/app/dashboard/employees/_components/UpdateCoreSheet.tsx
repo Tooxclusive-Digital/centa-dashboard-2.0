@@ -183,7 +183,7 @@ export const UpdateCoreSheet = ({
           className="space-y-4 mt-10 mb-5"
         >
           <section>
-            <h3 className="text-xl font-semibold">Work</h3>
+            <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Work</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField

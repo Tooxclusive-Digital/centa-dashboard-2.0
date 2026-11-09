@@ -36,7 +36,7 @@ export default function CompetencyList({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Competencies</h2>
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Competencies</h2>
         <Button onClick={() => setIsOpen(true)} disabled={isDisabled}>
           <FaCirclePlus className="mr-2" /> Add Competency
         </Button>
@@ -46,10 +46,10 @@ export default function CompetencyList({
           <li
             key={comp.id}
             onClick={() => setActiveId(comp.id)}
-            className={`p-4 rounded cursor-pointer hover:bg-monzo-background hover:text-monzo-textPrimary border ${
+            className={`cursor-pointer rounded-xl border p-4 transition-colors ${
               activeId === comp.id
-                ? "bg-monzo-background border-monzo-brandDark font-semibold text-monzo-textPrimary"
-                : ""
+                ? "border-transparent bg-primary-soft font-semibold text-primary"
+                : "border-line-soft bg-white text-ink hover:bg-[#F3F5F7]"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -77,9 +77,7 @@ export default function CompetencyList({
                     {comp.id !== "all" && !comp.isGlobal && !isDisabled && (
                       <>
                         <Button
-                          className={`text-monzo-textPrimary ${
-                            activeId === comp.id ? "" : "text-muted-foreground"
-                          }`}
+                          className="text-ink-2"
                           variant={"link"}
                           onClick={(e) => {
                             e.stopPropagation();

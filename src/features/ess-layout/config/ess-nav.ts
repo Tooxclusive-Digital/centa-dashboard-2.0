@@ -1,0 +1,109 @@
+import type { NavLink, NavSection } from "@/features/app-shell/config/admin-nav";
+import {
+  BoxIcon,
+  CalendarIcon,
+  ClockIcon,
+  GiftIcon,
+  GridIcon,
+  ReceiptIcon,
+  TargetIcon,
+  UserIcon,
+  WalletIcon,
+} from "@/shared/ui/icons";
+
+/**
+ * Employee portal navigation. Same structure as the admin sidebar, and the
+ * permissions are unchanged from the previous portal menu.
+ */
+const LOGIN = "ess.login";
+
+const link = (label: string, href: string, ...permissions: string[]): NavLink => ({
+  kind: "link",
+  label,
+  href,
+  permissions: [LOGIN, ...permissions],
+});
+
+export const ESS_NAV: readonly NavSection[] = [
+  {
+    modules: [
+      { key: "home", label: "Home", href: "/ess", icon: GridIcon, permissions: [LOGIN] },
+      {
+        key: "profile",
+        label: "Profile",
+        href: "/ess/profile",
+        icon: UserIcon,
+        permissions: [LOGIN, "employees.read_self"],
+      },
+    ],
+  },
+  {
+    label: "Time",
+    modules: [
+      {
+        key: "timesheet",
+        label: "Timesheet",
+        href: "/ess/attendance",
+        icon: ClockIcon,
+        permissions: [LOGIN, "attendance.clockin"],
+      },
+      {
+        key: "leave",
+        label: "Leave",
+        href: "/ess/leave",
+        icon: CalendarIcon,
+        permissions: [LOGIN, "leave.request.create"],
+      },
+    ],
+  },
+  {
+    label: "Growth",
+    modules: [
+      {
+        key: "performance",
+        label: "Performance",
+        href: "/ess/performance/goals",
+        icon: TargetIcon,
+        permissions: [LOGIN, "performance.read"],
+        children: [
+          link("Tasks", "/ess/performance/goals", "performance.goals.read"),
+          link("Feedback", "/ess/performance/feedback", "performance.reviews.submit_self"),
+          link("Appraisals", "/ess/performance/reviews", "performance.reviews.read"),
+        ],
+      },
+    ],
+  },
+  {
+    label: "Pay and perks",
+    modules: [
+      {
+        key: "loans",
+        label: "Salary advance",
+        href: "/ess/loans",
+        icon: WalletIcon,
+        permissions: [LOGIN, "salary_advance.request"],
+      },
+      {
+        key: "reimbursements",
+        label: "Reimbursements",
+        href: "/ess/reimbursements",
+        icon: ReceiptIcon,
+        permissions: [LOGIN, "expenses.read"],
+      },
+      {
+        key: "benefits",
+        label: "Benefits",
+        href: "/ess/benefits",
+        icon: GiftIcon,
+        permissions: [LOGIN, "benefits.read"],
+      },
+      {
+        key: "assets",
+        label: "Assets",
+        href: "/ess/assets",
+        icon: BoxIcon,
+        permissions: [LOGIN, "assets.request.read"],
+      },
+    ],
+  },
+];

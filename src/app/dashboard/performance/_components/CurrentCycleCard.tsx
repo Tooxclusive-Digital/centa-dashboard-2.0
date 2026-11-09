@@ -27,7 +27,7 @@ export default function CurrentCycleCard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-1 border p-4 rounded-lg bg-white shadow-2xs font-semibold">
+      <div className="space-y-1 rounded-2xl border border-line-soft bg-white p-4 font-semibold">
         <h3 className="text-xmd text-muted-foreground">Current Cycle</h3>
         <Skeleton className="h-20 w-full" />
       </div>
@@ -37,7 +37,7 @@ export default function CurrentCycleCard() {
   return (
     <>
       {data ? (
-        <div className="space-y-1 border p-4 rounded-lg bg-white shadow-2xs font-semibold group">
+        <div className="group space-y-1 rounded-2xl border border-line-soft bg-white p-4 font-semibold">
           <div className="flex items-center justify-between">
             <h3 className="text-xmd  text-muted-foreground">Current Cycle</h3>
             <div className="invisible group-hover:visible">

@@ -1,3 +1,5 @@
+import { RowActions } from "@/shared/ui/row-actions";
+import { EyeIcon } from "@/shared/ui/icons";
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table";
@@ -10,7 +12,6 @@ import { ChevronsUpDown } from "lucide-react";
 import { Avatars } from "@/shared/ui/avatars";
 import Link from "next/link";
 import AssessmentModal from "./AssessmentModal";
-import { FaEye } from "react-icons/fa6";
 
 const ReviewList = ({
   filteredReviews,
@@ -43,7 +44,7 @@ const ReviewList = ({
               ) : (
                 <Link
                   href={`/dashboard/performance/reviews/employee/${row.original.id}`}
-                  className="text-monzo-brandDark"
+                  className="text-primary"
                 >
                   <div className="capitalize font-semibold">
                     {row.original.employee}
@@ -95,9 +96,9 @@ const ReviewList = ({
         const value = row.original.progress;
 
         let color = "bg-muted-foreground";
-        if (value < 40) color = "bg-red-500";
-        else if (value < 80) color = "bg-yellow-500";
-        else color = "bg-green-600";
+        if (value < 40) color = "bg-danger";
+        else if (value < 80) color = "bg-warning";
+        else color = "bg-success";
 
         return (
           <div className="flex items-center gap-2 w-40">
@@ -109,7 +110,7 @@ const ReviewList = ({
             </div>
 
             {value === 100 ? (
-              <span className="ml-1 text-green-600 text-sm">
+              <span className="ml-1 text-success-ink text-sm">
                 <FaCheck />
               </span>
             ) : (
@@ -121,30 +122,17 @@ const ReviewList = ({
     },
     {
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => {
         const review = row.original;
-        const isComplete = review.progress === 100;
         return (
-          <>
-            {isComplete && <AssessmentModal assessmentId={review.id} />}
-
-            {!isComplete && (
-              <Link
-                href={`/dashboard/performance/reviews/employee/${row.original.id}`}
-                className="text-monzo-brandDark"
-              >
-                <Button
-                  size="icon"
-                  variant="link"
-                  aria-label="Edit"
-                  className="p-0"
-                >
-                  <FaEye className="w-4 h-4" />
-                </Button>
-              </Link>
-            )}
-          </>
+          <RowActions
+            actions={[
+              review.progress === 100
+                ? { label: "View assessment", icon: EyeIcon, host: <AssessmentModal assessmentId={review.id} /> }
+                : { label: "Open review", icon: EyeIcon, href: `/dashboard/performance/reviews/employee/${review.id}` },
+            ]}
+          />
         );
       },
     },

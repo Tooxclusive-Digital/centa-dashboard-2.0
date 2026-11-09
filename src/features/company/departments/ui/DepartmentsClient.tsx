@@ -55,14 +55,14 @@ export default function DepartmentsClient() {
   if (isError)
     return (
       <section className="px-6">
-        <div className="text-sm text-red-600 border p-3 rounded-lg">
+        <div className="text-sm text-danger border p-3 rounded-lg">
           Error loading departments.
         </div>
       </section>
     );
 
   return (
-    <section className="space-y-10 px-6 ">
+    <section className="space-y-8">
       <div data-tour="departments.page">
         <PageHeader
           title="Departments"

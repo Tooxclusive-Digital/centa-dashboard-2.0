@@ -8,11 +8,13 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
-import { ChevronRight, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import Loading from "./loading";
 import PageHeader from "./page-header";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import { FaRegSquareCheck } from "react-icons/fa6";
+import { cn } from "@/lib/utils";
+import { focusRing } from "./focus-ring";
+import { ArrowRightIcon, CheckIcon } from "./icons";
 
 export type TaskStatus = "todo" | "inProgress" | "done" | "skipped" | "blocked";
 
@@ -56,14 +58,15 @@ type ChecklistCardProps = {
 function StatusPill({ status }: { status: TaskStatus }) {
   if (status === "done") {
     return (
-      <span className="inline-flex items-center text-emerald-600">
-        <FaRegSquareCheck className="mr-1 h-8 w-8" />
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-ink">
+        <CheckIcon className="size-3.5" strokeWidth={2.6} />
+        Done
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center text-muted-foreground">
-      <ChevronRight className="mr-1 h-8 w-8" />
+    <span className="inline-flex size-9 items-center justify-center rounded-[10px] text-primary transition-colors group-hover:bg-primary-soft">
+      <ArrowRightIcon className="size-[18px]" strokeWidth={2} />
     </span>
   );
 }
@@ -97,8 +100,6 @@ export default function ChecklistCard({
     queryFn: fetchChecklist,
     enabled,
   });
-
-  console.log("Checklist data:", data);
 
   const updateExtraDone = useUpdateMutation({
     endpoint: "/api/checklist/done",
@@ -137,51 +138,83 @@ export default function ChecklistCard({
 
   // preserve API order
   const sorted = entries;
+  const doneCount = entries.filter((e) => e.status === "done").length;
+  const total = entries.length;
+  const rowLink = cn(
+    "group block transition-colors hover:bg-[#F8FAFB] focus-visible:rounded-xl",
+    focusRing,
+  );
 
   return (
-    <div className="px-5 space-y-6 mb-20 pt-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={title}
-        description="In order to properly setup your account, we recommend you review the items below in the proposed order."
+        description="Work through these in order to get this part of Centa ready. Required steps come first."
       />
       {!isLoading && (
         <Card className="overflow-hidden">
+          {total > 0 ? (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#EEF1F3] px-5 py-4 sm:px-6">
+              <span className="text-sm font-semibold text-ink">
+                {doneCount} of {total} done
+              </span>
+              <div
+                role="progressbar"
+                aria-label={`${title} progress`}
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={doneCount}
+                className="h-1.5 min-w-[160px] flex-1 overflow-hidden rounded-full bg-[#EDF0F2] sm:max-w-[320px]"
+              >
+                <div
+                  className="h-1.5 rounded-full bg-primary transition-[width]"
+                  style={{ width: `${(doneCount / total) * 100}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
           <CardContent className="p-0">
-            <ul className="divide-y">
+            <ul className="divide-y divide-[#EEF1F3]">
               {sorted.map(({ key, status, meta, Icon, isRequired }) => {
                 const isExtra = meta.tags?.includes("extra") ?? false;
+                const done = status === "done";
                 const line = (
-                  <div className="flex items-start gap-4 p-4">
-                    {/* Standalone icon */}
-                    <div className="mt-0.5 shrink-0">
-                      <Icon
-                        className={`h-10 w-10 opacity-80 ${
-                          status === "done"
-                            ? "text-monzo-success"
-                            : "text-muted-foreground"
-                        }`}
-                      />
-                    </div>
+                  <div className="flex items-center gap-4 px-5 py-4 sm:px-6">
+                    <span
+                      className={cn(
+                        "flex size-11 shrink-0 items-center justify-center rounded-xl [&_svg]:size-[22px]",
+                        done
+                          ? "bg-success-soft text-success-ink"
+                          : "bg-primary-soft text-primary",
+                      )}
+                    >
+                      <Icon />
+                    </span>
 
-                    {/* Text block */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate font-medium w-[20%]">
+                        <span
+                          className={cn(
+                            "text-[15px] font-semibold",
+                            done ? "text-ink-2" : "text-ink",
+                          )}
+                        >
                           {meta.label}
                         </span>
-                        {isRequired && (
-                          <Badge variant="completed">Required</Badge>
+                        {isRequired && !done && (
+                          <Badge variant="outline" className="h-6 px-2 text-[11.5px]">
+                            Required
+                          </Badge>
                         )}
                       </div>
                       {meta.description && (
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className="mt-1 text-[13.5px] leading-snug text-ink-3">
                           {meta.description}
                         </p>
                       )}
                     </div>
 
-                    {/* Right-side status (check or arrow only) */}
-                    <div className="mt-0.5 shrink-0">
+                    <div className="shrink-0">
                       <StatusPill status={status} />
                     </div>
                   </div>
@@ -193,7 +226,7 @@ export default function ChecklistCard({
                     <li key={key}>
                       <Link
                         href={meta.url ?? "#"}
-                        className="block transition hover:bg-muted/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                        className={rowLink}
                         onClick={() => handleMarkExtraDone(key)}
                       >
                         {line}
@@ -207,7 +240,7 @@ export default function ChecklistCard({
                   <li key={key}>
                     <Link
                       href={meta.url}
-                      className="block transition hover:bg-muted/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                      className={rowLink}
                     >
                       {line}
                     </Link>

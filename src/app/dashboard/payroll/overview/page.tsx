@@ -24,6 +24,7 @@ import {
 import { FaCalendarAlt } from "react-icons/fa";
 import AnnouncementBanner from "@/features/home/dashboard/AnnouncementBanner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useNextPayDate } from "@/shared/hooks/use-next-pay-date";
 import { ClientGuard } from "@/lib/guard/ClientGuard";
 import Bars from "@/features/payroll/core/ui/bar";
 
@@ -42,35 +43,11 @@ const Dashboard = () => {
   >([]);
 
   const fetchPayrollDashboard = async (month?: string) => {
-    try {
-      const res = await axiosInstance.get(
-        "/api/payroll-report/company-payroll",
-        {
-          params: month ? { month } : {},
-        },
-      );
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
+    const res = await axiosInstance.get("/api/payroll-report/company-payroll", {
+      params: month ? { month } : {},
+    });
+    return res.data.data;
   };
-
-  async function fetchNextPayDate() {
-    try {
-      const res = await axiosInstance.get("/api/pay-schedules/next-pay-date");
-      if (!res.data?.data || isAxiosError(res.data)) {
-        throw new Error("No next pay date");
-      }
-
-      return res.data.data as string;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return "";
-      }
-    }
-  }
 
   const {
     data: dashboard,
@@ -86,11 +63,7 @@ const Dashboard = () => {
     data: nextPayDate,
     isLoading: isLoadingNextPayDate,
     isError: isErrorNextPayDate,
-  } = useQuery({
-    queryKey: ["nextPayDate"],
-    queryFn: fetchNextPayDate,
-    enabled: !!session?.backendTokens?.accessToken,
-  });
+  } = useNextPayDate();
 
   useEffect(() => {
     if (dashboard) {

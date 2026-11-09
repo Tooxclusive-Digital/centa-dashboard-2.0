@@ -17,6 +17,7 @@ import {
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
+import { SectionCard } from "@/shared/ui/page-container";
 import PageHeader from "@/shared/ui/page-header";
 import NavBackButton from "@/features/ess-layout/ui/NavBackButton";
 
@@ -53,9 +54,9 @@ export default function SalaryAdvanceRequestPage() {
   } = form;
 
   const requestAdvance = useCreateMutation({
-    endpoint: `/api/salary-advance/request/${session?.user.id}`,
+    endpoint: `/api/salary-advance/request/${session?.employeeId ?? session?.user.id}`,
     successMessage: "Salary advance requested successfully",
-    refetchKey: "salary-advances",
+    refetchKey: "loans",
     onSuccess() {
       router.push("/ess/loans");
     },
@@ -79,13 +80,14 @@ export default function SalaryAdvanceRequestPage() {
   };
 
   return (
-    <div className="max-w-xl space-y-6">
-      <NavBackButton href="/ess/loans">Back to Loans</NavBackButton>
+    <div className="flex flex-col gap-6">
+      <NavBackButton href="/ess/loans">Back to salary advance</NavBackButton>
       <PageHeader
-        title="Salary Advance Request"
+        title="Request a salary advance"
         description="Apply for a salary advance by filling in the form below."
       />
 
+      <SectionCard className="max-w-[640px]">
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <FormField
@@ -93,7 +95,7 @@ export default function SalaryAdvanceRequestPage() {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Loan Name</FormLabel>
+                <FormLabel>Name</FormLabel>
                 <FormControl>
                   <Input placeholder="e.g. School Fees" {...field} />
                 </FormControl>
@@ -135,7 +137,7 @@ export default function SalaryAdvanceRequestPage() {
             name="preferredMonthlyPayment"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Preferred Monthly Payment</FormLabel>
+                <FormLabel>Monthly payment</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="e.g. 1000" {...field} />
                 </FormControl>
@@ -145,15 +147,15 @@ export default function SalaryAdvanceRequestPage() {
           />
 
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Submitting..." : "Submit Request"}
+            {isSubmitting ? "Submitting…" : "Submit request"}
           </Button>
         </form>
       </Form>
 
-      <p className="text-sm text-muted-foreground">
-        Note: Preferred monthly payment × tenure must equal the total loan
-        amount.
+      <p className="mt-4 text-[13px] text-ink-3">
+        Monthly payment × tenure must equal the total amount.
       </p>
+      </SectionCard>
     </div>
   );
 }

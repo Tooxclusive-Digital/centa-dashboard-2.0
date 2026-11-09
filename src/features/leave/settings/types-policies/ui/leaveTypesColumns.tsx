@@ -1,3 +1,5 @@
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import DataTableRowActions from "@/shared/ui/data-table-row-actions";
 import { LeaveType } from "@/features/leave/types/leave.type";
@@ -32,18 +34,14 @@ export const LeaveTypesColumns: ColumnDef<LeaveType>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-center">Actions</div>,
-    cell: ({ row }) => {
-      return (
-        <div className="flex items-center justify-center gap-2">
-          <LeaveTypeModal isEditing initialData={row.original} />
-          <DataTableRowActions
-            row={row}
-            basePath="leave-types"
-            getId={(data) => data?.id}
-          />
-        </div>
-      );
-    },
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <DataTableRowActions
+        row={row}
+        basePath="leave-types"
+        getId={(data) => data?.id}
+        extraActions={[{ label: "Edit", icon: PencilIcon, host: <LeaveTypeModal isEditing initialData={row.original} /> }]}
+      />
+    ),
   },
 ];

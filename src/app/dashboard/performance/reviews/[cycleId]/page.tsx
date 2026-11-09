@@ -115,13 +115,13 @@ export default function ReviewsByCyclePage() {
   if (isError) {
     return (
       <div className="p-6">
-        <p className="text-red-500">Failed to load data. Please try again.</p>
+        <p className="text-danger">Failed to load data. Please try again.</p>
       </div>
     );
   }
 
   return (
-    <section className="p-6 space-y-12">
+    <section className="space-y-10">
       <PageHeader
         title={`Appraisal — ${cycleName}`}
         description="Track and manage manager–employee conversations"
@@ -180,12 +180,12 @@ export default function ReviewsByCyclePage() {
 
       {/* Tabs */}
       <Tabs value={status} onValueChange={setStatus} className="space-y-4 mt-4">
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList>
           <TabsTrigger value="all">
-            <FaUsers className="mr-2 w-4 h-4 text-monzo-brandDark" />
+            <FaUsers className="mr-2 w-4 h-4" />
             All
             {!!counts?.all && (
-              <span className="ml-2 text-md bg-monzo-brandDark text-white px-2 rounded">
+              <span className="ml-2 rounded-full bg-[#EEF1F4] px-1.5 text-xs font-semibold text-ink-2">
                 {counts.all}
               </span>
             )}
@@ -202,20 +202,20 @@ export default function ReviewsByCyclePage() {
           </TabsTrigger>
 
           <TabsTrigger value="in_progress">
-            <FaClock className="mr-2 w-4 h-4 text-monzo-secondary" />
+            <FaClock className="mr-2 w-4 h-4" />
             In Progress
             {!!counts?.in_progress && (
-              <span className="ml-2 text-md bg-monzo-secondary text-white px-2 rounded">
+              <span className="ml-2 rounded-full bg-[#EEF1F4] px-1.5 text-xs font-semibold text-ink-2">
                 {counts.in_progress}
               </span>
             )}
           </TabsTrigger>
 
           <TabsTrigger value="submitted">
-            <FaCheck className="mr-2 w-4 h-4 text-monzo-success" />
+            <FaCheck className="mr-2 w-4 h-4" />
             Submitted
             {!!counts?.submitted && (
-              <span className="ml-2 text-md bg-monzo-success text-white px-2 rounded">
+              <span className="ml-2 rounded-full bg-[#EEF1F4] px-1.5 text-xs font-semibold text-ink-2">
                 {counts.submitted}
               </span>
             )}

@@ -37,7 +37,7 @@ const CompletedAppraisalResult: React.FC<AppraisalResultProps> = ({
     <div className="space-y-6 mt-10">
       <div>
         <div>
-          <h2 className="text-xl font-semibold mb-4">Appraisal Summary</h2>
+          <h2 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Appraisal Summary</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <span className="text-muted-foreground">Final Score:</span>
@@ -59,7 +59,7 @@ const CompletedAppraisalResult: React.FC<AppraisalResultProps> = ({
 
       <div>
         <div>
-          <h3 className="text-lg font-semibold mb-4">Competency Ratings</h3>
+          <h3 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Competency Ratings</h3>
           <Table>
             <TableHeader>
               <TableRow>
@@ -83,7 +83,7 @@ const CompletedAppraisalResult: React.FC<AppraisalResultProps> = ({
         </div>
         {finalNote && (
           <div className="mt-6">
-            <h3 className="text-lg font-semibold mb-4">Final Note</h3>
+            <h3 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Final Note</h3>
             <RenderHtml html={finalNote ?? ""} />
           </div>
         )}

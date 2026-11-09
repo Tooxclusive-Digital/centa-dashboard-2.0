@@ -155,8 +155,8 @@ export default function FeedbackSettings() {
   const Saved = ({ k }: { k: string }) =>
     savedKey === k ? (
       <div className="flex items-center gap-1 ml-2">
-        <CheckCircle size={16} className="text-green-400" />
-        <span className="text-green-400 text-xs">Saved</span>
+        <CheckCircle size={16} className="text-success-ink" />
+        <span className="text-success-ink text-xs">Saved</span>
       </div>
     ) : null;
 
@@ -244,7 +244,7 @@ export default function FeedbackSettings() {
       <div className="space-y-6">
         <div className="flex gap-3 items-center mb-4">
           <div className="flex gap-2">
-            <h3 className="text-2xl font-semibold">
+            <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
               Enable 360 Feedback for Employees
             </h3>
             <Saved k="enableEmployeeFeedback" />
@@ -268,7 +268,7 @@ export default function FeedbackSettings() {
       <div className="space-y-6">
         <div className="flex gap-3 items-center mb-4">
           <div className="flex gap-2">
-            <h3 className="text-2xl font-semibold">
+            <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
               Enable 360 Feedback for Managers
             </h3>
             <Saved k="enableManagerFeedback" />
@@ -292,7 +292,7 @@ export default function FeedbackSettings() {
       <div className="space-y-6">
         <div className="flex gap-3 items-center mb-4">
           <div className="flex items-center gap-2">
-            <h3 className="text-2xl font-semibold">
+            <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
               Allow Anonymous 360 Feedback
             </h3>
             <Saved k="allowAnonymous" />

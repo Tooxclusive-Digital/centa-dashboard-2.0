@@ -1,15 +1,15 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon, QuestionCircleIcon } from "@/shared/ui/icons";
 import { useMemo, useState } from "react";
-import { FaCheckCircle, FaEdit, FaTimesCircle } from "react-icons/fa";
+import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { ReviewTemplate } from "./PerformanceTemplates";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
-import { Button } from "@/shared/ui/button";
 import ReviewTemplateModal from "./ReviewTemplateModal";
 import { useRouter } from "next/navigation";
-import { BsQuestionSquareFill } from "react-icons/bs";
 
 export default function ReviewTemplateTable({
   templates,
@@ -19,9 +19,9 @@ export default function ReviewTemplateTable({
   const router = useRouter();
   const booleanIcon = (value: boolean) =>
     value ? (
-      <FaCheckCircle className="text-green-500" />
+      <FaCheckCircle className="text-success-ink" />
     ) : (
-      <FaTimesCircle className="text-red-500" />
+      <FaTimesCircle className="text-danger" />
     );
 
   const centeredCell = (value: boolean) => (
@@ -54,7 +54,7 @@ export default function ReviewTemplateTable({
     },
     {
       accessorKey: "includeGoals",
-      header: "Goals",
+      header: "Tasks",
       cell: ({ row }) => centeredCell(row.original.includeGoals),
     },
     {
@@ -84,36 +84,15 @@ export default function ReviewTemplateTable({
     },
     {
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
-        <div className="flex items-center justify-center">
-          <Button
-            variant="link"
-            size="icon"
-            onClick={() => {
-              setSelectedTemplate(row.original);
-              setIsOpen(true);
-            }}
-          >
-            <FaEdit />
-          </Button>
-          <Button
-            variant="link"
-            size="icon"
-            onClick={() =>
-              router.push(
-                `/dashboard/performance/settings/templates/${row.original.id}`,
-              )
-            }
-            title="Edit Questions"
-          >
-            <BsQuestionSquareFill />
-          </Button>
-          <DeleteIconDialog
-            itemId={row.original.id}
-            type="performance-template"
-          />
-        </div>
+        <RowActions
+          actions={[
+            { label: "Edit", icon: PencilIcon, onSelect: () => { setSelectedTemplate(row.original); setIsOpen(true); } },
+            { label: "Edit questions", icon: QuestionCircleIcon, href: `/dashboard/performance/settings/templates/${row.original.id}` },
+            { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="performance-template" /> },
+          ]}
+        />
       ),
     },
   ];

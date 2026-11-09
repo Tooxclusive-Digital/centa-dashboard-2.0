@@ -18,6 +18,7 @@ import { DataTable } from "@/shared/ui/data-table";
 import LastPayslipCard from "./LastPayslipCard";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { ChevronUpDown } from "@/shared/ui/chevron-up-down";
+import { PayslipSummaryMobileRow } from "./PayslipSummaryMobileRow";
 
 export type Payslip = {
   payslip_id: string;
@@ -192,12 +193,14 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
     cell: ({ row }) => {
       const url = row.original.payslip_pdf_url;
       return (
-        <a href={url} target="_blank" rel="noopener noreferrer">
-          <Button variant="outline" size="sm" className="gap-1">
-            <FaDownload className="w-3 h-3" />
-            PDF
-          </Button>
-        </a>
+        url ? (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            <Button variant="outline" size="sm" className="gap-1">
+              <FaDownload className="w-3 h-3" />
+              PDF
+            </Button>
+          </a>
+        ) : null
       );
     },
   },
@@ -229,7 +232,7 @@ export default function PayslipDetailsTable({ payslipSummary }: Props) {
     <div className="space-y-4">
       <LastPayslipCard lastPayslip={payslipSummary[0]} />
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Payslip Summary</h2>
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Payslip Summary</h2>
 
         <Select value={selectedYear} onValueChange={setSelectedYear}>
           <SelectTrigger className="w-40">
@@ -245,7 +248,12 @@ export default function PayslipDetailsTable({ payslipSummary }: Props) {
           </SelectContent>
         </Select>
       </div>
-      <DataTable columns={payslipColumns} data={filteredData} />
+      <DataTable
+        columns={payslipColumns}
+        data={filteredData}
+        mobileRow={PayslipSummaryMobileRow}
+        hideTableOnMobile
+      />
     </div>
   );
 }

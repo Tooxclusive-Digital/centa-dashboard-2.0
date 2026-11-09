@@ -1,18 +1,20 @@
-// ✅ AttendanceStatusBadge.tsx
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+
 import { cn } from "@/lib/utils";
 
+/** Tinted pill with a leading dot, matching StatusBadge. */
 const attendanceStatusVariants = cva(
-  // Monday-like: full-height pill/rect, centered, compact text
-  "inline-flex h-full min-w-[100px] items-center justify-center rounded-md px-2 text-xs font-semibold capitalize leading-none",
+  "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-semibold capitalize",
   {
     variants: {
       status: {
-        present: "bg-emerald-500 text-white",
-        late: "bg-amber-500 text-white",
-        absent: "bg-rose-500 text-white",
-        weekend: "bg-slate-200 text-slate-700",
+        present: "bg-success-soft text-success-ink",
+        late: "bg-warning-soft text-warning-ink",
+        absent: "bg-danger-soft text-danger-ink",
+        weekend: "bg-[#F1F3F5] text-ink-2",
+        holiday: "bg-primary-soft text-primary",
+        on_leave: "bg-primary-soft text-primary",
       },
     },
     defaultVariants: {
@@ -21,7 +23,7 @@ const attendanceStatusVariants = cva(
   },
 );
 
-export type AttendanceStatus = "present" | "late" | "absent" | "weekend";
+export type AttendanceStatus = "present" | "late" | "absent" | "weekend" | "holiday" | "on_leave";
 
 export interface AttendanceStatusBadgeProps
   extends
@@ -40,7 +42,8 @@ export function AttendanceStatusBadge({
       className={cn(attendanceStatusVariants({ status }), className)}
       {...props}
     >
-      {status}
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {status.replace("_", " ")}
     </div>
   );
 }

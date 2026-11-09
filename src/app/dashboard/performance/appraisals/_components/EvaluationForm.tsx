@@ -133,7 +133,7 @@ export default function EvaluationForm({
       </div>
 
       <section className="flex justify-between items-start gap-10">
-        <div className="space-y-5 w-1/3">
+        <div className="w-full space-y-5 md:w-1/3">
           <h4 className="block mb-2 font-semibold">Final Score</h4>
           <Slider
             min={0}

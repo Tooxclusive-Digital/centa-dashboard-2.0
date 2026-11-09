@@ -1,10 +1,11 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { useMemo, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/shared/ui/button";
 import { DataTable } from "@/shared/ui/data-table";
-import { FaEdit } from "react-icons/fa";
 // import { DeleteIconDialog } from "@/components/DeleteIconDialog";
 import { format } from "date-fns";
 import AppraisalCycleModal from "./AppraisalCycleModal";
@@ -61,21 +62,14 @@ export default function AppraisalCycleList({
       },
       {
         id: "actions",
-        header: () => <span className="text-left">Actions</span>,
+        header: () => <span className="sr-only">Actions</span>,
         cell: ({ row }) => (
-          <div className="flex items-center">
-            <Button
-              size="sm"
-              variant="link"
-              onClick={() => setEditing(row?.original)}
-            >
-              <FaEdit className="mr-1" />
-            </Button>
-            <DeleteIconDialog
-              itemId={row?.original?.id}
-              type="appraisal-cycle"
-            />
-          </div>
+          <RowActions
+            actions={[
+              { label: "Edit", icon: PencilIcon, onSelect: () => setEditing(row?.original) },
+              { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row?.original?.id} type="appraisal-cycle" /> },
+            ]}
+          />
         ),
       },
       {

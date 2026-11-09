@@ -21,8 +21,8 @@ const TASK_META: Record<string, TaskMeta> = {
     tags: ["extra"],
   },
   goal_policies: {
-    label: "Goal Policies",
-    description: "Define how goals are created, aligned, and tracked.",
+    label: "Task Policies",
+    description: "Define how tasks are created, aligned, and tracked.",
     icon: Target,
     url: "/dashboard/performance/settings/goals-policy",
     tags: ["extra"],

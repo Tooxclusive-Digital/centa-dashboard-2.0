@@ -1,15 +1,6 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import {
-  FaUsers,
-  FaUserFriends,
-  FaUser,
-  FaUserTie,
-  FaArchive,
-  FaListUl,
-  FaBuilding,
-} from "react-icons/fa";
+import { FaBuilding, FaListUl } from "react-icons/fa";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -30,6 +21,7 @@ import { TbMessageCircle } from "react-icons/tb";
 import FeedbackFormModal from "./_components/FeedbackFormModal";
 import FeedbackTypeDropdown from "./_components/FeedbackTypeDropdown";
 import FeedbackList from "./_components/FeedbackList";
+import { FeedbackCategoryTabs, type FeedbackTab } from "./_components/feedback-category-tabs";
 
 type FeedbackType =
   | "self"
@@ -39,7 +31,7 @@ type FeedbackType =
   | "archived";
 
 export default function FeedbackPage() {
-  const [category, setCategory] = useState<FeedbackType | "all">("all");
+  const [category, setCategory] = useState<FeedbackTab>("all");
   const { data: session } = useSession();
   const axios = useAxiosAuth();
   const [open, setOpen] = useState(false);
@@ -115,7 +107,7 @@ export default function FeedbackPage() {
   if (errorDepartments) return <p>Error loading departments</p>;
 
   return (
-    <section className="p-6 space-y-8">
+    <section className="space-y-8">
       <PageHeader
         title="360° Feedback"
         description="Collect and manage feedback from all perspectives."
@@ -161,67 +153,7 @@ export default function FeedbackPage() {
         </Select>
       </div>
 
-      <Tabs
-        value={category}
-        onValueChange={(value) => setCategory(value as "all" | FeedbackType)}
-        className="space-y-4 mt-6"
-      >
-        <TabsList className="grid grid-cols-6 w-full">
-          <TabsTrigger value="all">
-            <FaUsers className="mr-2 w-4 h-4 text-monzo-brandDark" />
-            All
-            {counts?.all > 0 && (
-              <span className="ml-2 text-xs bg-monzo-brandDark text-white px-1 rounded">
-                {counts?.all}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="peer">
-            <FaUserFriends className="mr-2 w-4 h-4 text-monzo-secondary" />
-            Peer
-            {counts?.peer > 0 && (
-              <span className="ml-2 text-xs bg-monzo-brandDark text-white px-1 rounded">
-                {counts?.peer}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="self">
-            <FaUser className="mr-2 w-4 h-4 text-monzo-error" />
-            Self
-            {counts?.self > 0 && (
-              <span className="ml-2 text-xs bg-monzo-brandDark text-white px-1 rounded">
-                {counts?.self}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="employee_to_manager">
-            <FaUser className="mr-2 w-4 h-4 text-monzo-success" />
-            Employee
-            {counts?.employee_to_manager > 0 && (
-              <span className="ml-2 text-xs bg-monzo-brandDark text-white px-1 rounded">
-                {counts?.employee_to_manager}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="manager_to_employee">
-            <FaUserTie className="mr-2 w-4 h-4 text-monzo-monzoGreen" />
-            Manager
-            {counts?.manager_to_employee > 0 && (
-              <span className="ml-2 text-xs bg-monzo-brandDark text-white px-1 rounded">
-                {counts?.manager_to_employee}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="archived">
-            <FaArchive className="mr-2 w-4 h-4 text-muted-foreground" />
-            Archived
-            {counts?.archived > 0 && (
-              <span className="ml-2 text-xs bg-monzo-brandDark text-white px-1 rounded">
-                {counts?.archived}
-              </span>
-            )}
-          </TabsTrigger>
-        </TabsList>
+      <FeedbackCategoryTabs value={category} onChange={setCategory} counts={counts}>
 
         <div>
           {isLoading ? (
@@ -234,7 +166,7 @@ export default function FeedbackPage() {
             <FeedbackList feedbacks={feedbacks} />
           )}
         </div>
-      </Tabs>
+      </FeedbackCategoryTabs>
 
       <FeedbackFormModal
         open={open}

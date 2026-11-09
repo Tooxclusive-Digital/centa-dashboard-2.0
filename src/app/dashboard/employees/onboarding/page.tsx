@@ -39,8 +39,8 @@ const OnboardingPage = () => {
   if (isError) return <p>Error loading data</p>;
 
   return (
-    <div className="px-5">
-      <div className="mb-6">
+    <div className="flex flex-col gap-6">
+      <div>
         <PageHeader
           title="Recent Onboardings"
           description="Manage your onboarding templates for new employees."

@@ -1,89 +1,97 @@
 "use client";
 
+import * as React from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { safeFormatTime } from "@/features/attendance/core/ui/attendance-columns";
+import { Avatars } from "@/shared/ui/avatars";
 import { DataTable } from "@/shared/ui/data-table";
-import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
-import { Button } from "@/shared/ui/button";
-import { ShiftBreakdownRow } from "@/types/shift.type";
-import { ColumnDef } from "@tanstack/react-table";
-import { ChevronsUpDown } from "lucide-react";
+import { UserIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import type { ShiftBreakdownRow } from "@/types/shift.type";
+
+const missed = (row: ShiftBreakdownRow) =>
+  Math.max(Number(row.daysScheduled) - Number(row.daysPresent), 0);
 
 const columns: ColumnDef<ShiftBreakdownRow>[] = [
   {
-    id: "custom_id",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        #
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const index = row.index + 1; // Ensure it starts from 1
-      const formattedId = `${index.toString().padStart(2)}`; // D0001, D0002...
-      return <div className="capitalize">{formattedId}</div>;
-    },
-  },
-
-  {
-    accessorKey: "employee",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Employee
-        <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const name = row.original.employeeName as string;
-      const initials = name
-        .split(" ")
-        .map((n) => n[0])
-        .join("");
-      return (
-        <div className="flex items-center gap-2">
-          <Avatar className="w-14 h-14">
-            <AvatarFallback>
-              <div className="bg-monzo-background w-20 h-20 text-white flex items-center justify-center font-bold">
-                {initials}
-              </div>
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <div className="capitalize font-semibold">
-              {row.original.employeeName}
-            </div>
-          </div>
+    accessorKey: "employeeName",
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <Avatars name={row.original.employeeName} size="sm" />
+        <div className="min-w-0">
+          <p className="truncate font-semibold capitalize text-ink">{row.original.employeeName}</p>
+          {row.original.locationName ? (
+            <p className="truncate text-[13px] text-ink-3">{row.original.locationName}</p>
+          ) : null}
         </div>
-      );
-    },
-  },
-  { accessorKey: "shiftName", header: "Shift" },
-  {
-    header: "Time",
-    cell: ({ row }) => (
-      <span>
-        {row.original.startTime} - {row.original.endTime}
-      </span>
+      </div>
     ),
   },
-  { accessorKey: "daysScheduled", header: "Scheduled" },
-  { accessorKey: "daysPresent", header: "Present" },
-  { accessorKey: "daysExpected", header: "Expected" },
   {
-    header: "Missed",
+    accessorKey: "shiftName",
+    header: ({ column }) => <SortHeader column={column} label="Shift" />,
     cell: ({ row }) => (
-      <span>
-        {Number(row.original.daysScheduled) - Number(row.original.daysPresent)}
-      </span>
+      <div>
+        <p className="font-medium capitalize text-ink">{row.original.shiftName}</p>
+        <p className="text-[13px] text-ink-3">
+          {safeFormatTime(row.original.startTime, "h:mm a")} –{" "}
+          {safeFormatTime(row.original.endTime, "h:mm a")}
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: "daysScheduled",
+    accessorFn: (row) => Number(row.daysScheduled),
+    header: ({ column }) => <SortHeader column={column} label="Rostered" />,
+    cell: ({ row }) => <span className="tabular-nums">{Number(row.original.daysScheduled)}</span>,
+  },
+  {
+    id: "daysPresent",
+    accessorFn: (row) => Number(row.daysPresent),
+    header: ({ column }) => <SortHeader column={column} label="Present" />,
+    cell: ({ row }) => <span className="tabular-nums">{Number(row.original.daysPresent)}</span>,
+  },
+  {
+    id: "missed",
+    accessorFn: missed,
+    header: ({ column }) => <SortHeader column={column} label="Missed" />,
+    cell: ({ row }) => <span className="tabular-nums">{missed(row.original)}</span>,
+  },
+  {
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          {
+            label: "View profile",
+            icon: UserIcon,
+            href: `/dashboard/employees/${row.original.employeeId}`,
+          },
+        ]}
+      />
     ),
   },
 ];
 
-export function ShiftBreakdownTable({ data }: { data: ShiftBreakdownRow[] }) {
-  return <DataTable columns={columns} data={data} />;
+export function ShiftBreakdownTable({
+  data,
+  toolbarLeft,
+}: {
+  data: ShiftBreakdownRow[];
+  toolbarLeft?: React.ReactNode;
+}) {
+  return (
+    <DataTable
+      columns={columns}
+      data={data}
+      filterKey="employeeName"
+      filterPlaceholder="Search by employee"
+      toolbarLeft={toolbarLeft}
+    />
+  );
 }

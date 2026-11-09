@@ -1,55 +1,61 @@
 "use client";
 
 import { useState } from "react";
-import { DataTable } from "@/shared/ui/data-table";
-import PageHeader from "@/shared/ui/page-header";
-import { FaPlus } from "react-icons/fa";
-import { Button } from "@/shared/ui/button";
-import { LuImport } from "react-icons/lu";
+
 import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
-import Loading from "@/shared/ui/loading";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { DataTable } from "@/shared/ui/data-table";
+import { UploadIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 
 import { useShiftsQuery } from "../hooks/use-shifts-query";
-import { ShiftModal } from "./shift-modal";
 import { ShiftColumns } from "./shift-columns";
+import { ShiftModal } from "./shift-modal";
 
 export function ShiftManagementView() {
   const [isOpen, setIsOpen] = useState(false);
-  const { data, isLoading, isError } = useShiftsQuery();
-
-  if (isLoading) return <Loading />;
-  if (isError) return <div className="text-red-500">Failed to load shifts</div>;
+  const { data, isPending, refetch } = useShiftsQuery();
 
   return (
-    <div className="px-4 py-4">
+    <>
       <PageHeader
-        title="Shift Management"
-        description="Manage your shifts and working hours"
-        icon={<FaPlus className="text-2xl" />}
+        title="Shift management"
+        description="Set up the shifts you roster people onto."
       >
-        <div className="space-x-3">
-          <Button onClick={() => setIsOpen(true)}>
-            <LuImport />
-            Bulk Import
-          </Button>
-          <ShiftModal />
-        </div>
+        <Button variant="outline" onClick={() => setIsOpen(true)}>
+          <UploadIcon />
+          Bulk import
+        </Button>
+        <ShiftModal />
       </PageHeader>
 
-      <div className="mt-14">
-        <DataTable columns={ShiftColumns} data={data} />
-      </div>
+      {isPending ? (
+        <Skeleton className="h-[420px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Your shifts didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <DataTable
+            columns={ShiftColumns}
+            data={data}
+            filterKey="name"
+            filterPlaceholder="Search shifts"
+          />
+        </div>
+      )}
 
       <BulkUploadModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Bulk Upload Shifts"
+        title="Bulk upload shifts"
         endpoint="/api/shifts/bulk"
         refetchKey="shifts"
-        successMessage="shifts added successfully"
+        successMessage="Shifts added"
         exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585674/shifts_cfjvkq.xlsx"
         exampleDownloadLabel=""
       />
-    </div>
+    </>
   );
 }

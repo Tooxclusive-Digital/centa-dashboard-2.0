@@ -45,12 +45,12 @@ export function HistoryCard({
 
         return (
           <div
-            className="shadow-md bg-white rounded-lg p-6 border flex flex-col"
+            className="flex flex-col rounded-[20px] border border-line-soft bg-white p-5 sm:p-6"
             key={section}
           >
             {/* Section Header with “Add” */}
             <div className="flex items-center justify-between mb-4">
-              <h2 className="capitalize font-semibold text-xl">{section}</h2>
+              <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink first-letter:uppercase">{section}</h2>
               <EntitySheet
                 entityType="history"
                 employeeId={employeeId}

@@ -1,219 +1,93 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useMemo, useState } from "react";
-import { Skeleton } from "@/shared/ui/skeleton";
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
-import { TbMessageCircle } from "react-icons/tb";
-import FeedbackFormModal from "./_components/FeedbackFormModal";
-import FeedbackTypeDropdown from "./_components/FeedbackTypeDropdown";
-import FeedbackList from "./_components/FeedbackList";
-import { FilterChips } from "@/shared/ui/filter-chips";
 
 import {
-  FaUsers,
-  FaUserFriends,
-  FaUser,
-  FaUserTie,
-  FaArchive,
-} from "react-icons/fa";
+  FeedbackCategoryTabs,
+  type FeedbackCounts,
+  type FeedbackTab,
+} from "@/app/dashboard/performance/feedback/_components/feedback-category-tabs";
+import FeedbackFormModal from "@/app/dashboard/performance/feedback/_components/FeedbackFormModal";
+import FeedbackList from "@/app/dashboard/performance/feedback/_components/FeedbackList";
+import FeedbackTypeDropdown from "@/app/dashboard/performance/feedback/_components/FeedbackTypeDropdown";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 
-type FeedbackType =
-  | "self"
-  | "peer"
-  | "manager_to_employee"
-  | "employee_to_manager"
-  | "archived";
-
-type FeedbackTab = "all" | FeedbackType;
+type NewFeedbackType = "self" | "peer" | "manager_to_employee" | "employee_to_manager";
 
 export default function FeedbackPage() {
   const [category, setCategory] = useState<FeedbackTab>("all");
+  const [open, setOpen] = useState(false);
+  const [selectedType, setSelectedType] = useState<NewFeedbackType>("self");
   const { data: session } = useSession();
   const axios = useAxiosAuth();
-  const [open, setOpen] = useState(false);
-  const [selectedType, setSelectedType] = useState<FeedbackType>("self");
 
-  const { data: feedbacks = [], isLoading } = useQuery({
+  const employeeId = session?.employeeId ?? session?.user?.id;
+  const enabled = Boolean(session?.backendTokens?.accessToken && employeeId);
+
+  const {
+    data: feedbacks,
+    isPending,
+    refetch,
+  } = useQuery({
     queryKey: ["feedbacks", category],
+    enabled,
     queryFn: async () => {
       const params = new URLSearchParams();
       if (category !== "all") params.append("type", category);
-      const res = await axios.get(
-        `/api/feedback/employee/${session?.user.id}?${params.toString()}`,
-      );
+      const res = await axios.get(`/api/feedback/employee/${employeeId}?${params.toString()}`);
       return res.data.data;
     },
-    enabled: Boolean(session?.backendTokens?.accessToken),
   });
 
-  const { data: settings, isLoading: isLoadingSettings } = useQuery({
+  const { data: settings } = useQuery({
     queryKey: ["feedback-settings"],
+    enabled,
     queryFn: async () => {
       const res = await axios.get("/api/feedback/settings");
       return res.data.data;
     },
-    enabled: !!session?.backendTokens?.accessToken,
   });
 
-  const { data: counts, isLoading: isLoadingCounts } = useQuery({
+  const { data: counts } = useQuery<FeedbackCounts>({
     queryKey: ["feedback-counts"],
+    enabled,
     queryFn: async () => {
-      const res = await axios.get(
-        "/api/feedback/counts/employee/" + session?.user.id,
-      );
+      const res = await axios.get(`/api/feedback/counts/employee/${employeeId}`);
       return res.data.data;
     },
-    enabled: !!session?.backendTokens?.accessToken,
   });
 
-  const chips = useMemo(
-    () =>
-      [
-        { value: "all", label: "All", count: counts?.all ?? 0 },
-        { value: "peer", label: "Peer", count: counts?.peer ?? 0 },
-        { value: "self", label: "Self", count: counts?.self ?? 0 },
-        {
-          value: "employee_to_manager",
-          label: "Employee",
-          count: counts?.employee_to_manager ?? 0,
-        },
-        {
-          value: "manager_to_employee",
-          label: "Manager",
-          count: counts?.manager_to_employee ?? 0,
-        },
-        { value: "archived", label: "Archived", count: counts?.archived ?? 0 },
-      ] as const,
-    [counts],
-  );
-
-  if (isLoading || isLoadingSettings || isLoadingCounts) return <Loading />;
-
   return (
-    <section className="space-y-8">
-      <PageHeader
-        title="360° Feedback"
-        description="Collect and manage feedback from all perspectives."
-        icon={<TbMessageCircle />}
-      >
-        <div className="flex items-center space-x-2">
+    <>
+      <PageHeader title="Feedback" description="Give feedback and see what you’ve received.">
+        {settings ? (
           <FeedbackTypeDropdown
             onSelect={(type) => {
-              setSelectedType(type);
+              setSelectedType(type as NewFeedbackType);
               setOpen(true);
             }}
             settings={settings}
             userRole={session?.user?.role || "employee"}
           />
-        </div>
+        ) : null}
       </PageHeader>
 
-      <Tabs
-        value={category}
-        onValueChange={(value) => setCategory(value as FeedbackTab)}
-        className="mt-6 space-y-4"
-      >
-        {/* ✅ Mobile filter chips */}
-        <FilterChips<FeedbackTab>
-          value={category}
-          onChange={setCategory}
-          chips={chips as any}
-          scrollable
-          className="sm:hidden"
-        />
+      <FeedbackCategoryTabs value={category} onChange={setCategory} counts={counts}>
+        {isPending ? (
+          <Skeleton className="h-[320px] rounded-2xl" />
+        ) : !feedbacks ? (
+          <LoadError message="Your feedback didn’t load." onRetry={() => refetch()} />
+        ) : (
+          <FeedbackList feedbacks={feedbacks} selfService />
+        )}
+      </FeedbackCategoryTabs>
 
-        {/* ✅ Desktop tabs */}
-        <TabsList className="hidden sm:grid w-full grid-cols-6">
-          <TabsTrigger value="all">
-            <FaUsers className="w-4 h-4 mr-2 text-monzo-brandDark" />
-            All
-            {counts?.all > 0 && (
-              <span className="px-1 ml-2 text-xs text-white rounded bg-monzo-brandDark">
-                {counts?.all}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="peer">
-            <FaUserFriends className="w-4 h-4 mr-2 text-monzo-secondary" />
-            Peer
-            {counts?.peer > 0 && (
-              <span className="px-1 ml-2 text-xs text-white rounded bg-monzo-brandDark">
-                {counts?.peer}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="self">
-            <FaUser className="w-4 h-4 mr-2 text-monzo-error" />
-            Self
-            {counts?.self > 0 && (
-              <span className="px-1 ml-2 text-xs text-white rounded bg-monzo-brandDark">
-                {counts?.self}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="employee_to_manager">
-            <FaUser className="w-4 h-4 mr-2 text-monzo-success" />
-            Employee
-            {counts?.employee_to_manager > 0 && (
-              <span className="px-1 ml-2 text-xs text-white rounded bg-monzo-brandDark">
-                {counts?.employee_to_manager}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="manager_to_employee">
-            <FaUserTie className="w-4 h-4 mr-2 text-monzo-monzoGreen" />
-            Manager
-            {counts?.manager_to_employee > 0 && (
-              <span className="px-1 ml-2 text-xs text-white rounded bg-monzo-brandDark">
-                {counts?.manager_to_employee}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="archived">
-            <FaArchive className="w-4 h-4 mr-2 text-muted-foreground" />
-            Archived
-            {counts?.archived > 0 && (
-              <span className="px-1 ml-2 text-xs text-white rounded bg-monzo-brandDark">
-                {counts?.archived}
-              </span>
-            )}
-          </TabsTrigger>
-        </TabsList>
-
-        <div>
-          {isLoading ? (
-            <div className="mt-4 space-y-2">
-              <Skeleton className="w-full h-10" />
-              <Skeleton className="w-full h-10" />
-              <Skeleton className="w-full h-10" />
-            </div>
-          ) : (
-            <FeedbackList feedbacks={feedbacks} />
-          )}
-        </div>
-
-        <FeedbackFormModal
-          open={open}
-          setOpen={setOpen}
-          type={
-            selectedType as
-              | "self"
-              | "peer"
-              | "manager_to_employee"
-              | "employee_to_manager"
-          }
-        />
-      </Tabs>
-    </section>
+      <FeedbackFormModal open={open} setOpen={setOpen} type={selectedType} selfService />
+    </>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -108,7 +110,7 @@ function DeleteAlert({ id }: { id: string }) {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="ghost" size="sm">
-          <Trash2 className="h-4 w-4 text-monzo-error" />
+          <Trash2 className="h-4 w-4 text-danger" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -285,16 +287,15 @@ function useColumns() {
       },
       {
         id: "actions",
-        header: () => <div className="text-center">Actions</div>,
-        cell: ({ row }) => {
-          const g = row.original;
-          return (
-            <div className="flex items-center justify-center">
-              <EmployeeGroupFormSheet isEditing selected={row.original} />
-              <DeleteAlert id={g.id} />
-            </div>
-          );
-        },
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) => (
+          <RowActions
+            actions={[
+              { label: "Edit", icon: PencilIcon, host: <EmployeeGroupFormSheet isEditing selected={row.original} /> },
+              { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteAlert id={row.original.id} /> },
+            ]}
+          />
+        ),
         enableSorting: false,
         enableHiding: false,
       },
@@ -370,13 +371,13 @@ export default function EmployeeGroupDataTable() {
 
           <div className="rounded-2xl border">
             <Table className="text-sm">
-              <TableHeader className="bg-monzo-background ">
+              <TableHeader>
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id} className="">
                     {headerGroup.headers.map((header) => (
                       <TableHead
                         key={header.id}
-                        className="text-monzo-textPrimary py-3"
+                        className="py-3"
                       >
                         {header.isPlaceholder
                           ? null

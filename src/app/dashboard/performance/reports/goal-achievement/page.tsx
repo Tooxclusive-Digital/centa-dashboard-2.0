@@ -109,7 +109,7 @@ export default function GoalReportPage() {
           <div className="flex flex-col">
             <Link
               href={`/dashboard/performance/goals/${row.original.goalId}`}
-              className="text-monzo-brandDark"
+              className="text-primary"
             >
               <div className="capitalize font-semibold">
                 {row.original.employeeName}
@@ -123,7 +123,7 @@ export default function GoalReportPage() {
       ),
     },
     { accessorKey: "departmentName", header: "Department" },
-    { accessorKey: "title", header: "Goal Title" },
+    { accessorKey: "title", header: "Task Title" },
     { accessorKey: "type", header: "Type" },
     {
       accessorKey: "status",
@@ -164,8 +164,8 @@ export default function GoalReportPage() {
 
   // ---- UI ----
   return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold mb-6">Goal Report</h1>
+    <div>
+      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Task Report</h1>
 
       <ReportFilters
         filters={filters}

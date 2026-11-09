@@ -13,6 +13,8 @@ export interface KeyValueCardProps {
   }[];
   fieldName: string;
   employeeId: string;
+  /** Hides the edit control, e.g. for employees viewing their own record. */
+  readOnly?: boolean;
 }
 
 export function KeyValueCard({
@@ -20,6 +22,7 @@ export function KeyValueCard({
   items,
   fieldName,
   employeeId,
+  readOnly = false,
 }: KeyValueCardProps) {
   const initialData = items.reduce<Record<string, unknown>>((acc, item) => {
     acc[item.name] = item.displayValue; // ✅ use the raw value for the form
@@ -27,10 +30,10 @@ export function KeyValueCard({
   }, {});
 
   return (
-    <div className="shadow-md bg-white rounded-lg p-6 border">
+    <div className="rounded-[20px] border border-line-soft bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="capitalize font-semibold mb-6 text-xl">{title}</h2>
-        {fieldName !== "employee" ? (
+        <h2 className="mb-5 font-display text-lg font-semibold tracking-[-0.01em] text-ink first-letter:uppercase">{title}</h2>
+        {readOnly ? null : fieldName !== "employee" ? (
           <EntitySheet
             entityType={fieldName as "finance" | "compensation" | "employee"}
             employeeId={employeeId}

@@ -243,8 +243,8 @@ export default function ObjectiveModal({ open, setOpen, initialData }: Props) {
   // ---------- Mutations ----------
   const createObjective = useCreateMutation({
     endpoint: "/api/performance-goals",
-    successMessage: "Goal created",
-    refetchKey: "goals goals-counts",
+    successMessage: "Task created",
+    refetchKey: "goals goals-counts performance-overview",
     onSuccess: () => {
       form.reset();
       setOpen(false);
@@ -253,7 +253,7 @@ export default function ObjectiveModal({ open, setOpen, initialData }: Props) {
 
   const updateObjective = useUpdateMutation({
     endpoint: `/api/performance-goals/${initialData?.id}`,
-    successMessage: "Goal updated",
+    successMessage: "Task updated",
     refetchKey: "goals",
   });
 
@@ -356,7 +356,7 @@ export default function ObjectiveModal({ open, setOpen, initialData }: Props) {
           />
 
           {/* Dates (required only if no cycle selected) */}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {/* ✅ Cycle (optional) */}
             <FormField
               name="cycleId"
@@ -421,7 +421,7 @@ export default function ObjectiveModal({ open, setOpen, initialData }: Props) {
           </div>
 
           {/* Owner Type */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               name="ownerType"
               control={form.control}
@@ -488,7 +488,7 @@ export default function ObjectiveModal({ open, setOpen, initialData }: Props) {
             )}
           </div>
           {/* Weight */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               name="weight"
               control={form.control}

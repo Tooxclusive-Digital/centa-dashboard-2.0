@@ -178,8 +178,8 @@ const FeedbackReportPage = () => {
   if (isError) return <p>Error loading feedback report</p>;
 
   return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold mb-6">Feedback Report</h1>
+    <div>
+      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Feedback Report</h1>
       <ReportFilters
         filters={filters}
         setFilters={setFilters}

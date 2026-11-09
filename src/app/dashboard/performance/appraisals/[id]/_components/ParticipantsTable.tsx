@@ -1,9 +1,11 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { TrashIcon, EyeIcon, SendIcon } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui/button";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
-import { FaCheck, FaEye } from "react-icons/fa";
+import { FaCheck } from "react-icons/fa";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import Link from "next/link";
 import { ChevronsUpDown } from "lucide-react";
@@ -45,7 +47,7 @@ const columns: ColumnDef<Appraisal & { progress: number }>[] = [
         <div className="flex flex-col">
           <Link
             href={`/dashboard/performance/appraisals/participant/${row.original.id}`}
-            className="text-monzo-brandDark"
+            className="text-primary"
           >
             <div className="capitalize font-semibold">
               {row.original.employeeName}
@@ -68,9 +70,9 @@ const columns: ColumnDef<Appraisal & { progress: number }>[] = [
     cell: ({ row }) => {
       const value = row.original.progress;
       let color = "bg-muted-foreground";
-      if (value < 40) color = "bg-red-500";
-      else if (value < 80) color = "bg-yellow-500";
-      else color = "bg-green-600";
+      if (value < 40) color = "bg-danger";
+      else if (value < 80) color = "bg-warning";
+      else color = "bg-success";
 
       return (
         <div className="flex items-center gap-2 w-40">
@@ -82,7 +84,7 @@ const columns: ColumnDef<Appraisal & { progress: number }>[] = [
           </div>
 
           {value === 100 ? (
-            <span className="ml-1 text-green-600 text-sm">
+            <span className="ml-1 text-success-ink text-sm">
               <FaCheck />
             </span>
           ) : (
@@ -111,24 +113,16 @@ const columns: ColumnDef<Appraisal & { progress: number }>[] = [
   },
   {
     id: "actions",
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="flex justify-center">
-        <Link
-          href={`/dashboard/performance/appraisals/participant/${row.original.id}`}
-        >
-          <Button size="sm" variant="link">
-            <FaEye />
-          </Button>
-        </Link>
-        <DeleteIconDialog itemId={row.original.id} type="participant" />
-      </div>
+      <RowActions
+        actions={[
+          { label: "View", icon: EyeIcon, href: `/dashboard/performance/appraisals/participant/${row.original.id}` },
+          { label: "Send reminder", icon: SendIcon, host: <SendReminder employeeId={row.original.employeeId} /> },
+          { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="participant" /> },
+        ]}
+      />
     ),
-  },
-  {
-    id: "reminder",
-    header: () => <div className="text-center">Send Reminder</div>,
-    cell: ({ row }) => <SendReminder employeeId={row.original.employeeId} />,
   },
 ];
 

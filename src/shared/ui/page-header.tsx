@@ -9,6 +9,7 @@ interface PageHeaderProps {
   tooltip?: string;
 }
 
+/** Page title (display font), optional description, and actions on the right. */
 const PageHeader = ({
   title,
   description,
@@ -17,23 +18,25 @@ const PageHeader = ({
   tooltip,
 }: PageHeaderProps) => {
   return (
-    <div className="md:flex justify-between items-center">
-      <div>
-        <div className="flex gap-3">
-          {icon && <div className="flex items-center">{icon}</div>}
-          <h1 className="text-2xl font-bold text-textPrimary capitalize">
+    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
+        <div className="flex items-center gap-3">
+          {icon && <div className="flex items-center text-primary">{icon}</div>}
+          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink first-letter:uppercase sm:text-[30px]">
             {title}
           </h1>
           {tooltip && <InfoTooltip content={tooltip} />}
         </div>
 
         {description && (
-          <p className="text-md text-textSecondary max-w-3xl mt-1">
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-ink-2">
             {description}
           </p>
         )}
       </div>
-      <div className="flex space-x-6 mt-4 md:mt-0">{children}</div>
+      {children ? (
+        <div className="flex flex-wrap items-center gap-2.5">{children}</div>
+      ) : null}
     </div>
   );
 };

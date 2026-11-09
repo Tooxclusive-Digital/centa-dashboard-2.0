@@ -1,4 +1,6 @@
 // components/expense/columns.tsx
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/ui/badge";
 import { Avatars } from "@/shared/ui/avatars";
@@ -136,16 +138,14 @@ export const ExpenseColumns: ColumnDef<Expense>[] = [
   },
   {
     id: "actions",
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="text-center flex items-center justify-center gap-2">
-        <ExpenseModal
-          initialData={row.original}
-          id={row.original.id}
-          isEditing
-        />
-        <DeleteIconDialog itemId={row.original.id} type="expenses" />
-      </div>
+      <RowActions
+        actions={[
+          { label: "Edit", icon: PencilIcon, host: <ExpenseModal initialData={row.original} id={row.original.id} isEditing /> },
+          { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="expenses" /> },
+        ]}
+      />
     ),
   },
 ];

@@ -72,7 +72,7 @@ export default function BenefitPlanCard({
       <CardContent className="text-sm space-y-4">
         {/* Coverage options selector */}
         <div>
-          <p className="font-medium text-muted-foreground mb-1">
+          <p className="font-medium text-ink-3 mb-1">
             Choose Coverage Tier
           </p>
           <Select value={selectedCoverage} onValueChange={setSelectedCoverage}>
@@ -91,7 +91,7 @@ export default function BenefitPlanCard({
 
         {/* Cost breakdown */}
         <div>
-          <p className="font-medium text-muted-foreground mb-1">
+          <p className="font-medium text-ink-3 mb-1">
             Monthly Cost:
           </p>
           {costBreakdown.map(([tier, amount]) => (
@@ -105,11 +105,11 @@ export default function BenefitPlanCard({
         </div>
 
         {/* Dates & split */}
-        <p className="text-muted-foreground">
+        <p className="text-ink-3">
           Coverage: {new Date(plan.startDate).toLocaleDateString()} –{" "}
           {new Date(plan.endDate).toLocaleDateString()}
         </p>
-        <p className="text-muted-foreground">
+        <p className="text-ink-3">
           Payment Split:{" "}
           <span className="capitalize font-medium">{plan.split}</span>
           {plan.split === "shared" && plan.employerContribution > 0 && (
@@ -126,7 +126,7 @@ export default function BenefitPlanCard({
 
       <CardFooter>
         {isEnrolled ? (
-          <Badge className="w-full text-center bg-monzo-monzoGreen/10 text-monzo-monzoGreen">
+          <Badge variant="approved" className="w-full text-center">
             Already Enrolled
           </Badge>
         ) : (

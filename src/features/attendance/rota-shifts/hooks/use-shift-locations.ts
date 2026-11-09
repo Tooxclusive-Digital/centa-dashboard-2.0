@@ -1,43 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+
 import type { ShiftEvent } from "../types/shift-event.type";
 
-export function useShiftLocations(
-  data: Record<string, ShiftEvent[]> | undefined,
-) {
-  const [selectedLocation, setSelectedLocation] = useState<string>("");
-  const [locationOptions, setLocationOptions] = useState<string[]>([]);
-  const [shifts, setShifts] = useState<ShiftEvent[]>([]);
+/** Picks a location from the calendar and lists the people working there. */
+export function useShiftLocations(data: Record<string, ShiftEvent[]> | undefined) {
+  const [chosen, setSelectedLocation] = useState("");
 
-  useEffect(() => {
-    if (!data) return;
+  const locationOptions = useMemo(() => Object.keys(data ?? {}), [data]);
+  const selectedLocation = data?.[chosen] ? chosen : (locationOptions[0] ?? "");
 
-    const locations = Object.keys(data);
-    setLocationOptions(locations);
+  // People with nothing rostered come back as one row with an empty date.
+  const entries = useMemo(() => data?.[selectedLocation] ?? [], [data, selectedLocation]);
+  const shifts = useMemo(() => entries.filter((entry) => entry.date), [entries]);
 
-    if (!selectedLocation && locations.length > 0) {
-      const first = locations[0];
-      setSelectedLocation(first);
-      setShifts(data[first] || []);
-      return;
-    }
+  const employees = useMemo(
+    () =>
+      Array.from(new Map(entries.map((entry) => [entry.employeeId, entry])).values()).sort(
+        (a, b) => a.employeeName.localeCompare(b.employeeName),
+      ),
+    [entries],
+  );
 
-    if (selectedLocation) setShifts(data[selectedLocation] || []);
-  }, [data, selectedLocation]);
-
-  const employees = useMemo(() => {
-    return Array.from(
-      new Map((shifts ?? []).map((s) => [s.employeeId, s])).values(),
-    );
-  }, [shifts]);
-
-  return {
-    selectedLocation,
-    setSelectedLocation,
-    locationOptions,
-    shifts,
-    setShifts,
-    employees,
-  };
+  return { selectedLocation, setSelectedLocation, locationOptions, shifts, employees };
 }

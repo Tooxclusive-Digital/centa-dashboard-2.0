@@ -110,7 +110,7 @@ export const leaveColumns: ColumnDef<LeaveRequest>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
       <div className="text-center">
         <DataTableRowActions

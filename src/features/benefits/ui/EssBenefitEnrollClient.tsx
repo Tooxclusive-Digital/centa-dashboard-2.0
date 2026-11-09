@@ -41,34 +41,33 @@ export default function EssBenefitEnrollClient() {
 
   if (isLoading) return <Loading />;
   if (isError)
-    return <p className="text-red-500">Error loading data. Try again.</p>;
+    return <p className="text-sm text-danger-ink">These plans didn’t load. Try again.</p>;
 
-  if (!category)
-    return <p className="text-muted-foreground">No category selected.</p>;
+  if (!category) return <p className="text-sm text-ink-3">No category selected.</p>;
 
   if (filtered.length === 0)
     return (
-      <div className="space-y-4">
-        <NavBackButton href="/ess/benefits">Back to Categories</NavBackButton>
-        <p className="text-muted-foreground">
+      <>
+        <NavBackButton href="/ess/benefits">Back to benefits</NavBackButton>
+        <p className="text-sm text-ink-3">
           No benefit plans found in <strong>{category}</strong>.
         </p>
-      </div>
+      </>
     );
 
   return (
-    <div className="space-y-6  mb-10">
-      <NavBackButton href="/ess/benefits">Back to Categories</NavBackButton>
+    <>
+      <NavBackButton href="/ess/benefits">Back to benefits</NavBackButton>
       <PageHeader
-        title={`${category} Plans`}
+        title={`${category} plans`}
         description={`Choose from the available ${category?.toLowerCase()} plans below.`}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
         {filtered.map((plan: BenefitPlan) => (
           <BenefitPlanCard key={plan.id} plan={plan} isEnrolled={false} />
         ))}
       </div>
-    </div>
+    </>
   );
 }

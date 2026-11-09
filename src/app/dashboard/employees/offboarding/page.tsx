@@ -37,8 +37,8 @@ export default function OffboardingPage() {
   if (isError) return <p>Error loading offboarding sessions</p>;
 
   return (
-    <div className="px-6">
-      <div className="mb-6">
+    <div className="flex flex-col gap-6">
+      <div>
         <PageHeader
           title="Recent Offboardings"
           description="Manage ongoing termination processes and checklist tracking."

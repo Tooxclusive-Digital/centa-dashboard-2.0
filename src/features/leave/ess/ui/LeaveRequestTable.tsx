@@ -1,20 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { format } from "date-fns";
-import { ColumnDef } from "@tanstack/react-table";
-import { Badge } from "@/shared/ui/badge";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/shared/ui/select";
-import {
-  DataTable,
-  type DataTableMobileRowProps,
-} from "@/shared/ui/data-table";
+import { useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import { DataTable, type DataTableMobileRowProps } from "@/shared/ui/data-table";
+import { FilterPills, type FilterPill } from "@/shared/ui/filter-pills";
+import { MobileRow } from "@/shared/ui/mobile-row";
+import { StatusBadge } from "@/shared/ui/status-badge";
 
 type LeaveRequestRow = {
   requestId: string;
@@ -25,124 +18,65 @@ type LeaveRequestRow = {
   reason: string;
 };
 
-function LeaveStatusBadge({ status }: { status: LeaveRequestRow["status"] }) {
+type Filter = "all" | LeaveRequestRow["status"];
+
+const columns: ColumnDef<LeaveRequestRow>[] = [
+  {
+    accessorKey: "leaveType",
+    header: "Leave type",
+    cell: ({ row }) => <span className="font-semibold text-ink">{row.original.leaveType}</span>,
+  },
+  {
+    accessorKey: "startDate",
+    header: "Start date",
+    cell: ({ row }) => formatDay(row.original.startDate),
+  },
+  {
+    accessorKey: "endDate",
+    header: "End date",
+    cell: ({ row }) => formatDay(row.original.endDate),
+  },
+  { accessorKey: "reason", header: "Reason" },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => <StatusBadge status={row.original.status} />,
+  },
+];
+
+function LeaveRequestsMobileRow({ row }: DataTableMobileRowProps<LeaveRequestRow>) {
+  const request = row.original;
   return (
-    <Badge
-      variant={
-        status === "approved"
-          ? "approved"
-          : status === "rejected"
-            ? "rejected"
-            : "pending"
-      }
-      className="capitalize"
-    >
-      {status}
-    </Badge>
+    <MobileRow
+      title={request.leaveType}
+      subtitle={`${formatDay(request.startDate)} – ${formatDay(request.endDate)}`}
+      trailing={<StatusBadge status={request.status} />}
+      details={request.reason ? [{ label: "Reason", value: request.reason }] : undefined}
+    />
   );
 }
 
-function LeaveRequestsMobileRow({
-  row,
-  onRowClick,
-}: DataTableMobileRowProps<LeaveRequestRow>) {
-  const r = row.original;
+export default function LeaveRequestTable({ data }: { data: LeaveRequestRow[] }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const count = (status: LeaveRequestRow["status"]) =>
+    data.filter((row) => row.status.toLowerCase() === status).length;
 
-  return (
-    <div
-      className={[
-        "p-4",
-        onRowClick ? "cursor-pointer active:bg-muted/40" : "",
-      ].join(" ")}
-      onClick={() => onRowClick?.(r)}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="font-medium truncate">{r.leaveType}</div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            {format(new Date(r.startDate), "dd MMM yyyy")} –{" "}
-            {format(new Date(r.endDate), "dd MMM yyyy")}
-          </div>
-        </div>
-
-        <div className="shrink-0">
-          <LeaveStatusBadge status={r.status} />
-        </div>
-      </div>
-
-      <div className="mt-3 space-y-2">
-        <div className="flex items-start justify-between gap-3">
-          <span className="text-xs text-muted-foreground">Reason</span>
-          <span className="text-sm font-medium text-right line-clamp-2 max-w-[70%]">
-            {r.reason || "—"}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function LeaveRequestTable({
-  data,
-}: {
-  data: LeaveRequestRow[];
-}) {
-  const [filter, setFilter] = useState<"all" | LeaveRequestRow["status"]>(
-    "all",
-  );
-
-  const filtered = useMemo(() => {
-    return filter === "all"
-      ? data
-      : data.filter((r) => r.status.toLowerCase() === filter);
-  }, [filter, data]);
-
-  const columns: ColumnDef<LeaveRequestRow>[] = [
-    { accessorKey: "leaveType", header: "Leave Type" },
-    {
-      accessorKey: "startDate",
-      header: "Start Date",
-      cell: ({ row }) =>
-        format(new Date(row.original.startDate), "dd MMM yyyy"),
-    },
-    {
-      accessorKey: "endDate",
-      header: "End Date",
-      cell: ({ row }) => format(new Date(row.original.endDate), "dd MMM yyyy"),
-    },
-    { accessorKey: "reason", header: "Reason" },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }) => <LeaveStatusBadge status={row.original.status} />,
-    },
+  const options: FilterPill<Filter>[] = [
+    { value: "all", label: "All", count: data.length },
+    { value: "pending", label: "Pending", count: count("pending") },
+    { value: "approved", label: "Approved", count: count("approved") },
+    { value: "rejected", label: "Rejected", count: count("rejected") },
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">Leave Requests</h3>
-
-        <Select value={filter} onValueChange={(v) => setFilter(v as any)}>
-          <SelectTrigger className="w-45">
-            <SelectValue placeholder="Filter by status" />
-          </SelectTrigger>
-          <SelectContent>
-            {(["all", "pending", "approved", "rejected"] as const).map((s) => (
-              <SelectItem key={s} value={s}>
-                {s.charAt(0).toUpperCase() + s.slice(1)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <DataTable
-        columns={columns}
-        data={filtered}
-        mobileRow={LeaveRequestsMobileRow}
-        hideTableOnMobile
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={filter === "all" ? data : data.filter((r) => r.status.toLowerCase() === filter)}
+      mobileRow={LeaveRequestsMobileRow}
+      hideTableOnMobile
+      toolbarLeft={
+        <FilterPills value={filter} onChange={setFilter} options={options} label="Filter by status" />
+      }
+    />
   );
 }

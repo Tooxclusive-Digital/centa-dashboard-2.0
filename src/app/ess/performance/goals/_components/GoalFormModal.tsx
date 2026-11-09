@@ -71,13 +71,13 @@ export default function GoalModal({ open, setOpen, initialData }: Props) {
 
   const createGoal = useCreateMutation({
     endpoint: "/api/performance-goals",
-    successMessage: "Goal created successfully",
-    refetchKey: "goals",
+    successMessage: "Task created successfully",
+    refetchKey: "goals goals-counts",
   });
 
   const updateGoal = useUpdateMutation({
     endpoint: `/api/performance-goals/${initialData?.id}`,
-    successMessage: "Goal updated successfully",
+    successMessage: "Task updated successfully",
     refetchKey: "goals",
   });
 
@@ -89,7 +89,7 @@ export default function GoalModal({ open, setOpen, initialData }: Props) {
     } else {
       createGoal({
         ...data,
-        employeeId: session?.user.id as string,
+        employeeId: (session?.employeeId ?? session?.user.id) as string,
         status: "active",
       });
     }
@@ -101,8 +101,8 @@ export default function GoalModal({ open, setOpen, initialData }: Props) {
     <Modal
       isOpen={open}
       onClose={() => setOpen(false)}
-      title={isEditing ? "Edit Goal" : "Create Goal"}
-      confirmText={isEditing ? "Update" : "Create"}
+      title={isEditing ? "Edit task" : "Create task"}
+      confirmText={isEditing ? "Save changes" : "Create task"}
       cancelText="Cancel"
       onConfirm={form.handleSubmit(onSubmit)}
       isLoading={form.formState.isSubmitting}
@@ -114,7 +114,7 @@ export default function GoalModal({ open, setOpen, initialData }: Props) {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Goal Name</FormLabel>
+                <FormLabel>Task name</FormLabel>
                 <Input {...field} />
                 <FormMessage />
               </FormItem>
@@ -138,7 +138,7 @@ export default function GoalModal({ open, setOpen, initialData }: Props) {
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Start Date</FormLabel>
+                  <FormLabel>Start date</FormLabel>
                   <DateInput value={field.value} onChange={field.onChange} />
                   <FormMessage />
                 </FormItem>
@@ -149,7 +149,7 @@ export default function GoalModal({ open, setOpen, initialData }: Props) {
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Due Date</FormLabel>
+                  <FormLabel>Due date</FormLabel>
                   <DateInput value={field.value} onChange={field.onChange} />
                   <FormMessage />
                 </FormItem>

@@ -1,133 +1,175 @@
 "use client";
 
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import FormError from "@/shared/ui/form-error";
+import { useState } from "react";
 
+import { Form, FormControl, FormField, FormItem } from "@/shared/ui/form";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/shared/ui/form";
+  ArrowRightIcon,
+  AuthAlert,
+  AuthButton,
+  AuthFieldHint,
+  AuthFormMessage,
+  AuthHeading,
+  AuthInput,
+  AuthLabel,
+  AuthPasswordInput,
+  AuthShell,
+  LinkExpiredView,
+  LockIcon,
+  PlusIcon,
+  SpinnerIcon,
+  getLinkProblem,
+} from "@/features/auth/shared";
 
 import { useVerifyInvitation } from "../hooks/use-verify-invitation";
 
+/** Decorative "you + your team" mark above the invitation heading. */
+function TeamMark() {
+  return (
+    <div aria-hidden="true" className="flex items-center">
+      <span className="flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-[#FFE3D3] text-[15px] font-bold text-[#8A3A12]">
+        TA
+      </span>
+      <span className="-ml-3 flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-[#ECE8FF] text-[15px] font-bold text-[#4B3AA8]">
+        CE
+      </span>
+      <span className="-ml-3 flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-primary text-white">
+        <PlusIcon className="size-[22px]" strokeWidth={2} />
+      </span>
+    </div>
+  );
+}
+
 export function VerifyInvitationView({ token }: { token: string }) {
-  const { form, loading, error, onSubmit, goHome } = useVerifyInvitation(token);
+  const { form, loading, error, onSubmit } = useVerifyInvitation(token);
+  const [showPasswords, setShowPasswords] = useState(false);
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center">
-          <p className="text-lg font-medium text-gray-600">
-            Verifying your invitation...
-          </p>
-          <p className="text-sm text-gray-500">
-            Please wait while we confirm your access.
-          </p>
+      <AuthShell aside="invite">
+        <div
+          role="status"
+          className="flex flex-col items-center gap-4 py-10 text-center"
+        >
+          <SpinnerIcon
+            className="size-8 animate-spin text-primary"
+            strokeWidth={2.4}
+          />
+          <div className="flex flex-col gap-1.5">
+            <p className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+              Checking your invitation…
+            </p>
+            <p className="text-ink-2">This only takes a moment.</p>
+          </div>
         </div>
-      </div>
+      </AuthShell>
     );
   }
 
+  // Hard error: the token was rejected before we could load the invited email.
   if (error && !form.getValues("email")) {
-    // “hard error” state: token invalid before we could populate email
-    return (
-      <div className="flex items-center justify-center">
-        <div className="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-lg shadow-md text-center max-w-md">
-          <h2 className="text-xl font-semibold">Invalid or Expired Token</h2>
-          <p className="mt-2">
-            The invitation link is either invalid or has expired. Please contact
-            your administrator for a new invitation.
-          </p>
-          <Button onClick={goHome} className="mt-4 px-4 py-2 transition">
-            Go to Home
-          </Button>
-        </div>
-      </div>
-    );
+    return <LinkExpiredView problem={getLinkProblem(error) ?? "invalid"} />;
   }
 
   return (
-    <section className="flex flex-col mt-32 justify-between">
+    <AuthShell aside="invite">
       <Form {...form}>
-        <h1 className="text-2xl font-bold text-center">
-          Your Invitation is Ready
-        </h1>
-        <p className="text-center text-gray-600 text-sm">
-          Please set a new password to continue.
-        </p>
-
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-4 px-6 py-6 w-[70%] mx-auto"
+          noValidate
+          className="flex flex-col gap-7"
         >
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email Address</FormLabel>
-                <FormControl>
-                  <Input type="email" {...field} disabled />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+          <AuthHeading
+            icon={<TeamMark />}
+            title="You’re invited to Centa"
+            description="Set a password to activate your account and join your team."
           />
 
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>New Password</FormLabel>
-                <FormControl>
-                  <Input
-                    type="password"
-                    {...field}
-                    className="py-4"
-                    isPassword
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="flex flex-col gap-[18px]">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <AuthLabel>Email</AuthLabel>
+                  <FormControl>
+                    <AuthInput
+                      type="email"
+                      readOnly
+                      aria-readonly="true"
+                      trailing={
+                        <span className="flex size-11 items-center justify-center text-ink-3">
+                          <LockIcon
+                            className="size-[18px]"
+                            role="img"
+                            aria-label="Locked"
+                          />
+                        </span>
+                      }
+                      {...field}
+                    />
+                  </FormControl>
+                  <AuthFormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="password_confirmation"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Confirm Password</FormLabel>
-                <FormControl>
-                  <Input
-                    type="password"
-                    {...field}
-                    className="py-4"
-                    isPassword
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <AuthLabel>Create a password</AuthLabel>
+                  <FormControl>
+                    <AuthPasswordInput
+                      autoComplete="new-password"
+                      placeholder="At least 8 characters"
+                      visible={showPasswords}
+                      onVisibleChange={setShowPasswords}
+                      {...field}
+                    />
+                  </FormControl>
+                  <AuthFormMessage />
+                </FormItem>
+              )}
+            />
 
-          {error && <FormError message={error} />}
+            <FormField
+              control={form.control}
+              name="password_confirmation"
+              render={({ field }) => (
+                <FormItem>
+                  <AuthLabel>Confirm password</AuthLabel>
+                  <FormControl>
+                    <AuthPasswordInput
+                      autoComplete="new-password"
+                      placeholder="Type it again"
+                      visible={showPasswords}
+                      hideToggle
+                      {...field}
+                    />
+                  </FormControl>
+                  <AuthFieldHint>
+                    Use at least 8 characters. Both passwords need to match.
+                  </AuthFieldHint>
+                  <AuthFormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-          <Button
+          {error ? <AuthAlert>{error}</AuthAlert> : null}
+
+          <AuthButton
             type="submit"
             isLoading={form.formState.isSubmitting}
-            className="w-full"
+            loadingText="Activating your account…"
           >
-            Reset Password
-          </Button>
+            Activate account
+            <ArrowRightIcon strokeWidth={2} />
+          </AuthButton>
         </form>
       </Form>
-    </section>
+    </AuthShell>
   );
 }

@@ -104,7 +104,7 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
                   <FormLabel>{!fileName && "Select CSV File"}</FormLabel>
                   <FormControl>
                     {fileName ? (
-                      <div className="gap-2 border-2 border-dashed border-gray-400 rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all">
+                      <div className="gap-2 border-2 border-dashed border-line rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface transition-all">
                         <Image
                           src="/templates/sheet.png"
                           alt="CSV Icon"
@@ -112,7 +112,7 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
                           height={40}
                           className="mr-2"
                         />
-                        <p className="text-green-600 text-lg">{fileName}</p>
+                        <p className="text-success-ink text-lg">{fileName}</p>
                         <Button
                           type="button"
                           variant="outline"
@@ -128,14 +128,14 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
                     ) : (
                       <div
                         {...getRootProps()}
-                        className="border-2 border-dashed border-gray-400 rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all"
+                        className="border-2 border-dashed border-line rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface transition-all"
                       >
                         <input {...getInputProps()} />
-                        <UploadCloud size={50} className="text-gray-600 mb-2" />
+                        <UploadCloud size={50} className="text-ink-2 mb-2" />
                         {isDragActive ? (
-                          <p className="text-gray-700">Drop the file here...</p>
+                          <p className="text-ink-2">Drop the file here...</p>
                         ) : (
-                          <p className="text-gray-700">
+                          <p className="text-ink-2">
                             Drag & drop or click to select
                           </p>
                         )}
@@ -161,7 +161,7 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
         </Link>
       </div>
 
-      <p className="text-sm text-gray-500 mt-2 w-2/3">
+      <p className="text-sm text-ink-3 mt-2 w-2/3">
         Please Make sure the CSV file is formatted correctly. You can download
         an example above.
       </p>

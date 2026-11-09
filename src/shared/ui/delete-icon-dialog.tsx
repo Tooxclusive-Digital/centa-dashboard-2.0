@@ -21,6 +21,7 @@ type DeleteType =
   | "reserved-days"
   | "holidays"
   | "shifts"
+  | "employee-shift"
   | "benefit-groups"
   | "benefits"
   | "expenses"
@@ -70,6 +71,11 @@ const deleteConfigMap: Record<
     endpoint: (id) => `/api/holidays/delete-holiday/${id}`,
     successMessage: "Holiday deleted",
     refetchKey: "holidays",
+  },
+  "employee-shift": {
+    endpoint: (id) => `/api/employee-shifts/${id}`,
+    successMessage: "Shift deleted",
+    refetchKey: "employee-shifts",
   },
   shifts: {
     endpoint: (id) => `/api/shifts/${id}`,
@@ -124,11 +130,11 @@ const deleteConfigMap: Record<
   cycle: {
     endpoint: (id) => `/api/performance-cycle/${id}`,
     successMessage: "Performance cycle deleted",
-    refetchKey: "current-cycle",
+    refetchKey: "current-cycle performance-cycles performance-overview",
   },
   objective: {
     endpoint: (id) => `/api/performance-goals/${id}`,
-    successMessage: "Performance goal deleted",
+    successMessage: "Performance task deleted",
     refetchKey: "objectives-counts objectives",
   },
   attachment: {

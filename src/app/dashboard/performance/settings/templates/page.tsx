@@ -58,7 +58,7 @@ export default function PerformanceTemplates() {
   if (isError) return <p>Error loading templates</p>;
 
   return (
-    <section className="px-4">
+    <section>
       <PageHeader
         title="Performance Templates"
         description="Manage performance review templates for your organization."

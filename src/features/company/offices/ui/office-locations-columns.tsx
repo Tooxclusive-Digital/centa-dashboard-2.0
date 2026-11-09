@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { officeLocation } from "@/types/location.type";
 import { DeleteOfficeLocationDialog } from "./DeleteOfficeLocationDialog";
@@ -56,30 +58,36 @@ export const officeLocationsColumns: ColumnDef<officeLocation>[] = [
 
   {
     id: "actions",
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => {
       const loc = row.original;
-
       return (
-        <div className="flex items-center justify-center gap-2">
-          <EditLocationSheet
-            isOpen={false}
-            onClose={() => {}}
-            defaultValues={{
-              id: loc.id,
-              name: loc.name,
-              country: loc.country,
-              city: loc.city,
-              state: loc.state,
-              longitude: Number(loc.longitude),
-              latitude: Number(loc.latitude),
-              locationType: loc.locationType as "OFFICE" | "HOME" | "REMOTE",
-              street: loc.street,
-            }}
-          />
-
-          <DeleteOfficeLocationDialog id={loc.id} name={loc.name} />
-        </div>
+        <RowActions
+          actions={[
+            {
+              label: "Edit",
+              icon: PencilIcon,
+              host: (
+                <EditLocationSheet
+                  isOpen={false}
+                  onClose={() => {}}
+                  defaultValues={{
+                    id: loc.id,
+                    name: loc.name,
+                    country: loc.country,
+                    city: loc.city,
+                    state: loc.state,
+                    longitude: Number(loc.longitude),
+                    latitude: Number(loc.latitude),
+                    locationType: loc.locationType as "OFFICE" | "HOME" | "REMOTE",
+                    street: loc.street,
+                  }}
+                />
+              ),
+            },
+            { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteOfficeLocationDialog id={loc.id} name={loc.name} /> },
+          ]}
+        />
       );
     },
   },

@@ -49,13 +49,13 @@ export default function PerformanceFramework() {
   const expectations = framework.expectationsByRole[activeRoleId] || [];
 
   return (
-    <section className="mb-20 px-4">
+    <section>
       <PageHeader
         title="Performance Framework"
         description="Define expected competency levels per job role."
       />
 
-      <div className="grid grid-cols-3 gap-6 mt-10 items-start">
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <RoleList
           roles={framework.roles}
           activeRoleId={activeRoleId}

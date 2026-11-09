@@ -1,3 +1,5 @@
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui/button";
 import { BlockedDay } from "@/types/blockedDays.type";
 import { ColumnDef } from "@tanstack/react-table";
@@ -83,16 +85,14 @@ export const BlockedDaysColumns: ColumnDef<BlockedDay>[] = [
   },
   {
     id: "actions",
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="text-center">
-        <BlockedDaysModal
-          isEditing
-          initialData={row.original}
-          id={row.original.id}
-        />
-        <DeleteIconDialog itemId={row.original.id} type="blocked-days" />
-      </div>
+      <RowActions
+        actions={[
+          { label: "Edit", icon: PencilIcon, host: <BlockedDaysModal isEditing initialData={row.original} id={row.original.id} /> },
+          { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="blocked-days" /> },
+        ]}
+      />
     ),
   },
 ];

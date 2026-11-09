@@ -15,7 +15,7 @@ export interface LeaveBalanceRow {
 export function useLeaveBalance() {
   const { data: session } = useSession();
   const axiosInstance = useAxiosAuth();
-  const employeeId = session?.user?.id;
+  const employeeId = session?.employeeId ?? session?.user?.id;
 
   const query = useQuery({
     queryKey: ["leave-balance", employeeId],

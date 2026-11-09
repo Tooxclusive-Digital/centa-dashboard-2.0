@@ -1,14 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { format } from "date-fns";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { format, isToday, isWeekend } from "date-fns";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+
+import { cn } from "@/lib/utils";
+import { Avatars } from "@/shared/ui/avatars";
 import { Button } from "@/shared/ui/button";
-import Loading from "@/shared/ui/loading";
+import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import EmptyState from "@/shared/ui/empty-state";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  SettingsIcon,
+  UsersIcon,
+} from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import { formatPeriod } from "@/shared/ui/panel-meter";
+import { SectionCard } from "@/shared/ui/page-container";
 import {
   Select,
   SelectContent,
@@ -17,171 +29,244 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 
-import { useSession } from "next-auth/react";
-import type { CreateShiftEventPrefill } from "../types/shift-event.type";
 import { useShiftCalendarWeek } from "../hooks/use-shift-calendar-week";
+import { useShiftDrop } from "../hooks/use-shift-drop";
 import { useShiftEventsQuery } from "../hooks/use-shift-events-query";
 import { useShiftLocations } from "../hooks/use-shift-locations";
-import { useShiftDrop } from "../hooks/use-shift-drop";
+import type { CreateShiftEventPrefill, ShiftEvent } from "../types/shift-event.type";
 import { DayCell } from "./day-cell";
 import { ShiftModal } from "./shift-modal";
 
+/** The API sends location names camel-cased. */
+const locationLabel = (key: string) =>
+  key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+
+const dayKey = (day: Date) => format(day, "yyyy-MM-dd");
+const cellKey = (employeeId: string, day: string) => `${employeeId}|${day}`;
+
 export function ShiftCalendar() {
-  const { status } = useSession();
   const {
     weekStart,
     weekEnd,
     days,
     startStr,
     endStr,
+    isThisWeek,
     handlePrevWeek,
     handleNextWeek,
+    handleThisWeek,
   } = useShiftCalendarWeek();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalPrefill, setModalPrefill] = useState<CreateShiftEventPrefill>();
+  const [editingId, setEditingId] = useState<string>();
 
-  const {
-    selectedLocation,
-    setSelectedLocation,
-    locationOptions,
-    shifts,
-    employees,
-  } = useShiftLocations(undefined);
-
-  const { data, isLoading } = useShiftEventsQuery({
+  const { data, isPending, isPlaceholderData, refetch } = useShiftEventsQuery({
     startStr,
     endStr,
-    selectedLocation,
   });
-
-  // re-bind locations when data arrives
-  const locationState = useShiftLocations(data as any);
-
+  const { selectedLocation, setSelectedLocation, locationOptions, shifts, employees } =
+    useShiftLocations(data);
   const { handleDrop } = useShiftDrop();
 
-  if (status === "loading" || isLoading) return <Loading />;
+  const { byCell, perDay } = useMemo(() => {
+    const byCell = new Map<string, ShiftEvent[]>();
+    const perDay = new Map<string, number>();
+    for (const shift of shifts) {
+      const day = shift.date.slice(0, 10);
+      const key = cellKey(shift.employeeId, day);
+      byCell.set(key, [...(byCell.get(key) ?? []), shift]);
+      perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    }
+    return { byCell, perDay };
+  }, [shifts]);
 
-  if (!data || Object.keys(data).length === 0) {
-    return (
-      <div className="mt-10">
-        <EmptyState
-          title="No Shifts Found"
-          description="Please Add Employees to start managing shifts."
-          image="https://res.cloudinary.com/dw1ltt9iz/image/upload/v1757585357/shifts_dmkkyc.svg"
-          actionLabel="Invite Employees"
-          actionHref="/dashboard/employees/invite"
-        />
-      </div>
-    );
-  }
+  const scheduled = new Set(shifts.map((shift) => shift.employeeId)).size;
 
-  const onOpenShiftModal = (prefill: CreateShiftEventPrefill) => {
+  const openShiftModal = (prefill: CreateShiftEventPrefill, assignmentId?: string) => {
     setModalPrefill(prefill);
+    setEditingId(assignmentId);
     setIsModalOpen(true);
   };
 
-  const avatarDisplay = (name: string) => {
-    const initials = name
-      .split(" ")
-      .map((n) => n[0])
-      .join("");
-    return (
-      <div className="flex items-center gap-2">
-        <Avatar className="w-10 h-10">
-          <AvatarFallback className="bg-monzo-background text-white font-bold text-sm">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
-        <p className="capitalize text-xs font-semibold">{name}</p>
-      </div>
+  const changeShift = (shift: ShiftEvent) =>
+    openShiftModal(
+      {
+        employeeId: shift.employeeId,
+        date: shift.date.slice(0, 10),
+        shiftId: shift.shiftId,
+        employeeName: shift.employeeName,
+        locationId: shift.locationId,
+      },
+      shift.id,
     );
-  };
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="py-4">
-        <div className="flex justify-end items-center mb-4 space-x-3">
-          <Select
-            value={locationState.selectedLocation}
-            onValueChange={(loc) => {
-              locationState.setSelectedLocation(loc);
-              locationState.setShifts((data as any)?.[loc] || []);
-            }}
-          >
-            <SelectTrigger className="w-48 border rounded bg-white text-sm mb-4">
+      <PageHeader
+        title="Rota"
+        description="Plan who works when. Drag a shift to move it to another day."
+      >
+        {locationOptions.length > 1 ? (
+          <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+            <SelectTrigger aria-label="Location" className="w-48">
               <SelectValue placeholder="Choose location" />
             </SelectTrigger>
             <SelectContent>
-              {locationState.locationOptions.map((loc) => (
-                <SelectItem key={loc} value={loc}>
-                  {loc
-                    .replace(/([A-Z])/g, " $1")
-                    .replace(/^./, (str) => str.toUpperCase())}
+              {locationOptions.map((location) => (
+                <SelectItem key={location} value={location}>
+                  {locationLabel(location)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+        ) : null}
 
-          <div className="flex items-center gap-2 mb-4">
-            <Button size="icon" onClick={handlePrevWeek}>
-              <ArrowLeft />
-            </Button>
-            <span>
-              {format(weekStart, "d MMM")} – {format(weekEnd, "d MMM yyyy")}
-            </span>
-            <Button size="icon" onClick={handleNextWeek}>
-              <ArrowRight />
-            </Button>
-          </div>
+        {isThisWeek ? null : (
+          <Button variant="ghost" onClick={handleThisWeek}>
+            This week
+          </Button>
+        )}
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Previous week"
+            onClick={handlePrevWeek}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <span className="min-w-[148px] text-center text-sm font-semibold tabular-nums text-ink">
+            {formatPeriod(weekStart, weekEnd)}
+          </span>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Next week"
+            onClick={handleNextWeek}
+          >
+            <ChevronRightIcon />
+          </Button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="table-fixed min-w-full border text-xs">
-            <thead>
-              <tr>
-                <th className="w-40 border p-2 text-left bg-gray-50">
-                  Employee
-                </th>
-                {days.map((day) => (
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/attendance/settings/shift-management">
+            <SettingsIcon />
+            Manage shifts
+          </Link>
+        </Button>
+      </PageHeader>
+
+      {isPending ? (
+        <Skeleton className="h-[480px] rounded-[20px]" />
+      ) : !data ? (
+        <LoadError message="The rota didn’t load." onRetry={() => refetch()} />
+      ) : employees.length === 0 ? (
+        <SectionCard>
+          <EmptyState
+            icon={<UsersIcon className="size-14" />}
+            title="Nobody to schedule yet"
+            description="Invite your employees to start planning shifts."
+            actionLabel="Invite employees"
+            actionHref="/dashboard/employees/invite"
+          />
+        </SectionCard>
+      ) : (
+        <DashboardCard
+          title={locationLabel(selectedLocation)}
+          description={`${shifts.length} ${shifts.length === 1 ? "shift" : "shifts"} · ${scheduled} of ${employees.length} ${employees.length === 1 ? "person" : "people"} scheduled`}
+        >
+          <div className={cn("overflow-x-auto transition-opacity", isPlaceholderData && "opacity-60")}>
+            <table className="w-full min-w-[1020px] table-fixed border-separate border-spacing-0 text-sm">
+              <thead>
+                <tr>
                   <th
-                    key={day.toISOString()}
-                    className="border text-left p-2 bg-gray-50"
+                    scope="col"
+                    className="sticky left-0 z-10 w-[210px] bg-white pb-3 pr-3 text-left align-bottom text-[13px] font-medium text-ink-3"
                   >
-                    {format(day, "EEE d")}
+                    Employee
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {locationState.employees.map((emp) => (
-                <tr key={emp.employeeId}>
-                  <td className="border p-2 font-medium sticky left-0 bg-white z-10 min-w-40">
-                    {avatarDisplay(emp.employeeName)}
-                  </td>
-
-                  {days.map((day) => (
-                    <DayCell
-                      key={`${emp.employeeId}-${day.toISOString()}`}
-                      date={day}
-                      employee={emp}
-                      shifts={locationState.shifts}
-                      onDropShift={handleDrop}
-                      onOpenShiftModal={onOpenShiftModal}
-                    />
-                  ))}
+                  {days.map((day) => {
+                    const today = isToday(day);
+                    const onShift = perDay.get(dayKey(day)) ?? 0;
+                    return (
+                      <th
+                        key={day.toISOString()}
+                        scope="col"
+                        className={cn(
+                          "rounded-t-lg border-l border-transparent px-2 pb-3 text-left align-bottom font-normal",
+                          isWeekend(day) && "bg-surface/60",
+                        )}
+                      >
+                        <span className="flex items-center gap-1.5 pt-1.5">
+                          <span className="text-[13px] font-medium text-ink-3">
+                            {format(day, "EEE")}
+                          </span>
+                          <span
+                            className={cn(
+                              "flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
+                              today ? "bg-primary text-white" : "text-ink",
+                            )}
+                          >
+                            {format(day, "d")}
+                          </span>
+                        </span>
+                        <span className="block text-xs text-ink-3">
+                          {onShift ? `${onShift} on shift` : "None yet"}
+                        </span>
+                      </th>
+                    );
+                  })}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {employees.map((employee) => (
+                  <tr key={employee.employeeId}>
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-10 border-t border-[#EEF1F3] bg-white py-2 pr-3 text-left font-normal"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Avatars name={employee.employeeName} size="sm" />
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold capitalize text-ink">
+                            {employee.employeeName}
+                          </span>
+                          {employee.jobTitle ? (
+                            <span className="block truncate text-xs capitalize text-ink-3">
+                              {employee.jobTitle}
+                            </span>
+                          ) : null}
+                        </span>
+                      </span>
+                    </th>
 
-        <ShiftModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          initialData={modalPrefill}
-        />
-      </div>
+                    {days.map((day) => (
+                      <DayCell
+                        key={day.toISOString()}
+                        date={day}
+                        employee={employee}
+                        shifts={byCell.get(cellKey(employee.employeeId, dayKey(day))) ?? []}
+                        onDropShift={handleDrop}
+                        onOpenShiftModal={openShiftModal}
+                        onChangeShift={changeShift}
+                      />
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DashboardCard>
+      )}
+
+      <ShiftModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        initialData={modalPrefill}
+        isEditing={Boolean(editingId)}
+        id={editingId}
+      />
     </DndProvider>
   );
 }

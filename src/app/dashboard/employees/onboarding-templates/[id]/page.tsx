@@ -193,7 +193,7 @@ function DraggableField({
             </div>
           </div>
           <Button variant="ghost" size="icon" onClick={removeField}>
-            <Trash className="w-4 h-4 text-red-500" />
+            <Trash className="w-4 h-4 text-danger" />
           </Button>
         </CardContent>
       </Card>
@@ -276,7 +276,7 @@ export default function TemplateEditPage() {
   }
 
   if (isError) {
-    return <div className="p-6 text-red-500">Error loading template</div>;
+    return <div className="p-6 text-danger">Error loading template</div>;
   }
 
   return (

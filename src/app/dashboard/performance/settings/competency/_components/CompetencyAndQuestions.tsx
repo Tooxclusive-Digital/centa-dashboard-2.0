@@ -43,12 +43,12 @@ export default function Competencies() {
   if (isError) return <p>Error loading competencies</p>;
 
   return (
-    <section className="px-4">
+    <section>
       <PageHeader
         title="Competency Questions"
         description="Manage questions under each competency."
       />
-      <div className="grid grid-cols-3 gap-6 mt-10">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <CompetencyList
           competencies={competencies}
           activeId={activeId}

@@ -19,6 +19,7 @@ import {
 } from "@/shared/ui/select";
 import { Textarea } from "@/shared/ui/textarea";
 import { Input } from "@/shared/ui/input";
+import { SectionCard } from "@/shared/ui/page-container";
 import PageHeader from "@/shared/ui/page-header";
 import NavBackButton from "@/features/ess-layout/ui/NavBackButton";
 import { useReimbursementForm } from "../hooks/use-reimbursement-form";
@@ -50,7 +51,7 @@ export default function EditReimbursementClient({ id }: { id: string }) {
   }, [reimbursementQuery.data, form]);
 
   const onSubmit = async (values: any) => {
-    await update({ ...values, employeeId: session?.user.id }, setError);
+    await update({ ...values, employeeId: session?.employeeId ?? session?.user.id }, setError);
     router.back();
   };
 
@@ -58,21 +59,20 @@ export default function EditReimbursementClient({ id }: { id: string }) {
   if (reimbursementQuery.isError) return <div>Error loading reimbursement</div>;
 
   return (
-    <div className="max-w-2xl">
+    <div className="flex flex-col gap-6">
       <NavBackButton href="/ess/reimbursements">
-        Back to Reimbursements
+        Back to reimbursements
       </NavBackButton>
 
       <PageHeader
-        title="Edit Reimbursement"
+        title="Edit expense"
         description="Update your reimbursement request details."
-        icon="💰"
       />
 
-      <div className="my-6">
+      <SectionCard className="max-w-[640px]">
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="flex flex-col gap-2">
-            <label className="font-semibold">Date</label>
+            <label className="text-sm font-semibold text-ink">Date</label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" type="button" className="w-full">
@@ -90,7 +90,7 @@ export default function EditReimbursementClient({ id }: { id: string }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="font-semibold">Category</label>
+            <label className="text-sm font-semibold text-ink">Category</label>
             <Select
               value={form.watch("category")}
               onValueChange={(v) => form.setValue("category", v as any)}
@@ -107,17 +107,17 @@ export default function EditReimbursementClient({ id }: { id: string }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="font-semibold">Purpose</label>
+            <label className="text-sm font-semibold text-ink">Purpose</label>
             <Textarea {...form.register("purpose")} />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="font-semibold">Amount (₦)</label>
+            <label className="text-sm font-semibold text-ink">Amount (₦)</label>
             <Input {...form.register("amount")} inputMode="decimal" />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="font-semibold">Payment Method</label>
+            <label className="text-sm font-semibold text-ink">Payment Method</label>
             <Select
               value={form.watch("paymentMethod")}
               onValueChange={(v) => form.setValue("paymentMethod", v as any)}
@@ -134,7 +134,7 @@ export default function EditReimbursementClient({ id }: { id: string }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="font-semibold">Receipt</label>
+            <label className="text-sm font-semibold text-ink">Receipt</label>
             <FileUploadField
               value={form.watch("receiptUrl") as string | null}
               onChange={(b64) => form.setValue("receiptUrl", b64)}
@@ -148,10 +148,10 @@ export default function EditReimbursementClient({ id }: { id: string }) {
             className="w-full"
             disabled={form.formState.isSubmitting}
           >
-            {form.formState.isSubmitting ? "Updating..." : "Update"}
+            {form.formState.isSubmitting ? "Saving…" : "Save changes"}
           </Button>
         </form>
-      </div>
+      </SectionCard>
     </div>
   );
 }

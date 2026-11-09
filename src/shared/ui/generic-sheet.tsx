@@ -32,7 +32,7 @@ export interface GenericSheetProps {
 }
 
 /**
- * A reusable sheet component wrapping shadcn/ui's Sheet primitives.
+ * A reusable side sheet: full width on phones, 560px from 640px up.
  */
 export default function GenericSheet({
   trigger,
@@ -47,15 +47,17 @@ export default function GenericSheet({
     <ShadcnSheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
 
-      <SheetContent className="min-w-[550px] bg-white overflow-auto">
-        <SheetHeader>
+      <SheetContent className="flex w-full max-w-full flex-col overflow-auto bg-white sm:w-[560px] sm:max-w-[560px]">
+        <SheetHeader className="pr-8">
           <SheetTitle>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto">{children}</div>
 
-        {footer && <SheetFooter>{footer}</SheetFooter>}
+        {footer && (
+          <SheetFooter className="border-t border-line-soft pt-4">{footer}</SheetFooter>
+        )}
       </SheetContent>
     </ShadcnSheet>
   );

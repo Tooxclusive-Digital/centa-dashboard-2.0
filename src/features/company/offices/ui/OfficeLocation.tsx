@@ -66,7 +66,7 @@ const OfficeLocation = () => {
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="ghost">
-            <Trash className="text-red-500" />
+            <Trash className="text-danger" />
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
@@ -81,7 +81,7 @@ const OfficeLocation = () => {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="text-white w-1/4 bg-red-600 hover:bg-red-600"
+              className="bg-danger text-white hover:bg-[#A82034]"
               onClick={() => {
                 deleteOffice();
               }}
@@ -97,7 +97,7 @@ const OfficeLocation = () => {
 
   if (status === "loading" || isLoadingOffice) return <Loading />;
   if (isErrorOffice)
-    return <div className="text-red-500">Failed to load leave settings</div>;
+    return <div className="text-danger">Failed to load leave settings</div>;
 
   return (
     <section>
@@ -161,7 +161,7 @@ const OfficeLocation = () => {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-6 text-gray-500 italic"
+                    className="text-center py-6 text-ink-3 italic"
                   >
                     No office locations added yet.
                   </TableCell>

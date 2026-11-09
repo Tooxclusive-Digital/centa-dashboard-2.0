@@ -1,92 +1,83 @@
-import { ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/shared/ui/button";
-import { Shift } from "@/types/shift.type";
-import { ShiftModal } from "./shift-modal";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { safeFormatTime } from "@/features/attendance/core/ui/attendance-columns";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import type { Shift } from "@/types/shift.type";
+
+import { ShiftModal } from "./shift-modal";
+
+const minutes = (allowed: boolean | undefined, value: number | undefined) =>
+  allowed ? `${value || 0} mins` : "Off";
 
 export const ShiftColumns: ColumnDef<Shift>[] = [
   {
-    id: "custom_id",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        #
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const index = row.index + 1;
-      return <div className="capitalize">{index.toString().padStart(2)}</div>;
-    },
-  },
-  {
     accessorKey: "name",
-    header: "Shift Name",
+    header: ({ column }) => <SortHeader column={column} label="Shift" />,
     cell: ({ row }) => (
-      <span className="font-medium capitalize">{row.original.name}</span>
+      <div className="min-w-0">
+        <p className="truncate font-semibold capitalize text-ink">{row.original.name}</p>
+        {row.original.locationName ? (
+          <p className="truncate text-[13px] text-ink-3">{row.original.locationName}</p>
+        ) : null}
+      </div>
     ),
   },
   {
     accessorKey: "startTime",
-    header: "Start Time",
-    cell: ({ row }) => <span>{row.original.startTime}</span>,
-  },
-  {
-    accessorKey: "endTime",
-    header: "End Time",
-    cell: ({ row }) => <span>{row.original.endTime}</span>,
+    header: ({ column }) => <SortHeader column={column} label="Hours" />,
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap">
+        {safeFormatTime(row.original.startTime, "h:mm a")} –{" "}
+        {safeFormatTime(row.original.endTime, "h:mm a")}
+      </span>
+    ),
   },
   {
     accessorKey: "workingDays",
-    header: "Working Days",
+    header: "Working days",
     cell: ({ row }) => (
-      <span className="capitalize text-muted-foreground">
-        {row.original.workingDays?.join(", ") || "—"}
+      <span className="capitalize text-ink-2">
+        {row.original.workingDays?.map((day) => day.slice(0, 3)).join(", ") || "–"}
       </span>
     ),
   },
   {
     accessorKey: "lateToleranceMinutes",
-    header: "Late Tolerance",
-    cell: ({ row }) => (
-      <span>{row.original.lateToleranceMinutes ?? 0} mins</span>
-    ),
+    header: "Late tolerance",
+    cell: ({ row }) => `${row.original.lateToleranceMinutes ?? 0} mins`,
   },
   {
     accessorKey: "allowEarlyClockIn",
-    header: "Early Clock-In",
-    cell: ({ row }) =>
-      row.original.allowEarlyClockIn
-        ? `${row.original.earlyClockInMinutes || 0} mins`
-        : "No",
+    header: "Early clock-in",
+    cell: ({ row }) => minutes(row.original.allowEarlyClockIn, row.original.earlyClockInMinutes),
   },
   {
     accessorKey: "allowLateClockOut",
-    header: "Late Clock-Out",
-    cell: ({ row }) =>
-      row.original.allowLateClockOut
-        ? `${row.original.lateClockOutMinutes || 0} mins`
-        : "No",
-  },
-  {
-    accessorKey: "locationName",
-    header: "Location Name",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground">
-        {row.original.locationName || "—"}
-      </span>
-    ),
+    header: "Late clock-out",
+    cell: ({ row }) => minutes(row.original.allowLateClockOut, row.original.lateClockOutMinutes),
   },
   {
     id: "actions",
-    header: () => <div className="text-center">Actions</div>,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="text-center flex items-center justify-center gap-2">
-        <ShiftModal isEditing initialData={row.original} id={row.original.id} />
-        <DeleteIconDialog itemId={row.original.id} type="shifts" />
-      </div>
+      <RowActions
+        actions={[
+          {
+            label: "Edit",
+            icon: PencilIcon,
+            host: <ShiftModal isEditing initialData={row.original} id={row.original.id} />,
+          },
+          {
+            label: "Delete",
+            icon: TrashIcon,
+            destructive: true,
+            host: <DeleteIconDialog itemId={row.original.id} type="shifts" />,
+          },
+        ]}
+      />
     ),
   },
 ];

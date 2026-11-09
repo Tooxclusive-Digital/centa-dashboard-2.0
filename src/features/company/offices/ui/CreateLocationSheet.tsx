@@ -207,7 +207,7 @@ export function CreateLocationSheet() {
             <DynamicMap coords={coords} setCoords={setCoords} />
           </div>
 
-          <div className="text-sm text-gray-600 mt-1">
+          <div className="text-sm text-ink-2 mt-1">
             Lat: <strong>{coords.lat.toFixed(5)}</strong>, Lng:{" "}
             <strong>{coords.lng.toFixed(5)}</strong>
           </div>

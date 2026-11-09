@@ -1,9 +1,9 @@
-// reimbursementsColumns.ts
-import { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
-import Link from "next/link";
-import { FaFileImage } from "react-icons/fa";
-import { Badge } from "@/shared/ui/badge";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import { EyeIcon, PaperclipIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 
 export type Reimbursement = {
@@ -16,13 +16,23 @@ export type Reimbursement = {
   receiptUrl?: string | null;
 };
 
+export const reimbursementAmount = (r: Reimbursement) =>
+  formatCurrency(parseFloat(r.amount || "0"));
+
+export const statusOf = (r: Reimbursement) =>
+  r.status.toLowerCase() as StatusBadgeProps["status"];
+
 export const reimbursementsColumns: ColumnDef<Reimbursement>[] = [
   {
     accessorKey: "createdAt",
     header: "Date",
-    cell: ({ row }) => format(new Date(row.original.createdAt), "MMM dd, yyyy"),
+    cell: ({ row }) => formatDay(row.original.createdAt),
   },
-  { accessorKey: "purpose", header: "Purpose" },
+  {
+    accessorKey: "purpose",
+    header: "Purpose",
+    cell: ({ row }) => <span className="font-semibold text-ink">{row.original.purpose}</span>,
+  },
   {
     accessorKey: "category",
     header: "Category",
@@ -31,57 +41,41 @@ export const reimbursementsColumns: ColumnDef<Reimbursement>[] = [
   {
     accessorKey: "amount",
     header: "Amount",
-    cell: ({ row }) => formatCurrency(parseFloat(row.original.amount || "0")),
-    meta: { className: "text-right" },
+    cell: ({ row }) => reimbursementAmount(row.original),
   },
   {
     accessorKey: "receiptUrl",
     header: "Receipt",
     cell: ({ row }) =>
       row.original.receiptUrl ? (
-        <Link
+        <a
           href={row.original.receiptUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="flex justify-center"
+          aria-label="Open receipt"
+          data-row-click-ignore
+          className="inline-flex text-primary"
         >
-          <FaFileImage />
-        </Link>
+          <PaperclipIcon className="size-[18px]" />
+        </a>
       ) : (
-        <span className="text-muted-foreground">—</span>
+        <span className="text-ink-3">–</span>
       ),
-    meta: { className: "text-center" },
   },
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => (
-      <Badge
-        variant={
-          (["approved", "rejected", "paid", "pending"].includes(
-            row.original.status,
-          )
-            ? row.original.status
-            : "pending") as "approved" | "rejected" | "paid" | "pending"
-        }
-      >
-        {row.original.status}
-      </Badge>
-    ),
-    meta: { className: "text-center" },
+    cell: ({ row }) => <StatusBadge status={statusOf(row.original)} />,
   },
   {
-    accessorKey: "id",
-    header: "Actions",
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <Link
-        href={`/ess/reimbursements/${row.original.id}`}
-        className="text-blue-600 hover:underline"
-      >
-        View Details
-      </Link>
+      <RowActions
+        actions={[
+          { label: "View details", icon: EyeIcon, href: `/ess/reimbursements/${row.original.id}` },
+        ]}
+      />
     ),
-    meta: { className: "text-center" },
   },
 ];

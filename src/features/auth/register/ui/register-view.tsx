@@ -1,31 +1,85 @@
 "use client";
 
+import { useEffect, type FormEvent } from "react";
 import Link from "next/link";
-import { Mail } from "lucide-react";
 
-import { Button } from "@/shared/ui/button";
+import { cn } from "@/lib/utils";
+import { Form, FormControl, FormField, FormItem } from "@/shared/ui/form";
 import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  FormControl,
-} from "@/shared/ui/form";
-import { Input } from "@/shared/ui/input";
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@/shared/ui/select";
-import { Checkbox } from "@/shared/ui/checkbox";
-import FormError from "@/shared/ui/form-error";
-import DividerWithText from "@/shared/ui/DividerWithText";
-import ApplicationLogo from "@/shared/ui/applicationLogo";
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  AuthAlert,
+  AuthButton,
+  AuthFieldHint,
+  AuthFormMessage,
+  AuthHeaderLink,
+  AuthHeading,
+  AuthInput,
+  AuthLabel,
+  AuthPasswordInput,
+  AuthSelect,
+  AuthShell,
+  BriefcaseIcon,
+  BuildingIcon,
+  CheckIcon,
+  MailIcon,
+  UsersIcon,
+  authCheckboxClass,
+  authTextLinkClass,
+} from "@/features/auth/shared";
 
 import { useRegister } from "../hooks/use-register";
+import { Role } from "../schema/register";
+
+const STEPS = ["Your details", "Your company"] as const;
+
+const ROLE_OPTIONS = [
+  { value: Role.SUPER_ADMIN, label: "Director", Icon: BriefcaseIcon },
+  { value: Role.HR_MANAGER, label: "HR Manager", Icon: UsersIcon },
+] as const;
+
+function SignupProgress({ stage }: { stage: 0 | 1 }) {
+  return (
+    <ol aria-label="Sign-up progress" className="flex gap-3">
+      {STEPS.map((label, i) => {
+        const done = i < stage;
+        const reached = i <= stage;
+        return (
+          <li
+            key={label}
+            aria-current={i === stage ? "step" : undefined}
+            className="flex flex-1 flex-col gap-2"
+          >
+            <span
+              className={cn(
+                "block h-1 rounded-full",
+                reached ? "bg-primary" : "bg-line-soft",
+              )}
+            />
+            <span
+              className={cn(
+                "flex items-center gap-1.5 text-[13px]",
+                reached
+                  ? "font-semibold text-primary"
+                  : "font-medium text-ink-3",
+              )}
+            >
+              {done ? (
+                <>
+                  <CheckIcon className="size-3.5" strokeWidth={3} />
+                  {label}
+                  <span className="sr-only">(completed)</span>
+                </>
+              ) : (
+                `${i + 1} · ${label}`
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export function RegisterView() {
   const { form, stage, error, stageError, handleNext, handleBack, onSubmit } =
@@ -33,105 +87,117 @@ export function RegisterView() {
 
   const { control } = form;
 
-  return (
-    <section className="flex flex-col justify-between">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-center ">
-              <ApplicationLogo
-                className="h-16 w-32 ml-2"
-                src="https://centa-hr.s3.eu-west-3.amazonaws.com/company-files/55df5e55-f3e0-44c6-a39f-390ef8466d56/9a3be800-ca54-4bf9-a3ed-72b68baf52f7/1768990436384-logo-CqG_6WrI.svg"
-                alt="Logo"
-              />
-            </div>
-            <h2 className="text-2xl font-medium text-center mb-2">
-              Get started in two simple steps
-            </h2>
-          </div>
+  // Nigeria is the only country we support today, so start with it selected.
+  useEffect(() => {
+    if (!form.getValues("country")) form.setValue("country", "nigeria");
+  }, [form]);
 
-          {/* stage indicator */}
-          <div className="h-2 w-full rounded bg-muted overflow-hidden">
-            <div
-              className="h-full bg-monzo-brandDark transition-all"
-              style={{ width: stage === 0 ? "50%" : "100%" }}
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={stage === 0 ? 50 : 100}
-            />
-          </div>
+  // Enter on step 1 should advance, not validate step 2's hidden fields.
+  const handleFormSubmit =
+    stage === 0
+      ? (e: FormEvent<HTMLFormElement>) => {
+          e.preventDefault();
+          handleNext();
+        }
+      : form.handleSubmit(onSubmit);
+
+  return (
+    <AuthShell
+      aside="setup"
+      width="wide"
+      headerAction={
+        <AuthHeaderLink prompt="Already on Centa?" href="/login" label="Log in" />
+      }
+    >
+      <Form {...form}>
+        <form
+          onSubmit={handleFormSubmit}
+          noValidate
+          className="flex flex-col gap-[26px]"
+        >
+          <SignupProgress stage={stage} />
 
           {stage === 0 ? (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel required>First Name</FormLabel>
-                      <FormControl>
-                        <Input type="text" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel required>Last Name</FormLabel>
-                      <FormControl>
-                        <Input type="text" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Email Address</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        {...field}
-                        leftIcon={
-                          <Mail className="h-5 w-5 text-muted-foreground" />
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+              <AuthHeading
+                size="compact"
+                title="Create your account"
+                description="Let’s start with you. You’ll add your company in the next step."
               />
 
-              <DividerWithText className="my-6" text="Password" />
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField
+                    control={control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <AuthLabel>First name</AuthLabel>
+                        <FormControl>
+                          <AuthInput
+                            autoComplete="given-name"
+                            placeholder="Amaka"
+                            {...field}
+                          />
+                        </FormControl>
+                        <AuthFormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <AuthLabel>Last name</AuthLabel>
+                        <FormControl>
+                          <AuthInput
+                            autoComplete="family-name"
+                            placeholder="Okafor"
+                            {...field}
+                          />
+                        </FormControl>
+                        <AuthFormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <AuthLabel>Work email</AuthLabel>
+                      <FormControl>
+                        <AuthInput
+                          type="email"
+                          autoComplete="email"
+                          placeholder="name@company.com"
+                          leftIcon={<MailIcon />}
+                          {...field}
+                        />
+                      </FormControl>
+                      <AuthFormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <FormField
                   control={control}
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel required>Password</FormLabel>
+                      <AuthLabel>Password</AuthLabel>
                       <FormControl>
-                        <Input
-                          type="password"
+                        <AuthPasswordInput
+                          autoComplete="new-password"
+                          placeholder="Create a password"
                           {...field}
-                          className="py-4"
-                          isPassword
                         />
                       </FormControl>
-                      <FormMessage />
+                      <AuthFieldHint>At least 8 characters.</AuthFieldHint>
+                      <AuthFormMessage />
                     </FormItem>
                   )}
                 />
@@ -141,46 +207,51 @@ export function RegisterView() {
                   name="passwordConfirmation"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel required>Confirm Password</FormLabel>
+                      <AuthLabel>Confirm password</AuthLabel>
                       <FormControl>
-                        <Input
-                          type="password"
+                        <AuthPasswordInput
+                          autoComplete="new-password"
+                          placeholder="Type it again"
                           {...field}
-                          className="py-4"
-                          isPassword
                         />
                       </FormControl>
-                      <FormMessage />
+                      <AuthFormMessage />
                     </FormItem>
                   )}
                 />
               </div>
 
-              {stageError ? <FormError message={stageError} /> : null}
+              {stageError ? <AuthAlert>{stageError}</AuthAlert> : null}
 
-              <div className="flex justify-end gap-3">
-                <Button type="button" onClick={handleNext}>
-                  Next
-                </Button>
-              </div>
+              <AuthButton type="submit">
+                Continue
+                <ArrowRightIcon strokeWidth={2} />
+              </AuthButton>
             </>
           ) : (
             <>
-              <h3 className="text-lg font-semibold text-center">
-                Tell us about your company
-              </h3>
+              <AuthHeading
+                size="compact"
+                title="Tell us about your company"
+                description="We’ll use this to set up your workspace."
+              />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-[18px]">
                 <FormField
                   control={control}
                   name="companyName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel required>Company Name</FormLabel>
+                      <AuthLabel>Company name</AuthLabel>
                       <FormControl>
-                        <Input type="text" {...field} />
+                        <AuthInput
+                          autoComplete="organization"
+                          placeholder="e.g. Acme Ltd"
+                          leftIcon={<BuildingIcon />}
+                          {...field}
+                        />
                       </FormControl>
-                      <FormMessage />
+                      <AuthFormMessage />
                     </FormItem>
                   )}
                 />
@@ -190,112 +261,135 @@ export function RegisterView() {
                   name="country"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel required>Country</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Country" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="nigeria">Nigeria</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
+                      <AuthLabel>Country</AuthLabel>
+                      <FormControl>
+                        <AuthSelect
+                          name={field.name}
+                          ref={field.ref}
+                          value={field.value ?? ""}
+                          onChange={(e) => field.onChange(e.target.value)}
+                          onBlur={field.onBlur}
+                        >
+                          <option value="" disabled>
+                            Select country
+                          </option>
+                          <option value="nigeria">Nigeria</option>
+                        </AuthSelect>
+                      </FormControl>
+                      <AuthFormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <fieldset>
+                        <legend className="mb-2 text-sm font-semibold text-ink">
+                          Your role
+                        </legend>
+                        <div className="grid grid-cols-2 gap-3">
+                          {ROLE_OPTIONS.map(({ value, label, Icon }) => {
+                            const selected = field.value === value;
+                            return (
+                              <label
+                                key={value}
+                                className={cn(
+                                  "relative flex min-h-16 cursor-pointer items-center gap-3 rounded-[14px] px-3.5 py-3 transition-colors",
+                                  "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary/35",
+                                  selected
+                                    ? "border-2 border-primary bg-[#F2F8F8]"
+                                    : "border-[1.5px] border-line bg-white hover:border-[#B8C0C9]",
+                                )}
+                              >
+                                <input
+                                  type="radio"
+                                  name={field.name}
+                                  value={value}
+                                  checked={selected}
+                                  onChange={() => field.onChange(value)}
+                                  onBlur={field.onBlur}
+                                  className="sr-only"
+                                />
+                                <span
+                                  className={cn(
+                                    "flex size-9 shrink-0 items-center justify-center rounded-[10px]",
+                                    selected
+                                      ? "bg-primary text-white"
+                                      : "bg-[#F1F3F5] text-ink-2",
+                                  )}
+                                >
+                                  <Icon />
+                                </span>
+                                <span className="text-[15px] font-semibold text-ink">
+                                  {label}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                      <AuthFormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={control}
+                  name="terms"
+                  render={({ field }) => (
+                    <FormItem>
+                      <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-normal text-ink-2">
+                        <input
+                          type="checkbox"
+                          name={field.name}
+                          ref={field.ref}
+                          checked={Boolean(field.value)}
+                          onChange={(e) => field.onChange(e.target.checked)}
+                          onBlur={field.onBlur}
+                          className={cn(authCheckboxClass, "mt-px")}
+                        />
+                        <span>
+                          I agree to Centa’s{" "}
+                          <Link href="/privacy" className={authTextLinkClass}>
+                            Privacy Policy
+                          </Link>
+                          .
+                        </span>
+                      </label>
+                      <AuthFormMessage />
                     </FormItem>
                   )}
                 />
               </div>
 
-              <FormField
-                control={control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Role</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select Role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="super_admin">Director</SelectItem>
-                        <SelectItem value="hr_manager">HR Manager</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {error ? <AuthAlert>{error}</AuthAlert> : null}
 
-              <FormField
-                control={control}
-                name="terms"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox
-                          id="terms"
-                          checked={field.value}
-                          onCheckedChange={(checked) =>
-                            field.onChange(!!checked)
-                          }
-                        />
-                        <label
-                          htmlFor="terms"
-                          className="text-md text-textPrimary font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          I accept the{" "}
-                          <Link href="/privacy">
-                            <Button
-                              variant="link"
-                              className="text-buttonPrimary px-0 font-bold"
-                              type="button"
-                            >
-                              Privacy Policy
-                            </Button>
-                          </Link>
-                        </label>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {error ? <FormError message={error} /> : null}
-
-              <div className="flex justify-between">
-                <Button type="button" variant="secondary" onClick={handleBack}>
+              <div className="flex gap-3">
+                <AuthButton
+                  variant="secondary"
+                  width="auto"
+                  onClick={handleBack}
+                >
+                  <ArrowLeftIcon strokeWidth={2} />
                   Back
-                </Button>
-                <Button type="submit" isLoading={form.formState.isSubmitting}>
-                  Start Free Trial
-                </Button>
+                </AuthButton>
+                <AuthButton
+                  type="submit"
+                  width="auto"
+                  className="flex-1"
+                  isLoading={form.formState.isSubmitting}
+                  loadingText="Creating your workspace…"
+                >
+                  Start free trial
+                </AuthButton>
               </div>
             </>
           )}
-
-          <DividerWithText className="my-6" />
-
-          <p className="text-right text-textSecondary text-md">
-            Already have an Account?{" "}
-            <Link href="/login">
-              <Button
-                variant="link"
-                className="text-buttonPrimary px-0 font-bold"
-                type="button"
-              >
-                Login
-              </Button>
-            </Link>
-          </p>
         </form>
       </Form>
-    </section>
+    </AuthShell>
   );
 }

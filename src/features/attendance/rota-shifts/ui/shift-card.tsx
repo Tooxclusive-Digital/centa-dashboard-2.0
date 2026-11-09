@@ -2,13 +2,29 @@
 
 import { useCallback } from "react";
 import { useDrag } from "react-dnd";
-import { format, parseISO } from "date-fns";
-import { GripVertical, Trash2 } from "lucide-react";
-import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
-import { getShiftBorderClass } from "../config/shift-colors";
+import { parseISO, format } from "date-fns";
+
+import { cn } from "@/lib/utils";
+import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
+import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+
+import { getShiftTintClass } from "../config/shift-colors";
 import type { ShiftEvent } from "../types/shift-event.type";
 
-export function ShiftCard({ shift }: { shift: ShiftEvent }) {
+/** "8am", or "8:30am" when it isn't on the hour. */
+function shortTime(date: string, time: string) {
+  const parsed = parseISO(`${date}T${time}`);
+  return format(parsed, parsed.getMinutes() ? "h:mma" : "ha").toLowerCase();
+}
+
+export function ShiftCard({
+  shift,
+  onChangeShift,
+}: {
+  shift: ShiftEvent;
+  onChangeShift: (shift: ShiftEvent) => void;
+}) {
   const [{ isDragging }, drag] = useDrag(
     () => ({
       type: "SHIFT",
@@ -18,12 +34,6 @@ export function ShiftCard({ shift }: { shift: ShiftEvent }) {
     [shift],
   );
 
-  const deleteShift = useDeleteMutation({
-    endpoint: `/api/employee-shifts/${shift.id}`,
-    successMessage: "Shift deleted successfully",
-    refetchKey: "employee-shifts",
-  });
-
   const dragRef = useCallback(
     (el: HTMLDivElement | null) => {
       drag(el);
@@ -31,37 +41,37 @@ export function ShiftCard({ shift }: { shift: ShiftEvent }) {
     [drag],
   );
 
-  const start = format(parseISO(`${shift.date}T${shift.startTime}`), "ha");
-  const end = format(parseISO(`${shift.date}T${shift.endTime}`), "ha");
+  const date = shift.date.slice(0, 10);
 
   return (
     <div
       ref={dragRef}
-      className={[
-        "group px-1 py-0.5 cursor-move text-xs flex items-start gap-1 border-l-[3px]",
-        getShiftBorderClass(shift.shiftName),
-        isDragging ? "opacity-50" : "",
-      ].join(" ")}
+      className={cn(
+        "group flex h-full cursor-grab items-start justify-between gap-1 rounded-lg px-2 py-1.5 active:cursor-grabbing",
+        getShiftTintClass(shift.shiftId),
+        isDragging && "opacity-50",
+      )}
     >
-      <GripVertical className="w-3 h-4 mt-0.5 text-muted-foreground shrink-0" />
-
-      <div className="flex flex-col min-w-0">
-        <p className="font-bold text-xs lowercase leading-tight">
-          {start} – {end}
+      <div className="min-w-0">
+        <p className="truncate text-[12.5px] font-semibold leading-snug">
+          {shortTime(date, shift.startTime)} – {shortTime(date, shift.endTime)}
         </p>
-        <p className="text-[8px] text-muted-foreground capitalize">
-          {shift.jobTitle?.substring(0, 20)}
-          {(shift.jobTitle?.length ?? 0) > 20 ? "…" : ""}
-        </p>
+        <p className="truncate text-xs leading-snug">{shift.shiftName}</p>
       </div>
 
-      <button
-        onClick={() => deleteShift()}
-        aria-label="Delete shift"
-        className="hidden opacity-0 group-hover:opacity-100 group-hover:block transition-opacity cursor-pointer"
-      >
-        <Trash2 className="w-4 h-4 text-red-500" />
-      </button>
+      <RowActions
+        label={`Actions for ${shift.shiftName}`}
+        triggerClassName="size-6 rounded-md text-current hover:bg-white/60 hover:text-current data-[state=open]:bg-white/60 data-[state=open]:text-current [&_svg]:size-4 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+        actions={[
+          { label: "Change shift", icon: PencilIcon, onSelect: () => onChangeShift(shift) },
+          {
+            label: "Delete shift",
+            icon: TrashIcon,
+            destructive: true,
+            host: <DeleteIconDialog itemId={shift.id} type="employee-shift" />,
+          },
+        ]}
+      />
     </div>
   );
 }

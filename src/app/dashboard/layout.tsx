@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 
-import Sidebar from "@/features/admin-layout/ui/Sidebar";
-import Navbar from "@/features/admin-layout/ui/Navbar";
-import ScrollToTop from "@/features/admin-layout/ui/scroll-to-top";
+import { AdminShell } from "@/features/app-shell/ui/admin-shell";
 
 import "swiper/css";
 import "swiper/css/navigation";
@@ -39,7 +37,6 @@ export default function AdminChromeLayout({
 }) {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const fallbackEmployeeRoute = useMemo(() => {
     const user: any = session?.user;
@@ -74,30 +71,9 @@ export default function AdminChromeLayout({
   if (!allowed) return null;
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar
-        isCollapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed((prev) => !prev)}
-      />
-
-      <div
-        className={`bg-white min-h-screen transition-all ease-in-out duration-500 flex-1 w-full ml-0 ${
-          sidebarCollapsed
-            ? "md:ml-16 md:w-[calc(100%-4rem)]"
-            : "md:ml-[16%] md:w-[84%]"
-        }`}
-      >
-        <main className="py-4">
-          <Navbar sidebarCollapsed={sidebarCollapsed} />
-          <ScrollToTop />
-
-          {/* <ZendeskWidget /> */}
-
-          <TourProvider>
-            <div className="mt-[9vh]">{children}</div>
-          </TourProvider>
-        </main>
-      </div>
-    </div>
+    <AdminShell>
+      {/* <ZendeskWidget /> */}
+      <TourProvider>{children}</TourProvider>
+    </AdminShell>
   );
 }

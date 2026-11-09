@@ -18,14 +18,14 @@ export default function CommentCard({ comment }: any) {
             className="rounded-full object-cover"
           />
         ) : (
-          <FaUserCircle className="w-12 h-12 text-gray-400" />
+          <FaUserCircle className="w-12 h-12 text-ink-3" />
         )}
       </div>
 
       <div className="flex-1">
         <div className="flex justify-between items-center">
           <p className="font-semibold text-gray-800">{comment.createdBy}</p>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-ink-3">
             {format(new Date(comment.createdAt), "PPPpp")}
           </p>
         </div>

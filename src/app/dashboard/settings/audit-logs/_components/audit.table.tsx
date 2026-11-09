@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { EyeIcon } from "@/shared/ui/icons";
 import * as React from "react";
 import {
   ColumnDef,
@@ -129,13 +131,15 @@ export const columns: ColumnDef<AuditLog>[] = [
     },
   },
   {
-    accessorKey: "details",
-    header: () => {
-      return <div className="text-muted-foreground font-medium">Details</div>;
-    },
-    cell: ({ row }) => {
-      return <AuditLogDetailsSheet initialData={row.original} />;
-    },
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          { label: "View details", icon: EyeIcon, host: <AuditLogDetailsSheet initialData={row.original} /> },
+        ]}
+      />
+    ),
   },
 ];
 

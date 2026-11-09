@@ -1,4 +1,3 @@
-// components/MetricCard.tsx
 "use client";
 
 import React, { ReactNode } from "react";
@@ -9,15 +8,16 @@ interface MetricCardProps {
   children: ReactNode;
 }
 
+/** Stat tile whose value area is free-form (e.g. a number plus a progress bar). */
 export function MetricCard({ icon, label, children }: MetricCardProps) {
   return (
-    <div className="flex flex-col justify-center border rounded-xl px-2 py-5 shadow-2xs hover:shadow-md transition-shadow">
-      <p className="text-sm font-medium flex items-center gap-2 mb-3">
-        <span className="p-2 bg-muted text-muted-foreground rounded-full">
+    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line-soft bg-white px-5 py-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-ink-2">{label}</p>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
           {icon}
         </span>
-        {label}
-      </p>
+      </div>
       <div className="my-auto">{children}</div>
     </div>
   );

@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { useToast } from "@/shared/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { extractErrorMessage } from "@/shared/utils/errorHandler";
 import type { ShiftEvent } from "../types/shift-event.type";
 
 export function useShiftDrop() {
@@ -31,7 +32,8 @@ export function useShiftDrop() {
       }
     } catch (error) {
       toast({
-        title: "Failed to update shift",
+        title: "Shift not moved",
+        description: extractErrorMessage(error),
         variant: "destructive",
       });
     }

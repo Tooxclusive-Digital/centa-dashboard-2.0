@@ -21,7 +21,7 @@ export function OfficeLocationsContainer() {
 
   if (status === "loading" || isLoadingOfficeLocations) return <Loading />;
   if (isErrorOfficeLocations)
-    return <div className="text-red-500">Failed to load leave settings</div>;
+    return <div className="text-danger">Failed to load leave settings</div>;
 
   return (
     <section>

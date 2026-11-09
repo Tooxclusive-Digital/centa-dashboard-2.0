@@ -22,16 +22,16 @@ export default function RoleList({
 }: RoleListProps) {
   return (
     <div className="">
-      <h3 className="font-semibold text-lg mb-4">Job Roles</h3>
+      <h3 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Job Roles</h3>
       <ul className="space-y-2">
         {roles.map((role) => (
           <li key={role.id}>
             <Button
               onClick={() => onSelect(role.id)}
-              className={`w-full text-left px-3 py-2 rounded text-black ${
+              className={`h-auto w-full justify-start rounded-xl border px-3 py-2.5 text-left font-medium shadow-none ${
                 activeRoleId === role.id
-                  ? "bg-monzo-brandDark text-white"
-                  : "hover:bg-monzo-brandDark/80 bg-white text-black border border-gray-300"
+                  ? "border-transparent bg-primary-soft font-semibold text-primary hover:bg-primary-soft"
+                  : "border-line-soft bg-white text-ink hover:bg-[#F3F5F7]"
               }`}
             >
               {role.title}

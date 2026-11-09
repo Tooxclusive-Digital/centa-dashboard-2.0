@@ -34,10 +34,10 @@ export function FamilyCard({
   const rows = family ?? [];
 
   return (
-    <div className="shadow-md bg-white rounded-lg p-6 border">
+    <div className="rounded-[20px] border border-line-soft bg-white p-5 sm:p-6">
       {/* Header with Add button */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="capitalize font-semibold text-xl">Family</h2>
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink first-letter:uppercase">Family</h2>
         <EntitySheet
           entityType="dependent"
           employeeId={employeeId}

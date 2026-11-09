@@ -37,7 +37,7 @@ export default function GoalApprovalActions({
   // Approve mutation (no body)
   const approveGoal = useUpdateMutation<void>({
     endpoint: `/api/performance-goals/${goal.id}/approve`,
-    successMessage: "Goal approved",
+    successMessage: "Task approved",
     refetchKey,
     onSuccess: () => onDone?.(),
   });
@@ -45,7 +45,7 @@ export default function GoalApprovalActions({
   // Reject mutation (needs reason)
   const rejectGoal = useUpdateMutation<{ reason: string }>({
     endpoint: `/api/performance-goals/${goal.id}/reject`,
-    successMessage: "Goal rejected",
+    successMessage: "Task rejected",
     refetchKey,
     onSuccess: () => {
       setRejectReason("");
@@ -86,16 +86,16 @@ export default function GoalApprovalActions({
 
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Approve goal?</AlertDialogTitle>
+            <AlertDialogTitle>Approve task?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will activate the goal and notify the employee.
+              This will activate the task and notify the employee.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={approve} disabled={loading}>
-              Approve goal
+              Approve task
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -111,10 +111,10 @@ export default function GoalApprovalActions({
 
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reject goal?</AlertDialogTitle>
+            <AlertDialogTitle>Reject task?</AlertDialogTitle>
             <AlertDialogDescription>
               Please provide a reason. The employee will be asked to revise the
-              goal.
+              task.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -132,7 +132,7 @@ export default function GoalApprovalActions({
               onClick={reject}
               disabled={loading || !rejectReason.trim()}
             >
-              Reject goal
+              Reject task
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

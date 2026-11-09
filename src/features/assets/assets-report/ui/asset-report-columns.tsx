@@ -1,5 +1,7 @@
 "use client";
 
+import { RowActions } from "@/shared/ui/row-actions";
+import { PencilIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { AssetReport } from "@/features/assets/assets-report/types/asset-report.type";
 import { format } from "date-fns";
@@ -78,18 +80,17 @@ export const AssetReportColumns: ColumnDef<AssetReport>[] = [
   },
   {
     id: "actions",
-    header: "Actions",
-    cell: ({ row }) => {
-      const report = row.original;
-      return (
-        <div className="flex items-center gap-2">
-          <AssetReportModal
-            id={report.id}
-            initialStatus={row.original.status}
-            initialAssetStatus={report.assetStatus}
-          />
-        </div>
-      );
-    },
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          {
+            label: "Update report",
+            icon: PencilIcon,
+            host: <AssetReportModal id={row.original.id} initialStatus={row.original.status} initialAssetStatus={row.original.assetStatus} />,
+          },
+        ]}
+      />
+    ),
   },
 ];

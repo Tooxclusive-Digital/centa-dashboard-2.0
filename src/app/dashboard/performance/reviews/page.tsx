@@ -32,10 +32,10 @@ export default function ReviewsPage() {
   });
 
   if (isLoading) return <Loading />;
-  if (isError) return <p className="p-6 text-red-500">Error loading cycles</p>;
+  if (isError) return <p className="p-6 text-danger">Error loading cycles</p>;
 
   return (
-    <section className="p-6 space-y-8">
+    <section className="space-y-8">
       <PageHeader
         title="Appraisals Cycles"
         description="Select a performance cycle to view employee reviews"

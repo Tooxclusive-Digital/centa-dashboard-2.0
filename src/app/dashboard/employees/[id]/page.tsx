@@ -25,6 +25,7 @@ import LeaveBalanceAndRequest from "../_components/LeaveBalanceAndRequest";
 import PayslipDetailsTable from "../_components/PayslipDetails";
 import AttendanceComponent from "../_components/Attendance";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import PageHeader from "@/shared/ui/page-header";
 import BackButton from "@/shared/ui/back-button";
 
 type Params = {
@@ -105,12 +106,23 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
 
   const avatarUrl = data?.avatarUrl as string | undefined;
 
-  return (
-    <div className="px-5 mb-20">
-      <BackButton label="Back to Employees" href="/dashboard/employees" />
-      <h1 className="text-2xl font-semibold">Employee Details</h1>
+  const fullName = [data.core?.firstName, data.core?.lastName]
+    .filter(Boolean)
+    .join(" ");
 
-      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+  return (
+    <div className="flex flex-col">
+      <BackButton label="Back to employees" href="/dashboard/employees" />
+      <PageHeader
+        title={fullName || "Employee details"}
+        description={
+          data.core?.employeeNumber
+            ? `Employee ID ${data.core.employeeNumber}`
+            : "Profile, employment, pay and time off"
+        }
+      />
+
+      <Tabs value={tab} onValueChange={setTab} className="mt-6 space-y-6">
         <TabsList>
           <TabsTrigger value="personal" icon={<FiUser size={16} />}>
             Personal

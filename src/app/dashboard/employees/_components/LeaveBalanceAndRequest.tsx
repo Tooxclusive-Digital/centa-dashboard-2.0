@@ -94,7 +94,7 @@ export default function LeaveBalanceAndRequest({
       <Swiper spaceBetween={16} slidesPerView={"auto"} className="w-full pb-4">
         {leaveBalance.map((entry) => (
           <SwiperSlide key={entry.leaveTypeId} style={{ width: "300px" }}>
-            <div className="p-4 h-full rounded-lg shadow-lg  border">
+            <div className="h-full rounded-[20px] border border-line-soft bg-white p-5">
               <div className="flex items-center gap-3 mb-2">
                 <div className="flex items-center justify-center w-10 h-10 rounded-full bg-secondary text-white">
                   {getIconForLeaveType(entry.leaveTypeName)}
