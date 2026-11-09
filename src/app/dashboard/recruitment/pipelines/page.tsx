@@ -1,46 +1,45 @@
 "use client";
 
-import Loading from "@/shared/ui/loading";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import React from "react";
-import PipelineTemplateList from "./_components/PipelineTemplateList";
+import { useState } from "react";
 
-const PipelinePage = () => {
-  const axiosInstance = useAxiosAuth();
-  const { data: session, status } = useSession();
-  const fetchPipelineTemplates = async () => {
-    try {
-      const res = await axiosInstance.get("/api/pipeline/templates");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
+import CreatePipelineTemplateModal from "@/app/dashboard/recruitment/jobs/_components/CreatePipelineTemplateModal";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { PlusIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 
-  const {
-    data: templates,
-    isLoading: isTemplatesLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["pipelineTemplates"],
-    queryFn: () => fetchPipelineTemplates(),
-    enabled: Boolean(session?.backendTokens?.accessToken),
-    retry: 2,
-  });
+import { TEMPLATE_GRID } from "../_components/template-card";
+import PipelineTemplateList, { type PipelineTemplate } from "./_components/PipelineTemplateList";
 
-  if (status === "loading" || isTemplatesLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+export default function PipelinePage() {
+  const [creating, setCreating] = useState(false);
+  const { data, isPending, refetch } = useReport<PipelineTemplate[]>(
+    ["pipelineTemplates"],
+    "/api/pipeline/templates",
+  );
 
   return (
-    <div className="px-5">
-      <PipelineTemplateList templates={templates} />
-    </div>
+    <>
+      <PageHeader title="Pipeline templates" description="The stages a candidate moves through.">
+        <Button onClick={() => setCreating(true)}>
+          <PlusIcon />
+          New template
+        </Button>
+      </PageHeader>
+      {isPending ? (
+        <div className={TEMPLATE_GRID}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-[150px] rounded-[20px]" />
+          ))}
+        </div>
+      ) : !data ? (
+        <LoadError message="Pipeline templates didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <PipelineTemplateList templates={data} />
+      )}
+      <CreatePipelineTemplateModal open={creating} setOpen={setCreating} />
+    </>
   );
-};
-
-export default PipelinePage;
+}

@@ -9,11 +9,13 @@ export type Announcement = {
   id: string;
   title: string;
   body: string;
-  category: string;
+  image?: string | null;
+  category: string | null;
+  categoryId: string | null;
   role: string;
   createdBy: string;
-  avatarUrl?: string;
-  publishedAt: string;
+  avatarUrl?: string | null;
+  publishedAt: string | null;
   commentCount: number;
   reactionCounts: ReactionCounts;
 };

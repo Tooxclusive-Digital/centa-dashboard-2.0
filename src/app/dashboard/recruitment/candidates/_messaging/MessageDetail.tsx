@@ -13,7 +13,7 @@ export default function MessageDetail({ message }: MessageDetailProps) {
       {/* Subject line */}
       <h1 className="text-2xl font-semibold mb-6">{message.subject}</h1>
       {/* “From / To / Date” bar */}
-      <div className="text-sm text-gray-600">
+      <div className="text-sm text-ink-2">
         <div className="flex items-center space-x-2">
           {Avatars({
             name: message.from,
@@ -38,12 +38,11 @@ export default function MessageDetail({ message }: MessageDetailProps) {
           whitespace-pre-wrap
           text-base
           leading-relaxed
-          bg-gray-50
+          bg-surface
           border
-          border-gray-200
+          border-line-soft
           rounded-lg
           p-4
-          shadow-2xs
           overflow-auto
         "
       >

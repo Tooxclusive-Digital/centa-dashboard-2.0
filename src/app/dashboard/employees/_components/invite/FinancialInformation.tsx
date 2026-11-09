@@ -20,12 +20,13 @@ import { FormType } from "./EmployeeInvite";
 import React, { useEffect, useState } from "react";
 import { nigerianBanks } from "@/features/employees/config/banks.data";
 import { useToast } from "@/shared/hooks/use-toast";
-import axios from "axios";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 
 const FinancialInformation = ({ form }: { form: FormType }) => {
   const [isVerifying, setIsVerifying] = useState(false);
   const { toast } = useToast();
+  const axiosAuth = useAxiosAuth();
   const [error, setError] = useState<string | null>(null);
   const { bankName, bankAccountNumber } = form.watch();
   const [prevBank, setPrevBank] = useState(bankName);
@@ -48,8 +49,7 @@ const FinancialInformation = ({ form }: { form: FormType }) => {
     }
 
     try {
-      const res = await axios.get(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/employee-finance/verify-account/${accountNumber}/${bankCode}`,
+      const res = await axiosAuth.get(`/api/employee-finance/verify-account/${accountNumber}/${bankCode}`,
       );
 
       if (res.data?.status) {

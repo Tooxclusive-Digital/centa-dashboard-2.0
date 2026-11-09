@@ -15,6 +15,7 @@ const attendanceStatusVariants = cva(
         weekend: "bg-[#F1F3F5] text-ink-2",
         holiday: "bg-primary-soft text-primary",
         on_leave: "bg-primary-soft text-primary",
+        day_off: "bg-[#F1F3F5] text-ink-2",
       },
     },
     defaultVariants: {
@@ -23,7 +24,14 @@ const attendanceStatusVariants = cva(
   },
 );
 
-export type AttendanceStatus = "present" | "late" | "absent" | "weekend" | "holiday" | "on_leave";
+export type AttendanceStatus =
+  | "present"
+  | "late"
+  | "absent"
+  | "weekend"
+  | "holiday"
+  | "on_leave"
+  | "day_off";
 
 export interface AttendanceStatusBadgeProps
   extends
@@ -43,7 +51,7 @@ export function AttendanceStatusBadge({
       {...props}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {status.replace("_", " ")}
+      {status === "day_off" ? "day off" : status.replace("_", " ")}
     </div>
   );
 }

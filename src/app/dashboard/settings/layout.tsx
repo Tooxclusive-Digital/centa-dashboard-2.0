@@ -1,27 +1,18 @@
 "use client";
 
-import { Button } from "@/shared/ui/button";
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
-  const pathname = usePathname();
-  const isSettingsPage = pathname === "/dashboard/settings";
-  return (
-    <div>
-      <header className="inline-block">
-        {!isSettingsPage && (
-          <Link href="/dashboard/settings">
-            <Button variant={"link"} className="text-xl flex items-center">
-              <ChevronLeft /> Settings
-            </Button>
-          </Link>
-        )}
-      </header>
-      <main className="flex-1 md:px-6 px-3 py-3">{children}</main>
-    </div>
-  );
-};
+import BackButton from "@/shared/ui/back-button";
+import { PageContainer } from "@/shared/ui/page-container";
 
-export default SettingsLayout;
+export default function SettingsLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <PageContainer>
+      {pathname === "/dashboard/settings" ? null : (
+        <BackButton href="/dashboard/settings" label="Back to settings" className="mb-0" />
+      )}
+      {children}
+    </PageContainer>
+  );
+}

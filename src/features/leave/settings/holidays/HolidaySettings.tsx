@@ -1,86 +1,54 @@
 "use client";
 
-import React from "react";
-import { HolidayColumns } from "./HolidayColumns";
-import { Holiday } from "@/types/holiday.type";
-import Loading from "@/shared/ui/loading";
-import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "@/lib/axios";
-import { useSession } from "next-auth/react";
-import PageHeader from "@/shared/ui/page-header";
-import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
-import { HolidayModal } from "./HolidayModal";
-import { Button } from "@/shared/ui/button";
+import { useState } from "react";
 import { LuImport } from "react-icons/lu";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+
+import { useReport } from "@/features/reports/hooks/use-report";
+import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import type { Holiday } from "@/types/holiday.type";
 
-const HolidaySettings = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+import { HolidayColumns } from "./HolidayColumns";
+import { HolidayModal } from "./HolidayModal";
 
-  const [isBulkUploadHolidays, setBulkUploadHolidays] = React.useState(false);
-
-  const fetchLeaveData = async () => {
-    try {
-      const res = await axiosInstance.get("/api/holidays/custom-holidays");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const { data, isLoading, isError } = useQuery<Holiday[]>({
-    queryKey: ["holidays"],
-    queryFn: fetchLeaveData,
-    enabled: !!session?.backendTokens?.accessToken,
-    refetchOnMount: true,
-  });
-
-  if (status === "loading" || isLoading) {
-    return <Loading />;
-  }
-
-  if (isError) {
-    return (
-      <div>
-        <p>Error</p>
-      </div>
-    );
-  }
+export default function HolidaySettings() {
+  const [importing, setImporting] = useState(false);
+  const { data, isPending, refetch } = useReport<Holiday[]>(["holidays"], "/api/holidays/custom-holidays");
 
   return (
-    <div>
-      <PageHeader
-        title="Holidays"
-        description="Manage your holidays and public holidays."
-      >
-        <Button
-          onClick={() => {
-            setBulkUploadHolidays(true);
-          }}
-        >
+    <>
+      <PageHeader title="Holidays" description="Public holidays and company days off.">
+        <Button variant="outline" onClick={() => setImporting(true)}>
           <LuImport />
           Import
         </Button>
         <HolidayModal />
       </PageHeader>
-      <DataTable columns={HolidayColumns} data={data} />
+
+      {isPending ? (
+        <Skeleton className="h-[320px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Holidays didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <DataTable columns={HolidayColumns} data={data} />
+        </div>
+      )}
 
       <BulkUploadModal
-        isOpen={isBulkUploadHolidays}
-        onClose={() => setBulkUploadHolidays(false)}
-        title="Upload Holidays"
+        isOpen={importing}
+        onClose={() => setImporting(false)}
+        title="Import holidays"
         endpoint="/api/holidays/bulk"
         refetchKey="holidays"
-        successMessage="Holidays added successfully"
+        successMessage="Holidays added"
         exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585680/holidays_psoo25.csv"
         exampleDownloadLabel=""
       />
-    </div>
+    </>
   );
-};
-
-export default HolidaySettings;
+}

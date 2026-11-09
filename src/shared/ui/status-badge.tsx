@@ -15,24 +15,36 @@ const squareBadgeVariants = cva(
         completed: "bg-success-soft text-success-ink",
         approved: "bg-success-soft text-success-ink",
         paid: "bg-success-soft text-success-ink",
+        signed: "bg-success-soft text-success-ink",
+        resolved: "bg-success-soft text-success-ink",
+        available: "bg-success-soft text-success-ink",
 
         // working / pending
         in_progress: "bg-warning-soft text-warning-ink",
         pending_approval: "bg-warning-soft text-warning-ink",
         pending: "bg-warning-soft text-warning-ink",
+        requested: "bg-warning-soft text-warning-ink",
+        "under review": "bg-warning-soft text-warning-ink",
+        maintenance: "bg-warning-soft text-warning-ink",
         open: "bg-warning-soft text-warning-ink",
+        ongoing: "bg-warning-soft text-warning-ink",
+        "in-progress": "bg-warning-soft text-warning-ink",
 
         // info
         upcoming: "bg-primary-soft text-primary",
+        sent: "bg-primary-soft text-primary",
+        assigned: "bg-primary-soft text-primary",
         published: "bg-primary-soft text-primary",
         all: "bg-primary-soft text-primary",
 
         // problem
         overdue: "bg-danger-soft text-danger-ink",
         rejected: "bg-danger-soft text-danger-ink",
+        lost: "bg-danger-soft text-danger-ink",
 
         // neutral
         archived: "bg-[#F1F3F5] text-ink-2",
+        retired: "bg-[#F1F3F5] text-ink-2",
         draft: "bg-[#F1F3F5] text-ink-2",
         not_started: "bg-[#F1F3F5] text-ink-2",
         not_submitted: "bg-[#F1F3F5] text-ink-2",
@@ -50,7 +62,7 @@ export interface StatusBadgeProps
     VariantProps<typeof squareBadgeVariants> {}
 
 export function StatusBadge({ status, className, ...props }: StatusBadgeProps) {
-  const label = status?.replace(/_/g, " ") ?? "unknown";
+  const label = status?.replace(/[_-]/g, " ") ?? "unknown";
 
   return (
     <div className={cn(squareBadgeVariants({ status }), className)} {...props}>

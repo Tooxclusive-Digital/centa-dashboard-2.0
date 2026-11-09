@@ -97,7 +97,7 @@ export function PayrollTable({ data }: { data: EmployeePayroll[] }) {
         accessorKey: "PAYE",
         header: () => <div className="text-right tabular-nums whitespace-nowrap">PAYE</div>,
         cell: ({ row }) => (
-          <div className="text-right font-bold text-error">
+          <div className="text-right font-bold text-danger-ink">
             {formatCurrency(row.getValue("PAYE"))}
           </div>
         ),
@@ -106,7 +106,7 @@ export function PayrollTable({ data }: { data: EmployeePayroll[] }) {
         accessorKey: "pension",
         header: () => <div className="text-right tabular-nums whitespace-nowrap">Pension</div>,
         cell: ({ row }) => (
-          <div className="text-right font-bold text-error">
+          <div className="text-right font-bold text-danger-ink">
             {formatCurrency(row.getValue("pension"))}
           </div>
         ),
@@ -115,14 +115,14 @@ export function PayrollTable({ data }: { data: EmployeePayroll[] }) {
         accessorKey: "NHF",
         header: () => <div className="text-right tabular-nums whitespace-nowrap">NHF</div>,
         cell: ({ row }) => (
-          <div className="text-right font-bold text-error">
+          <div className="text-right font-bold text-danger-ink">
             {formatCurrency(row.getValue("NHF"))}
           </div>
         ),
       },
       {
         accessorKey: "additionalDeductions",
-        header: () => <div className="text-right tabular-nums whitespace-nowrap">Additional Deductions</div>,
+        header: () => <div className="text-right tabular-nums whitespace-nowrap">Additional deductions</div>,
         cell: ({ row }) => (
           <div className="text-right tabular-nums whitespace-nowrap">
             {formatCurrency(row.getValue("additionalDeductions"))}
@@ -140,18 +140,18 @@ export function PayrollTable({ data }: { data: EmployeePayroll[] }) {
       },
       {
         accessorKey: "grossSalary",
-        header: () => <div className="text-right tabular-nums whitespace-nowrap">Monthly Gross</div>,
+        header: () => <div className="text-right tabular-nums whitespace-nowrap">Monthly gross</div>,
         cell: ({ row }) => (
-          <div className="text-center font-bold text-brand">
+          <div className="text-center font-bold text-primary">
             {formatCurrency(row.getValue("grossSalary"))}
           </div>
         ),
       },
       {
         accessorKey: "netSalary",
-        header: () => <div className="text-center">Net Salary</div>,
+        header: () => <div className="text-center">Net salary</div>,
         cell: ({ row }) => (
-          <div className="text-center font-bold text-success p-2 rounded-xl">
+          <div className="text-center font-bold text-success-ink p-2 rounded-xl">
             {formatCurrency(row.getValue("netSalary"))}
           </div>
         ),

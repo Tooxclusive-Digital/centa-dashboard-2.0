@@ -71,7 +71,7 @@ const CreateScorecardModal: React.FC<CreateScorecardModalProps> = ({
     <Modal
       isOpen={open}
       onClose={() => setOpen(false)}
-      title="Create Scorecard Template"
+      title="Create scorecard template"
       confirmText="Create"
       cancelText="Cancel"
       onConfirm={form.handleSubmit(onSubmit)}

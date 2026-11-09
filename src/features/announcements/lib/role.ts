@@ -1,6 +1,6 @@
+/** "super_admin" becomes "Super admin". */
 export function formatRole(role: string): string {
   if (!role) return "";
-  const parts = role.split("_");
-  const displayPart = parts[parts.length - 1];
-  return displayPart.charAt(0).toUpperCase() + displayPart.slice(1);
+  const words = role.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

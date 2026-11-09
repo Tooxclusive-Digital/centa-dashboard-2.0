@@ -19,7 +19,7 @@ export const reactionOptions = [
 ] as const;
 
 export function buildTopReactionsFromCounts(
-  counts: Record<string, string>,
+  counts: Record<string, string | number>,
   topN = 2,
 ) {
   const arr = Object.entries(counts ?? {}).map(([type, count]) => ({
@@ -35,6 +35,6 @@ export function buildTopReactionsFromCounts(
   return { totalCount, topReactions };
 }
 
-export function totalFromReactionArray(reactions: { count: string }[]) {
+export function totalFromReactionArray(reactions: { count: string | number }[]) {
   return (reactions ?? []).reduce((sum, item) => sum + Number(item.count), 0);
 }

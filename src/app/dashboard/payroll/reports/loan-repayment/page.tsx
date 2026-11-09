@@ -1,12 +1,14 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { format, parse } from "date-fns";
+
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import React, { useMemo, useState } from "react";
-import { LoanRepaymentColumns } from "./_components/LoanRepaymentColumns";
+import { ExportMenu } from "@/shared/ui/export-menu";
+import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
 import {
   Select,
@@ -15,102 +17,66 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
-import { ExportMenu } from "@/shared/ui/export-menu";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
-const LoanRepaymentReport = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
-  const [selectedMonth, setSelectedMonth] = useState<string>("all");
+import { LoanRepaymentColumns, type LoanRepaymentSummary } from "./_components/LoanRepaymentColumns";
 
-  const fetchBalanceReport = async () => {
-    try {
-      const res = await axiosInstance.get("/api/payroll-report/repayment");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return { loanBalances: [] };
-      }
-    }
-  };
+const monthOf = (value: string | null) => (value ? format(new Date(value), "yyyy-MM") : null);
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["loan-repayment-report"],
-    queryFn: fetchBalanceReport,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
+export default function LoanRepaymentReport() {
+  const router = useRouter();
+  const [selectedMonth, setSelectedMonth] = useState("all");
+  const { data, isPending, refetch } = useReport<LoanRepaymentSummary[]>(
+    ["loan-repayment-report"],
+    "/api/payroll-report/repayment",
+  );
 
-  // Extract unique months for filtering
   const months = useMemo(() => {
-    if (!data) return [];
-
-    const uniqueMonths = Array.from(
-      new Set(
-        data.map((item: { lastRepayment: string }) =>
-          format(new Date(item.lastRepayment), "yyyy-MM"),
-        ),
-      ),
-    ) as string[];
-
-    return uniqueMonths.sort((a, b) => b.localeCompare(a));
+    const unique = new Set((data ?? []).map((row) => monthOf(row.lastRepayment)).filter(Boolean));
+    return (Array.from(unique) as string[]).sort((a, b) => b.localeCompare(a));
   }, [data]);
 
-  // Filtered data
-  const filteredData = useMemo(() => {
-    if (!data) return [];
-
-    return data.filter(
-      (item: {
-        lastRepayment: string;
-        // other properties can be added as needed
-      }) => {
-        if (selectedMonth === "all") return true;
-        const itemMonth = format(new Date(item.lastRepayment), "yyyy-MM");
-        return itemMonth === selectedMonth;
-      },
-    );
-  }, [data, selectedMonth]);
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+  const rows = useMemo(
+    () =>
+      selectedMonth === "all"
+        ? (data ?? [])
+        : (data ?? []).filter((row) => monthOf(row.lastRepayment) === selectedMonth),
+    [data, selectedMonth],
+  );
 
   return (
-    <div className="px-5 mt-5">
-      <PageHeader
-        title="Loan Repayment Report"
-        description="View and manage loan repayment records."
-      ></PageHeader>
-
-      <div className="flex justify-end mb-4 space-x-3">
+    <>
+      <PageHeader title="Loan repayments" description="What each employee has repaid so far.">
         <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-          <SelectTrigger className="w-[220px]">
-            <CalendarIcon className="w-4 h-4" />
-            <SelectValue placeholder="Filter by Repayment Month" />
+          <SelectTrigger className="w-[180px]" aria-label="Repayment month">
+            <SelectValue placeholder="All months" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Months</SelectItem>
+            <SelectItem value="all">All months</SelectItem>
             {months.map((month) => (
               <SelectItem key={month} value={month}>
-                {format(new Date(month + "-01"), "MMMM yyyy")}
+                {format(parse(month, "yyyy-MM", new Date()), "MMMM yyyy")}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <ExportMenu
-          exportPath="/api/payroll-report/gen-loan-repayment"
-          query={{
-            month: selectedMonth,
-          }}
-        />
-      </div>
+        <ExportMenu exportPath="/api/payroll-report/gen-loan-repayment" query={{ month: selectedMonth }} />
+      </PageHeader>
 
-      <div className="mt-10">
-        <DataTable columns={LoanRepaymentColumns} data={filteredData} />
-      </div>
-    </div>
+      {isPending ? (
+        <Skeleton className="h-[320px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Loan repayments didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <DataTable
+            columns={LoanRepaymentColumns}
+            data={rows}
+            filterKey="employeeName"
+            filterPlaceholder="Search employees"
+            onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+          />
+        </div>
+      )}
+    </>
   );
-};
-
-export default LoanRepaymentReport;
+}

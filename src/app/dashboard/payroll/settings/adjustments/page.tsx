@@ -1,16 +1,20 @@
 "use client";
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
+import PageHeader from "@/shared/ui/page-header";
 import PayrollBonuses from "./payroll-bonuses/PayrollBonuses";
 import PayrollDeductions from "./payroll-deductions/PayrollDeductions";
 
 export default function PayrollSettingsPage() {
   return (
-    <div className="px-4">
-      <h1 className="text-2xl font-bold mb-6">Payroll Settings</h1>
+    <>
+      <PageHeader
+        title="Pay adjustments"
+        description="Deductions and bonuses applied to employee pay."
+      />
 
       <Tabs defaultValue="deductions" className="w-full">
-        <TabsList className="mb-8">
+        <TabsList>
           <TabsTrigger value="deductions">Deductions</TabsTrigger>
           <TabsTrigger value="bonuses">Bonuses</TabsTrigger>
         </TabsList>
@@ -22,6 +26,6 @@ export default function PayrollSettingsPage() {
           <PayrollBonuses />
         </TabsContent>
       </Tabs>
-    </div>
+    </>
   );
 }

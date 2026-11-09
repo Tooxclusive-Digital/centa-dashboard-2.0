@@ -1,39 +1,24 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useToast } from "@/shared/hooks/use-toast";
 
 export function useUpdateAttendanceSetting() {
-  const { data: session } = useSession();
   const axiosAuth = useAxiosAuth();
   const { toast } = useToast();
 
+  /** Resolves true when saved, so a failed change can be put back. */
   const updateAttendanceSetting = async (
     key: string,
     value: string | number | boolean,
   ) => {
     try {
-      await axiosAuth.patch(
-        "/api/attendance-settings/update",
-        { key, value },
-        {
-          headers: {
-            Authorization: `Bearer ${session?.backendTokens?.accessToken}`,
-          },
-        },
-      );
-
-      toast({
-        title: "Setting saved",
-        description: key.replace("attendance.", "").replaceAll("_", " "),
-        variant: "success",
-      });
+      await axiosAuth.patch("/api/attendance-settings/update", { key, value });
+      toast({ title: "Setting saved", variant: "success" });
+      return true;
     } catch {
-      toast({
-        title: "Setting not saved",
-        variant: "destructive",
-      });
+      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      return false;
     }
   };
 

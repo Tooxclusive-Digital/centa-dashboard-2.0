@@ -1,19 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import BackButton from "@/shared/ui/back-button";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { ApplicationForm } from "../../_components/ApplicationForm";
 import { useSession } from "next-auth/react";
 import { isAxiosError } from "@/lib/axios";
 import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
 import PageHeader from "@/shared/ui/page-header";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import Link from "next/link";
-import { FaChevronCircleLeft } from "react-icons/fa";
 
 interface PageProps {
   params: {
@@ -56,7 +56,7 @@ export default function ApplyPage({ params }: PageProps) {
     refetchOnMount: true,
   });
 
-  if (status === "loading" || isLoading) return <Loading />;
+  if (status === "loading" || isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError) return <p>Error loading data</p>;
 
   function mapFormToDto({
@@ -116,13 +116,8 @@ export default function ApplyPage({ params }: PageProps) {
   };
 
   return (
-    <div className="max-w-2xl pb-10 p-5 space-y-6">
-      <Link href="/dashboard/recruitment/jobs">
-        <Button variant={"link"} className="px-0 text-md">
-          <FaChevronCircleLeft size={30} />
-          Back to Jobs
-        </Button>
-      </Link>
+    <div className="flex max-w-2xl flex-col gap-6">
+      <BackButton href="/dashboard/recruitment/jobs" label="Back to jobs" className="mb-0" />
       <PageHeader
         title="Apply for Job"
         description="Fill out the application form to apply for this job."

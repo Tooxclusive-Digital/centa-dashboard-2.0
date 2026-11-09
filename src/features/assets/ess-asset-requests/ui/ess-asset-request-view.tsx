@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Form,
   FormControl,
@@ -18,6 +19,7 @@ import {
 import { Popover, PopoverTrigger, PopoverContent } from "@/shared/ui/popover";
 import { Calendar } from "@/shared/ui/calendar";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import { Input } from "@/shared/ui/input";
 
 import { useForm } from "react-hook-form";
@@ -73,7 +75,7 @@ export function EssAssetRequestView() {
 
       <SectionCard className="max-w-[640px]">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form id="asset-request-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Request Date */}
             <FormField
               control={form.control}
@@ -196,16 +198,18 @@ export function EssAssetRequestView() {
               )}
             />
 
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={form.formState.isSubmitting}
-            >
-              {form.formState.isSubmitting ? "Submitting…" : "Submit request"}
-            </Button>
           </form>
         </Form>
       </SectionCard>
+
+      <FormActions>
+        <Button type="submit" form="asset-request-form" isLoading={form.formState.isSubmitting}>
+          Submit request
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/ess/assets">Cancel</Link>
+        </Button>
+      </FormActions>
     </div>
   );
 }

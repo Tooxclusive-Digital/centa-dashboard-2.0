@@ -1,126 +1,86 @@
 "use client";
 
-import Loading from "@/shared/ui/loading";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
-import { ApplicationDetails } from "@/types/application";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import { CandidateApplicationView } from "../_components/CandidateApplicationView";
-import ResumeScoreSection from "../_components/ResumeScoreSection";
-import InterviewDetails from "../_components/InterviewDetails";
-import GradingSection from "../_components/GradingSection";
-import Link from "next/link";
-import { Button } from "@/shared/ui/button";
-import { FaChevronCircleLeft } from "react-icons/fa";
-import { FaUser } from "react-icons/fa6";
-import StageHistorySection from "../_components/StageHistorySection";
-import MessagingUI from "../_messaging/MessagingUI";
-import { CentaAIBot } from "@/shared/ui/CentaAIBot";
 import { use } from "react";
+import { useSession } from "next-auth/react";
 
-interface Props {
-  params: Promise<{ id: string }>;
-}
-const CandidateViewPage = ({ params }: Props) => {
+import { useReport } from "@/features/reports/hooks/use-report";
+import BackButton from "@/shared/ui/back-button";
+import { CentaAIMark } from "@/shared/ui/centa-ai";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import type { ApplicationDetails } from "@/types/application";
+
+import { CandidateApplicationView } from "../_components/CandidateApplicationView";
+import GradingSection from "../_components/GradingSection";
+import InterviewDetails from "../_components/InterviewDetails";
+import ResumeScoreSection from "../_components/ResumeScoreSection";
+import StageHistorySection from "../_components/StageHistorySection";
+
+export default function CandidateViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const axiosInstance = useAxiosAuth();
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
+  const { data, isPending, refetch } = useReport<ApplicationDetails>(
+    ["candidate-application", id],
+    `/api/applications/${id}`,
+  );
 
-  const fetchCandidateApplication = async () => {
-    try {
-      const res = await axiosInstance.get(`/api/applications/${id}`);
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
+  if (isPending) return <Skeleton className="h-[520px] max-w-5xl rounded-[20px]" />;
+  if (!data) return <LoadError message="This candidate didn’t load." onRetry={() => refetch()} />;
 
-  const { data, isLoading, isError } = useQuery<ApplicationDetails>({
-    queryKey: ["candidate-application", id],
-    queryFn: () => fetchCandidateApplication(),
-    enabled: Boolean(session?.backendTokens?.accessToken),
-    refetchOnMount: true,
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
-
-  const currentUserId = session?.user?.id;
-
-  const currentInterviewer = data?.interview?.interviewers.find(
-    (interviewer) => interviewer.id === currentUserId,
+  const currentInterviewer = data.interview?.interviewers.find(
+    (interviewer) => interviewer.id === session?.user?.id,
   );
 
   return (
-    <div className="max-w-5xl px-4">
-      <Link href={`/dashboard/recruitment/jobs/${data?.application.jobId}`}>
-        <Button variant={"link"} className="px-0 text-md">
-          <FaChevronCircleLeft size={30} />
-          Back to All Candidates
-        </Button>
-      </Link>
-      <Tabs defaultValue="details" className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="details" icon={<FaUser />}>
-            Candidate Details
-          </TabsTrigger>
+    <div className="flex max-w-5xl flex-col gap-6">
+      <BackButton
+        href={`/dashboard/recruitment/jobs/${data.application.jobId}`}
+        label="Back to candidates"
+        className="mb-0"
+      />
+      <Tabs defaultValue="details">
+        <TabsList>
+          <TabsTrigger value="details">Details</TabsTrigger>
           <TabsTrigger value="resume-score">
-            <CentaAIBot />
-            <p className="ml-3"> Resume Score</p>
+            <CentaAIMark size="sm" />
+            <span className="ml-2">Resume score</span>
           </TabsTrigger>
-          {data?.interview && (
+          {data.interview ? (
             <>
-              <TabsTrigger value="interview">Interview Details</TabsTrigger>
-              {/* <TabsTrigger value="messages">Messages</TabsTrigger> */}
-              <TabsTrigger value="offer">Grading</TabsTrigger>
+              <TabsTrigger value="interview">Interview</TabsTrigger>
+              <TabsTrigger value="grading">Grading</TabsTrigger>
             </>
-          )}
-          <TabsTrigger value="stage-history">Stage History</TabsTrigger>
+          ) : null}
+          <TabsTrigger value="stage-history">Stage history</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="details">
+        <TabsContent value="details" className="mt-5">
           <CandidateApplicationView data={data} />
         </TabsContent>
-
-        <TabsContent value="resume-score">
-          <ResumeScoreSection score={data?.application.resumeScore} />
+        <TabsContent value="resume-score" className="mt-5">
+          <ResumeScoreSection score={data.application.resumeScore} />
         </TabsContent>
-
-        {data?.interview && (
+        {data.interview ? (
           <>
-            <TabsContent value="interview">
+            <TabsContent value="interview" className="mt-5">
               <InterviewDetails data={data} />
             </TabsContent>
-
-            <TabsContent value="messages">
-              <MessagingUI candidateEmail={data?.candidate.email} />
-            </TabsContent>
-
-            <TabsContent value="offer">
+            <TabsContent value="grading" className="mt-5">
               {currentInterviewer ? (
-                <GradingSection
-                  interviewers={[currentInterviewer]}
-                  interviewId={data?.interview.id}
-                />
+                <GradingSection interviewers={[currentInterviewer]} interviewId={data.interview.id} />
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  You are not assigned to this interview.
-                </p>
+                <DashboardCard title="Grading">
+                  <EmptyNote>You aren’t an interviewer on this interview.</EmptyNote>
+                </DashboardCard>
               )}
             </TabsContent>
           </>
-        )}
-
-        <TabsContent value="stage-history">
-          <StageHistorySection stageHistory={data?.stageHistory} />
+        ) : null}
+        <TabsContent value="stage-history" className="mt-5">
+          <StageHistorySection stageHistory={data.stageHistory} />
         </TabsContent>
       </Tabs>
     </div>
   );
-};
-
-export default CandidateViewPage;
+}

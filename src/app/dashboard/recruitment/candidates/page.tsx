@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { useQuery } from "@tanstack/react-query";
-import { Input } from "@/shared/ui/input";
-import { Button } from "@/shared/ui/button";
+
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { CandidateCard } from "./_components/CandidateCard";
-import { Candidate } from "@/types/candidate";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { Input } from "@/shared/ui/input";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 import {
   Select,
   SelectContent,
@@ -15,123 +17,108 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
+import type { Candidate } from "@/types/candidate";
+
+import { CandidateCard } from "./_components/CandidateCard";
+
+const PAGE_SIZE = 12;
 
 export default function CandidateList() {
   const { data: session } = useSession();
-  const axiosInstance = useAxiosAuth();
+  const axios = useAxiosAuth();
   const [search, setSearch] = useState("");
-  const [limit, setLimit] = useState(10);
+  const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
-  const [sortBy, setSortBy] = useState("name");
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [sort, setSort] = useState("name:asc");
 
-  const {
-    data: candidates,
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
-    queryKey: ["candidates", { search, limit, offset, sortBy, sortDirection }],
+  // Wait for a pause in typing so each keystroke isn't a request.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQuery(search);
+      setOffset(0);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const [sortBy, sortDirection] = sort.split(":");
+  const { data: candidates, isPending, refetch } = useQuery<Candidate[]>({
+    queryKey: ["candidates", { query, offset, sort }],
+    enabled: !!session?.backendTokens?.accessToken,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const res = await axiosInstance.get("/api/candidates", {
-        params: {
-          search,
-          limit,
-          offset,
-          sortBy,
-          sortDirection,
-        },
+      const res = await axios.get("/api/candidates", {
+        params: { search: query, limit: PAGE_SIZE, offset, sortBy, sortDirection },
       });
       return res.data;
     },
-    enabled: !!session?.backendTokens?.accessToken,
-    refetchOnMount: true,
   });
 
   return (
-    <div className="p-5 space-y-10">
-      <PageHeader title="Talent Pool" />
-      <div className="flex gap-2">
+    <>
+      <PageHeader title="Talent pool" description="Everyone who has applied to your company.">
         <Input
-          placeholder="Search..."
+          aria-label="Search candidates"
+          placeholder="Search candidates"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && refetch()}
-          className="w-[300px]"
+          className="w-full sm:w-64"
         />
-
-        {/* Sort By */}
-        <Select value={sortBy} onValueChange={(value) => setSortBy(value)}>
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Sort by" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="name">Name</SelectItem>
-            <SelectItem value="createdAt">Created At</SelectItem>
-          </SelectContent>
-        </Select>
-
-        {/* Sort Direction */}
         <Select
-          value={sortDirection}
-          onValueChange={(value: "asc" | "desc") => setSortDirection(value)}
-        >
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Direction" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="asc">Ascending</SelectItem>
-            <SelectItem value="desc">Descending</SelectItem>
-          </SelectContent>
-        </Select>
-
-        {/* Limit */}
-        <Select
-          value={String(limit)}
+          value={sort}
           onValueChange={(value) => {
-            setLimit(Number(value));
-            setOffset(0); // Reset pagination
+            setSort(value);
+            setOffset(0);
           }}
         >
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Limit" />
+          <SelectTrigger className="w-[170px]" aria-label="Sort candidates">
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5">5</SelectItem>
-            <SelectItem value="10">10</SelectItem>
-            <SelectItem value="20">20</SelectItem>
+            <SelectItem value="name:asc">Name, A to Z</SelectItem>
+            <SelectItem value="name:desc">Name, Z to A</SelectItem>
+            <SelectItem value="createdAt:desc">Newest first</SelectItem>
+            <SelectItem value="createdAt:asc">Oldest first</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </PageHeader>
 
-      {isLoading ? (
-        <Loading />
-      ) : isError ? (
-        <p>Error loading candidates</p>
+      {isPending ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-[170px] rounded-[20px]" />
+          ))}
+        </div>
+      ) : !candidates ? (
+        <LoadError message="Candidates didn’t load." onRetry={() => refetch()} />
+      ) : candidates.length === 0 && offset === 0 ? (
+        <DashboardCard title={query ? "No matches" : "No candidates yet"}>
+          <EmptyNote>{query ? "No candidates match that search." : "Applicants will show up here."}</EmptyNote>
+        </DashboardCard>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {candidates?.map((candidate: Candidate) => (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+            {candidates.map((candidate) => (
               <CandidateCard key={candidate.id} candidate={candidate} />
             ))}
           </div>
-
-          <div className="flex justify-end gap-2 mt-4">
+          <div className="flex justify-end gap-2">
             <Button
               variant="outline"
               disabled={offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - limit))}
+              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
             >
               Previous
             </Button>
-            <Button variant="outline" onClick={() => setOffset(offset + limit)}>
+            <Button
+              variant="outline"
+              disabled={candidates.length < PAGE_SIZE}
+              onClick={() => setOffset(offset + PAGE_SIZE)}
+            >
               Next
             </Button>
           </div>
         </>
       )}
-    </div>
+    </>
   );
 }

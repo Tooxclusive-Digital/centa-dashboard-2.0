@@ -178,7 +178,7 @@ export default function AddPayElementForm({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Pay Element</FormLabel>
+              <FormLabel>Pay element</FormLabel>
               <Select
                 value={field.value}
                 onValueChange={(val) => {
@@ -278,7 +278,7 @@ export default function AddPayElementForm({
           )}
         />
 
-        <Button type="submit" className="bg-brand text-white">
+        <Button type="submit" className="bg-primary text-white">
           Submit
         </Button>
         {error && <FormError message={error} />}

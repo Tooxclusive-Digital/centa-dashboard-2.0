@@ -1,75 +1,61 @@
 "use client";
 
-import React, { useState } from "react";
-import Loading from "@/shared/ui/loading";
+import Link from "next/link";
+
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import {
-  Holiday,
-  Leave,
-  LeaveSummary,
-} from "@/features/leave/types/leave.type";
+
 import { useLeaveManagement } from "../hooks/use-leave-management";
 import { LeaveBalanceTable } from "./LeaveBalanceTable";
-import Requested from "./Requested";
 import { LeaveRequestSheet } from "./LeaveRequestSheet";
-
-interface LeaveManagementData {
-  holidays?: Holiday[];
-  leaveRequests?: Leave[];
-  leaveBalances?: LeaveSummary[];
-}
+import { LeaveRequestsTable } from "./LeaveRequestsTable";
+import LeaveSummaryCards from "./LeaveSummaryCards";
 
 export default function LeaveManagementClient() {
-  const [activeTab, setActiveTab] = useState("requested");
-
-  // reuse the same queryKey ("leave-data") you already use everywhere
   const leave = useLeaveManagement();
-
-  if (leave.sessionStatus === "loading" || leave.isLoading) return <Loading />;
-
-  if (leave.isError) {
-    return (
-      <div className="p-6">
-        <p>Error loading leave management.</p>
-      </div>
-    );
-  }
-
-  const leaveData = (leave.data ?? {}) as LeaveManagementData;
-  const leaveRequests = leaveData.leaveRequests ?? [];
-  const leaveBalances = leaveData.leaveBalances ?? [];
+  const requests = leave.data?.leaveRequests ?? [];
+  const balances = leave.data?.leaveBalances ?? [];
 
   return (
-    <div className="px-5 mb-10">
-      <Tabs
-        defaultValue="requested"
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="mt-10"
-      >
-        <div className="flex justify-between items-center mb-8">
-          <TabsList>
-            <TabsTrigger value="requested">Requested</TabsTrigger>
-            <TabsTrigger value="balance">Balance</TabsTrigger>
-          </TabsList>
+    <>
+      <PageHeader title="Leave management" description="Requests, balances and who’s off.">
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/leave/calendar">Calendar</Link>
+        </Button>
+        <LeaveRequestSheet />
+      </PageHeader>
 
-          <div className="flex justify-end">
-            {activeTab === "requested" ? (
-              <div className="space-x-2">
-                <LeaveRequestSheet />
-              </div>
-            ) : null}
+      {leave.isPending ? (
+        <>
+          <div className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-[116px] rounded-2xl" />
+            ))}
           </div>
-        </div>
-
-        <TabsContent value="requested">
-          <Requested leaveRequests={leaveRequests} />
-        </TabsContent>
-
-        <TabsContent value="balance">
-          <LeaveBalanceTable data={leaveBalances} />
-        </TabsContent>
-      </Tabs>
-    </div>
+          <Skeleton className="h-[360px] rounded-2xl" />
+        </>
+      ) : !leave.data ? (
+        <LoadError message="Leave didn’t load." onRetry={() => leave.refetch()} />
+      ) : (
+        <>
+          <LeaveSummaryCards leaves={requests} />
+          <Tabs defaultValue="requests">
+            <TabsList>
+              <TabsTrigger value="requests">Requests</TabsTrigger>
+              <TabsTrigger value="balances">Balances</TabsTrigger>
+            </TabsList>
+            <TabsContent value="requests" className="mt-0">
+              <LeaveRequestsTable data={requests} />
+            </TabsContent>
+            <TabsContent value="balances" className="mt-0">
+              <LeaveBalanceTable data={balances} />
+            </TabsContent>
+          </Tabs>
+        </>
+      )}
+    </>
   );
 }

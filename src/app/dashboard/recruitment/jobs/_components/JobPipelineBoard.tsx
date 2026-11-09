@@ -1,12 +1,11 @@
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useQuery } from "@tanstack/react-query";
 import { DndProvider, useDrag, useDrop } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import Loading from "@/shared/ui/loading";
-import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/lib/utils";
 import { useCallback, useState } from "react";
 import { Separator } from "@/shared/ui/separator";
@@ -52,18 +51,6 @@ type DragItem = {
 
 const ItemType = "APPLICATION";
 
-const STAGE_COLORS = [
-  "#00626F68", // brand
-  "#4D70F968", // success
-  "#4BB78F68", // monzoGreen
-  "#F1BD7668", // monzoOrange
-  "#04785768", // success
-];
-
-const getStageColor = (stageId: string, index: number) => {
-  return STAGE_COLORS[index % STAGE_COLORS.length];
-};
-
 // Draggable application card
 const DraggableCard = ({
   application,
@@ -91,7 +78,7 @@ const DraggableCard = ({
     <div
       ref={dragRef}
       className={cn(
-        "p-2 bg-white rounded-md shadow-xs my-6 border space-y-4 hover:cursor-move",
+        "p-2 bg-white rounded-md my-6 border space-y-4 hover:cursor-move",
         {
           "opacity-50": isDragging,
         },
@@ -100,7 +87,7 @@ const DraggableCard = ({
       <div className="flex justify-between items-center gap-2">
         <div>
           <p className="font-semibold text-md">{application.fullName}</p>
-          <p className="text-sm text-muted-foreground">{application.email}</p>
+          <p className="text-sm text-ink-3">{application.email}</p>
         </div>
         <Link
           href={`/dashboard/recruitment/candidates/${application.applicationId}`}
@@ -122,10 +109,10 @@ const DraggableCard = ({
       </div>
       <Separator className="my-3" />
       <div className="flex justify-between">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-ink-3">
           Applied: {formatDateHumanReadable(new Date(application.appliedAt))}
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-ink-3">
           Source: {formatSource(application.appSource || "unknown")}
         </p>
       </div>
@@ -162,34 +149,16 @@ const DroppableStage = ({
     <div
       ref={dropRef}
       className={cn("min-w-72 rounded min-h-[300px]", {
-        "bg-blue-100": isOver,
+        "bg-primary-soft": isOver,
       })}
     >
-      <div
-        className={`mb-2 flex justify-between items-center p-2  ${
-          isOver ? "bg-blue-50" : "bg-white"
-        }`}
-        style={{
-          backgroundColor: `${
-            stage.stageName === "Rejected"
-              ? "#F8717168"
-              : getStageColor(stage.stageId, index)
-          }`,
-        }}
-      >
-        <h3 className="text-md font-bold">{stage.stageName}</h3>
-        <Badge
-          variant="ongoing"
-          className="text-white border-none"
-          style={{
-            backgroundColor:
-              stage.stageName === "Rejected"
-                ? "#F87171"
-                : getStageColor(stage.stageId, index),
-          }}
-        >
+      <div className="mb-2 flex items-center justify-between gap-2 px-1 py-1.5">
+        <h3 className={`text-sm font-semibold ${stage.stageName === "Rejected" ? "text-danger-ink" : "text-ink"}`}>
+          {stage.stageName}
+        </h3>
+        <span className="rounded-full bg-white px-2 py-0.5 text-[12.5px] font-semibold tabular-nums text-ink-2">
           {stage.applications.length}
-        </Badge>
+        </span>
       </div>
       {stage.applications.map((app) => (
         <DraggableCard
@@ -223,7 +192,7 @@ const JobPipelineBoard = ({ jobId }: { jobId: string }) => {
 
   const movingApplication = useUpdateMutation({
     endpoint: "/api/applications/move-stage",
-    successMessage: "Application moved successfully",
+    successMessage: "Candidate moved",
     refetchKey: "pipeline",
   });
 
@@ -253,11 +222,11 @@ const JobPipelineBoard = ({ jobId }: { jobId: string }) => {
     });
   };
 
-  if (isLoading || !stages) return <Loading />;
+  if (isLoading || !stages) return <Skeleton className="h-[420px] rounded-[20px]" />;
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="flex flex-col h-[calc(100vh-9vh-189px)]">
+      <div className="flex h-[calc(100vh-300px)] min-h-[440px] flex-col">
         {/* This fills the remaining vertical space */}
         <div className="flex-1 overflow-x-auto overflow-y-hidden">
           <div className="flex items-start gap-4 h-full">

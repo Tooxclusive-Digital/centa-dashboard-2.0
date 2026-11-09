@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import {
   Form,
   FormField,
@@ -157,14 +158,15 @@ export default function CompanyPolicyForm() {
   const src = effective?._source;
 
   return (
-    <div>
+    <>
       <PageHeader
-        title="Task & Check-in Policies"
+        title="Task and check-in policies"
         description="Set company-wide defaults for visibility, cadence, and scheduling of performance tasks."
       />
       <section className="mt-6 max-w-3xl rounded-[20px] border border-line-soft bg-white">
         <Form {...form}>
           <form
+            id="task-policy-form"
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-10 p-5 text-xmd"
           >
@@ -382,14 +384,18 @@ export default function CompanyPolicyForm() {
 
             <div>{error && <FormError message={error} />}</div>
 
-            <div className="pt-4 flex gap-3">
-              <Button type="submit" isLoading={form.formState.isSubmitting}>
-                Save company policy
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() =>
+          </form>
+        </Form>
+      </section>
+
+      <FormActions>
+        <Button type="submit" form="task-policy-form" isLoading={form.formState.isSubmitting}>
+          Save company policy
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() =>
                   form.reset({
                     defaultVisibility: "company",
                     defaultCadence: "monthly",
@@ -397,14 +403,11 @@ export default function CompanyPolicyForm() {
                     defaultAnchorDow: 1,
                     defaultAnchorHour: 9,
                   })
-                }
-              >
-                Reset to system defaults
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </section>
-    </div>
+          }
+        >
+          Reset to system defaults
+        </Button>
+      </FormActions>
+    </>
   );
 }

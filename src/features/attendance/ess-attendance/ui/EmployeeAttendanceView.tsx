@@ -44,6 +44,9 @@ export function EmployeeAttendanceView() {
     ...(summary.onLeave
       ? [{ value: "on_leave" as const, label: "On leave", count: summary.onLeave }]
       : []),
+    ...(summary.dayOff
+      ? [{ value: "day_off" as const, label: "Day off", count: summary.dayOff }]
+      : []),
   ];
 
   return (

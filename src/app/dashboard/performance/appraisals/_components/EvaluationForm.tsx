@@ -18,7 +18,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/shared/ui/alert-dialog";
-import { CentaAISuggest } from "@/shared/ui/centa-ai-suggest";
+import { CentaAIButton } from "@/shared/ui/centa-ai";
 import FormError from "@/shared/ui/form-error";
 import { AppraisalEntry } from "@/types/performance/appraisal.type";
 import RenderHtml from "@/shared/ui/render-html";
@@ -124,9 +124,11 @@ export default function EvaluationForm({
       <div>
         <div className="flex items-center justify-between mb-4">
           <h4 className="block  font-semibold">Final Note</h4>
-          <Button onClick={generateWithAI} variant="link" disabled={isLoading}>
-            <CentaAISuggest isLoading={isLoading} />
-          </Button>
+          <CentaAIButton
+            onClick={generateWithAI}
+            isLoading={isLoading}
+            label="Suggest with Centa AI"
+          />
         </div>
 
         <RichTextEditor value={finalNote} onChange={setFinalNote} />

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
@@ -10,6 +11,7 @@ import FormError from "@/shared/ui/form-error";
 import { FileUploadField } from "@/features/ess-layout/ui/FileUploadField";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import { Calendar } from "@/shared/ui/calendar";
 import {
   Select,
@@ -70,7 +72,7 @@ export default function EditReimbursementClient({ id }: { id: string }) {
       />
 
       <SectionCard className="max-w-[640px]">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form id="reimbursement-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold text-ink">Date</label>
             <Popover>
@@ -143,15 +145,17 @@ export default function EditReimbursementClient({ id }: { id: string }) {
 
           {error && <FormError message={error} />}
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={form.formState.isSubmitting}
-          >
-            {form.formState.isSubmitting ? "Saving…" : "Save changes"}
-          </Button>
         </form>
       </SectionCard>
+
+      <FormActions>
+        <Button type="submit" form="reimbursement-form" isLoading={form.formState.isSubmitting}>
+          Save changes
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/ess/reimbursements">Cancel</Link>
+        </Button>
+      </FormActions>
     </div>
   );
 }

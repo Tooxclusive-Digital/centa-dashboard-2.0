@@ -18,7 +18,7 @@ import { ChecklistItem } from "@/types/onboarding.type";
 import { useToast } from "@/shared/hooks/use-toast";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
 export default function StepForm({
   item,
@@ -32,6 +32,7 @@ export default function StepForm({
   onNext: (answers: Record<string, any>) => void;
 }) {
   const { toast } = useToast();
+  const axiosAuth = useAxiosAuth();
 
   const [isVerifying, setIsVerifying] = useState(false);
   const [bankError, setBankError] = useState<string | null>(null);
@@ -108,8 +109,7 @@ export default function StepForm({
 
     setIsVerifying(true);
     try {
-      const res = await axios.get(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/employee-finance/verify-account/${accountNumber}/${bankCode}`,
+      const res = await axiosAuth.get(`/api/employee-finance/verify-account/${accountNumber}/${bankCode}`,
       );
 
       if (res.data?.status) {

@@ -28,6 +28,7 @@ import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { EmployeeDetail } from "@/types/payRunDetails";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DeductionType } from "@/types/deduction.type";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
@@ -73,7 +74,7 @@ export function OffCyclePayOverviewTable({
     },
     {
       accessorKey: "grossSalary",
-      header: () => <div className="text-right tabular-nums whitespace-nowrap">Gross Salary</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Gross salary</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("grossSalary"))}
@@ -84,7 +85,7 @@ export function OffCyclePayOverviewTable({
       accessorKey: "payeTax",
       header: () => <div className="text-right tabular-nums whitespace-nowrap">PAYE</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium text-danger-ink">
           {formatCurrency(row.getValue("payeTax"))}
         </div>
       ),
@@ -93,7 +94,7 @@ export function OffCyclePayOverviewTable({
       accessorKey: "pensionContribution",
       header: () => <div className="text-right tabular-nums whitespace-nowrap">Pension</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium text-danger-ink">
           {formatCurrency(row.getValue("pensionContribution"))}
         </div>
       ),
@@ -102,7 +103,7 @@ export function OffCyclePayOverviewTable({
       accessorKey: "nhfContribution",
       header: () => <div className="text-right tabular-nums whitespace-nowrap">NHF</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium text-danger-ink">
           {formatCurrency(row.getValue("nhfContribution"))}
         </div>
       ),
@@ -139,9 +140,9 @@ export function OffCyclePayOverviewTable({
 
   const netSalaryColumn: ColumnDef<EmployeeDetail> = {
     id: "netSalary",
-    header: () => <div className="text-right tabular-nums whitespace-nowrap">Net Salary</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Net salary</div>,
     cell: ({ row }) => (
-      <div className="text-right font-semibold text-success">
+      <div className="text-right font-semibold text-success-ink">
         {formatCurrency(row.original.netSalary)}
       </div>
     ),
@@ -181,13 +182,13 @@ export function OffCyclePayOverviewTable({
   });
 
   if (isLoadingTypes) {
-    return <div>Loading deduction types...</div>;
+    return <Skeleton className="h-[280px] rounded-2xl" />;
   }
 
   return (
     <div className="w-full">
       <div className="flex justify-between items-center py-6">
-        <p className="text-xl font-medium">{name}</p>
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">{name}</h2>
         <Input
           placeholder="Filter by employee name..."
           value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
@@ -246,7 +247,7 @@ export function OffCyclePayOverviewTable({
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
+        <div className="flex-1 text-sm text-ink-3">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
           {table.getFilteredRowModel().rows.length} row(s) selected.
         </div>

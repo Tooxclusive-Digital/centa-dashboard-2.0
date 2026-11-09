@@ -38,8 +38,8 @@ const PaystubDownload = <TData,>({
   const [isBonusOpen, setIsBonusOpen] = useState(false);
 
   const trigger = (
-    <Button variant="link" onClick={() => setSheetOpen(true)}>
-      {filter ? "View Paystub" : "View"}
+    <Button data-row-primary variant="link" onClick={() => setSheetOpen(true)}>
+      {filter ? "View paystub" : "View"}
     </Button>
   );
 
@@ -55,7 +55,7 @@ const PaystubDownload = <TData,>({
     (Number(paystub.salaryAdvance) || 0) +
     (Number(voluntaryTotal) || 0);
 
-  const totalReimbursementAmount = paystub.reimbursements.reduce(
+  const totalReimbursementAmount = (paystub.reimbursements ?? []).reduce(
     (sum, reimbursement) => sum + (Number(reimbursement.amount) || 0),
     0,
   );
@@ -64,7 +64,7 @@ const PaystubDownload = <TData,>({
     <div className="flex justify-center space-x-2">
       <GenericSheet
         trigger={trigger}
-        title="Paystub Details"
+        title="Pay stub"
         description={`View paystub details for ${paystub.name}`}
         position="right"
         open={isSheetOpen}
@@ -74,25 +74,25 @@ const PaystubDownload = <TData,>({
         <div>
           <div>
             {/* Payslip Info */}
-            <div className="mt-6 border-b-2 border-gray-100 pb-6 flex space-x-10 items-center">
+            <div className="mt-6 border-b-2 border-line-soft pb-6 flex space-x-10 items-center">
               {/* Payroll Month */}
               <div className="flex items-center space-x-3">
-                <div className="p-3 rounded-lg shadow-xl text-black bg-orange-300">
+                <div className="p-3 rounded-lg bg-warning-soft text-warning-ink">
                   <CalendarDays size={24} />
                 </div>
                 <div>
-                  <h3 className="text-sm text-gray-600">Payroll Month</h3>
+                  <h3 className="text-sm text-ink-3">Payroll Month</h3>
                   <p className="text-md font-medium">{paystub.payrollMonth}</p>
                 </div>
               </div>
 
               {/* Net Salary */}
               <div className="flex items-center space-x-3">
-                <div className="p-3 rounded-lg shadow-xl text-black bg-green-300">
+                <div className="p-3 rounded-lg bg-success-soft text-success-ink">
                   <FaMoneyBill size={24} />
                 </div>
                 <div>
-                  <h3 className="text-sm text-gray-600">Net Salary</h3>
+                  <h3 className="text-sm text-ink-3">Net Salary</h3>
                   <p className="text-md font-medium">
                     {formatCurrency(paystub.netSalary)}
                   </p>
@@ -111,16 +111,16 @@ const PaystubDownload = <TData,>({
                 >
                   <Button variant="secondary" className="font-semibold">
                     <Download size={24} />
-                    Download Paystub
+                    Download paystub
                   </Button>
                 </Link>
               )}
             </div>
-            <Table className="text-md font-medium text-textSecondary mt-6 border-b-2 border-gray-100">
+            <Table className="text-md font-medium text-ink-3 mt-6 border-b-2 border-line-soft">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-textPrimary">Earnings</TableHead>
-                  <TableHead className="text-right text-textPrimary">
+                  <TableHead className="text-ink">Earnings</TableHead>
+                  <TableHead className="text-right text-ink">
                     Amount
                   </TableHead>
                 </TableRow>
@@ -169,7 +169,7 @@ const PaystubDownload = <TData,>({
                   }}
                   variant={"secondary"}
                 >
-                  Add Payment
+                  Add payment
                 </Button>
               )}
               <div className="flex items-center justify-between text-sm space-x-2">
@@ -185,11 +185,11 @@ const PaystubDownload = <TData,>({
             </div>
 
             {/* Deductions Section */}
-            <Table className="text-md font-medium text-textSecondary mt-3">
+            <Table className="text-md font-medium text-ink-3 mt-3">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-textPrimary">Deduction</TableHead>
-                  <TableHead className="text-right text-textPrimary">
+                  <TableHead className="text-ink">Deduction</TableHead>
+                  <TableHead className="text-right text-ink">
                     Amount
                   </TableHead>
                 </TableRow>
@@ -253,7 +253,7 @@ const PaystubDownload = <TData,>({
                   }}
                   variant={"secondary"}
                 >
-                  Add Deduction
+                  Add deduction
                 </Button>
               )}
               <div className="flex items-center justify-between text-sm space-x-2">

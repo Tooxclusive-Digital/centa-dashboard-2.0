@@ -1,98 +1,103 @@
 "use client";
 
-import { ColumnDef } from "@tanstack/react-table";
-import { AssetRequest } from "@/features/assets/asset-requests/types/asset-request.type";
-import { format } from "date-fns";
-import { Badge } from "@/shared/ui/badge";
-import { AssetApprovalSheet } from "./asset-approval-sheet";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { DetailRow, formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import type { AssetRequest } from "@/features/assets/asset-requests/types/asset-request.type";
+import { ApprovalReviewSheet } from "@/shared/ui/approval-review-sheet";
 import { Avatars } from "@/shared/ui/avatars";
+import { Badge } from "@/shared/ui/badge";
+import { CheckCircleIcon, UserIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 
 export const AssetRequestColumns: ColumnDef<AssetRequest>[] = [
   {
     accessorKey: "employeeName",
-    header: "Employee",
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
     cell: ({ row }) => {
-      const employeeName = row.original.employeeName || "N/A";
+      const name = row.original.employeeName || "Unknown";
       return (
-        <div className="flex items-center gap-2">
-          {Avatars({ name: employeeName })}
-          <div className="flex flex-col">
-            <p className="text-sm text-gray-600">{employeeName}</p>
-            <p className="text-sm text-gray-600">
-              {row.original.employeeEmail}
-            </p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatars name={name} size="sm" />
+          <div className="min-w-0">
+            <p className="truncate font-medium capitalize text-ink">{name}</p>
+            <p className="truncate text-[13px] text-ink-3">{row.original.employeeEmail}</p>
           </div>
         </div>
       );
     },
   },
-  {
-    accessorKey: "assetType",
-    header: "Asset Type",
-  },
+  { accessorKey: "assetType", header: "Asset type" },
   {
     accessorKey: "purpose",
     header: "Purpose",
+    cell: ({ row }) => <div className="max-w-[260px] truncate text-ink-2">{row.original.purpose}</div>,
   },
   {
     accessorKey: "urgency",
     header: "Urgency",
     cell: ({ row }) => {
       const urgency = row.original.urgency;
-      // Map urgency to allowed Badge variants
-      const color:
-        | "approved"
-        | "rejected"
-        | "pending"
-        | "ongoing"
-        | "paid"
-        | "completed"
-        | null
-        | undefined =
-        urgency === "Critical"
-          ? "rejected"
-          : urgency === "High"
-            ? "pending"
-            : "approved";
-
-      return <Badge variant={color}>{urgency}</Badge>;
+      return (
+        <Badge variant={urgency === "Critical" ? "rejected" : urgency === "High" ? "pending" : "approved"}>
+          {urgency}
+        </Badge>
+      );
     },
   },
   {
     accessorKey: "requestDate",
-    header: "Request Date",
-    cell: ({ row }) =>
-      format(new Date(row.original.requestDate), "MMM dd, yyyy"),
+    header: ({ column }) => <SortHeader column={column} label="Requested" />,
+    cell: ({ row }) => <span className="whitespace-nowrap">{formatDay(row.original.requestDate)}</span>,
   },
   {
     accessorKey: "status",
     header: "Status",
+    cell: ({ row }) => <StatusBadge status={row.original.status as StatusBadgeProps["status"]} />,
+  },
+  {
+    id: "actions",
+    enableHiding: false,
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => {
-      const status = row.original.status;
-      // Map status to allowed Badge variants
-      const color:
-        | "approved"
-        | "rejected"
-        | "pending"
-        | "ongoing"
-        | "paid"
-        | "completed"
-        | null
-        | undefined =
-        status === "approved"
-          ? "approved"
-          : status === "rejected"
-            ? "rejected"
-            : "pending";
       const request = row.original;
+      const open = request.status !== "approved" && request.status !== "rejected";
       return (
-        <div className="flex items-center gap-2">
-          {request.status === "approved" || request.status === "rejected" ? (
-            <Badge variant={color}>{status}</Badge>
-          ) : (
-            <AssetApprovalSheet assetRequestId={request.id} />
-          )}
-        </div>
+        <RowActions
+          actions={[
+            open && {
+              label: "Review",
+              icon: CheckCircleIcon,
+              host: (
+                <ApprovalReviewSheet
+                  title="Review asset request"
+                  noun="Asset request"
+                  statusPath={`/api/asset-requests/${request.id}/approval-status`}
+                  approvePath={`/api/asset-requests/${request.id}/approve`}
+                  refetchKey="asset-requests"
+                  summary={
+                    <dl>
+                      <DetailRow label="Employee">
+                        <span className="capitalize">{request.employeeName || "Unknown"}</span>
+                      </DetailRow>
+                      <DetailRow label="Asset type">{request.assetType}</DetailRow>
+                      <DetailRow label="Purpose">{request.purpose}</DetailRow>
+                      <DetailRow label="Urgency">{request.urgency}</DetailRow>
+                      <DetailRow label="Requested">{formatDay(request.requestDate)}</DetailRow>
+                    </dl>
+                  }
+                />
+              ),
+            },
+            {
+              label: "View employee",
+              icon: UserIcon,
+              href: `/dashboard/employees/${request.employeeId}`,
+            },
+          ]}
+        />
       );
     },
   },

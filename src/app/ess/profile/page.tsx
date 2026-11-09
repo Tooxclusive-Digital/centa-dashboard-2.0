@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { FiBriefcase, FiCreditCard, FiFileText, FiUser } from "react-icons/fi";
@@ -37,10 +38,21 @@ function useEmployeeSection(employeeId: string, sections: string, enabled: boole
 
 const TabSkeleton = () => <Skeleton className="h-[320px] rounded-[20px]" />;
 
+const EDIT_BASE = "/ess/profile";
+
 /** The dashboard's employee page, as the employee sees their own record. */
 export default function MyProfilePage() {
+  return (
+    <React.Suspense fallback={<TabSkeleton />}>
+      <MyProfile />
+    </React.Suspense>
+  );
+}
+
+function MyProfile() {
   const { data: session } = useSession();
-  const [tab, setTab] = React.useState("personal");
+  const searchParams = useSearchParams();
+  const [tab, setTab] = React.useState(searchParams.get("tab") ?? "personal");
 
   const employeeId = session?.employeeId ?? session?.user?.id ?? "";
   const signedIn = Boolean(session?.backendTokens?.accessToken);
@@ -114,11 +126,16 @@ export default function MyProfilePage() {
             core={data.core}
             avatarUrl={data.avatarUrl ?? data.core?.avatarUrl}
             selfService
+            editBase={EDIT_BASE}
           />
-          <HistoryCard history={data.history} employeeId={employeeId} />
-          <div className="grid gap-4 md:grid-cols-2">
-            <FamilyCard family={data.dependents} employeeId={employeeId} />
-            <CertificationsCard certifications={data.certifications} employeeId={employeeId} />
+          <HistoryCard history={data.history} employeeId={employeeId} editBase={EDIT_BASE} />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FamilyCard family={data.dependents} employeeId={employeeId} editBase={EDIT_BASE} />
+            <CertificationsCard
+              certifications={data.certifications}
+              employeeId={employeeId}
+              editBase={EDIT_BASE}
+            />
           </div>
         </TabsContent>
 
@@ -134,7 +151,11 @@ export default function MyProfilePage() {
                   employeeId={employeeId}
                   readOnly
                 />
-                <FinancialsCard financials={data.finance} employeeId={employeeId} />
+                <FinancialsCard
+                  financials={data.finance}
+                  employeeId={employeeId}
+                  editBase={EDIT_BASE}
+                />
               </div>
             </>
           )}

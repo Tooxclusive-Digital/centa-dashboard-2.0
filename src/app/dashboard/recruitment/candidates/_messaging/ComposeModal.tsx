@@ -85,7 +85,7 @@ export default function ComposeModal({
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Compose Message</DialogTitle>
+          <DialogTitle>Compose message</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>

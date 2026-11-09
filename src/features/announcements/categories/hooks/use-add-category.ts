@@ -19,7 +19,7 @@ export function useAddCategory() {
   const addCategory = useCreateMutation({
     endpoint: `/api/announcement/category`,
     successMessage: "Category added",
-    refetchKey: "categories",
+    refetchKey: "announcement",
     onSuccess: () => {
       form.reset();
       setError(null);

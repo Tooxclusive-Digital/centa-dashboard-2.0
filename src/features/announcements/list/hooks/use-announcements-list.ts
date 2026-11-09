@@ -1,80 +1,65 @@
 "use client";
 
-import { useMemo, useState, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import type { Announcement } from "@/types/announcements.type";
 
-type Category = { id: string; name: string };
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+
+import type { Announcement } from "../../types/announcements.types";
+
+const PAGE_SIZE = 20;
 
 export function useAnnouncementsList() {
   const { data: session } = useSession();
-  const axiosAuth = useAxiosAuth();
+  const axios = useAxiosAuth();
 
-  const [selectedCategory, setSelectedCategory] = useState("all");
-
-  const enabled = !!session?.backendTokens?.accessToken;
-
-  const fetchAnnouncements = useCallback(async (): Promise<Announcement[]> => {
-    try {
-      const res = await axiosAuth.get("/api/announcement");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) return [];
-      return [];
-    }
-  }, [axiosAuth]);
-
-  const fetchCategories = useCallback(async (): Promise<Category[]> => {
-    try {
-      const res = await axiosAuth.get("/api/announcement/category");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) return [];
-      return [];
-    }
-  }, [axiosAuth]);
-
-  const announcementsQuery = useQuery<Announcement[]>({
-    queryKey: ["announcement"],
-    queryFn: fetchAnnouncements,
-    enabled,
+  const feed = useInfiniteQuery({
+    queryKey: ["announcement", "feed"],
+    enabled: Boolean(session?.backendTokens?.accessToken),
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const res = await axios.get("/api/announcement", {
+        params: { limit: PAGE_SIZE, offset: pageParam },
+      });
+      return res.data.data as Announcement[];
+    },
+    getNextPageParam: (lastPage, pages) =>
+      lastPage.length === PAGE_SIZE ? pages.length * PAGE_SIZE : undefined,
   });
 
-  const categoriesQuery = useQuery<Category[]>({
-    queryKey: ["categories"],
-    queryFn: fetchCategories,
-    enabled,
-  });
+  const posts = useMemo(() => feed.data?.pages.flat() ?? [], [feed.data]);
+  const [selected, setSelected] = useState("all");
 
-  const fullCategories = useMemo(() => {
-    const categories = categoriesQuery.data ?? [];
-    return [{ id: "all", name: "All Announcements" }, ...categories];
-  }, [categoriesQuery.data]);
+  /** Only categories with posts to show, so a filter can never come up empty. */
+  const categories = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const post of posts) {
+      if (post.categoryId && post.category) seen.set(post.categoryId, post.category);
+    }
+    return Array.from(seen, ([id, name]) => ({ id, name }));
+  }, [posts]);
 
-  const filteredAnnouncements = useMemo(() => {
-    const data = announcementsQuery.data ?? [];
-    if (selectedCategory === "all") return data;
-    return data.filter((a: any) => a.categoryId === selectedCategory);
-  }, [announcementsQuery.data, selectedCategory]);
+  const selectedCategory = categories.some((c) => c.id === selected) ? selected : "all";
 
-  const isLoading = announcementsQuery.isLoading || categoriesQuery.isLoading;
-  const isError = announcementsQuery.isError || categoriesQuery.isError;
-
-  const retry = useCallback(() => {
-    announcementsQuery.refetch();
-    categoriesQuery.refetch();
-  }, [announcementsQuery, categoriesQuery]);
+  const announcements = useMemo(
+    () =>
+      selectedCategory === "all"
+        ? posts
+        : posts.filter((post) => post.categoryId === selectedCategory),
+    [posts, selectedCategory],
+  );
 
   return {
+    announcements,
+    categories,
     selectedCategory,
-    setSelectedCategory,
-    fullCategories,
-    filteredAnnouncements,
-    isLoading,
-    isError,
-    retry,
+    setSelectedCategory: setSelected,
+    isPending: feed.isPending,
+    failed: !feed.isPending && !feed.data,
+    retry: feed.refetch,
+    hasMore: Boolean(feed.hasNextPage),
+    loadMore: feed.fetchNextPage,
+    isLoadingMore: feed.isFetchingNextPage,
   };
 }

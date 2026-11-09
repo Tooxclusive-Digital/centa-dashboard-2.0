@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { PlusIcon } from "@/shared/ui/icons";
 import PageHeader from "@/shared/ui/page-header";
 import Loading from "@/shared/ui/loading";
 import { DataTable } from "@/shared/ui/data-table";
 import { officeLocationsColumns } from "./office-locations-columns";
 import { useOfficeLocations } from "../hooks/use-office-locations";
-import { CreateLocationSheet } from "./CreateLocationSheet";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import LocationAssignModal from "./location-assign-modal";
@@ -33,7 +34,12 @@ export function OfficeLocationsContainer() {
         <Button onClick={() => setOpenAssignModal(true)}>
           Assign Remote Location
         </Button>
-        <CreateLocationSheet />
+        <Button asChild>
+          <Link href="/dashboard/company/offices/new">
+            <PlusIcon />
+            Add office
+          </Link>
+        </Button>
       </PageHeader>
 
       <div className="my-2 space-y-4 py-6 mt-10">

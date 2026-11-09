@@ -10,7 +10,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const clockedIn = (row: AttendanceSummaryItem) =>
   row.status === "present" || row.status === "late";
 
-/** Headline numbers for a set of rows. Nobody's expected on weekends, holidays or leave. */
+/** Headline numbers for a set of rows. Nobody's expected on weekends, holidays, leave or days off. */
 export function summarizeDay(
   rows: Pick<AttendanceSummaryItem, "status" | "checkInTime">[],
 ) {
@@ -23,6 +23,7 @@ export function summarizeDay(
   const weekend = count("weekend");
   const holiday = count("holiday");
   const onLeave = count("on_leave");
+  const dayOff = count("day_off");
   const expected = present + late + absent;
 
   const checkIns = rows.flatMap((row) =>
@@ -39,6 +40,7 @@ export function summarizeDay(
     weekend,
     holiday,
     onLeave,
+    dayOff,
     clockedIn: present + late,
     rate: expected ? Math.round(((present + late) / expected) * 100) : null,
     averageCheckIn:

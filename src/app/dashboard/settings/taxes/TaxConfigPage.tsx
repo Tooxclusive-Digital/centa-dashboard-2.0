@@ -98,7 +98,10 @@ const TaxConfig = ({ taxDetail }: { taxDetail: Record<string, string> }) => {
     const isValid = await form.trigger(
       field as "tin" | "nhf_code" | "pension_code",
     );
-    if (!isValid) return;
+    if (!isValid) {
+      setIsLoading(false);
+      return;
+    }
     const updatedTaxData = { ...form.getValues() };
 
     if (emptyTaxDetail) {
@@ -115,7 +118,7 @@ const TaxConfig = ({ taxDetail }: { taxDetail: Record<string, string> }) => {
     <Card className="md:max-w-3xl ">
       <CardHeader>
         <CardTitle className="text-2xl font-semibold flex items-center gap-2">
-          <Settings className="text-blue-500" /> Tax Configurations
+          <Settings className="text-primary" /> Tax Configurations
           <InfoTooltip content="Configure tax information for your company." />
         </CardTitle>
         <CardDescription>
@@ -129,11 +132,11 @@ const TaxConfig = ({ taxDetail }: { taxDetail: Record<string, string> }) => {
               <div key={key} className="border-b last:border-b-0 pb-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel className="text-lg font-medium text-gray-700">
+                    <FormLabel className="text-lg font-medium text-ink-2">
                       {label} Configuration
                     </FormLabel>
-                    <p className="text-gray-500 text-sm">{description}</p>
-                    <p className="text-gray-400 text-xs italic mt-1">
+                    <p className="text-ink-3 text-sm">{description}</p>
+                    <p className="text-ink-4 text-xs italic mt-1">
                       {explanation}
                     </p>
                   </div>
@@ -153,11 +156,11 @@ const TaxConfig = ({ taxDetail }: { taxDetail: Record<string, string> }) => {
                             {...form.register(
                               key as "tin" | "nhf_code" | "pension_code",
                             )}
-                            className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary"
                             placeholder={`Enter ${label}`}
                           />
                         </FormControl>
-                        <FormMessage className="mt-2 text-sm text-red-500" />
+                        <FormMessage className="mt-2 text-sm text-danger-ink" />
 
                         <div className="mt-4 flex gap-3">
                           <Button
@@ -183,15 +186,15 @@ const TaxConfig = ({ taxDetail }: { taxDetail: Record<string, string> }) => {
                             key as "tin" | "nhf_code" | "pension_code",
                           ) ? (
                             <div className="flex flex-col space-y-2">
-                              <p className="text-gray-700 font-medium">
+                              <p className="text-ink-2 font-medium">
                                 {fullname}
                               </p>
-                              <p className="font-semibold text-blue-600">
+                              <p className="font-semibold text-primary">
                                 {form.watch(
                                   key as "tin" | "nhf_code" | "pension_code",
                                 )}
                               </p>
-                              <p className="text-gray-500 text-sm mt-1">
+                              <p className="text-ink-3 text-sm mt-1">
                                 Remittance Frequency:{" "}
                                 <span className="font-semibold">
                                   {frequency}
@@ -199,7 +202,7 @@ const TaxConfig = ({ taxDetail }: { taxDetail: Record<string, string> }) => {
                               </p>
                             </div>
                           ) : (
-                            <p className="text-gray-500 text-sm italic">
+                            <p className="text-ink-3 text-sm italic">
                               Not configured yet.
                             </p>
                           )}

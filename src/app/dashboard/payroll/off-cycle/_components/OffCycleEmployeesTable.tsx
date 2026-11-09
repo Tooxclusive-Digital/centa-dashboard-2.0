@@ -22,6 +22,8 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Trash2 } from "lucide-react";
+import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { useEffect } from "react";
 
@@ -83,19 +85,19 @@ export function OffCyclePayrollTable({
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="ghost" size="icon">
-            <Trash2 size={16} color="red" />
+            <Trash2 size={16} />
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Remove this payment?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone
+              It will be taken out of this off-cycle run.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleteOffCycle()}>
+            <AlertDialogAction className="bg-danger text-white hover:bg-danger-ink" onClick={() => deleteOffCycle()}>
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -105,18 +107,18 @@ export function OffCyclePayrollTable({
   }
 
   return (
-    <div className="rounded-lg border shadow-2xs mt-6">
+    <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
       <Table>
-        <TableHeader className="bg-sidebar text-md">
+        <TableHeader>
           <TableRow>
-            <TableHead>Employee Name</TableHead>
+            <TableHead>Employee name</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>Amount (₦)</TableHead>
             <TableHead>Taxable</TableHead>
             <TableHead>Proratable</TableHead>
-            <TableHead>Payroll Date</TableHead>
+            <TableHead>Payroll date</TableHead>
             <TableHead>Notes</TableHead>
-            <TableHead className="text-center">Actions</TableHead>
+            <TableHead><span className="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -136,11 +138,26 @@ export function OffCyclePayrollTable({
                 {new Date(item.payrollDate).toLocaleDateString()}
               </TableCell>
               <TableCell>{item.notes || "-"}</TableCell>
-              <TableCell className="text-center">
-                {" "}
-                <DeleteOffCycleAlert
-                  id={item.id}
-                  setOffCycleEmployees={setOffCycleEmployees}
+              <TableCell>
+                <RowActions
+                  actions={[
+                    {
+                      label: "View employee",
+                      icon: EyeIcon,
+                      href: `/dashboard/employees/${item.employeeId}`,
+                    },
+                    {
+                      label: "Delete",
+                      icon: TrashIcon,
+                      destructive: true,
+                      host: (
+                        <DeleteOffCycleAlert
+                          id={item.id}
+                          setOffCycleEmployees={setOffCycleEmployees}
+                        />
+                      ),
+                    },
+                  ]}
                 />
               </TableCell>
             </TableRow>

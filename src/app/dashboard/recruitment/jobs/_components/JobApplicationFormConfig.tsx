@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useState, useEffect } from "react";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Card } from "@/shared/ui/card";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import Loading from "@/shared/ui/loading";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
@@ -169,7 +169,7 @@ const JobApplicationFormConfig = ({
     }
   };
 
-  if (status === "loading" || isLoading) return <Loading />;
+  if (status === "loading" || isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError) return <p>Error loading data</p>;
 
   return (
@@ -204,7 +204,7 @@ const JobApplicationFormConfig = ({
               >
                 <div>
                   <p className="font-medium">{field.label}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-ink-3">
                     {field.fieldType}
                   </p>
                 </div>
@@ -231,7 +231,7 @@ const JobApplicationFormConfig = ({
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Application Form Preview</DialogTitle>
+            <DialogTitle>Application form preview</DialogTitle>
             <DialogDescription>
               This is how applicants will see the form.
             </DialogDescription>
@@ -267,7 +267,7 @@ const JobApplicationFormConfig = ({
 
       <div className="space-x-4">
         <Button type="button" onClick={() => setPreviewOpen(true)}>
-          Preview Form
+          Preview form
         </Button>
         <Button
           type="button"
@@ -275,7 +275,7 @@ const JobApplicationFormConfig = ({
           onClick={handlePublishForm}
           isLoading={publishing}
         >
-          Publish Form
+          Publish form
         </Button>
       </div>
     </div>

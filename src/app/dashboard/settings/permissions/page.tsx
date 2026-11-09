@@ -4,8 +4,11 @@
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import FormError from "@/shared/ui/form-error";
-import { Label } from "@/shared/ui/label";
-import Loading from "@/shared/ui/loading";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { focusRing } from "@/shared/ui/focus-ring";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import { cn } from "@/lib/utils";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -21,13 +24,15 @@ export default function PermissionManagementPage() {
   const axiosInstance = useAxiosAuth();
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // A background refetch must not throw away unsaved ticks.
+  const [dirty, setDirty] = useState(false);
 
   const fetchPermissionSettings = async () => {
     const res = await axiosInstance.get("/api/permissions/company-all");
     return res.data.data;
   };
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["permissions"],
     queryFn: fetchPermissionSettings,
     enabled: !!session?.backendTokens?.accessToken,
@@ -35,7 +40,7 @@ export default function PermissionManagementPage() {
   });
 
   useEffect(() => {
-    if (data) {
+    if (data && !dirty) {
       setLocalRolePermissions(data.rolePermissions);
       if (!selectedRole) {
         const firstRole = data.roles[0]?.id || null;
@@ -46,6 +51,7 @@ export default function PermissionManagementPage() {
 
   const handleTogglePermission = (permId: string, checked: boolean) => {
     if (!selectedRole) return;
+    setDirty(true);
 
     setLocalRolePermissions((prev) => {
       const currentPerms = new Set(prev[selectedRole] ?? []);
@@ -60,10 +66,11 @@ export default function PermissionManagementPage() {
 
   const submitPermissions = useUpdateMutation({
     endpoint: "/api/permissions",
-    successMessage: "Permissions updated successfully!",
+    successMessage: "Permissions saved",
     refetchKey: "permissions",
     onSuccess: () => {
       setIsSubmitting(false);
+      setDirty(false);
       setError(null);
     },
     onError: () => {
@@ -79,21 +86,16 @@ export default function PermissionManagementPage() {
     );
   };
 
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError)
-    return (
-      <div>
-        <p>Error</p>
-      </div>
-    );
+  if (status === "loading" || isLoading) return <Skeleton className="h-[520px] rounded-[20px]" />;
+  if (isError || !data) return <LoadError message="Permissions didn’t load." onRetry={() => refetch()} />;
 
   const { roles, permissions } = data;
 
   function formatRoleName(name: string): string {
     return name
       .split("_")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
+      .join(" ")
+      .replace(/^./, (c) => c.toUpperCase());
   }
 
   function groupPermissions(permissions: { id: string; key: string }[]) {
@@ -106,15 +108,11 @@ export default function PermissionManagementPage() {
       const [moduleRaw, ...rest] = perm.key.split(".");
       const moduleName = moduleRaw
         .replace(/_/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+        .replace(/^./, (c) => c.toUpperCase());
       const label = rest
-        .map((part) =>
-          part
-            .split("_")
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(" "),
-        )
-        .join(": ");
+        .map((part) => part.replace(/_/g, " "))
+        .join(": ")
+        .replace(/^./, (c) => c.toUpperCase());
 
       if (!grouped[moduleName]) grouped[moduleName] = [];
       grouped[moduleName].push({ id: perm.id, key: perm.key, label });
@@ -126,78 +124,62 @@ export default function PermissionManagementPage() {
   const groupedPermissions = groupPermissions(permissions);
 
   return (
-    <div>
-      <h1 className="text-xl font-bold mb-4">Company Permission Management</h1>
+    <>
+      <PageHeader title="Permissions" description="What each role is allowed to do.">
+        <Button onClick={handleSave} isLoading={isSubmitting}>
+          Save changes
+        </Button>
+      </PageHeader>
+      {error ? <FormError message={error} /> : null}
 
-      <div className="flex space-x-10">
-        {/* Roles */}
-        <div className="w-1/4">
-          <h2 className="font-semibold mb-2">Roles</h2>
-          <ul className="space-y-2">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12">
+        <DashboardCard title="Roles" className="xl:col-span-3">
+          <ul className="-mx-1 flex flex-col gap-0.5">
             {roles.map((role: { id: string; name: string }) => (
               <li key={role.id}>
-                <Button
+                <button
+                  type="button"
+                  aria-current={selectedRole === role.id ? "true" : undefined}
                   onClick={() => setSelectedRole(role.id)}
-                  className={`px-3 py-2 w-full text-left border text-black ${
-                    selectedRole === role.id ? "text-white" : "bg-white"
-                  }`}
+                  className={cn(
+                    "w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                    selectedRole === role.id ? "bg-primary-soft text-primary" : "text-ink hover:bg-[#F8FAFB]",
+                    focusRing,
+                  )}
                 >
                   {formatRoleName(role.name)}
-                </Button>
+                </button>
               </li>
             ))}
           </ul>
-        </div>
+        </DashboardCard>
 
-        {/* Permissions */}
-        <div className="w-3/4">
-          <h2 className="font-semibold mb-2">Permissions</h2>
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5 xl:col-span-9">
           {selectedRole ? (
-            <div className="flex flex-col gap-5">
-              {Object.entries(groupedPermissions).map(([moduleName, perms]) => (
-                <div key={moduleName}>
-                  <h3 className="font-semibold text-blue-600 mb-2">
-                    {moduleName}
-                  </h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    {perms.map((perm) => {
-                      const checked = localRolePermissions[
-                        selectedRole
-                      ]?.includes(perm.id);
-                      return (
-                        <Label
-                          key={perm.id}
-                          className="flex items-start gap-3 p-3 border rounded-md hover:bg-accent/50"
-                        >
-                          <Checkbox
-                            id={perm.id}
-                            checked={checked}
-                            onCheckedChange={(value) =>
-                              handleTogglePermission(perm.id, Boolean(value))
-                            }
-                          />
-                          <div className="grid gap-1.5 font-normal">
-                            <p className="text-sm font-medium">{perm.label}</p>
-                          </div>
-                        </Label>
-                      );
-                    })}
-                  </div>
+            Object.entries(groupedPermissions).map(([moduleName, perms]) => (
+              <DashboardCard key={moduleName} title={moduleName}>
+                <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {perms.map((perm) => (
+                    <label key={perm.id} className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+                      <Checkbox
+                        id={perm.id}
+                        className="mt-0.5"
+                        checked={localRolePermissions[selectedRole]?.includes(perm.id) ?? false}
+                        onCheckedChange={(value) => handleTogglePermission(perm.id, Boolean(value))}
+                      />
+                      {perm.label}
+                    </label>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </DashboardCard>
+            ))
           ) : (
-            <div>Select a role to edit permissions.</div>
+            <DashboardCard title="Permissions">
+              <EmptyNote>Choose a role to edit.</EmptyNote>
+            </DashboardCard>
           )}
         </div>
       </div>
-
-      <div className="flex justify-end mt-6">
-        <Button onClick={handleSave} isLoading={isSubmitting}>
-          Save Changes
-        </Button>
-      </div>
-      {error && <FormError message={error} />}
-    </div>
+    </>
   );
 }

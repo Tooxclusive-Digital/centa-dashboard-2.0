@@ -17,6 +17,7 @@ export type Leave = {
   leave_status: "pending" | "approved" | "rejected" | string; // extend as needed
   approved_by?: string;
   requestId: string;
+  employeeId?: string;
   employeeName: string;
   leaveType: string;
   startDate: string; // ISO

@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "@/lib/axios";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
@@ -13,13 +12,8 @@ export function useBenefitPlans() {
     queryKey: ["benefits"],
     enabled: !!session?.backendTokens?.accessToken,
     queryFn: async () => {
-      try {
-        const res = await axiosAuth.get("/api/benefit-plan");
-        return res.data.data;
-      } catch (error) {
-        if (isAxiosError(error) && error.response) return [];
-        throw error;
-      }
+      const res = await axiosAuth.get("/api/benefit-plan");
+      return res.data.data;
     },
   });
 
@@ -28,5 +22,6 @@ export function useBenefitPlans() {
     isLoadingBenefits: query.isLoading,
     isErrorBenefits: !!query.error,
     errorBenefits: query.error,
+    refetchBenefits: query.refetch,
   };
 }

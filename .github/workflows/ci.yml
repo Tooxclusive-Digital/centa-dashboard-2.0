@@ -1,0 +1,64 @@
+# Checks every push to main and every pull request into it.
+# Railway deploys main only after this passes ("Wait for CI" in the service settings).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Restore the Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**/*.[jt]s', 'src/**/*.[jt]sx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      # Placeholders only: the build must not depend on real secrets.
+      # Railway provides the real values when it builds for deploy.
+      - name: Build
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
+          NEXT_PUBLIC_CLIENT_URL: http://localhost:3000
+          NEXT_PUBLIC_PUSHER_APP_KEY: ci-placeholder
+          NEXT_PUBLIC_PUSHER_CLUSTER: eu
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ci-placeholder
+          NEXT_PUBLIC_GOOGLE_REDIRECT_URI: http://localhost:3000/api/integrations/google/callback
+          NEXT_PUBLIC_ZENDESK_CLIENT_ID: ci-placeholder
+          NEXTAUTH_URL: http://localhost:3000
+          AUTH_SECRET: ci-placeholder-secret-not-used-anywhere
+          NEXTAUTH_SECRET: ci-placeholder-secret-not-used-anywhere

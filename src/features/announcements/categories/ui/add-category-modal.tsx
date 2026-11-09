@@ -30,23 +30,27 @@ export function AddCategoryModal() {
       <DialogTrigger asChild>
         <Button
           variant="link"
-          className="ml-auto px-0"
+          className="h-auto p-0 text-[13px]"
           onClick={() => setIsOpen(true)}
           data-testid="add-category-button"
         >
-          + New Category
+          New category
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add New Category</DialogTitle>
+          <DialogTitle>New category</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
           <form
             id="category-form"
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={(event) => {
+              // Rendered inside the announcement form: don't submit that too.
+              event.stopPropagation();
+              form.handleSubmit(onSubmit)(event);
+            }}
             className="space-y-6 mt-6"
           >
             <FormField
@@ -54,9 +58,9 @@ export function AddCategoryModal() {
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category Name</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter category name..." {...field} />
+                    <Input {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

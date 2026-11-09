@@ -1,34 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { FaChevronCircleLeft } from "react-icons/fa";
 
+import BackButton from "@/shared/ui/back-button";
 import { Button } from "@/shared/ui/button";
-import Loading from "@/shared/ui/loading";
-import ErrorState from "@/shared/ui/error-state";
+import { CentaAIButton } from "@/shared/ui/centa-ai";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import FormError from "@/shared/ui/form-error";
-import { Input } from "@/shared/ui/input";
-import { RichTextEditor } from "../../../../shared/ui/rich-text-editor";
-import { FileUploader } from "@/shared/ui/file-uploader";
-import { CentaAISuggest } from "@/shared/ui/centa-ai-suggest";
-import { DateInput } from "@/shared/ui/date-input";
+import { FormActions } from "@/shared/ui/form-actions";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/shared/ui/form";
-
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-
+import { ANNOUNCEMENT_FORM_ID, AnnouncementForm } from "../../form/ui/announcement-form";
 import { useCreateAnnouncement } from "../hooks/use-create-announcement";
 
 export function CreateAnnouncementView() {
@@ -45,199 +28,51 @@ export function CreateAnnouncementView() {
     refetchElements,
   } = useCreateAnnouncement();
 
-  if (elementsQuery.isLoading) return <Loading />;
-
-  if (elementsQuery.isError || !elementsQuery.data?.categories) {
-    return (
-      <ErrorState
-        message="Failed to load categories. Please try again."
-        onRetry={refetchElements}
-        isLoading={elementsQuery.isLoading}
-      />
-    );
-  }
-
-  const elements = elementsQuery.data;
-
   return (
-    <div className="p-5">
-      <Link href="/dashboard/announcement">
-        <Button variant="link" className="px-0 text-md mb-5">
-          <FaChevronCircleLeft />
-          Back to Announcements
-        </Button>
-      </Link>
+    <>
+      <BackButton href="/dashboard/announcement" label="Back to announcements" className="mb-0" />
+      <PageHeader title="New announcement" description="Staff are notified as soon as you publish." />
 
-      <h1 className="text-2xl font-semibold mb-6">Create Announcement</h1>
-
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="grid grid-cols-12 gap-5"
-        >
-          {/* LEFT */}
-          <div className="col-span-9 space-y-6">
-            <FormField
-              name="title"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Title</FormLabel>
-                  <Input placeholder="Announcement title..." {...field} />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="body"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <div className="space-y-2 flex items-center justify-between">
-                    <FormLabel>Body</FormLabel>
-                    {aiError ? <FormError message={aiError} /> : null}
-                    <Button
-                      type="button"
-                      variant="link"
-                      disabled={aiSubmitting}
-                      className="mb-3 text-xl font-semibold p-0"
-                      onClick={applyAiSuggestion}
-                    >
-                      <CentaAISuggest isLoading={aiSubmitting} />
-                    </Button>
-                  </div>
-
-                  <RichTextEditor
-                    value={field.value ?? ""} // ensure string
-                    onChange={field.onChange}
-                  />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {error ? <FormError message={error} /> : null}
-          </div>
-
-          {/* RIGHT */}
-          <div className="space-y-6 col-span-3">
-            <div>
-              <p className="font-semibold mb-2">Add Featured Image</p>
-              <FileUploader
-                value={image}
-                onChange={setImage}
-                label="Upload Receipt"
+      {elementsQuery.isPending ? (
+        <Skeleton className="h-[520px] rounded-[20px]" />
+      ) : !elementsQuery.data ? (
+        <LoadError message="Categories didn’t load." onRetry={() => refetchElements()} />
+      ) : (
+        <AnnouncementForm
+          form={form}
+          onSubmit={onSubmit}
+          elements={elementsQuery.data}
+          image={image}
+          setImage={setImage}
+          error={error}
+          dateHint="Leave blank to use today."
+          bodyAction={
+            <div className="flex items-center gap-3">
+              {aiError ? <FormError message={aiError} /> : null}
+              <CentaAIButton
+                type="button"
+                onClick={applyAiSuggestion}
+                isLoading={aiSubmitting}
+                label="Write with Centa AI"
               />
             </div>
+          }
+        />
+      )}
 
-            <FormField
-              name="categoryId"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Category</FormLabel>
-                  <Select
-                    value={field.value || ""}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select Category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {elements.categories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="departmentId"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Department</FormLabel>
-                  <Select
-                    value={field.value || ""}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select Department" />
-                    </SelectTrigger>
-                    <SelectContent
-                      side="bottom"
-                      avoidCollisions={false}
-                      className="max-h-60 overflow-y-auto"
-                    >
-                      {elements.departments.map((dept) => (
-                        <SelectItem key={dept.id} value={dept.id}>
-                          {dept.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="locationId"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Location</FormLabel>
-                  <Select
-                    value={field.value || ""}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select Location" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {elements.locations.map((loc) => (
-                        <SelectItem key={loc.id} value={loc.id}>
-                          {loc.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="publishedAt"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Published Date</FormLabel>
-                  <DateInput
-                    onChange={field.onChange}
-                    value={field.value || ""}
-                  />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Button
-              type="submit"
-              isLoading={form.formState.isSubmitting}
-              className="w-full"
-            >
-              Create Announcement
-            </Button>
-          </div>
-        </form>
-      </Form>
-    </div>
+      <FormActions>
+        <Button
+          type="submit"
+          form={ANNOUNCEMENT_FORM_ID}
+          isLoading={form.formState.isSubmitting}
+          disabled={!elementsQuery.data}
+        >
+          Publish
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/announcement">Cancel</Link>
+        </Button>
+      </FormActions>
+    </>
   );
 }

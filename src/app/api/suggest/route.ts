@@ -1,9 +1,10 @@
-import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-
-const openai = new OpenAI({ apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY });
+import { openai, rejectIfSignedOut } from "@/lib/ai";
 
 export async function POST(req: Request) {
+  const rejected = await rejectIfSignedOut();
+  if (rejected) return rejected;
+
   const { jobTitle, category, experience, employmentType, experienceLevel } =
     await req.json();
 
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
     Only return valid JSON. Do not add any explanations before or after.
     `;
 
-  const chat = await openai.chat.completions.create({
+  const chat = await openai().chat.completions.create({
     model: "gpt-4",
     messages: [
       {

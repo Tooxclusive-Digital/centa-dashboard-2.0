@@ -1,42 +1,54 @@
 "use client";
 
-import React from "react";
-import InterviewCalendar from "./_components/InterviewCalendar";
-import Loading from "@/shared/ui/loading";
-import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "@/lib/axios";
-import { useSession } from "next-auth/react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useState } from "react";
+import { addMonths, startOfMonth, subMonths } from "date-fns";
 
-const InterviewPage = () => {
-  const axiosInstance = useAxiosAuth();
-  const { data: session, status } = useSession();
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 
-  const fetchInterviews = async () => {
-    try {
-      const res = await axiosInstance.get("/api/interviews");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
+import InterviewCalendar, { type Interview } from "./_components/InterviewCalendar";
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["interviews"],
-    queryFn: () => fetchInterviews(),
-    enabled: Boolean(session?.backendTokens?.accessToken),
-    refetchOnMount: true,
-  });
+export default function InterviewPage() {
+  const { data, isPending, refetch } = useReport<Interview[]>(["interviews"], "/api/interviews");
+  const [month, setMonth] = useState(() => startOfMonth(new Date()));
 
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
   return (
-    <div className="px-4">
-      <InterviewCalendar interviews={data} />
-    </div>
-  );
-};
+    <>
+      <PageHeader title="Interview calendar" description="Every interview scheduled across your jobs.">
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Previous month"
+            onClick={() => setMonth((current) => subMonths(current, 1))}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <Button variant="outline" onClick={() => setMonth(startOfMonth(new Date()))}>
+            Today
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Next month"
+            onClick={() => setMonth((current) => addMonths(current, 1))}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
+      </PageHeader>
 
-export default InterviewPage;
+      {isPending ? (
+        <Skeleton className="h-[640px] rounded-[20px]" />
+      ) : !data ? (
+        <LoadError message="Interviews didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <InterviewCalendar month={month} interviews={data} />
+      )}
+    </>
+  );
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +17,7 @@ import {
 } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { SectionCard } from "@/shared/ui/page-container";
 import PageHeader from "@/shared/ui/page-header";
@@ -89,7 +91,7 @@ export default function SalaryAdvanceRequestPage() {
 
       <SectionCard className="max-w-[640px]">
       <Form {...form}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form id="loan-request-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={control}
             name="name"
@@ -146,9 +148,6 @@ export default function SalaryAdvanceRequestPage() {
             )}
           />
 
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Submitting…" : "Submit request"}
-          </Button>
         </form>
       </Form>
 
@@ -156,6 +155,15 @@ export default function SalaryAdvanceRequestPage() {
         Monthly payment × tenure must equal the total amount.
       </p>
       </SectionCard>
+
+      <FormActions>
+        <Button type="submit" form="loan-request-form" isLoading={isSubmitting}>
+          Submit request
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/ess/loans">Cancel</Link>
+        </Button>
+      </FormActions>
     </div>
   );
 }

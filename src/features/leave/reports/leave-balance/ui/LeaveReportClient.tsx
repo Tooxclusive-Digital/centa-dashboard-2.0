@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { CalendarIcon, FolderIcon } from "lucide-react";
-import { BiExport } from "react-icons/bi";
-import { useSession } from "next-auth/react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { ReportDownloadButton } from "@/features/reports/ui/report-download-button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
-import { Button } from "@/shared/ui/button";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 import {
   Select,
   SelectContent,
@@ -16,145 +16,88 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { useDownloadFile } from "@/shared/utils/useDownloadFile";
-import { useLeaveBalanceReport } from "../hooks/useLeaveBalanceReport";
-import { leaveBalanceColumns } from "./LeaveBalanceColumns";
 
-type Filters = { year?: string; leaveType?: string };
-
-function ExportButton({
-  endpoint,
-  label = "Export",
-  filters,
-}: {
-  endpoint: string;
-  label?: string;
-  filters: Filters;
-}) {
-  const { data: session } = useSession();
-  const token = session?.backendTokens?.accessToken;
-  const { download, isLoading: downloadLoading } = useDownloadFile(token);
-
-  const handleExport = async () => {
-    const params = new URLSearchParams();
-
-    if (filters.year && filters.year !== "all")
-      params.append("year", filters.year);
-    if (filters.leaveType && filters.leaveType !== "all") {
-      params.append("leaveTypeName", filters.leaveType);
-    }
-
-    const url = `/api/leave-reports/${endpoint}?${params.toString()}`;
-    await download(url);
-  };
-
-  return (
-    <Button
-      variant="secondary"
-      onClick={handleExport}
-      isLoading={downloadLoading}
-      disabled={downloadLoading}
-    >
-      <BiExport />
-      <span className="ml-2">{label}</span>
-    </Button>
-  );
-}
+import { leaveBalanceColumns, type LeaveBalanceRow } from "./LeaveBalanceColumns";
 
 export default function LeaveReportClient() {
-  const { status: sessionStatus } = useSession();
-  const { data, isLoading, isError } = useLeaveBalanceReport();
+  const router = useRouter();
+  const { data, isPending, refetch } = useReport<{ leaveBalances: LeaveBalanceRow[] }>(
+    ["leave-balance-report"],
+    "/api/leave-reports/balance-report",
+  );
+  const [year, setYear] = useState("all");
+  const [leaveType, setLeaveType] = useState("all");
 
-  // filters state
-  const [selectedYear, setSelectedYear] = useState<string>("all");
-  const [selectedLeaveType, setSelectedLeaveType] = useState<string>("all");
+  const balances = useMemo(() => data?.leaveBalances ?? [], [data]);
+  const years = useMemo(
+    () => Array.from(new Set(balances.map((row) => row.year))).sort((a, b) => b - a),
+    [balances],
+  );
+  const leaveTypes = useMemo(
+    () => Array.from(new Set(balances.map((row) => row.leaveTypeName))),
+    [balances],
+  );
+  const rows = useMemo(
+    () =>
+      balances.filter(
+        (row) =>
+          (year === "all" || String(row.year) === year) &&
+          (leaveType === "all" || row.leaveTypeName === leaveType),
+      ),
+    [balances, year, leaveType],
+  );
 
-  const leaveBalances = data?.leaveBalances ?? [];
-
-  // extract filter values dynamically
-  const years = useMemo(() => {
-    const uniqueYears = Array.from(
-      new Set<number>(leaveBalances.map((i) => i.year)),
-    );
-    return uniqueYears.sort((a, b) => b - a);
-  }, [leaveBalances]);
-
-  const leaveTypes = useMemo(() => {
-    return Array.from(
-      new Set<string>(leaveBalances.map((i) => i.leaveTypeName)),
-    );
-  }, [leaveBalances]);
-
-  // filtered data
-  const filteredData = useMemo(() => {
-    return leaveBalances.filter((item) => {
-      const matchYear =
-        selectedYear === "all" || item.year.toString() === selectedYear;
-      const matchType =
-        selectedLeaveType === "all" || item.leaveTypeName === selectedLeaveType;
-
-      return matchYear && matchType;
-    });
-  }, [leaveBalances, selectedYear, selectedLeaveType]);
-
-  if (sessionStatus === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+  const exportParams = new URLSearchParams();
+  if (year !== "all") exportParams.append("year", year);
+  if (leaveType !== "all") exportParams.append("leaveTypeName", leaveType);
 
   return (
-    <div className="p-5">
-      <PageHeader
-        title="Leave Balance Report"
-        description="View the leave balances of all employees."
-      />
+    <>
+      <PageHeader title="Leave balance" description="Entitlement, used and remaining days for every employee.">
+        <Select value={year} onValueChange={setYear}>
+          <SelectTrigger className="w-[130px]" aria-label="Year">
+            <SelectValue placeholder="All years" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All years</SelectItem>
+            {years.map((item) => (
+              <SelectItem key={item} value={String(item)}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={leaveType} onValueChange={setLeaveType}>
+          <SelectTrigger className="w-[180px]" aria-label="Leave type">
+            <SelectValue placeholder="All leave types" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All leave types</SelectItem>
+            {leaveTypes.map((item) => (
+              <SelectItem key={item} value={item}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <ReportDownloadButton path={`/api/leave-reports/gen-leave-balance-report?${exportParams.toString()}`} />
+      </PageHeader>
 
-      <div className="flex justify-end gap-4 mb-4">
-        {/* Year Filter */}
-        <div className="flex items-center gap-2">
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-50">
-              <CalendarIcon className="w-4 h-4" />
-              <SelectValue placeholder="Select Year" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Years</SelectItem>
-              {years.map((year) => (
-                <SelectItem key={year} value={year.toString()}>
-                  {year}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Leave Type Filter + Export */}
-        <div className="flex items-center gap-2">
-          <Select
-            value={selectedLeaveType}
-            onValueChange={setSelectedLeaveType}
-          >
-            <SelectTrigger className="w-50">
-              <FolderIcon className="w-4 h-4" />
-              <SelectValue placeholder="Select Leave Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Leave Types</SelectItem>
-              {leaveTypes.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {type}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <ExportButton
-            endpoint="gen-leave-balance-report"
-            label="Export Report"
-            filters={{ year: selectedYear, leaveType: selectedLeaveType }}
+      {isPending ? (
+        <Skeleton className="h-[320px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="The balance report didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <DataTable
+            columns={leaveBalanceColumns}
+            data={rows}
+            filterKey="employeeName"
+            filterPlaceholder="Search employees"
+            onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
           />
         </div>
-      </div>
-
-      <DataTable columns={leaveBalanceColumns} data={filteredData} />
-    </div>
+      )}
+    </>
   );
 }

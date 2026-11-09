@@ -1,9 +1,14 @@
 import { google } from "googleapis";
 
+/**
+ * Server-only: used by the /api/integrations/google routes. The secret must
+ * never carry the NEXT_PUBLIC_ prefix, which ships a value to the browser as
+ * soon as client code reads it.
+ */
 const oauth2Client = new google.auth.OAuth2(
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET,
-  process.env.NEXT_PUBLIC_GOOGLE_REDIRECT_URI
+  process.env.GOOGLE_CLIENT_SECRET,
+  process.env.NEXT_PUBLIC_GOOGLE_REDIRECT_URI,
 );
 
 const SCOPES = [

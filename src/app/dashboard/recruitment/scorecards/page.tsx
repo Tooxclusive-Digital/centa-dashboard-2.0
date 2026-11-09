@@ -1,62 +1,42 @@
 "use client";
 
-import Loading from "@/shared/ui/loading";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import React from "react";
-import PageHeader from "@/shared/ui/page-header";
+import { useState } from "react";
+
+import { useReport } from "@/features/reports/hooks/use-report";
 import { Button } from "@/shared/ui/button";
-import { FaPlus } from "react-icons/fa6";
-import ScoreCardList from "./_components/ScoreCardList";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { PlusIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+
+import { TEMPLATE_GRID } from "../_components/template-card";
 import CreateScorecardModal from "./_components/CreateScorecardModal";
+import ScoreCardList, { type ScoreCard } from "./_components/ScoreCardList";
 
-const ScoreCardSettingsPage = () => {
-  const axiosInstance = useAxiosAuth();
-  const [isOpen, setIsOpen] = React.useState(false);
-  const { data: session, status } = useSession();
-  const fetchPipelineTemplates = async () => {
-    try {
-      const res = await axiosInstance.get(
-        "/api/interviews/scorecards-templates",
-      );
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const {
-    data: scoreCards,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["scoreCards"],
-    queryFn: () => fetchPipelineTemplates(),
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+export default function ScoreCardSettingsPage() {
+  const [creating, setCreating] = useState(false);
+  const { data, isPending, refetch } = useReport<ScoreCard[]>(["scoreCards"], "/api/interviews/scorecards-templates");
 
   return (
-    <div className="px-4">
-      <PageHeader
-        title="Hiring Score Cards"
-        description="Manage your hiring score cards. Create, edit, or delete templates to streamline your hiring process."
-      >
-        <Button onClick={() => setIsOpen(true)}>
-          <FaPlus className="mr-2" />
-          Add New Template
+    <>
+      <PageHeader title="Scorecards" description="How interviewers rate candidates.">
+        <Button onClick={() => setCreating(true)}>
+          <PlusIcon />
+          New scorecard
         </Button>
       </PageHeader>
-      <ScoreCardList scoreCards={scoreCards} />
-      <CreateScorecardModal open={isOpen} setOpen={setIsOpen} />
-    </div>
+      {isPending ? (
+        <div className={TEMPLATE_GRID}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-[150px] rounded-[20px]" />
+          ))}
+        </div>
+      ) : !data ? (
+        <LoadError message="Scorecards didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <ScoreCardList scoreCards={data} />
+      )}
+      <CreateScorecardModal open={creating} setOpen={setCreating} />
+    </>
   );
-};
-
-export default ScoreCardSettingsPage;
+}

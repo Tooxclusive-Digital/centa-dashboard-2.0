@@ -8,7 +8,7 @@ The web-based admin interface for CentaHR, a multi-tenant HR management platform
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 14 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | Language | TypeScript |
 | Styling | Tailwind CSS + shadcn/ui (Radix UI primitives) |
 | State / Data Fetching | TanStack Query (React Query) |
@@ -23,6 +23,12 @@ The web-based admin interface for CentaHR, a multi-tenant HR management platform
 | PDF Export | html2canvas |
 | Logging | Logtail (Better Stack) |
 | HTTP | Axios (with retry logic) |
+
+
+## CI/CD
+
+- **CI:** `.github/workflows/ci.yml` runs on every push to `main` and every pull request into it: typecheck and `next build`. The build uses placeholder environment values, so it never needs real secrets.
+- **CD:** Railway deploys `main` from GitHub once CI passes ("Wait for CI" is on in the service settings).
 
 ---
 

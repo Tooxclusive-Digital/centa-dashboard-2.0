@@ -2,8 +2,8 @@ import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { ReservedDay } from "@/types/reservedDays.type";
 import { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
 import { ReservedDaysModal } from "./ReservedDaysModal";
-import { Button } from "@/shared/ui/button";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 
 const roleLabels: Record<string, string> = {
@@ -21,23 +21,6 @@ const roleLabels: Record<string, string> = {
 
 export const ReservedDaysColumns: ColumnDef<ReservedDay>[] = [
   {
-    id: "custom_id",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        #
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const index = row.index + 1; // Ensure it starts from 1
-      const formattedId = `${index.toString().padStart(2)}`; // D0001, D0002...
-      return <div className="capitalize">{formattedId}</div>;
-    },
-  },
-  {
     accessorKey: "employeeName",
     header: "Employee",
     cell: ({ row }) => (
@@ -48,24 +31,24 @@ export const ReservedDaysColumns: ColumnDef<ReservedDay>[] = [
   },
   {
     accessorKey: "date",
-    header: "Reserved Date",
+    header: "Reserved date",
     cell: ({ row }) => (
       <span>
-        {new Date(row.original.startDate).toDateString()} -{" "}
-        {new Date(row.original.endDate).toDateString()}
+        {format(new Date(row.original.startDate), "d MMM yyyy")} –{" "}
+        {format(new Date(row.original.endDate), "d MMM yyyy")}
       </span>
     ),
   },
   {
     accessorKey: "leaveType",
-    header: "Leave Type",
+    header: "Leave type",
     cell: ({ row }) => <span>{row.original.leaveType || "—"}</span>,
   },
   {
     accessorKey: "createdBy",
-    header: "Added By",
+    header: "Added by",
     cell: ({ row }) => (
-      <span className="text-muted-foreground">
+      <span className="text-ink-3">
         {row.original.createdBy
           ? roleLabels[row.original.createdBy] || row.original.createdBy
           : "—"}

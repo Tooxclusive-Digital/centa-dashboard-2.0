@@ -1,110 +1,65 @@
-import { RowActions } from "@/shared/ui/row-actions";
-import { ExternalLinkIcon } from "@/shared/ui/icons";
-import { useState, useMemo } from "react";
+"use client";
+
+import type { ColumnDef } from "@tanstack/react-table";
+import { FileText } from "lucide-react";
+
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import type { FileItem } from "@/features/documents/types/documents.type";
 import { DataTable } from "@/shared/ui/data-table";
-import { Input } from "@/shared/ui/input";
-import { FileItem } from "@/features/documents/types/documents.type";
-import { UploadDocumentDialog } from "./UploadDocumentDialog";
-import {
-  FaFilePdf,
-  FaFileImage,
-  FaFileWord,
-  FaFileExcel,
-  FaFilePowerpoint,
-  FaFileAlt,
-} from "react-icons/fa";
-import { formatDateHumanReadable } from "@/shared/utils/formatDateHumanReadable";
+import { ExternalLinkIcon, TrashIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
-const getIconByExtension = (url: string) => {
-  const ext = url.split(".").pop()?.toLowerCase() ?? "";
-
-  switch (ext) {
-    case "pdf":
-      return <FaFilePdf className="text-red-600 h-12 w-5" />;
-    case "jpg":
-    case "jpeg":
-    case "png":
-    case "gif":
-      return <FaFileImage className="text-blue-500 h-12 w-5" />;
-    case "doc":
-    case "docx":
-      return <FaFileWord className="text-blue-700 h-12 w-5" />;
-    case "xls":
-    case "xlsx":
-      return <FaFileExcel className="text-green-600 h-12 w-5" />;
-    case "ppt":
-    case "pptx":
-      return <FaFilePowerpoint className="text-orange-500 h-12 w-5" />;
-    default:
-      return <FaFileAlt className="text-gray-600 h-12 w-5" />;
-  }
-};
-
-export function FileTable({
-  files,
-  id,
-}: {
-  files: FileItem[];
-  id: string | null;
-}) {
-  const [search, setSearch] = useState("");
-
-  const filteredFiles = useMemo(() => {
-    return files.filter((file) =>
-      file.name.toLowerCase().includes(search.toLowerCase()),
-    );
-  }, [files, search]);
-
-  const columns = [
-    {
-      accessorKey: "name",
-      header: "File Name",
-    },
-    {
-      accessorKey: "type",
-      header: "Type",
-    },
-    {
-      accessorKey: "category",
-      header: "Category",
-    },
-    {
-      accessorKey: "createdAt",
-      header: "Uploaded",
-      cell: ({ row }: { row: { original: FileItem } }) =>
-        formatDateHumanReadable(new Date(row.original.createdAt)),
-    },
-    {
-      id: "actions",
-      header: () => <span className="sr-only">Actions</span>,
-      cell: ({ row }: { row: { original: FileItem } }) => (
-        <RowActions
-          actions={[{ label: "Open file", icon: ExternalLinkIcon, href: row.original.url, external: true }]}
-        />
-      ),
-    },
-    {
-      id: "delete",
-      cell: ({ row }: { row: { original: FileItem } }) => (
-        <ConfirmDeleteDialog id={row.original.id} type="file" />
-      ),
-    },
-  ];
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <Input
-          placeholder="Search files..."
-          className="w-100"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          leftIcon={<FaFileAlt />}
-        />
-        <UploadDocumentDialog folderId={id} />
+const columns: ColumnDef<FileItem>[] = [
+  {
+    accessorKey: "name",
+    header: ({ column }) => <SortHeader column={column} label="Name" />,
+    cell: ({ row }) => (
+      <div className="flex min-w-0 items-center gap-2.5">
+        <FileText className="size-[18px] shrink-0 text-ink-3" />
+        <span className="truncate font-medium text-ink">{row.original.name}</span>
       </div>
-      <DataTable columns={columns} data={filteredFiles} />
-    </div>
+    ),
+  },
+  {
+    accessorKey: "type",
+    header: "Type",
+    cell: ({ row }) => <span className="capitalize">{row.original.type || "–"}</span>,
+  },
+  {
+    accessorKey: "category",
+    header: "Category",
+    cell: ({ row }) => <span className="capitalize">{row.original.category || "–"}</span>,
+  },
+  {
+    accessorKey: "createdAt",
+    header: ({ column }) => <SortHeader column={column} label="Uploaded" />,
+    cell: ({ row }) => <span className="whitespace-nowrap">{formatDay(row.original.createdAt)}</span>,
+  },
+  {
+    id: "actions",
+    enableHiding: false,
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          { label: "Open file", icon: ExternalLinkIcon, href: row.original.url, external: true },
+          {
+            label: "Delete",
+            icon: TrashIcon,
+            destructive: true,
+            host: <ConfirmDeleteDialog id={row.original.id} type="file" />,
+          },
+        ]}
+      />
+    ),
+  },
+];
+
+export function FileTable({ files }: { files: FileItem[] }) {
+  return (
+    <DataTable columns={columns} data={files} filterKey="name" filterPlaceholder="Search files" />
   );
 }

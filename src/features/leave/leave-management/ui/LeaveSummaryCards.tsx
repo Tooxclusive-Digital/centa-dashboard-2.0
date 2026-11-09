@@ -1,96 +1,63 @@
 "use client";
 
-import React from "react";
-import { CalendarDays } from "lucide-react"; // Lucide icons
-import { MdOutlineAccessTimeFilled } from "react-icons/md";
-import { FaCircleCheck } from "react-icons/fa6";
-import { FaCircleXmark } from "react-icons/fa6";
+import { addDays, format } from "date-fns";
 
-type LeaveRequest = {
-  requestId: string;
-  employeeName: string;
-  leaveType: string;
-  startDate: string;
-  endDate: string;
-  status: string;
-  reason?: string;
-  department?: string;
-  totalDays: string;
-};
+import type { Leave } from "@/features/leave/types/leave.type";
+import { CalendarIcon, CheckCircleIcon, ClockIcon, UsersIcon } from "@/shared/ui/icons";
+import { StatTile } from "@/shared/ui/stat-tile";
 
-type Props = {
-  leaves: LeaveRequest[] | undefined;
-};
+const dayOf = (value: string) => value.slice(0, 10);
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const sumDays = (leaves: Leave[]) =>
+  leaves.reduce((sum, leave) => sum + Number(leave.totalDays ?? 0), 0);
 
-const LeaveSummaryCards = ({ leaves }: Props) => {
-  const summary = leaves?.reduce(
-    (acc, leave) => {
-      const days = Number(leave.totalDays ?? 0);
+function namesLine(names: string[]) {
+  if (!names.length) return "Everyone’s in";
+  const shown = names.slice(0, 2).join(", ");
+  return names.length > 2 ? `${shown} +${names.length - 2}` : shown;
+}
 
-      acc.total += days;
+export default function LeaveSummaryCards({ leaves }: { leaves: Leave[] }) {
+  const today = format(new Date(), "yyyy-MM-dd");
+  const inThirtyDays = format(addDays(new Date(), 30), "yyyy-MM-dd");
+  const year = today.slice(0, 4);
 
-      switch (leave.status) {
-        case "approved":
-          acc.approved += days;
-          break;
-        case "rejected":
-          acc.rejected += days;
-          break;
-        case "pending":
-          acc.pending += days;
-          break;
-      }
-
-      return acc;
-    },
-    { total: 0, approved: 0, rejected: 0, pending: 0 }
+  const pending = leaves.filter((leave) => leave.status === "pending");
+  const approved = leaves.filter((leave) => leave.status === "approved");
+  const offToday = approved.filter(
+    (leave) => dayOf(leave.startDate) <= today && dayOf(leave.endDate) >= today,
   );
+  const startingSoon = approved.filter(
+    (leave) => dayOf(leave.startDate) > today && dayOf(leave.startDate) <= inThirtyDays,
+  );
+  const approvedThisYear = approved.filter((leave) => dayOf(leave.startDate).startsWith(year));
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-      <Card
-        icon={<CalendarDays className="w-6 h-6 " />}
-        title="Total Time Off"
-        value={`${summary?.total}`}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+      <StatTile
+        icon={<ClockIcon />}
+        label="Awaiting approval"
+        value={pending.length}
+        footer={pending.length ? `${plural(sumDays(pending), "day")} requested` : "All caught up"}
       />
-      <Card
-        icon={<FaCircleCheck className="w-6 h-6 " />}
-        title="Approved"
-        value={`${summary?.approved}`}
+      <StatTile
+        icon={<UsersIcon />}
+        label="Off today"
+        value={offToday.length}
+        footer={namesLine(offToday.map((leave) => leave.employeeName))}
       />
-      <Card
-        icon={<MdOutlineAccessTimeFilled className="w-6 h-6 0" />}
-        title="Pending"
-        value={`${summary?.pending}`}
+      <StatTile
+        icon={<CalendarIcon />}
+        label="Starting soon"
+        value={startingSoon.length}
+        footer="Approved, next 30 days"
       />
-      <Card
-        icon={<FaCircleXmark className="w-6 h-6 " />}
-        title="Rejected"
-        value={`${summary?.rejected}`}
+      <StatTile
+        icon={<CheckCircleIcon />}
+        label="Approved this year"
+        value={plural(sumDays(approvedThisYear), "day")}
+        footer={plural(approvedThisYear.length, "request")}
       />
     </div>
   );
-};
-
-export default LeaveSummaryCards;
-
-// Card sub-component
-const Card = ({
-  icon,
-  title,
-  value,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  value: string;
-}) => (
-  <div className="rounded-lg border bg-white p-4 shadow-2xs space-y-3">
-    <div className="inline-block rounded-md mb-2 p-3 shadow-xl border text-monzo-background ">
-      {icon}
-    </div>
-    <div>
-      <p className="text-3xl font-semibold">{value}</p>
-      <p className="text-sm text-muted-foreground font-semibold">{title}</p>
-    </div>
-  </div>
-);
+}

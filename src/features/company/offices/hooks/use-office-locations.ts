@@ -28,6 +28,7 @@ export function useOfficeLocations() {
     status,
     officeLocations: query.data ?? [],
     isLoadingOfficeLocations: query.isLoading,
+    refetchOfficeLocations: query.refetch,
     isErrorOfficeLocations: !!query.error,
     errorOfficeLocations: query.error,
   };

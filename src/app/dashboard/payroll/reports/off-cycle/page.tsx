@@ -1,46 +1,28 @@
 "use client";
 
-import React from "react";
-import { isAxiosError } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import Loading from "@/shared/ui/loading";
-import OffCyclePayrollReport from "./_components/OffCyclePayrollReport";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
 
-const OffCycleReportPage = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+import OffCyclePayrollReport, { type PayrollDashboardData } from "./_components/OffCyclePayrollReport";
 
-  const fetchPayrollOffCycle = async () => {
-    try {
-      const res = await axiosInstance.get("/api/off-cycle-report/dashboard");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const {
-    data: OffCycleData,
-    isLoading: isLoadingOffCycle,
-    isError: OffCycleError,
-  } = useQuery({
-    queryKey: ["off-cycle-report"],
-    queryFn: fetchPayrollOffCycle,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
-
-  if (status === "loading" || isLoadingOffCycle) return <Loading />;
-  if (OffCycleError) return <p>Error loading data</p>;
+export default function OffCycleReportPage() {
+  const { data, isPending, refetch } = useReport<PayrollDashboardData>(
+    ["off-cycle-report"],
+    "/api/off-cycle-report/dashboard",
+  );
 
   return (
-    <section className="px-5">
-      <OffCyclePayrollReport data={OffCycleData} />
-    </section>
+    <>
+      <PageHeader title="Off-cycle payroll" description="Payments made outside the regular pay run." />
+      {isPending ? (
+        <Skeleton className="h-[420px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="The off-cycle report didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <OffCyclePayrollReport data={data} />
+      )}
+    </>
   );
-};
-
-export default OffCycleReportPage;
+}

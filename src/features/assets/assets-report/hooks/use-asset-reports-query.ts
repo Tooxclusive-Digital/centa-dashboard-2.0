@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import type { AssetReport } from "@/features/assets/assets-report/types/asset-report.type";
 
@@ -11,13 +10,8 @@ export function useAssetReportsQuery() {
   const { data: session } = useSession();
 
   const fetchAssetReports = async (): Promise<AssetReport[]> => {
-    try {
-      const res = await axiosAuth.get("/api/asset-reports");
-      return res.data.data as AssetReport[];
-    } catch (error) {
-      if (isAxiosError(error)) return [];
-      throw error;
-    }
+    const res = await axiosAuth.get("/api/asset-reports");
+    return res.data.data as AssetReport[];
   };
 
   return useQuery<AssetReport[]>({

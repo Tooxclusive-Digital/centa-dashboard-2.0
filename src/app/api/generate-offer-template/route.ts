@@ -1,6 +1,6 @@
 // app/api/generate-offer-template/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
+import { openai, rejectIfSignedOut } from "@/lib/ai";
 
 /* ---- 1. Allowed Handlebars variables for offer letters ---- */
 const VARIABLES = [
@@ -39,13 +39,11 @@ const VARIABLES = [
   "date_emp",
 ];
 
-/* ---- 2. Create OpenAI client ---- */
-const openai = new OpenAI({
-  apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY,
-});
-
 /* ---- 3.  POST handler ---- */
 export async function POST(req: NextRequest) {
+  const rejected = await rejectIfSignedOut();
+  if (rejected) return rejected;
+
   try {
     const { style = "professional" } = await req.json();
 
@@ -66,7 +64,7 @@ Allowed variables:
 ${varList}
 `;
 
-    const chat = await openai.chat.completions.create({
+    const chat = await openai().chat.completions.create({
       model: "gpt-4o",
       messages: [
         {

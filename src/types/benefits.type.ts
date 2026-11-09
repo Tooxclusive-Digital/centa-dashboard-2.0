@@ -13,6 +13,7 @@ export interface BenefitGroup {
 }
 
 export type BenefitPlan = {
+  benefitGroupId?: string;
   id: string;
   name: string;
   description: string;

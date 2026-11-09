@@ -14,12 +14,14 @@ export interface Financials {
 
 interface FinancialsCardProps {
   financials: Financials;
-  employeeId: string; // Add employeeId if needed for EntitySheet
+  employeeId: string;
+  editBase?: string;
 }
 
 export function FinancialsCard({
   financials,
   employeeId,
+  editBase,
 }: FinancialsCardProps) {
   const items: KeyValueCardProps["items"] = [
     {
@@ -73,6 +75,7 @@ export function FinancialsCard({
       items={items}
       fieldName="finance"
       employeeId={employeeId}
+      editBase={editBase}
     />
   );
 }

@@ -1,96 +1,49 @@
-import { Card, CardContent } from "@/shared/ui/card";
-import { Expense } from "./ExpenseColumns";
-import { format } from "date-fns";
-import { DollarSign, CalendarClock, Clock, PieChart } from "lucide-react";
+import { CheckCircleIcon, ClockIcon, FolderIcon, WalletIcon } from "@/shared/ui/icons";
+import { StatTile } from "@/shared/ui/stat-tile";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 
-export function ExpenseSummaryCards({ data }: { data: Expense[] | undefined }) {
-  const parseAmount = (value: unknown) => Number(value) || 0;
+import type { Expense } from "./ExpenseColumns";
 
-  const approvedExpenses =
-    data?.filter(
-      (item) => item.status === "paid" || item.status === "pending",
-    ) ?? [];
+const sum = (items: Expense[]) => items.reduce((total, item) => total + (Number(item.amount) || 0), 0);
+const requests = (count: number) => `${count} ${count === 1 ? "request" : "requests"}`;
 
-  const total = data
-    ? approvedExpenses.reduce((sum, item) => sum + parseAmount(item.amount), 0)
-    : 0;
+export function ExpenseSummaryCards({ data }: { data: Expense[] }) {
+  const requested = data.filter((item) => item.status === "requested");
+  const pending = data.filter((item) => item.status === "pending");
+  const approved = data.filter((item) => item.status === "paid" || item.status === "pending");
 
-  const todayStr = format(new Date(), "yyyy-MM-dd");
-  const todayTotal =
-    approvedExpenses
-      ?.filter((item) => item.date === todayStr)
-      .reduce((sum, item) => sum + parseAmount(item.amount), 0) ?? 0;
-
-  const pendingTotal =
-    approvedExpenses
-      ?.filter((item) => item.status === "pending")
-      .reduce((sum, item) => sum + parseAmount(item.amount), 0) ?? 0;
-
-  const mostSpentCategory = (() => {
-    const categoryTotals: Record<string, number> = {};
-    approvedExpenses?.forEach((item) => {
-      const amt = parseAmount(item.amount);
-      categoryTotals[item.category] =
-        (categoryTotals[item.category] || 0) + amt;
-    });
-    const maxCategory = Object.entries(categoryTotals).sort(
-      (a, b) => b[1] - a[1],
-    )[0];
-    return maxCategory
-      ? `${maxCategory[0]} (${formatCurrency(maxCategory[1])})`
-      : "-";
-  })();
-
-  const cardData = [
-    {
-      title: "Total Expenses",
-      value: formatCurrency(total),
-      icon: <DollarSign className="w-4 h-4 text-white" />,
-      color: "bg-green-500",
-    },
-    {
-      title: "Today",
-      value: formatCurrency(todayTotal),
-      icon: <CalendarClock className="w-4 h-4 text-white" />,
-      color: "bg-blue-500",
-    },
-    {
-      title: "Pending",
-      value: formatCurrency(pendingTotal),
-      icon: <Clock className="w-4 h-4 text-white" />,
-      color: "bg-yellow-500",
-    },
-    {
-      title: "Top Category",
-      value: mostSpentCategory,
-      icon: <PieChart className="w-4 h-4 text-white" />,
-      change: "vs. all categories",
-      color: "bg-purple-500",
-    },
-  ];
+  const byCategory = new Map<string, number>();
+  for (const item of approved) {
+    byCategory.set(item.category, (byCategory.get(item.category) ?? 0) + (Number(item.amount) || 0));
+  }
+  const [top] = Array.from(byCategory).sort((a, b) => b[1] - a[1]);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-10">
-      {cardData.map((card) => (
-        <Card
-          key={card.title}
-          className="shadow-md hover:shadow-lg transition-shadow duration-200"
-        >
-          <CardContent className="p-4 space-y-4">
-            <div className="flex items-center gap-2">
-              <div className={`p-2 rounded-xl shadow-xl ${card.color}`}>
-                {card.icon}
-              </div>
-              <span className="text-sm text-muted-foreground font-medium">
-                {card.title}
-              </span>
-            </div>
-            <div className="text-2xl font-bold mt-2">{card.value}</div>
-            <span className="text-xs text-muted-foreground">{card.change}</span>
-          </CardContent>
-        </Card>
-      ))}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+      <StatTile
+        icon={<ClockIcon />}
+        label="Awaiting approval"
+        value={requested.length}
+        footer={requested.length ? formatCurrency(sum(requested)) : "All caught up"}
+      />
+      <StatTile
+        icon={<WalletIcon />}
+        label="Approved, not yet paid"
+        value={formatCurrency(sum(pending))}
+        footer={requests(pending.length)}
+      />
+      <StatTile
+        icon={<CheckCircleIcon />}
+        label="Total approved"
+        value={formatCurrency(sum(approved))}
+        footer={requests(approved.length)}
+      />
+      <StatTile
+        icon={<FolderIcon />}
+        label="Top category"
+        value={top ? top[0] : "–"}
+        footer={top ? formatCurrency(top[1]) : undefined}
+      />
     </div>
   );
 }

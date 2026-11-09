@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import Link from "next/link";
+import { UserPlusIcon } from "@/shared/ui/icons";
 import { isAxiosError } from "@/lib/axios";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -9,7 +12,6 @@ import OnboardingEmployeesTable from "./_components/OnboardingEmployeesTable";
 import Loading from "@/shared/ui/loading";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { OnboardingEmployee } from "@/types/onboarding/onboarding.type";
-import { SendOnboardingInviteSheet } from "./_components/SendOnboardingInviteSheet";
 import EmptyState from "@/shared/ui/empty-state";
 import { HiUserPlus } from "react-icons/hi2";
 
@@ -45,7 +47,12 @@ const OnboardingPage = () => {
           title="Recent Onboardings"
           description="Manage your onboarding templates for new employees."
         >
-          <SendOnboardingInviteSheet />
+          <Button asChild>
+          <Link href="/dashboard/employees/onboarding/new">
+            <UserPlusIcon />
+            Send onboarding invite
+          </Link>
+        </Button>
         </PageHeader>
       </div>
 

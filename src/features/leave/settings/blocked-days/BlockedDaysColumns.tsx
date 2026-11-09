@@ -1,6 +1,5 @@
 import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
-import { Button } from "@/shared/ui/button";
 import { BlockedDay } from "@/types/blockedDays.type";
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
@@ -8,7 +7,7 @@ import { BlockedDaysModal } from "./BlockedDaysModal";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 
 const roleLabels: Record<string, string> = {
-  super_admin: "Super Admin",
+  super_admin: "Super admin",
   admin: "Admin",
   hr_manager: "HR Manager",
   hr_assistant: "HR Assistant",
@@ -22,23 +21,6 @@ const roleLabels: Record<string, string> = {
 
 export const BlockedDaysColumns: ColumnDef<BlockedDay>[] = [
   {
-    id: "custom_id",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        #
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const index = row.index + 1; // Ensure it starts from 1
-      const formattedId = `${index.toString().padStart(2)}`; // D0001, D0002...
-      return <div className="capitalize">{formattedId}</div>;
-    },
-  },
-  {
     accessorKey: "name",
     header: "Name",
     cell: ({ row }) => (
@@ -47,18 +29,18 @@ export const BlockedDaysColumns: ColumnDef<BlockedDay>[] = [
   },
   {
     accessorKey: "date",
-    header: "Blocked Date",
+    header: "Blocked date",
     cell: ({ row }) => (
       <span className="font-medium">
-        {format(new Date(row.original.date), "MMMM do, yyyy")}
+        {format(new Date(row.original.date), "d MMM yyyy")}
       </span>
     ),
   },
   {
     accessorKey: "createdBy",
-    header: "Created By",
+    header: "Created by",
     cell: ({ row }) => (
-      <span className="text-muted-foreground">
+      <span className="text-ink-3">
         {row.original.createdBy
           ? roleLabels[row.original.createdBy] || row.original.createdBy
           : "—"}
@@ -69,17 +51,17 @@ export const BlockedDaysColumns: ColumnDef<BlockedDay>[] = [
     accessorKey: "reason",
     header: "Reason",
     cell: ({ row }) => (
-      <span className="text-muted-foreground">
+      <span className="text-ink-3">
         {row.original.reason || "—"}
       </span>
     ),
   },
   {
     accessorKey: "createdAt",
-    header: "Created At",
+    header: "Created at",
     cell: ({ row }) => (
-      <span className="text-muted-foreground">
-        {format(new Date(row.original.createdAt), "MMMM do, yyyy")}
+      <span className="text-ink-3">
+        {format(new Date(row.original.createdAt), "d MMM yyyy")}
       </span>
     ),
   },

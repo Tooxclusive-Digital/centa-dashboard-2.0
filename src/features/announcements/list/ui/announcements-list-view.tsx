@@ -1,77 +1,85 @@
 "use client";
 
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
-import ErrorState from "@/shared/ui/error-state";
-import { Button } from "@/shared/ui/button";
 import Link from "next/link";
-import { FaCirclePlus } from "react-icons/fa6";
 
-import CategorySidebar from "@/features/announcements/categories/ui/category-sidebar";
-import AnnouncementCard from "@/features/announcements/list/ui/announcement-card";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { FilterPills } from "@/shared/ui/filter-pills";
+import { PlusIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+
 import { useAnnouncementsList } from "../hooks/use-announcements-list";
+import AnnouncementCard from "./announcement-card";
 
 export function AnnouncementsListView() {
   const {
+    announcements,
+    categories,
     selectedCategory,
     setSelectedCategory,
-    fullCategories,
-    filteredAnnouncements,
-    isLoading,
-    isError,
+    isPending,
+    failed,
     retry,
+    hasMore,
+    loadMore,
+    isLoadingMore,
   } = useAnnouncementsList();
 
-  if (isLoading) return <Loading />;
-
-  if (isError) {
-    return (
-      <ErrorState
-        message="Error fetching announcements or categories."
-        onRetry={retry}
-        isLoading={isLoading}
-      />
-    );
-  }
-
   return (
-    <section className="p-5">
-      <PageHeader
-        title="Announcements"
-        description="Stay updated with the latest company announcements."
-      >
-        <Link href="/dashboard/announcement/create">
-          <Button>
-            <FaCirclePlus className="w-4 h-4 mr-2" />
-            Create
-          </Button>
-        </Link>
+    <>
+      <PageHeader title="Announcements" description="News and updates for your company.">
+        <Button asChild>
+          <Link href="/dashboard/announcement/create">
+            <PlusIcon />
+            New announcement
+          </Link>
+        </Button>
       </PageHeader>
 
-      <div className="grid grid-cols-12 gap-10 mt-7">
-        <div className="col-span-4">
-          <CategorySidebar
-            selected={selectedCategory}
-            onSelect={setSelectedCategory}
-            categories={fullCategories}
-            numberOfAnnouncements={filteredAnnouncements.length}
-          />
+      {isPending ? (
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+          <Skeleton className="h-[240px] rounded-[20px] lg:col-span-2" />
+          <Skeleton className="h-[240px] rounded-[20px]" />
+          <Skeleton className="h-[240px] rounded-[20px]" />
         </div>
-
-        <div className="col-span-8">
-          <div className="space-y-6">
-            {filteredAnnouncements.length > 0 ? (
-              filteredAnnouncements.map((a) => (
-                <AnnouncementCard key={a.id} announcement={a} />
-              ))
-            ) : (
-              <p className="text-lg text-center">
-                No announcement yet. Create one!
-              </p>
-            )}
+      ) : failed ? (
+        <LoadError message="Announcements didn’t load." onRetry={() => retry()} />
+      ) : announcements.length === 0 ? (
+        <DashboardCard title="Nothing posted yet">
+          <EmptyNote>Share news, policy updates and events with your team.</EmptyNote>
+        </DashboardCard>
+      ) : (
+        <>
+          {categories.length > 1 ? (
+            <FilterPills
+              label="Filter by category"
+              value={selectedCategory}
+              onChange={setSelectedCategory}
+              options={[
+                { value: "all", label: "All" },
+                ...categories.map((category) => ({ value: category.id, label: category.name })),
+              ]}
+            />
+          ) : null}
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+            {announcements.map((announcement, index) => (
+              <AnnouncementCard
+                key={announcement.id}
+                announcement={announcement}
+                featured={index === 0}
+              />
+            ))}
           </div>
-        </div>
-      </div>
-    </section>
+          {hasMore ? (
+            <div className="flex justify-center">
+              <Button variant="outline" onClick={() => loadMore()} isLoading={isLoadingMore}>
+                Show older posts
+              </Button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </>
   );
 }

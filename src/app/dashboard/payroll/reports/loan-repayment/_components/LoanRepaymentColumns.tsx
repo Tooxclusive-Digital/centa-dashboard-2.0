@@ -1,45 +1,40 @@
-import { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
-import { formatCurrency } from "@/shared/utils/formatCurrency"; // Assuming you have this utility
+import type { ColumnDef } from "@tanstack/react-table";
 
-type LoanRepaymentSummary = {
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import { moneyColumn } from "@/features/reports/ui/report-columns";
+import { SortHeader } from "@/shared/ui/sort-header";
+
+export type LoanRepaymentSummary = {
   employeeId: string;
   employeeName: string;
   totalRepaid: string;
   repaymentCount: string;
-  firstRepayment: string;
-  lastRepayment: string;
+  firstRepayment: string | null;
+  lastRepayment: string | null;
 };
 
 export const LoanRepaymentColumns: ColumnDef<LoanRepaymentSummary>[] = [
   {
     accessorKey: "employeeName",
-    header: "Employee Name",
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ row }) => <span className="font-medium capitalize text-ink">{row.original.employeeName}</span>,
   },
-  {
-    accessorKey: "totalRepaid",
-    header: "Total Repaid",
-    cell: ({ row }) => formatCurrency(Number(row.original.totalRepaid)),
-  },
+  moneyColumn<LoanRepaymentSummary>("totalRepaid", "Total repaid"),
   {
     accessorKey: "repaymentCount",
-    header: "Repayment Count",
-    cell: ({ row }) => Number(row.original.repaymentCount).toLocaleString(),
+    header: () => <div className="text-right">Repayments</div>,
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums">{Number(row.original.repaymentCount).toLocaleString()}</div>
+    ),
   },
   {
     accessorKey: "firstRepayment",
-    header: "First Repayment",
-    cell: ({ row }) =>
-      row.original.firstRepayment
-        ? format(new Date(row.original.firstRepayment), "dd MMM yyyy")
-        : "-",
+    header: "First repayment",
+    cell: ({ row }) => formatDay(row.original.firstRepayment),
   },
   {
     accessorKey: "lastRepayment",
-    header: "Last Repayment",
-    cell: ({ row }) =>
-      row.original.lastRepayment
-        ? format(new Date(row.original.lastRepayment), "dd MMM yyyy")
-        : "-",
+    header: "Last repayment",
+    cell: ({ row }) => formatDay(row.original.lastRepayment),
   },
 ];

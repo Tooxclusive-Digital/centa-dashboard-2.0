@@ -1,13 +1,13 @@
 "use client";
 
-import { Avatars } from "@/shared/ui/avatars";
-import { Badge } from "@/shared/ui/badge";
-import { Button } from "@/shared/ui/button";
-import { formatCurrency } from "@/shared/utils/formatCurrency";
-import { ColumnDef } from "@tanstack/react-table";
-import { ChevronsUpDown } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
 
-interface LoanOutstandingRow {
+import { moneyColumn } from "@/features/reports/ui/report-columns";
+import { Avatars } from "@/shared/ui/avatars";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
+
+export interface LoanOutstandingRow {
   employeeId: string;
   employeeName: string;
   totalLoanAmount: string;
@@ -19,52 +19,20 @@ interface LoanOutstandingRow {
 export const LoanOutstandingColumns: ColumnDef<LoanOutstandingRow>[] = [
   {
     accessorKey: "employeeName",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Name <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-2.5">
+        {Avatars({ name: row.original.employeeName })}
+        <span className="font-medium capitalize text-ink">{row.original.employeeName}</span>
+      </div>
     ),
-    cell: ({ row }) => {
-      return (
-        <div className="flex items-center space-x-2">
-          {Avatars({
-            name: row.original.employeeName,
-          })}
-          <div className="capitalize font-semibold">
-            {row.original.employeeName}
-          </div>
-        </div>
-      );
-    },
   },
-  {
-    accessorKey: "totalLoanAmount",
-    header: "Total Loan",
-    cell: ({ row }) => formatCurrency(Number(row.original.totalLoanAmount)),
-  },
-  {
-    accessorKey: "totalRepaid",
-    header: "Repaid",
-    cell: ({ row }) => formatCurrency(Number(row.original.totalRepaid)),
-  },
-  {
-    accessorKey: "outstanding",
-    header: "Outstanding",
-    cell: ({ row }) => formatCurrency(Number(row.original.outstanding)),
-  },
+  moneyColumn<LoanOutstandingRow>("totalLoanAmount", "Total loan"),
+  moneyColumn<LoanOutstandingRow>("totalRepaid", "Repaid"),
+  moneyColumn<LoanOutstandingRow>("outstanding", "Outstanding"),
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => (
-      <Badge
-        variant={row.original.status === "pending" ? "pending" : "approved"}
-      >
-        {row.original.status}
-      </Badge>
-    ),
+    cell: ({ row }) => <StatusBadge status={row.original.status as StatusBadgeProps["status"]} />,
   },
 ];

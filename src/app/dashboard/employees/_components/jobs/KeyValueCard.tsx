@@ -1,7 +1,10 @@
 // src/components/KeyValueCard.tsx
 import React from "react";
-import { EntitySheet } from "../EntitySheet";
-import { UpdateCoreSheet } from "../UpdateCoreSheet";
+import { RecordLink } from "../records/record-link";
+import { employeeBase, recordPath } from "../records/record-config";
+import Link from "next/link";
+import { Button } from "@/shared/ui/button";
+import { PencilIcon } from "@/shared/ui/icons";
 
 export interface KeyValueCardProps {
   title: string;
@@ -15,6 +18,8 @@ export interface KeyValueCardProps {
   employeeId: string;
   /** Hides the edit control, e.g. for employees viewing their own record. */
   readOnly?: boolean;
+  /** Employee page the edit link sits under. Defaults to the dashboard. */
+  editBase?: string;
 }
 
 export function KeyValueCard({
@@ -23,25 +28,28 @@ export function KeyValueCard({
   fieldName,
   employeeId,
   readOnly = false,
+  editBase,
 }: KeyValueCardProps) {
-  const initialData = items.reduce<Record<string, unknown>>((acc, item) => {
-    acc[item.name] = item.displayValue; // ✅ use the raw value for the form
-    return acc;
-  }, {});
+  const base = editBase ?? employeeBase(employeeId);
 
   return (
     <div className="rounded-[20px] border border-line-soft bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="mb-5 font-display text-lg font-semibold tracking-[-0.01em] text-ink first-letter:uppercase">{title}</h2>
         {readOnly ? null : fieldName !== "employee" ? (
-          <EntitySheet
-            entityType={fieldName as "finance" | "compensation" | "employee"}
-            employeeId={employeeId}
-            initialData={initialData}
-            recordId={undefined}
+          <RecordLink
+            href={recordPath(base, fieldName as "finance" | "compensation")}
+            label={`Edit ${title.toLowerCase()}`}
           />
         ) : (
-          <UpdateCoreSheet employeeId={employeeId} employee={initialData} />
+          <Button variant="ghost" size="icon" asChild>
+            <Link
+              href={`/dashboard/employees/${employeeId}/employment/edit`}
+              aria-label="Edit employment details"
+            >
+              <PencilIcon />
+            </Link>
+          </Button>
         )}
       </div>
       <div className="space-y-2 text-md">

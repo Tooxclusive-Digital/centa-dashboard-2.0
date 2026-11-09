@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
 import { Employee } from "@/types/employees.type";
 
 export function useEmployees(searchTerm?: string, enabled?: boolean) {
@@ -15,13 +14,8 @@ export function useEmployees(searchTerm?: string, enabled?: boolean) {
     queryKey: ["employees"],
     enabled: enabled ?? Boolean(session?.backendTokens?.accessToken),
     queryFn: async () => {
-      try {
-        const res = await axios.get("/api/employees");
-        return (res.data.data ?? []) as Employee[];
-      } catch (err) {
-        if (isAxiosError(err) && err.response) return [];
-        throw err;
-      }
+      const res = await axios.get("/api/employees");
+      return (res.data.data ?? []) as Employee[];
     },
   });
 

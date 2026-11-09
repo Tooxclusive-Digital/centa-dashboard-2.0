@@ -1,42 +1,16 @@
 "use client";
 
-import React from "react";
-import Onboarding from "./OrganizationPage";
-import Loading from "@/shared/ui/loading";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import type { Company } from "@/types/company.type";
 
-const Organization = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+import OrganizationForm from "./OrganizationPage";
 
-  const fetchCompany = async () => {
-    try {
-      const res = await axiosInstance.get("api/company");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
+export default function Organization() {
+  const { data, isPending, refetch } = useReport<Company>(["company"], "/api/company");
 
-  const {
-    data: company,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["company"],
-    queryFn: fetchCompany,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
-
-  return <Onboarding company={company} />;
-};
-
-export default Organization;
+  if (isPending) return <Skeleton className="h-[520px] max-w-[840px] rounded-[20px]" />;
+  if (!data) return <LoadError message="Company details didn’t load." onRetry={() => refetch()} />;
+  return <OrganizationForm company={data} />;
+}

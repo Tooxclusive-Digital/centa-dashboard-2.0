@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import {
@@ -55,7 +56,8 @@ function useEmployeeSection(
 const EmployeeDetailPageDemo = ({ params }: Params) => {
   const { id } = React.use(params);
   const { data: session, status } = useSession();
-  const [tab, setTab] = React.useState("personal");
+  const searchParams = useSearchParams();
+  const [tab, setTab] = React.useState(searchParams.get("tab") ?? "personal");
   const enabled = !!session?.backendTokens?.accessToken && !!id;
 
   // 1) Fetch everything needed for Personal tab up-front:
@@ -152,7 +154,7 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
             avatarUrl={avatarUrl}
           />
           <HistoryCard history={data.history} employeeId={id} />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <FamilyCard family={data.dependents} employeeId={id} />
             <CertificationsCard
               certifications={data.certifications}

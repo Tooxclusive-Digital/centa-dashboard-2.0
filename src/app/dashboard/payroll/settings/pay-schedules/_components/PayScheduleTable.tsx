@@ -58,14 +58,14 @@ export const columns = (
   },
   {
     accessorKey: "holidayAdjustment",
-    header: "Holiday Adjustment",
+    header: "Holiday adjustment",
     cell: ({ row }) => (
       <div className="capitalize">{row.getValue("holidayAdjustment")}</div>
     ),
   },
   {
     accessorKey: "weekendAdjustment",
-    header: "Weekend Adjustment",
+    header: "Weekend adjustment",
     cell: ({ row }) => (
       <div className="capitalize">{row.getValue("weekendAdjustment")}</div>
     ),
@@ -78,7 +78,7 @@ export const columns = (
         className="px-0 hover:bg-transparent"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
-        Start Date
+        Start date
         <ChevronUpDown />
       </Button>
     ),
@@ -159,7 +159,7 @@ export function PayScheduleTable({
                       ) // ✅ Toggle selection
                   }
                   className={cn("cursor-pointer", {
-                    "bg-blue-100": selectedSchedule?.id === row.original.id, // ✅ Highlight row when selected
+                    "bg-primary-soft": selectedSchedule?.id === row.original.id, // ✅ Highlight row when selected
                   })}
                   data-state={row.getIsSelected() && "selected"}
                 >

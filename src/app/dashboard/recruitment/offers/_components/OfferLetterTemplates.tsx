@@ -129,7 +129,7 @@ export default function OfferLetterTemplates({
       {(data.companyTemplates?.length ?? 0) > 0 && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-6">
           <h2 className="text-lg font-semibold col-span-full">
-            Your Offer Letter Templates
+            Your offer letter templates
           </h2>
 
           {data.companyTemplates!.map((tpl) => (
@@ -138,7 +138,7 @@ export default function OfferLetterTemplates({
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-md font-semibold">{tpl.name}</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-ink-3">
                       {tpl.description || "No description"}
                     </p>
                   </div>
@@ -196,7 +196,7 @@ export default function OfferLetterTemplates({
       {(data.systemTemplates?.length ?? 0) > 0 && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-10 mb-20">
           <h2 className="text-lg font-semibold col-span-full">
-            Templates You Can Clone
+            Templates you can clone
           </h2>
 
           {data.systemTemplates!.map((tpl) => (
@@ -205,7 +205,7 @@ export default function OfferLetterTemplates({
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-md font-semibold">{tpl.name}</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-ink-3">
                       {tpl.description || "No description"}
                     </p>
                   </div>

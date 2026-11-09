@@ -91,7 +91,7 @@ export default function CreatePipelineTemplateModal({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Create Pipeline Template</DialogTitle>
+          <DialogTitle>Create pipeline template</DialogTitle>
           <DialogDescription>
             Name your template and define its stages.
           </DialogDescription>
@@ -104,7 +104,7 @@ export default function CreatePipelineTemplateModal({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Template Name</FormLabel>
+                  <FormLabel>Template name</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. Sales Hiring" {...field} />
                   </FormControl>
@@ -170,7 +170,7 @@ export default function CreatePipelineTemplateModal({
                 Cancel
               </Button>
               <Button type="submit" isLoading={isSubmitting}>
-                Save Template
+                Save template
               </Button>
             </div>
           </form>

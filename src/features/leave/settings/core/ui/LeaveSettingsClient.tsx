@@ -1,21 +1,19 @@
-import React from "react";
-import LeaveApprovalSettings from "./LeaveApprovalSettings";
-import LeaveEntitlementSettings from "./LeaveEntitlementSettings";
-import LeaveDaysAndEligibilitySettings from "./LeaveDaysAndEligibilitySettings";
-import LeaveNotificationSettings from "./LeaveNotificationSettings";
 import PageHeader from "@/shared/ui/page-header";
 
-export const LeaveSettingsClient = () => {
-  return (
-    <div className="p-5 my-10">
-      <PageHeader
-        title="Leave Settings"
-        description="Configure leave policies, approval workflows, and notifications."
-      />
-      <LeaveApprovalSettings />
-      <LeaveEntitlementSettings />
-      <LeaveDaysAndEligibilitySettings />
-      <LeaveNotificationSettings />
-    </div>
-  );
-};
+import LeaveApprovalSettings from "./LeaveApprovalSettings";
+import LeaveDaysAndEligibilitySettings from "./LeaveDaysAndEligibilitySettings";
+import LeaveEntitlementSettings from "./LeaveEntitlementSettings";
+import LeaveNotificationSettings from "./LeaveNotificationSettings";
+
+export const LeaveSettingsClient = () => (
+  <>
+    <PageHeader
+      title="Leave settings"
+      description="Approvals, entitlement, eligibility and notifications."
+    />
+    <LeaveApprovalSettings />
+    <LeaveEntitlementSettings />
+    <LeaveDaysAndEligibilitySettings />
+    <LeaveNotificationSettings />
+  </>
+);

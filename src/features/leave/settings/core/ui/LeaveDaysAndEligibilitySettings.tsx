@@ -1,20 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/shared/ui/card";
-import { Label } from "@/shared/ui/label";
-import { Switch } from "@/shared/ui/switch";
-import { Input } from "@/shared/ui/input";
-import Loading from "@/shared/ui/loading";
+import { useEffect, useState } from "react";
+
 import { useToast } from "@/shared/hooks/use-toast";
+import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
+import { Label } from "@/shared/ui/label";
+import { LoadError } from "@/shared/ui/load-error";
+import { Switch } from "@/shared/ui/switch";
+
 import { useLeaveEligibilityDaysSettings } from "../hooks/use-leave-eligibility-days-settings";
+import { SavedListInput, SettingRow } from "@/shared/ui/setting-controls";
 
 export default function LeaveDaysAndEligibilitySettings() {
-  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
-
-  const { data, isLoading, isError, updateSetting } =
-    useLeaveEligibilityDaysSettings();
+  const { data, isPending, refetch, updateSetting } = useLeaveEligibilityDaysSettings();
 
   const [allowUnconfirmed, setAllowUnconfirmed] = useState(false);
   const [allowedTypes, setAllowedTypes] = useState<string[]>([]);
@@ -22,7 +21,6 @@ export default function LeaveDaysAndEligibilitySettings() {
   const [weekendDays, setWeekendDays] = useState<string[]>([]);
   const [excludeHolidays, setExcludeHolidays] = useState(false);
 
-  /** sync server → local state */
   useEffect(() => {
     if (!data) return;
     setAllowUnconfirmed(data.allowUnconfirmedLeave);
@@ -32,100 +30,84 @@ export default function LeaveDaysAndEligibilitySettings() {
     setExcludeHolidays(data.excludePublicHolidays);
   }, [data]);
 
-  if (isLoading) return <Loading />;
-  if (isError) return <p>Error loading settings</p>;
+  if (isPending) return <Skeleton className="h-[200px] max-w-[840px] rounded-2xl" />;
+  if (!data) return <LoadError message="Eligibility settings didn’t load." onRetry={() => refetch()} />;
 
-  function debounceUpdate(key: string, value: any) {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-
-    debounceTimer.current = setTimeout(async () => {
-      try {
-        await updateSetting(key, value);
-        toast({
-          title: "Setting Updated",
-          variant: "success",
-        });
-      } catch {
-        toast({
-          title: "Failed to update setting",
-          variant: "destructive",
-        });
-      }
-    }, 2000);
+  async function save(key: string, value: string | number | boolean | string[]) {
+    try {
+      await updateSetting(key, value);
+      toast({ title: "Setting saved", variant: "success" });
+    } catch {
+      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+    }
   }
 
   return (
-    <Card className="md:w-2/3 mt-4">
-      <CardHeader>
-        <CardTitle className="text-xl font-semibold">
-          Leave Eligibility & Days Settings
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="space-y-6">
-        {/* Eligibility */}
-        <div className="flex justify-between items-center">
-          <Label>Allow Leave for Unconfirmed Employees</Label>
-          <Switch
-            checked={allowUnconfirmed}
-            onCheckedChange={(val) => {
-              setAllowUnconfirmed(val);
-              debounceUpdate("allow_unconfirmed_leave", val);
+    <DashboardCard title="Eligibility and days" className="max-w-[840px]">
+      <div>
+      <SettingRow label="Allow leave for unconfirmed employees" htmlFor="allow-unconfirmed">
+        <Switch
+          id="allow-unconfirmed"
+          checked={allowUnconfirmed}
+          onCheckedChange={(value) => {
+            setAllowUnconfirmed(value);
+            save("allow_unconfirmed_leave", value);
+          }}
+        />
+      </SettingRow>
+      {allowUnconfirmed ? (
+        <div className="border-t border-[#EEF1F3] py-3.5">
+          <Label htmlFor="allowed-types" className="text-sm font-medium text-ink">
+            Allowed leave types
+          </Label>
+          <p className="mb-2 mt-0.5 text-[13px] text-ink-3">Separate with commas</p>
+          <SavedListInput
+            id="allowed-types"
+            value={allowedTypes}
+            onSave={(value) => {
+              setAllowedTypes(value);
+              save("allowed_leave_types_for_unconfirmed", value);
             }}
           />
         </div>
-
-        {allowUnconfirmed && (
-          <div className="space-y-2">
-            <Label>Allowed Leave Types (comma separated)</Label>
-            <Input
-              value={allowedTypes.join(", ")}
-              onChange={(e) => {
-                const val = e.target.value.split(",").map((t) => t.trim());
-                setAllowedTypes(val);
-                debounceUpdate("allowed_leave_types_for_unconfirmed", val);
-              }}
-            />
-          </div>
-        )}
-
-        {/* Days Settings */}
-        <div className="flex justify-between items-center">
-          <Label>Exclude Weekends from Leave Days</Label>
-          <Switch
-            checked={excludeWeekends}
-            onCheckedChange={(val) => {
-              setExcludeWeekends(val);
-              debounceUpdate("exclude_weekends", val);
+      ) : null}
+      <SettingRow label="Exclude weekends from leave days" htmlFor="exclude-weekends">
+        <Switch
+          id="exclude-weekends"
+          checked={excludeWeekends}
+          onCheckedChange={(value) => {
+            setExcludeWeekends(value);
+            save("exclude_weekends", value);
+          }}
+        />
+      </SettingRow>
+      {excludeWeekends ? (
+        <div className="border-t border-[#EEF1F3] py-3.5">
+          <Label htmlFor="weekend-days" className="text-sm font-medium text-ink">
+            Weekend days
+          </Label>
+          <p className="mb-2 mt-0.5 text-[13px] text-ink-3">Separate with commas</p>
+          <SavedListInput
+            id="weekend-days"
+            value={weekendDays}
+            onSave={(value) => {
+              setWeekendDays(value);
+              save("weekend_days", value);
             }}
           />
         </div>
-
-        {excludeWeekends && (
-          <div className="space-y-2">
-            <Label>Weekend Days (comma separated)</Label>
-            <Input
-              value={weekendDays.join(", ")}
-              onChange={(e) => {
-                const val = e.target.value.split(",").map((d) => d.trim());
-                setWeekendDays(val);
-                debounceUpdate("weekend_days", val);
-              }}
-            />
-          </div>
-        )}
-
-        <div className="flex justify-between items-center">
-          <Label>Exclude Public Holidays</Label>
-          <Switch
-            checked={excludeHolidays}
-            onCheckedChange={(val) => {
-              setExcludeHolidays(val);
-              debounceUpdate("exclude_public_holidays", val);
-            }}
-          />
-        </div>
-      </CardContent>
-    </Card>
+      ) : null}
+      <SettingRow label="Exclude public holidays" htmlFor="exclude-holidays">
+        <Switch
+          id="exclude-holidays"
+          checked={excludeHolidays}
+          onCheckedChange={(value) => {
+            setExcludeHolidays(value);
+            save("exclude_public_holidays", value);
+          }}
+        />
+      </SettingRow>
+      </div>
+    </DashboardCard>
   );
 }

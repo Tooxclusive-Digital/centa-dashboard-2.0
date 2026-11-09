@@ -1,9 +1,10 @@
-import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-
-const openai = new OpenAI({ apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY });
+import { openai, rejectIfSignedOut } from "@/lib/ai";
 
 export async function POST(req: Request) {
+  const rejected = await rejectIfSignedOut();
+  if (rejected) return rejected;
+
   const { name, jobTitle } = await req.json();
 
   const prompt = `
@@ -22,7 +23,7 @@ The email should look like a real message from a recruiter. Keep it friendly, co
 Only return the **email body** wrapped in markdown.
 `;
 
-  const chat = await openai.chat.completions.create({
+  const chat = await openai().chat.completions.create({
     model: "gpt-4",
     messages: [
       {

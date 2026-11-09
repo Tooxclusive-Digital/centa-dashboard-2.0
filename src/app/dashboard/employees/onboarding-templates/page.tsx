@@ -1,5 +1,6 @@
 "use client";
 
+import { UserPlusIcon } from "@/shared/ui/icons";
 import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -14,7 +15,6 @@ import { TemplatesResponse } from "@/types/onboarding/onboarding.type";
 import { isAxiosError } from "@/lib/axios";
 import { useQuery } from "@tanstack/react-query";
 import PageHeader from "@/shared/ui/page-header";
-import { SendOnboardingInviteSheet } from "../onboarding/_components/SendOnboardingInviteSheet";
 
 export default function OnboardingTemplates() {
   const { data: session } = useSession();
@@ -65,7 +65,12 @@ export default function OnboardingTemplates() {
             <FaCirclePlus className="w-4 h-4" /> New Template
           </Button>
         </Link>
-        <SendOnboardingInviteSheet />
+        <Button asChild>
+          <Link href="/dashboard/employees/onboarding/new">
+            <UserPlusIcon />
+            Send onboarding invite
+          </Link>
+        </Button>
       </PageHeader>
       {isLoading ? (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-6">

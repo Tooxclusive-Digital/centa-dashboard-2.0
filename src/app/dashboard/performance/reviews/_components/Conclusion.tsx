@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
@@ -18,13 +17,19 @@ import {
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
-import { CentaAISuggest } from "@/shared/ui/centa-ai-suggest";
+import {
+  CentaAIButton,
+  CentaAIMark,
+  CentaAISuggestion,
+  CentaAIUseButton,
+} from "@/shared/ui/centa-ai";
 import { DashboardCard } from "@/shared/ui/dashboard-card";
 import FormError from "@/shared/ui/form-error";
 import {
   AlertCircleIcon,
   CheckCircleIcon,
   ClockIcon,
+  LockIcon,
   PencilIcon,
   type IconComponent,
 } from "@/shared/ui/icons";
@@ -70,35 +75,26 @@ const STATUS_BANNER: Record<
   { title: string; className: string; icon: IconComponent }
 > = {
   draft: {
-    title: "Draft saved. Submit it to HR when it’s ready.",
+    title: "Draft saved. Complete the review when it’s ready.",
     className: "bg-surface text-ink-2",
     icon: PencilIcon,
   },
   needs_changes: {
-    title: "HR asked for changes.",
+    title: "Changes were asked for. Complete the review when it’s ready.",
     className: "bg-warning-soft text-warning-ink",
     icon: AlertCircleIcon,
   },
   pending_hr: {
-    title: "With HR for review. The line manager can’t edit it for now.",
+    title: "Sent to HR before reviews could be completed directly. It can be completed now.",
     className: "bg-primary-soft text-primary",
     icon: ClockIcon,
   },
   approved: {
-    title: "Approved and locked.",
+    title: "Review complete. It can no longer be edited.",
     className: "bg-success-soft text-success-ink",
     icon: CheckCircleIcon,
   },
 };
-
-function Suggestion({ html }: { html: string }) {
-  return (
-    <div className="rounded-xl bg-primary-soft p-3.5">
-      <p className="text-[13px] font-semibold text-primary">Centa AI suggestion</p>
-      <RenderHtml html={html} className="mb-0 bg-white" />
-    </div>
-  );
-}
 
 function ConclusionField({
   label,
@@ -116,7 +112,17 @@ function ConclusionField({
   return (
     <div className="flex flex-col gap-2.5">
       <h3 className="text-sm font-semibold text-ink">{label}</h3>
-      {editable && suggestion ? <Suggestion html={suggestion} /> : null}
+      {suggestion ? (
+        <CentaAISuggestion
+          action={
+            editable ? (
+              <CentaAIUseButton onClick={() => onChange(suggestion)}>Use this</CentaAIUseButton>
+            ) : null
+          }
+        >
+          <RenderHtml html={suggestion} className="my-0" />
+        </CentaAISuggestion>
+      ) : null}
       {editable ? (
         <RichTextEditor value={value} onChange={onChange} />
       ) : hasText(value) ? (
@@ -135,6 +141,7 @@ export default function ConclusionSection({
   employeeName,
   role,
   viewer,
+  reviewerName,
 }: {
   assessmentId: string;
   saved: ReviewConclusion | null;
@@ -142,13 +149,13 @@ export default function ConclusionSection({
   employeeName: string;
   role?: string;
   viewer: { isReviewer: boolean; isHr: boolean };
+  reviewerName?: string;
 }) {
-  const router = useRouter();
   const [form, setForm] = useState<ConclusionPayload>({
     summary: saved?.summary ?? "",
     strengths: saved?.strengths ?? "",
     areasForImprovement: saved?.areasForImprovement ?? "",
-    finalScore: saved?.finalScore ?? 0,
+    finalScore: toScore(saved?.finalScore),
     promotionRecommendation: saved?.promotionRecommendation ?? "",
   });
   const setField = <K extends keyof ConclusionPayload>(
@@ -161,17 +168,18 @@ export default function ConclusionSection({
   const [aiError, setAiError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+  const [confirmingComplete, setConfirmingComplete] = useState(false);
 
   // Tracked here too, so saving twice in a row can't create the record twice.
   const exists = useRef(Boolean(saved));
 
   const aiKey = `ai_conclusion_${assessmentId}`;
   const status: ConclusionStatus = saved?.reviewStatus ?? "draft";
-  const managerStage = status === "draft" || status === "needs_changes";
+  // The reviewer writes and completes it. HR can only finish reviews left
+  // waiting for them from before the HR step was dropped.
   const editable =
-    status === "pending_hr" ? viewer.isHr : managerStage && viewer.isReviewer;
-  const canSubmit = viewer.isReviewer && managerStage;
+    status !== "approved" &&
+    (viewer.isReviewer || (status === "pending_hr" && viewer.isHr));
   const complete =
     hasText(form.summary) &&
     hasText(form.strengths) &&
@@ -188,8 +196,12 @@ export default function ConclusionSection({
   }, [aiKey]);
 
   const generateWithAI = async () => {
-    setGenerating(true);
     setAiError(null);
+    if (Object.keys(questions ?? {}).length === 0) {
+      setAiError("Answer the review questions first, so Centa AI has something to work from.");
+      return;
+    }
+    setGenerating(true);
     try {
       const res = await fetch("/api/generate-conclusion", {
         method: "POST",
@@ -222,9 +234,9 @@ export default function ConclusionSection({
     refetchKey: REVIEW_REFETCH_KEYS,
   });
 
-  const sendToHr = useCreateMutation<void>({
-    endpoint: `${endpoint}/submit-to-hr`,
-    successMessage: "Submitted to HR",
+  const completeReview = useCreateMutation<void>({
+    endpoint: `${endpoint}/complete`,
+    successMessage: "Review completed",
     refetchKey: REVIEW_REFETCH_KEYS,
   });
 
@@ -242,21 +254,19 @@ export default function ConclusionSection({
     setBusy(false);
   };
 
-  const submitToHr = async () => {
+  const finishReview = async () => {
     setBusy(true);
-    // Stop here if the save failed, so HR never receives an older version.
+    // Stop here if the save failed, so it never completes on an older version.
     const stored = await persist();
-    const sent = stored ? await sendToHr(undefined, setActionError) : undefined;
+    const done = stored ? await completeReview(undefined, setActionError) : undefined;
     setBusy(false);
-    if (!sent) return;
-
-    localStorage.removeItem(aiKey);
-    router.push("/dashboard/performance/reviews");
+    if (done) localStorage.removeItem(aiKey);
   };
 
   const banner = saved ? STATUS_BANNER[status] : null;
   const BannerIcon = banner?.icon;
-  const showAi = editable && Object.keys(questions ?? {}).length > 0;
+  // Anyone viewing an open review can ask for a suggestion; only editors can use it in the fields.
+  const showAi = status !== "approved";
   const recommendation = form.promotionRecommendation;
 
   return (
@@ -278,22 +288,31 @@ export default function ConclusionSection({
         description="The final assessment of this review"
         action={
           showAi ? (
-            <Button
-              type="button"
-              variant="link"
+            <CentaAIButton
               onClick={generateWithAI}
-              disabled={generating}
-              className="h-auto p-0"
-            >
-              <CentaAISuggest isLoading={generating} />
-            </Button>
+              isLoading={generating}
+              label={ai ? "Suggest again" : "Suggest with Centa AI"}
+            />
           ) : undefined
         }
       >
         {aiError ? <FormError message={aiError} /> : null}
         {actionError ? <FormError message={actionError} /> : null}
 
-        {editable && ai?.fullAssessment ? <Suggestion html={ai.fullAssessment} /> : null}
+        {showAi && ai?.fullAssessment ? (
+          <CentaAISuggestion
+            title="Centa AI’s overall assessment"
+            action={
+              editable ? (
+                <CentaAIUseButton onClick={() => setField("summary", ai.fullAssessment)}>
+                  Use as summary
+                </CentaAIUseButton>
+              ) : null
+            }
+          >
+            <RenderHtml html={ai.fullAssessment} className="my-0" />
+          </CentaAISuggestion>
+        ) : null}
 
         <ConclusionField
           label="Final summary"
@@ -304,14 +323,14 @@ export default function ConclusionSection({
         <ConclusionField
           label="Strengths"
           value={form.strengths}
-          suggestion={ai?.strengths}
+          suggestion={showAi ? ai?.strengths : undefined}
           editable={editable}
           onChange={(value) => setField("strengths", value)}
         />
         <ConclusionField
           label="Areas for improvement"
           value={form.areasForImprovement}
-          suggestion={ai?.areasForImprovement}
+          suggestion={showAi ? ai?.areasForImprovement : undefined}
           editable={editable}
           onChange={(value) => setField("areasForImprovement", value)}
         />
@@ -327,17 +346,35 @@ export default function ConclusionSection({
             </div>
             {editable ? (
               <Slider
+                aria-label="Final score"
                 min={0}
                 max={100}
                 step={1}
                 value={[form.finalScore]}
-                onValueChange={(value) => setField("finalScore", value[0])}
+                onValueChange={(value) => setField("finalScore", toScore(value[0]))}
               />
-            ) : null}
-            {editable && ai?.suggestedFinalScore !== undefined ? (
-              <p className="text-[13px] text-ink-3">
-                Centa AI suggests {ai.suggestedFinalScore}
-              </p>
+            ) : (
+              // Read-only: a bar with no handle, so it doesn't look draggable.
+              <div
+                role="progressbar"
+                aria-label="Final score"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={form.finalScore}
+                className="h-3 w-full overflow-hidden rounded-full bg-primary/20"
+              >
+                <div className="h-full rounded-full bg-primary" style={{ width: `${form.finalScore}%` }} />
+              </div>
+            )}
+            {showAi && ai?.suggestedFinalScore !== undefined ? (
+              <AiHint
+                text={`Centa AI suggests ${ai.suggestedFinalScore}`}
+                onUse={
+                  editable
+                    ? () => setField("finalScore", toScore(ai.suggestedFinalScore))
+                    : undefined
+                }
+              />
             ) : null}
           </div>
 
@@ -371,10 +408,19 @@ export default function ConclusionSection({
             ) : (
               <p className="text-sm text-ink-3">Not chosen yet.</p>
             )}
-            {editable && ai?.suggestedPromotionRecommendation ? (
-              <p className="text-[13px] text-ink-3">
-                Centa AI suggests {humanize(ai.suggestedPromotionRecommendation)}
-              </p>
+            {showAi && ai?.suggestedPromotionRecommendation ? (
+              <AiHint
+                text={`Centa AI suggests ${humanize(ai.suggestedPromotionRecommendation)}`}
+                onUse={
+                  editable
+                    ? () =>
+                        setField(
+                          "promotionRecommendation",
+                          ai.suggestedPromotionRecommendation!.toLowerCase(),
+                        )
+                    : undefined
+                }
+              />
             ) : null}
           </div>
         </div>
@@ -387,32 +433,53 @@ export default function ConclusionSection({
               </p>
             )}
             <Button variant="outline" onClick={save} disabled={busy || !complete}>
-              {canSubmit ? "Save draft" : "Save changes"}
+              Save draft
             </Button>
-            {canSubmit ? (
-              <Button onClick={() => setConfirmingSubmit(true)} disabled={busy || !complete}>
-                Submit to HR
-              </Button>
-            ) : null}
+            <Button onClick={() => setConfirmingComplete(true)} disabled={busy || !complete}>
+              Complete review
+            </Button>
+          </div>
+        ) : status !== "approved" ? (
+          // Where the buttons would be, so it's seen by whoever went looking for them.
+          <div className="flex items-center gap-2.5 border-t border-[#EEF1F3] pt-5 text-[13px] text-ink-2">
+            <LockIcon className="size-4 shrink-0 text-ink-3" />
+            Only {reviewerName?.trim() || "the reviewer"} can edit and complete this review.
           </div>
         ) : null}
       </DashboardCard>
 
-      <AlertDialog open={confirmingSubmit} onOpenChange={setConfirmingSubmit}>
+      <AlertDialog open={confirmingComplete} onOpenChange={setConfirmingComplete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Submit to HR?</AlertDialogTitle>
+            <AlertDialogTitle>Complete this review?</AlertDialogTitle>
             <AlertDialogDescription>
-              You won’t be able to edit this while HR reviews it. If HR asks for
-              changes, you can edit it again.
+              It’s saved and locked. Nobody can edit the answers or the conclusion
+              after this.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={submitToHr}>Yes, submit</AlertDialogAction>
+            <AlertDialogAction onClick={finishReview}>Complete review</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+/** A whole number from 0 to 100. The API and Centa AI can send strings like "75/100". */
+function toScore(value: unknown) {
+  const number = typeof value === "number" ? value : parseFloat(String(value ?? ""));
+  return Number.isFinite(number) ? Math.min(100, Math.max(0, Math.round(number))) : 0;
+}
+
+/** One-line Centa AI hint under a control, with an optional "Use". */
+function AiHint({ text, onUse }: { text: string; onUse?: () => void }) {
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+      <CentaAIMark size="sm" />
+      {text}
+      {onUse ? <CentaAIUseButton onClick={onUse}>Use</CentaAIUseButton> : null}
+    </p>
   );
 }

@@ -27,7 +27,7 @@ export function DateInput({
           variant="outline"
           className={cn(
             "w-full justify-start text-left font-normal",
-            !selectedDate && "text-muted-foreground",
+            !selectedDate && "text-ink-3",
           )}
         >
           <CalendarIcon className="h-4 w-4 opacity-50" />

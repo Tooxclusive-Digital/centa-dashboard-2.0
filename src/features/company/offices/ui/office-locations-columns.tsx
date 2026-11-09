@@ -5,7 +5,6 @@ import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { officeLocation } from "@/types/location.type";
 import { DeleteOfficeLocationDialog } from "./DeleteOfficeLocationDialog";
-import { EditLocationSheet } from "./EditLocationSheet";
 import { Badge } from "@/shared/ui/badge";
 
 const formatCoordinate = (value: string | number | null | undefined) => {
@@ -67,23 +66,7 @@ export const officeLocationsColumns: ColumnDef<officeLocation>[] = [
             {
               label: "Edit",
               icon: PencilIcon,
-              host: (
-                <EditLocationSheet
-                  isOpen={false}
-                  onClose={() => {}}
-                  defaultValues={{
-                    id: loc.id,
-                    name: loc.name,
-                    country: loc.country,
-                    city: loc.city,
-                    state: loc.state,
-                    longitude: Number(loc.longitude),
-                    latitude: Number(loc.latitude),
-                    locationType: loc.locationType as "OFFICE" | "HOME" | "REMOTE",
-                    street: loc.street,
-                  }}
-                />
-              ),
+              href: `/dashboard/company/offices/${loc.id}/edit`,
             },
             { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteOfficeLocationDialog id={loc.id} name={loc.name} /> },
           ]}

@@ -24,7 +24,7 @@ const SheetOverlay = React.forwardRef<
       "fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] " +
         "data-[state=open]:animate-in data-[state=closed]:animate-out " +
         "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 " +
-        "data-[state=open]:[--tw-animate-duration:200ms] data-[state=closed]:[--tw-animate-duration:200ms]",
+        "data-[state=open]:duration-200 data-[state=closed]:duration-200",
       className,
     )}
     {...props}
@@ -36,7 +36,7 @@ SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 const sheetVariants = cva(
   "fixed z-50 gap-4 bg-white p-6 text-ink shadow-[0_24px_60px_rgba(20,33,43,0.18)] " +
     "data-[state=open]:animate-in data-[state=closed]:animate-out " +
-    "data-[state=open]:[--tw-animate-duration:500ms] data-[state=closed]:[--tw-animate-duration:300ms]",
+    "ease-out data-[state=open]:duration-300 data-[state=closed]:duration-200",
   {
     variants: {
       side: {

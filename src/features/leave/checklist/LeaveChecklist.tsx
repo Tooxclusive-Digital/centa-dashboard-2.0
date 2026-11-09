@@ -13,14 +13,14 @@ import {
 export default function LeaveChecklist() {
   const LEAVE_TASK_META: Record<string, TaskMeta> = {
     leave_settings: {
-      label: "Leave Settings",
+      label: "Leave settings",
       description: "Configure global time-off rules and defaults.",
       icon: FaCogs,
       url: "/dashboard/leave/settings",
       tags: ["extra"],
     },
     leave_types_policies: {
-      label: "Leave Types & Policies",
+      label: "Leave types and policies",
       description: "Define leave categories and entitlement rules.",
       icon: FaClipboardList,
       url: "/dashboard/leave/settings/types-policies",
@@ -34,14 +34,14 @@ export default function LeaveChecklist() {
       tags: ["extra"],
     },
     blocked_days: {
-      label: "Blocked Days",
+      label: "Blocked days",
       description: "Prevent time off on critical dates.",
       icon: FaBan,
       url: "/dashboard/leave/settings/blocked-days",
       tags: ["extra"],
     },
     reserved_days: {
-      label: "Reserved Days",
+      label: "Reserved days",
       description: "Ring-fence days for special use.",
       icon: FaLock,
       url: "/dashboard/leave/settings/reserved-days",
@@ -50,7 +50,7 @@ export default function LeaveChecklist() {
   };
   return (
     <ChecklistCard
-      title="Time Off setup"
+      title="Leave setup"
       fetchUrl="/api/checklist/leave-progress"
       queryKey={["leave-checklist"]}
       taskMeta={LEAVE_TASK_META}

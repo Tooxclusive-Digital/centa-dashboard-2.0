@@ -92,7 +92,7 @@ export function BlockedDaysModal({
           </div>
         )
       }
-      title={isEditing ? "Edit Blocked Day" : "Add Blocked Day"}
+      title={isEditing ? "Edit blocked day" : "Add blocked day"}
       footer={
         <div className="flex justify-end gap-2 mt-6">
           {error && <FormError message={error} />}

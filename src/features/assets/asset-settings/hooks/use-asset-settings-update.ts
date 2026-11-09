@@ -22,10 +22,10 @@ export function useAssetSettingsUpdate() {
         value,
       });
 
-      toast({ title: "Setting updated successfully", variant: "success" });
+      toast({ title: "Setting saved", variant: "success" });
       return true;
     } catch {
-      toast({ title: "Failed to update setting", variant: "destructive" });
+      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
       onErrorRevert?.();
       return false;
     }

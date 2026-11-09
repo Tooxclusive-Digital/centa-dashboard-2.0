@@ -77,7 +77,7 @@ export const PipelineTemplateSelector: React.FC<
           onClick={() => setIsOpen(true)}
           className="text-sm"
         >
-          Create New Template
+          Create new template
         </Button>
       </div>
       <Select value={value} onValueChange={onChange}>
@@ -114,7 +114,7 @@ export const PipelineTemplateSelector: React.FC<
                     </p>
                   </DialogHeader>
                   {loadingStages ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-ink-3">
                       Loading stages...
                     </p>
                   ) : (

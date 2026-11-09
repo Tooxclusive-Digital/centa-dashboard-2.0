@@ -50,9 +50,9 @@ const TaxForms = () => {
     <div>
       <Table className="mt-10">
         <TableHeader className="text-md">
-          <TableRow className="bg-gray-100">
+          <TableRow className="bg-surface">
             <TableHead className="font-semibold"></TableHead>
-            <TableHead className="font-semibold">Template Name</TableHead>
+            <TableHead className="font-semibold">Template name</TableHead>
             <TableHead className="font-semibold">Description</TableHead>
             <TableHead className="font-semibold">Download</TableHead>
           </TableRow>
@@ -74,6 +74,7 @@ const TaxForms = () => {
               <TableCell className="text-md">{template.description}</TableCell>
               <TableCell>
                 <Button
+                  data-row-primary
                   onClick={() => handleDownload(template.downloadLink)}
                   className="flex items-center space-x-2 "
                   variant="outline"

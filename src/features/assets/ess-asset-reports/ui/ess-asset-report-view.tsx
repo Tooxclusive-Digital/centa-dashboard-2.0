@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Form,
   FormField,
@@ -16,6 +17,7 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import { Textarea } from "@/shared/ui/textarea";
 import { FileUploadField } from "@/features/ess-layout/ui/FileUploadField";
 import Loading from "@/shared/ui/loading";
@@ -80,7 +82,7 @@ export function EssAssetReportView() {
 
         <div>
           <Form {...form}>
-            <form
+            <form id="asset-report-form"
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-6"
               encType="multipart/form-data"
@@ -148,17 +150,19 @@ export function EssAssetReportView() {
                 )}
               />
 
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={form.formState.isSubmitting}
-              >
-                {form.formState.isSubmitting ? "Submitting…" : "Submit report"}
-              </Button>
             </form>
           </Form>
         </div>
       </SectionCard>
+
+      <FormActions>
+        <Button type="submit" form="asset-report-form" isLoading={form.formState.isSubmitting}>
+          Submit report
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/ess/assets">Cancel</Link>
+        </Button>
+      </FormActions>
     </div>
   );
 }

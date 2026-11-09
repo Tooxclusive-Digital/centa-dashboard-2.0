@@ -16,7 +16,7 @@ export type FieldConfig = {
 export const profileFields: FieldConfig[] = [
   {
     name: "dateOfBirth",
-    label: "Date of Birth",
+    label: "Date of birth",
     required: true,
     type: "date",
     controlType: "popoverCalendar",
@@ -32,7 +32,7 @@ export const profileFields: FieldConfig[] = [
   },
   {
     name: "maritalStatus",
-    label: "Marital Status",
+    label: "Marital status",
     type: "text",
     cols: 6 as AllowedCols,
   },
@@ -48,21 +48,14 @@ export const profileFields: FieldConfig[] = [
   },
   {
     name: "emergencyName",
-    label: "Emergency Contact Name",
+    label: "Emergency contact name",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "emergencyPhone",
-    label: "Emergency Contact Phone",
-    required: true,
-    type: "text",
-    cols: 6 as AllowedCols,
-  },
-  {
-    name: "status",
-    label: "Employment Status",
+    label: "Emergency contact phone",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
@@ -87,7 +80,7 @@ export const dependentFields = [
   },
   {
     name: "dateOfBirth",
-    label: "Date of Birth",
+    label: "Date of birth",
     required: true,
     type: "date",
     controlType: "popoverCalendar",
@@ -95,7 +88,7 @@ export const dependentFields = [
   },
   {
     name: "isBeneficiary",
-    label: "Is Beneficiary",
+    label: "Beneficiary",
     required: false,
     type: "boolean",
     controlType: "checkbox",
@@ -122,20 +115,20 @@ export const historyFields = [
   },
   {
     name: "institution",
-    label: "Institution/Company",
+    label: "Institution or company",
     type: "text",
     cols: 12 as AllowedCols, // full width
   },
   {
     name: "startDate",
-    label: "Start Date",
+    label: "Start date",
     type: "date",
     controlType: "popoverCalendar",
     cols: 6 as AllowedCols, // half width
   },
   {
     name: "endDate",
-    label: "End Date",
+    label: "End date",
     type: "date",
     controlType: "popoverCalendar",
     cols: 6 as AllowedCols, // half width
@@ -152,33 +145,33 @@ export const historyFields = [
 export const certificationFields = [
   {
     name: "name",
-    label: "Certification Name",
+    label: "Certification name",
     required: true,
     type: "text",
     cols: 6 as AllowedCols, // half width
   },
   {
     name: "authority",
-    label: "Issuing Authority",
+    label: "Issuing authority",
     type: "text",
     cols: 6 as AllowedCols, // half width
   },
   {
     name: "licenseNumber",
-    label: "License Number",
+    label: "Licence number",
     type: "text",
     cols: 6 as AllowedCols, // half width
   },
   {
     name: "issueDate",
-    label: "Issue Date",
+    label: "Issue date",
     type: "date",
     controlType: "popoverCalendar",
     cols: 6 as AllowedCols, // half width
   },
   {
     name: "expiryDate",
-    label: "Expiry Date",
+    label: "Expiry date",
     type: "date",
     required: false,
     controlType: "popoverCalendar",
@@ -186,7 +179,7 @@ export const certificationFields = [
   },
   {
     name: "documentUrl",
-    label: "Document URL",
+    label: "Document link",
     type: "text",
     cols: 12 as AllowedCols, // full width
   },
@@ -196,35 +189,35 @@ export const certificationFields = [
 export const bankFields: FieldConfig[] = [
   {
     name: "bankName",
-    label: "Bank Name",
+    label: "Bank name",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "bankBranch",
-    label: "Bank Branch",
+    label: "Bank branch",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "bankAccountNumber",
-    label: "Account Number",
+    label: "Account number",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "bankAccountName",
-    label: "Account Name",
+    label: "Account name",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "tin",
-    label: "Tax Identification Number (TIN)",
+    label: "Tax ID (TIN)",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
@@ -238,7 +231,7 @@ export const bankFields: FieldConfig[] = [
   },
   {
     name: "nhfNumber",
-    label: "NHF #",
+    label: "NHF number",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
@@ -249,7 +242,7 @@ export const bankFields: FieldConfig[] = [
 export const compensationFields: FieldConfig[] = [
   {
     name: "startDate",
-    label: "Effective Date",
+    label: "Effective date",
     required: true,
     type: "date",
     controlType: "popoverCalendar",
@@ -258,7 +251,7 @@ export const compensationFields: FieldConfig[] = [
   },
   {
     name: "grossSalary",
-    label: "Gross Salary",
+    label: "Gross salary",
     required: true,
     type: "text",
     cols: 6 as AllowedCols,
@@ -277,8 +270,7 @@ export const profileSchema = z.object({
   country: z.string().optional(),
   phone: z.string().nonempty("Phone is required"),
   emergencyName: z.string().nonempty("Emergency Contact Name is required"),
-  emergencyPhone: z.string().nonempty("Emergency Contact Phone is required"),
-  status: z.string().nonempty("Employment Status is required"),
+  emergencyPhone: z.string().nonempty("Emergency contact phone is required"),
 });
 
 export type ProfileForm = z.infer<typeof profileSchema>;
@@ -327,7 +319,7 @@ export const certificationSchema = z.object({
     .string()
     .refine((s) => !s || !isNaN(Date.parse(s)), { message: "Invalid date" })
     .optional(),
-  documentUrl: z.string().url("Must be a valid URL").optional(),
+  documentUrl: z.union([z.literal(""), z.string().url("Enter a full link, starting https://")]).optional(),
 });
 
 export type CertificationForm = z.infer<typeof certificationSchema>;
@@ -349,7 +341,10 @@ export const compensationSchema = z.object({
     .string()
     .nonempty("Compensation Effective date is required")
     .refine((s) => !isNaN(Date.parse(s)), { message: "Invalid date" }),
-  grossSalary: z.string().min(1, "Gross Salary is required"),
+  grossSalary: z
+    .string()
+    .min(1, "Gross salary is required")
+    .refine((v) => Number.isFinite(Number(v.replace(/,/g, ""))), { message: "Enter a number" }),
 });
 
 export type CompensationForm = z.infer<typeof compensationSchema>;

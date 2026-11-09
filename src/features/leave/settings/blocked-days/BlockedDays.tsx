@@ -1,63 +1,33 @@
 "use client";
 
-import React from "react";
-import { BlockedDaysColumns } from "./BlockedDaysColumns";
-import { BlockedDay } from "@/types/blockedDays.type";
-import { BlockedDaysModal } from "./BlockedDaysModal";
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import type { BlockedDay } from "@/types/blockedDays.type";
 
-const BlockedDaysPage = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+import { BlockedDaysColumns } from "./BlockedDaysColumns";
+import { BlockedDaysModal } from "./BlockedDaysModal";
 
-  const fetchBlockedDays = async () => {
-    try {
-      const res = await axiosInstance.get("/api/blocked-days");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const { data, isLoading, isError } = useQuery<BlockedDay[]>({
-    queryKey: ["blocked-days"],
-    queryFn: fetchBlockedDays,
-    enabled: !!session?.backendTokens?.accessToken,
-    refetchOnMount: true,
-  });
-
-  if (status === "loading" || isLoading) {
-    return <Loading />;
-  }
-
-  if (isError) {
-    return (
-      <div>
-        <p>Error</p>
-      </div>
-    );
-  }
+export default function BlockedDaysPage() {
+  const { data, isPending, refetch } = useReport<BlockedDay[]>(["blocked-days"], "/api/blocked-days");
 
   return (
-    <div>
-      <PageHeader
-        title="Blocked Days"
-        description="Manage the blocked days for your organization."
-      >
+    <>
+      <PageHeader title="Blocked days" description="Dates when nobody can take leave.">
         <BlockedDaysModal />
       </PageHeader>
 
-      <DataTable columns={BlockedDaysColumns} data={data} />
-    </div>
+      {isPending ? (
+        <Skeleton className="h-[320px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Blocked days didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <DataTable columns={BlockedDaysColumns} data={data} />
+        </div>
+      )}
+    </>
   );
-};
-
-export default BlockedDaysPage;
+}

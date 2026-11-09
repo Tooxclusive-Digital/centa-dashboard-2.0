@@ -51,24 +51,28 @@ const UsersAndRoleModal = ({
 
   // Update form values when `user` changes
   useEffect(() => {
-    if (user && isEditing) {
-      form.reset({
-        name: user.name || "",
-        email: user.email || "",
-        role: user.role || "",
-      });
-    }
-  }, [user, form, isEditing]);
+    if (!isOpen) return;
+    form.reset(
+      user && isEditing
+        ? {
+            name: user.name || `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim(),
+            email: user.email || "",
+            role: user.role || "",
+          }
+        : { name: "", email: "", role: "" },
+    );
+    setError(null);
+  }, [isOpen, user, form, isEditing]);
 
   const createUserInvite = useCreateMutation({
     endpoint: "/api/auth/invite",
-    successMessage: "User invite sent successfully",
+    successMessage: "Invite sent",
     refetchKey: "users",
   });
 
   const updateUserRole = useUpdateMutation({
     endpoint: `/api/auth/edit-user-role/${user?.id}`,
-    successMessage: "User role updated successfully",
+    successMessage: "Role updated",
     refetchKey: "users",
   });
 
@@ -90,8 +94,8 @@ const UsersAndRoleModal = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? "Edit User" : "Invite User"}
-      confirmText={isEditing ? "Save" : "Send Invite"}
+      title={isEditing ? "Edit user" : "Invite user"}
+      confirmText={isEditing ? "Save" : "Send invite"}
       onConfirm={form.handleSubmit(onSubmit)}
       isLoading={form.formState.isSubmitting}
     >
@@ -119,7 +123,7 @@ const UsersAndRoleModal = ({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>Email Address</FormLabel>
+                  <FormLabel required>Email address</FormLabel>
                   <FormControl>
                     <Input type="email" {...field} />
                   </FormControl>
@@ -136,7 +140,7 @@ const UsersAndRoleModal = ({
                   <FormLabel required>Role</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select Role" />
+                      <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
                     <SelectContent>
                       {roles.map((role, index) => (

@@ -86,7 +86,7 @@ const TaxFilingDocuments = () => {
                     className="border p-4 rounded-lg flex justify-between"
                   >
                     <div>
-                      <h3 className="text-lg font-medium">{month}</h3>
+                      <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">{month}</h3>
                       <Image
                         src={`/templates/csv.png`}
                         alt={month}

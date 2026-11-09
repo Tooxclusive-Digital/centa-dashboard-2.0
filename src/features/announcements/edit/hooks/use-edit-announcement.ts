@@ -1,110 +1,72 @@
 "use client";
 
-import { useEffect, useCallback, useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { announcementSchema, type AnnouncementFormValues } from "@/schema/annoucement.schema";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 
-import { announcementSchema } from "@/schema/annoucement.schema";
-import type { z } from "zod";
-import { CreateElements } from "../../types/edit-announcement.types";
-
-export type AnnouncementFormValues = z.infer<typeof announcementSchema>;
+import { useAnnouncementElements } from "../../form/hooks/use-announcement-elements";
 
 type AnnouncementApi = AnnouncementFormValues & {
   id: string;
+  image?: string | null;
 };
 
+type UploadImage = { name: string; type: string; base64: string } | null;
+
 export function useEditAnnouncement() {
-  const axiosAuth = useAxiosAuth();
-  const { data: session } = useSession();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const [image, setImage] = useState<UploadImage>(null);
 
-  const enabled = !!session?.backendTokens?.accessToken && !!id;
-
-  const fetchAnnouncement =
-    useCallback(async (): Promise<AnnouncementApi | null> => {
-      try {
-        const res = await axiosAuth.get(`/api/announcement/${id}`);
-        return res.data.data.announcement;
-      } catch (err) {
-        if (isAxiosError(err) && err.response) return null;
-        return null;
-      }
-    }, [axiosAuth, id]);
-
-  const fetchElements =
-    useCallback(async (): Promise<CreateElements | null> => {
-      try {
-        const res = await axiosAuth.get("/api/announcement/create-elements");
-        return res.data.data;
-      } catch (err) {
-        if (isAxiosError(err) && err.response) return null;
-        return null;
-      }
-    }, [axiosAuth]);
-
-  const announcementQuery = useQuery({
-    queryKey: ["announcement", id],
-    queryFn: fetchAnnouncement,
-    enabled,
-  });
-
-  const elementsQuery = useQuery({
-    queryKey: ["announcement", "create-elements"],
-    queryFn: fetchElements,
-    enabled: enabled && !!announcementQuery.data,
-  });
+  const announcementQuery = useReport<{ announcement: AnnouncementApi }>(
+    ["announcement", id, "edit"],
+    `/api/announcement/${id}`,
+  );
+  const elementsQuery = useAnnouncementElements();
+  const announcement = announcementQuery.data?.announcement;
 
   const form = useForm<AnnouncementFormValues>({
     resolver: zodResolver(announcementSchema),
-    defaultValues: announcementQuery.data ?? undefined,
   });
 
+  // Once only: a background refetch must not wipe what's being typed.
+  const loaded = useRef(false);
   useEffect(() => {
-    if (announcementQuery.data) {
-      form.reset(announcementQuery.data);
-    }
-  }, [announcementQuery.data, form]);
+    if (!announcement || loaded.current) return;
+    loaded.current = true;
+    form.reset({
+      ...announcement,
+      publishedAt: announcement.publishedAt?.slice(0, 10) ?? undefined,
+    });
+  }, [announcement, form]);
 
   const updateAnnouncement = useUpdateMutation({
     endpoint: `/api/announcement/${id}`,
-    successMessage: "Announcement updated successfully",
-    refetchKey: "announcements",
+    successMessage: "Announcement updated",
+    refetchKey: "announcement announcement-detail",
     onSuccess: () => router.push("/dashboard/announcement"),
   });
 
-  const onSubmit = useCallback(
-    async (values: AnnouncementFormValues): Promise<void> => {
-      await updateAnnouncement(values);
+  const onSubmit = async (values: AnnouncementFormValues) => {
+    await updateAnnouncement({ ...values, ...(image ? { image: image.base64 } : {}) });
+  };
+
+  return {
+    form,
+    onSubmit,
+    image,
+    setImage,
+    announcement,
+    elements: elementsQuery.data,
+    isPending: announcementQuery.isPending || elementsQuery.isPending,
+    retry: () => {
+      announcementQuery.refetch();
+      elementsQuery.refetch();
     },
-    [updateAnnouncement],
-  );
-
-  const isLoading = announcementQuery.isLoading || elementsQuery.isLoading;
-  const isError = announcementQuery.isError || elementsQuery.isError;
-
-  return useMemo(
-    () => ({
-      id,
-      form,
-      onSubmit,
-      announcement: announcementQuery.data,
-      elements: elementsQuery.data,
-      isLoading,
-      isError,
-      refetch: () => {
-        announcementQuery.refetch();
-        elementsQuery.refetch();
-      },
-    }),
-    [id, form, onSubmit, announcementQuery, elementsQuery, isLoading, isError],
-  );
+  };
 }

@@ -13,9 +13,9 @@ const DocumentAndForms = () => {
       need={["dashboard.login", "payroll.run.calculate"]}
       onMissing="/dashboard"
     >
-      <div className="px-5">
+      <div>
         <PageHeader
-          title="Documents & Forms"
+          title="Documents and forms"
           description="Manage your documents and forms"
         />
 

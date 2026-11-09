@@ -1,12 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-
-const openai = new OpenAI({
-  apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY,
-});
+import { openai, rejectIfSignedOut } from "@/lib/ai";
 
 export async function POST(req: Request) {
+  const rejected = await rejectIfSignedOut();
+  if (rejected) return rejected;
+
   const {
     employeeName,
     role = "",
@@ -61,7 +60,7 @@ Please analyze the above data and return the following as a valid JSON object on
 - Ensure all string values use proper HTML tags like <p>, <ul>, <li>.
 `;
 
-  const chat = await openai.chat.completions.create({
+  const chat = await openai().chat.completions.create({
     model: "gpt-4o",
     messages: [
       {

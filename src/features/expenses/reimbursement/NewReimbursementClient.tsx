@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useSession } from "next-auth/react";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import {
@@ -54,7 +56,7 @@ export default function NewReimbursementClient() {
       />
 
       <SectionCard className="max-w-[640px]">
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <form id="reimbursement-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="flex flex-col gap-2">
               <label className="text-sm font-semibold text-ink">Expense date</label>
               <Popover open={openCal} onOpenChange={setOpenCal}>
@@ -131,15 +133,17 @@ export default function NewReimbursementClient() {
 
             {error && <FormError message={error} />}
 
-            <Button
-              className="w-full"
-              type="submit"
-              disabled={form.formState.isSubmitting}
-            >
-              {form.formState.isSubmitting ? "Submitting..." : "Submit request"}
-            </Button>
           </form>
       </SectionCard>
+
+      <FormActions>
+        <Button type="submit" form="reimbursement-form" isLoading={form.formState.isSubmitting}>
+          Submit request
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/ess/reimbursements">Cancel</Link>
+        </Button>
+      </FormActions>
     </div>
   );
 }

@@ -1,200 +1,126 @@
 "use client";
 
-import * as React from "react";
-import { ColumnDef } from "@tanstack/react-table";
-import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { useState } from "react";
+import Link from "next/link";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Avatars } from "@/shared/ui/avatars";
 import { Button } from "@/shared/ui/button";
-import { ChevronsUpDown } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/ui/sheet";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
-import Loading from "@/shared/ui/loading";
-import { LeaveBalance, LeaveSummary } from "../../types/leave.type";
+import { EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
+import GenericSheet from "@/shared/ui/generic-sheet";
+import { LoadError } from "@/shared/ui/load-error";
+import { SortHeader } from "@/shared/ui/sort-header";
 
-/* ------------------ Right Sheet Cards ------------------ */
+import type { LeaveBalance, LeaveSummary } from "../../types/leave.type";
 
-export function LeaveBalanceCards({
-  balances,
-}: {
-  balances: LeaveBalance[] | undefined;
-}) {
-  return (
-    <div>
-      {balances?.map((leave) => (
-        <div key={leave.leaveTypeId} className="flex flex-col">
-          <div className="mt-4 mb-2">
-            <p>{leave.leaveTypeName}</p>
-          </div>
-
-          <div className="flex justify-between text-sm border p-4">
-            <div>
-              <p className="text-muted-foreground">Available</p>
-              <p className="font-semibold text-green-600">
-                {leave.balance} days
-              </p>
-            </div>
-
-            <div className="border-l pl-2 w-1/2">
-              <p className="text-muted-foreground">Used</p>
-              <p className="font-semibold text-red-600">{leave.used} days</p>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* ------------------ Columns ------------------ */
-
-export const leaveBalanceColumns: ColumnDef<LeaveSummary>[] = [
-  {
-    id: "custom_department_id",
-    header: () => <span>#</span>,
-    cell: ({ row }) => {
-      const index = row.index + 1;
-      const formattedId = `${index.toString().padStart(2)}`;
-      return <div className="capitalize">{formattedId}</div>;
-    },
-  },
+const columns: ColumnDef<LeaveSummary>[] = [
   {
     accessorKey: "name",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Name <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-2.5">
+        {Avatars({ name: row.original.name })}
+        <span className="font-medium capitalize text-ink">{row.original.name}</span>
+      </div>
     ),
-    cell: ({ row }) => {
-      const name = row.getValue("name") as string;
-      const initials = name
-        .split(" ")
-        .map((n) => n[0])
-        .join("");
-
-      return (
-        <div className="flex items-center gap-2">
-          <Avatar className="w-14 h-14">
-            <AvatarFallback>
-              <div className="bg-monzo-background w-20 h-20 text-white flex items-center justify-center font-bold">
-                {initials}
-              </div>
-            </AvatarFallback>
-          </Avatar>
-          <span className="capitalize font-medium">{name}</span>
-        </div>
-      );
-    },
   },
   {
     accessorKey: "department",
     header: "Department",
-    cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("department") as string}</div>
-    ),
+    cell: ({ row }) => <span className="capitalize">{row.original.department || "–"}</span>,
   },
   {
     accessorKey: "jobRole",
-    header: "Job Role",
-    cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("jobRole") as string}</div>
-    ),
+    header: "Job role",
+    cell: ({ row }) => <span className="capitalize">{row.original.jobRole || "–"}</span>,
   },
   {
-    accessorKey: "totalBalance",
-    header: () => <div className="text-right">Total Balance</div>,
-    cell: ({ row }) => (
-      <div className="text-right font-medium">
-        {row.getValue("totalBalance") as string}
-      </div>
+    id: "totalBalance",
+    accessorFn: (row) => Number(row.totalBalance ?? 0),
+    header: () => <div className="text-right">Days left</div>,
+    cell: ({ getValue }) => (
+      <div className="text-right font-medium tabular-nums text-ink">{getValue<number>()}</div>
     ),
   },
 ];
 
-/* ------------------ Main Component ------------------ */
-
-export function LeaveBalanceTable({
-  data,
-}: {
-  data: LeaveSummary[] | undefined;
-}) {
-  const { data: session, status } = useSession();
-  const axios = useAxiosAuth();
-
-  const [selectedEmployee, setSelectedEmployee] =
-    React.useState<LeaveSummary | null>(null);
-
-  const fetchLeaveTypes = async (employeeId: string) => {
-    try {
-      const res = await axios.get(`/api/leave-balance/employee/${employeeId}`);
-      return res.data.data as LeaveBalance[];
-    } catch (err) {
-      if (isAxiosError(err) && err.response) return [];
-      throw err;
-    }
-  };
-
-  const balanceQuery = useQuery<LeaveBalance[]>({
-    queryKey: ["leave-balance", selectedEmployee?.employeeId],
-    enabled: Boolean(session?.backendTokens?.accessToken) && !!selectedEmployee,
-    staleTime: 1000 * 60 * 5,
-    refetchOnWindowFocus: false,
-    queryFn: async () => {
-      if (!selectedEmployee?.employeeId) return [];
-      return fetchLeaveTypes(selectedEmployee.employeeId);
-    },
-  });
-
-  if (status === "loading") return <Loading />;
+function BalanceRows({ balances }: { balances: LeaveBalance[] }) {
+  if (!balances.length) return <EmptyNote>No leave balances yet.</EmptyNote>;
 
   return (
-    <div className="w-full">
+    <ul className="flex flex-col gap-5">
+      {balances.map((leave) => {
+        const entitlement = Number(leave.entitlement);
+        const used = Number(leave.used);
+        const usedPercent = entitlement ? Math.min((used / entitlement) * 100, 100) : 0;
+        return (
+          <li key={leave.leaveTypeId}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="truncate font-medium capitalize text-ink">{leave.leaveTypeName}</span>
+              <span className="shrink-0 tabular-nums text-ink-2">
+                {Number(leave.balance)} of {entitlement} days left
+              </span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EDF0F2]">
+              <div className="h-full rounded-full bg-[#1C8792]" style={{ width: `${usedPercent}%` }} />
+            </div>
+            <div className="mt-1.5 text-[13px] text-ink-3">{used} used</div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function BalanceDetails({ employeeId }: { employeeId: string }) {
+  const { data, isPending, refetch } = useReport<LeaveBalance[]>(
+    ["leave-balance", employeeId],
+    `/api/leave-balance/employee/${employeeId}`,
+  );
+
+  if (isPending) return <Skeleton className="h-[180px] rounded-xl" />;
+  if (!data) return <LoadError message="Balances didn’t load." onRetry={() => refetch()} />;
+  return <BalanceRows balances={data} />;
+}
+
+export function LeaveBalanceTable({ data }: { data: LeaveSummary[] }) {
+  const [selected, setSelected] = useState<LeaveSummary | null>(null);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
       <DataTable
-        columns={leaveBalanceColumns}
-        data={data ?? []}
+        columns={columns}
+        data={data}
         filterKey="name"
-        filterPlaceholder="Filter name..."
-        onRowClick={(row) => setSelectedEmployee(row as LeaveSummary)}
-        disableRowSelection={false}
+        filterPlaceholder="Search employees"
+        onRowClick={(row) => {
+          setSelected(row);
+          setOpen(true);
+        }}
       />
 
-      <Sheet
-        open={!!selectedEmployee}
-        onOpenChange={(open) => {
-          if (!open) setSelectedEmployee(null);
-        }}
+      <GenericSheet
+        trigger={<></>}
+        title={selected?.name ?? "Leave balance"}
+        description="Leave balances this year"
+        position="right"
+        open={open}
+        onOpenChange={setOpen}
+        footer={
+          selected ? (
+            <Button variant="outline" asChild>
+              <Link href={`/dashboard/employees/${selected.employeeId}`}>View profile</Link>
+            </Button>
+          ) : undefined
+        }
       >
-        <SheetContent className="w-full sm:max-w-125 bg-white">
-          <SheetHeader>
-            <SheetTitle>Leave Details</SheetTitle>
-          </SheetHeader>
-
-          {balanceQuery.isLoading ? (
-            <div className="py-6">
-              <Loading />
-            </div>
-          ) : balanceQuery.isError ? (
-            <div className="py-6">
-              <p className="text-sm text-muted-foreground">
-                Failed to load leave balances.
-              </p>
-            </div>
-          ) : (
-            <LeaveBalanceCards balances={balanceQuery.data ?? []} />
-          )}
-        </SheetContent>
-      </Sheet>
-    </div>
+        <div className="mt-5">
+          {selected ? <BalanceDetails employeeId={selected.employeeId} /> : null}
+        </div>
+      </GenericSheet>
+    </>
   );
 }

@@ -1,207 +1,107 @@
 "use client";
 
-import { RowActions } from "@/shared/ui/row-actions";
-import { PencilIcon, EyeIcon, SendIcon } from "@/shared/ui/icons";
-import { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
-import { Badge } from "@/shared/ui/badge";
-import { DataTable } from "@/shared/ui/data-table";
-import { ChevronsUpDown } from "lucide-react";
-import { Button } from "@/shared/ui/button";
+import { useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import { moneyColumn } from "@/features/reports/ui/report-columns";
 import { Avatars } from "@/shared/ui/avatars";
-import { useState } from "react";
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@/shared/ui/select";
-import { OfferLetter } from "@/types/offer.type";
-import Link from "next/link";
-import { FaFilePdf } from "react-icons/fa";
+import { DataTable } from "@/shared/ui/data-table";
+import { FilterPills } from "@/shared/ui/filter-pills";
+import { ExternalLinkIcon, PencilIcon, SendIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
+import type { OfferLetter } from "@/types/offer.type";
+
 import SendOfferButton from "./SendOfferButton";
 
-function getColumns(data: OfferLetter[] | undefined): ColumnDef<OfferLetter>[] {
-  const baseColumns: ColumnDef<OfferLetter>[] = [
-    {
-      accessorKey: "candidateFullName",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          className="px-0 hover:bg-transparent"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Candidate Name <ChevronsUpDown className="ml-1 h-4 w-4" />
-        </Button>
-      ),
-      cell: ({ row }) => (
-        <div className="flex items-center space-x-2">
-          {Avatars({ name: row.original.candidateFullName })}
-          <div className="capitalize font-semibold">
-            {row.original.candidateFullName}
-          </div>
+const columns: ColumnDef<OfferLetter>[] = [
+  {
+    accessorKey: "candidateFullName",
+    header: ({ column }) => <SortHeader column={column} label="Candidate" />,
+    cell: ({ row }) => (
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Avatars name={row.original.candidateFullName} size="sm" />
+        <div className="min-w-0">
+          <p className="truncate font-medium capitalize text-ink">{row.original.candidateFullName}</p>
+          <p className="truncate text-[13px] text-ink-3">{row.original.candidateEmail}</p>
         </div>
-      ),
+      </div>
+    ),
+  },
+  { accessorKey: "jobTitle", header: ({ column }) => <SortHeader column={column} label="Job" /> },
+  moneyColumn<OfferLetter>("salary", "Salary"),
+  {
+    accessorKey: "startDate",
+    header: ({ column }) => <SortHeader column={column} label="Start date" />,
+    cell: ({ row }) => <span className="whitespace-nowrap">{formatDay(row.original.startDate)}</span>,
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => <StatusBadge status={row.original.status as StatusBadgeProps["status"]} />,
+  },
+  {
+    id: "actions",
+    enableHiding: false,
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => {
+      const offer = row.original;
+      return (
+        <RowActions
+          actions={[
+            {
+              label: "Edit",
+              icon: PencilIcon,
+              href: `/dashboard/recruitment/offers/edit?offerId=${offer.id}`,
+            },
+            offer.letterUrl
+              ? { label: "View offer letter", icon: ExternalLinkIcon, href: offer.letterUrl, external: true }
+              : null,
+            offer.signedLetterUrl
+              ? { label: "View signed letter", icon: ExternalLinkIcon, href: offer.signedLetterUrl, external: true }
+              : null,
+            offer.status === "pending" && {
+              label: "Send offer",
+              icon: SendIcon,
+              skipRowClick: true,
+              host: <SendOfferButton offerId={offer.id} candidateEmail={offer.candidateEmail} />,
+            },
+          ]}
+        />
+      );
     },
-    { accessorKey: "candidateEmail", header: "Email" },
-    { accessorKey: "jobTitle", header: "Job Title" },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }) => {
-        const status = row.getValue("status") as OfferLetter["status"];
-        const variant =
-          status === "signed"
-            ? "completed"
-            : status === "sent"
-              ? "ongoing"
-              : "pending";
-        return <Badge variant={variant}>{status}</Badge>;
-      },
-    },
-    {
-      accessorKey: "salary",
-      header: "Salary",
-      cell: ({ row }) => {
-        const value = row.getValue("salary") as string;
-        return `₦${Number(value).toLocaleString()}`;
-      },
-    },
-    {
-      accessorKey: "startDate",
-      header: "Start Date",
-      cell: ({ row }) => {
-        const date = row.getValue("startDate") as string;
-        return (
-          <span className="whitespace-nowrap text-sm">
-            {format(new Date(date), "d MMM yyyy")}
-          </span>
-        );
-      },
-    },
-    {
-      id: "letterUrl",
-      header: "Offer Letter",
-      cell: ({ row }) => {
-        const url = row.original.letterUrl;
-        const signedUrl = row.original.signedLetterUrl;
+  },
+];
 
-        return (
-          <div className="flex justify-center gap-4">
-            {url ? (
-              <Link
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-blue-600 hover:underline"
-                title="View Original Offer Letter"
-              >
-                <FaFilePdf size={20} />
-                <span className="text-xs hidden sm:inline">Original</span>
-              </Link>
-            ) : (
-              <span className="text-muted-foreground italic text-sm">
-                Not generated
-              </span>
-            )}
-
-            {signedUrl && (
-              <Link
-                href={signedUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-green-600 hover:underline"
-                title="View Signed Offer Letter"
-              >
-                <FaFilePdf size={20} />
-                <span className="text-xs hidden sm:inline">Signed</span>
-              </Link>
-            )}
-          </div>
-        );
-      },
-    },
-  ];
-
-  const showSend = data?.some(
-    (item) => item.status === "pending" || item.status === "sent",
+export default function OfferLettersTable({ data }: { data: OfferLetter[] }) {
+  const [status, setStatus] = useState("all");
+  const rows = useMemo(
+    () => (status === "all" ? data : data.filter((offer) => offer.status === status)),
+    [data, status],
   );
-  const showActions = data?.some(
-    (item) => item.status === "signed" || item.status === "pending",
-  );
-
-  if (showActions) {
-    baseColumns.push({
-      id: "actions",
-      header: () => <span className="sr-only">Actions</span>,
-      cell: ({ row }) => {
-        const offer = row.original;
-        return (
-          <RowActions
-            actions={[
-              { label: "Edit", icon: PencilIcon, href: `/dashboard/recruitment/offers/edit?offerId=${offer.id}` },
-              offer.status === "signed" && { label: "View signed offer", icon: EyeIcon, href: `/dashboard/recruitment/offers/view?offerId=${offer.id}` },
-              offer.status === "pending" && { label: "Send offer", icon: SendIcon, host: <SendOfferButton offerId={offer.id} candidateEmail={offer.candidateEmail} /> },
-            ]}
-          />
-        );
-      },
-    });
-  }
-
-  if (showSend) {
-    baseColumns.push({
-      id: "send",
-      header: "Send",
-      cell: ({ row }) => {
-        const offer = row.original;
-        const isSent = offer.status === "sent";
-
-        return isSent ? (
-          <Badge variant="outline">Offer Sent</Badge>
-        ) : (
-          <Badge variant="pending">Not Sent</Badge>
-        );
-      },
-    });
-  }
-
-  return baseColumns;
-}
-
-export default function OfferLettersTable({
-  data,
-}: {
-  data: OfferLetter[] | undefined;
-}) {
-  const [statusFilter, setStatusFilter] = useState("all");
-
-  const filteredData = data?.filter((item) =>
-    statusFilter === "all" ? true : item.status === statusFilter,
-  );
-
-  const columns = getColumns(filteredData);
+  const count = (value: string) => data.filter((offer) => offer.status === value).length;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <div className="flex justify-end">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="sent">Sent</SelectItem>
-              <SelectItem value="signed">Signed</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <DataTable columns={columns} data={filteredData ?? []} />
-      </div>
-    </div>
+    <DataTable
+      columns={columns}
+      data={rows}
+      filterKey="candidateFullName"
+      filterPlaceholder="Search candidates"
+      toolbarLeft={
+        <FilterPills
+          label="Filter by status"
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: "all", label: "All", count: data.length },
+            { value: "pending", label: "Pending", count: count("pending") },
+            { value: "sent", label: "Sent", count: count("sent") },
+            { value: "signed", label: "Signed", count: count("signed") },
+          ]}
+        />
+      }
+    />
   );
 }

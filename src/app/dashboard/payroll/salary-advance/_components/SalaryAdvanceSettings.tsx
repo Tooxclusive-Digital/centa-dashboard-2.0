@@ -120,7 +120,7 @@ export default function SalaryAdvanceSettings() {
     <Card className="md:w-2/3 mt-4">
       <CardHeader>
         <CardTitle className="text-xl font-semibold flex justify-between items-center gap-2">
-          Salary Advance Settings
+          Salary advance settings
           <Switch
             id="enable_salary_advance"
             checked={enabled}
@@ -129,7 +129,7 @@ export default function SalaryAdvanceSettings() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-md text-muted-foreground">
+        <p className="text-md text-ink-3">
           Control if employees can request salary advances, and define the min
           and max limits.
         </p>

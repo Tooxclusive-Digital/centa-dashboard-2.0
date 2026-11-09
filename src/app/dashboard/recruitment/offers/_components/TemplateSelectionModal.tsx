@@ -52,7 +52,7 @@ export const TemplateSelectionModal = ({
       <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title="Select Offer Letter Template"
+        title="Select offer letter template"
         confirmText=""
         cancelText="Close"
       >
@@ -64,17 +64,17 @@ export const TemplateSelectionModal = ({
             {(data?.companyTemplates?.length ?? 0) > 0 && (
               <div>
                 <h3 className="font-semibold text-lg mb-2">
-                  Your Company Templates
+                  Your company templates
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {data?.companyTemplates.map((tpl) => (
                     <div
                       key={tpl.id}
-                      className="border rounded p-4 shadow-2xs flex flex-col gap-2"
+                      className="border rounded p-4 flex flex-col gap-2"
                     >
                       <div>
                         <h4 className="font-medium">{tpl.name}</h4>
-                        <p className="text-muted-foreground text-sm">
+                        <p className="text-ink-3 text-sm">
                           {tpl.description || "No description"}
                         </p>
                       </div>
@@ -92,7 +92,7 @@ export const TemplateSelectionModal = ({
                           onClick={() => handleSelect(tpl.id)}
                           className="ml-auto"
                         >
-                          Use Template
+                          Use template
                         </Button>
                       </div>
                     </div>
@@ -109,11 +109,11 @@ export const TemplateSelectionModal = ({
                   {data?.systemTemplates.map((tpl) => (
                     <div
                       key={tpl.id}
-                      className="border rounded p-4 shadow-2xs flex flex-col gap-2"
+                      className="border rounded p-4 flex flex-col gap-2"
                     >
                       <div>
                         <h4 className="font-medium">{tpl.name}</h4>
-                        <p className="text-muted-foreground text-sm">
+                        <p className="text-ink-3 text-sm">
                           {tpl.description || "No description"}
                         </p>
                       </div>
@@ -131,7 +131,7 @@ export const TemplateSelectionModal = ({
                           onClick={() => handleSelect(tpl.id)}
                           className="ml-auto"
                         >
-                          Use Template
+                          Use template
                         </Button>
                       </div>
                     </div>

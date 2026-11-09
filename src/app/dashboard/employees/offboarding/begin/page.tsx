@@ -11,6 +11,7 @@ import { isAxiosError } from "@/lib/axios";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import Loading from "@/shared/ui/loading";
 import FormError from "@/shared/ui/form-error";
 
@@ -32,7 +33,6 @@ import {
 import PageHeader from "@/shared/ui/page-header";
 import { FaArrowRight } from "react-icons/fa6";
 import { DateInput } from "@/shared/ui/date-input";
-import { Separator } from "@/shared/ui/separator";
 import { Input } from "@/shared/ui/input";
 
 // --- Types ---
@@ -127,12 +127,12 @@ const BeginOffboarding = () => {
     );
 
   return (
-    <div>
-      <PageHeader title="Begin Offboarding" />
+    <>
+      <PageHeader title="Begin offboarding" />
       <div className="mb-6">
-        <h2 className="text-xl text-muted-foreground mt-2">
+        <h2 className="text-xl text-ink-2 mt-2">
           Proceed with termination for{" "}
-          <span className="font-semibold text-brandDark">{employeeName}</span> ?
+          <span className="font-semibold text-ink">{employeeName}</span> ?
           Employee will not have access to their ESS portal past the termination
           date.
         </h2>
@@ -140,6 +140,7 @@ const BeginOffboarding = () => {
 
       <Form {...form}>
         <form
+          id="offboarding-begin-form"
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-6 max-w-2xl"
         >
@@ -244,24 +245,19 @@ const BeginOffboarding = () => {
             )}
           />
 
-          <Separator className="my-10" />
-
-          <div className="flex justify-end gap-2 mt-44">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.back()}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" className="w-48">
-              <FaArrowRight /> Continue
-            </Button>
-          </div>
         </form>
         {error && <FormError message={error} />}
       </Form>
-    </div>
+
+      <FormActions>
+        <Button type="submit" form="offboarding-begin-form">
+          <FaArrowRight /> Continue
+        </Button>
+        <Button type="button" variant="outline" onClick={() => router.back()}>
+          Cancel
+        </Button>
+      </FormActions>
+    </>
   );
 };
 

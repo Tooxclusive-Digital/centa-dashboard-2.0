@@ -103,7 +103,7 @@ export const PayGroupModal = ({ isOpen, onClose }: GroupModalProps) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>Group Name</FormLabel>
+                <FormLabel required>Group name</FormLabel>
                 <FormControl>
                   <Input {...field} placeholder="Enter group name" />
                 </FormControl>
@@ -138,7 +138,7 @@ export const PayGroupModal = ({ isOpen, onClose }: GroupModalProps) => {
                     </FormControl>
                     <label
                       htmlFor={name}
-                      className="text-md font-bold text-gray-700 cursor-pointer leading-relaxed"
+                      className="text-md font-bold text-ink-2 cursor-pointer leading-relaxed"
                     >
                       {label}
                     </label>
@@ -154,7 +154,7 @@ export const PayGroupModal = ({ isOpen, onClose }: GroupModalProps) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="space-y-2">
-                <FormLabel>Select Pay Schedule</FormLabel>
+                <FormLabel>Select pay schedule</FormLabel>
                 <Select
                   onValueChange={(selectedPayGroup) => {
                     field.onChange(selectedPayGroup);

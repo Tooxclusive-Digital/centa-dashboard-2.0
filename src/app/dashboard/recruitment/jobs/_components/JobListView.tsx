@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import * as React from "react";
 import {
   ColumnDef,
@@ -14,7 +15,9 @@ import {
   VisibilityState,
   flexRender,
 } from "@tanstack/react-table";
-import { ChevronsUpDown } from "lucide-react";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { FilterPills } from "@/shared/ui/filter-pills";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { formatDateHumanReadable } from "@/shared/utils/formatDateHumanReadable";
@@ -36,14 +39,11 @@ import {
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
-import { Badge } from "@/shared/ui/badge";
-import Loading from "@/shared/ui/loading";
 import { Avatars } from "@/shared/ui/avatars";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import Link from "next/link";
 import { TemplateSelectionModal } from "../../offers/_components/TemplateSelectionModal";
 import { ScheduleInterviewModal } from "../../interviews/_components/ScheduleInterviewModal";
-import EmptyState from "@/shared/ui/empty-state";
 
 type ResumeScore = {
   score: number;
@@ -81,6 +81,11 @@ export default function JobListView({ jobId }: { jobId: string }) {
     },
   });
 
+  const [stageFilter, setStageFilter] = React.useState("all");
+  const rows = React.useMemo(
+    () => (stageFilter === "all" ? (data ?? []) : (data ?? []).filter((app) => app.stageName === stageFilter)),
+    [data, stageFilter],
+  );
   const [rowSelection, setRowSelection] = React.useState({});
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
@@ -97,7 +102,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
 
   const movingApplication = useUpdateMutation({
     endpoint: "/api/applications/move-stage",
-    successMessage: "Application moved successfully",
+    successMessage: "Candidate moved",
     refetchKey: "pipeline pipeline-table",
   });
 
@@ -123,15 +128,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
     },
     {
       accessorKey: "fullName",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          className="px-0 hover:bg-transparent"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Name <ChevronsUpDown className="ml-1 h-4 w-4" />
-        </Button>
-      ),
+      header: ({ column }) => <SortHeader column={column} label="Name" />,
       cell: ({ row }) => {
         return (
           <div className="flex items-center space-x-2">
@@ -141,7 +138,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
             <div>
               <Link
                 href={`/dashboard/recruitment/candidates/${row.original?.applicationId}`}
-                className="capitalize cursor-pointer hover:underline text-brand"
+                className="font-medium capitalize text-ink no-underline hover:text-primary"
               >
                 {row.original.fullName}
               </Link>
@@ -161,20 +158,15 @@ export default function JobListView({ jobId }: { jobId: string }) {
       accessorKey: "stageName",
       header: "Stage",
       cell: ({ row }) => (
-        <Badge variant="outline">{row.getValue("stageName")}</Badge>
+        <span className="rounded-full bg-[#F1F3F5] px-2.5 py-0.5 text-[12.5px] font-medium text-ink-2">
+          {row.getValue("stageName")}
+        </span>
       ),
     },
     {
-      accessorKey: "resumeScore.score",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          className="px-0 hover:bg-transparent"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Resume Score <ChevronsUpDown className="ml-1 h-4 w-4" />
-        </Button>
-      ),
+      id: "resumeScore",
+      accessorFn: (row) => row.resumeScore?.score ?? 0,
+      header: ({ column }) => <SortHeader column={column} label="Resume score" />,
       cell: ({ row }) => {
         const score = row.original.resumeScore?.score ?? 0;
         return <span>{score}%</span>;
@@ -187,14 +179,14 @@ export default function JobListView({ jobId }: { jobId: string }) {
         formatDateHumanReadable(new Date(row.getValue("appliedAt"))),
     },
     {
-      accessorKey: "stageName",
-      header: "Next Stage",
+      id: "moveTo",
+      header: "Move to",
       cell: ({ row }) => {
         const currentStage = row.original.stageName;
 
         return (
           <Select
-            defaultValue={currentStage}
+            value={currentStage}
             onValueChange={(newStageName) => {
               const newStage = stages.find((s) => s.stageName === newStageName);
               if (!newStage) return;
@@ -221,7 +213,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
               });
             }}
           >
-            <SelectTrigger className="w-[140px] text-md">
+            <SelectTrigger className="w-[160px]" aria-label="Move to stage">
               <SelectValue placeholder="Select stage" />
             </SelectTrigger>
             <SelectContent>
@@ -229,7 +221,6 @@ export default function JobListView({ jobId }: { jobId: string }) {
                 <SelectItem
                   key={stage.stageId}
                   value={stage.stageName}
-                  className="text-md"
                 >
                   {stage.stageName}
                 </SelectItem>
@@ -242,7 +233,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
   ];
 
   const table = useReactTable({
-    data: data || [],
+    data: rows,
     columns,
     state: {
       sorting,
@@ -261,44 +252,38 @@ export default function JobListView({ jobId }: { jobId: string }) {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  if (isLoading) return <Loading />;
+  if (isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
 
   return (
     <div className="w-full">
       {data && data.length === 0 ? (
-        <EmptyState
-          title="No Candidates Found"
-          description="There are no candidates in this stage yet."
-          image={
-            "https://res.cloudinary.com/dw1ltt9iz/image/upload/v1757585352/candidates-list_ddfz3x.svg"
-          }
-        />
+        <DashboardCard title="No candidates yet">
+          <EmptyNote>Applicants for this job will show up here.</EmptyNote>
+        </DashboardCard>
       ) : (
         <>
-          {" "}
-          {stages.length > 0 && (
-            <div className="flex flex-wrap items-center gap-4 mb-6">
-              {stages.map((stage) => (
-                <div
-                  key={stage.stageId}
-                  className="px-4 py-1 rounded-md bg-muted text-md font-medium"
-                >
-                  {stage.stageName}{" "}
-                  <span className="ml-1 text-muted-foreground">
-                    ({stage.applications.length})
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          <FilterPills
+            label="Filter by stage"
+            value={stageFilter}
+            onChange={setStageFilter}
+            options={[
+              { value: "all", label: "All", count: data?.length ?? 0 },
+              ...stages.map((stage) => ({
+                value: stage.stageName as string,
+                label: stage.stageName as string,
+                count: stage.applications.length as number,
+              })),
+            ]}
+          />
           <div className="flex items-center py-4 gap-4">
             <Input
-              placeholder="Search email or name..."
+              aria-label="Search candidates"
+              placeholder="Search candidates"
               value={
-                (table.getColumn("email")?.getFilterValue() as string) ?? ""
+                (table.getColumn("fullName")?.getFilterValue() as string) ?? ""
               }
               onChange={(event) =>
-                table.getColumn("email")?.setFilterValue(event.target.value)
+                table.getColumn("fullName")?.setFilterValue(event.target.value)
               }
               className="w-60"
             />
@@ -320,8 +305,8 @@ export default function JobListView({ jobId }: { jobId: string }) {
                   Promise.all(updates);
                 }}
               >
-                <SelectTrigger className="w-[250px] text-md">
-                  <SelectValue placeholder="Change stage..." />
+                <SelectTrigger className="w-[200px]" aria-label="Move selected">
+                  <SelectValue placeholder="Move selected to" />
                 </SelectTrigger>
                 <SelectContent>
                   {stages.map((stage) => (
@@ -336,23 +321,8 @@ export default function JobListView({ jobId }: { jobId: string }) {
                 </SelectContent>
               </Select>
             )}
-            <div className="flex items-center gap-2">
-              <Input
-                placeholder="Filter by stage..."
-                value={
-                  (table.getColumn("stageName")?.getFilterValue() as string) ??
-                  ""
-                }
-                onChange={(event) =>
-                  table
-                    .getColumn("stageName")
-                    ?.setFilterValue(event.target.value)
-                }
-                className="w-48"
-              />
-            </div>
           </div>
-          <div className="rounded-md border">
+          <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
             <Table>
               <TableHeader>
                 {table.getHeaderGroups().map((group) => (
@@ -380,7 +350,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
                           key={cell.id}
-                          className="text-md py-4 font-medium"
+                          className="py-3.5"
                         >
                           {flexRender(
                             cell.column.columnDef.cell,

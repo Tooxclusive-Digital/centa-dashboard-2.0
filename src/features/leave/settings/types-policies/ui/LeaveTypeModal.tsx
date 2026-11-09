@@ -81,14 +81,14 @@ const LeaveTypeModal = ({
           ) : (
             <Button onClick={() => setIsOpen(true)}>
               <FaPlus />
-              Add Leave Type
+              Add leave type
             </Button>
           )}
         </span>
       }
       open={isOpen}
       onOpenChange={setIsOpen}
-      title={isEditing ? "Edit Leave Type" : "Create Leave Type"}
+      title={isEditing ? "Edit leave type" : "Create leave type"}
       footer={
         <div className="flex justify-end gap-2 my-10">
           {error && <FormError message={error} />}
@@ -155,13 +155,13 @@ const LeaveTypeModal = ({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Color Tag</FormLabel>
+                <FormLabel>Color tag</FormLabel>
                 <div className="flex items-center space-x-4">
                   <div className="w-62.5">
                     <HexColorPicker
                       color={field.value}
                       onChange={field.onChange}
-                      className="rounded-md border shadow-md"
+                      className="rounded-xl border border-line-soft"
                     />
                   </div>
                   <div className="w-22.5">
