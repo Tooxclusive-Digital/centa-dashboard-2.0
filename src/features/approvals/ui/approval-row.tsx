@@ -12,10 +12,12 @@ import {
   BoxIcon,
   CalendarIcon,
   CheckIcon,
+  ClockIcon,
   CloseIcon,
   ExternalLinkIcon,
   ReceiptIcon,
   TargetIcon,
+  UserIcon,
   type IconComponent,
 } from "@/shared/ui/icons";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
@@ -27,6 +29,8 @@ export const KIND_META: Record<ApprovalKind, { label: string; noun: string; icon
   expense: { label: "Expense", noun: "expense", icon: ReceiptIcon },
   asset: { label: "Asset", noun: "asset request", icon: BoxIcon },
   task: { label: "Task", noun: "task", icon: TargetIcon },
+  timesheet: { label: "Timesheet", noun: "timesheet correction", icon: ClockIcon },
+  probation: { label: "Probation", noun: "probation recommendation", icon: UserIcon },
 };
 
 const day = (value: string | null) => {
@@ -34,6 +38,9 @@ const day = (value: string | null) => {
   const parsed = parseISO(value);
   return isValid(parsed) ? format(parsed, "d MMM yyyy") : value;
 };
+
+const clock = (label: string, value: string | null) =>
+  value ? `${label} ${format(parseISO(value), "HH:mm")}` : null;
 
 function factsOf(item: ApprovalItem) {
   switch (item.kind) {
@@ -48,6 +55,17 @@ function factsOf(item: ApprovalItem) {
       return [item.urgency ? `${item.urgency} urgency` : null, day(item.startDate)];
     case "task":
       return [item.endDate ? `Due ${day(item.endDate)}` : null];
+    case "timesheet":
+      return [day(item.startDate), clock("In", item.clockIn), clock("Out", item.clockOut)];
+    case "probation": {
+      const outcome =
+        item.recommendation === "confirm"
+          ? "Recommends confirming"
+          : item.recommendation === "extend"
+            ? `Recommends extending to ${day(item.endDate)}`
+            : "Recommends ending employment";
+      return [outcome, item.startDate ? `Ends ${day(item.startDate)}` : null];
+    }
   }
 }
 
@@ -125,6 +143,9 @@ export function ApprovalRow({
                 Escalated{item.onBehalfOf ? ` from ${item.onBehalfOf}` : ""}
               </span>
             ) : null}
+            {item.kind === "probation" && item.recommendation === "end" ? (
+              <span>Approving records the decision. You then start their offboarding.</span>
+            ) : null}
             {item.receiptUrl ? (
               <a
                 href={item.receiptUrl}
@@ -154,7 +175,7 @@ export function ApprovalRow({
           </Button>
           <Button variant="outline" onClick={onReject} disabled={busy} className="flex-1 lg:flex-none">
             <CloseIcon />
-            Reject
+            {item.kind === "probation" ? "Send back" : "Reject"}
           </Button>
         </div>
       </div>

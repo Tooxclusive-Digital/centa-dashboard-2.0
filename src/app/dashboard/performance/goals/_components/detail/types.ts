@@ -24,8 +24,16 @@ export type TaskAttachment = {
   uploadedByName: string;
 };
 
+export type TaskTeam = {
+  sharedTaskId: string;
+  name: string | null;
+  members: { employeeId: string; goalId: string; name: string; avatarUrl: string | null; jobRole: string | null }[];
+};
+
 export type TaskDetail = {
   id: string;
+  /** Set when this is one team task shared by several people. */
+  team?: TaskTeam | null;
   title: string;
   description: string | null;
   startDate: string | null;

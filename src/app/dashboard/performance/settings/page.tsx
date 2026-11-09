@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { SettingRow } from "@/shared/ui/setting-controls";
+import { SavedNumberInput, SettingRow } from "@/shared/ui/setting-controls";
 import { Switch } from "@/shared/ui/switch";
 
 /**
@@ -27,7 +27,8 @@ type PerformanceSettings = {
   autoCreateCycles: boolean;
   reviewFrequency: string;
   autoCreateAppraisals: boolean;
-  appraisalFrequency: string;
+  teamResultWeight: number;
+  managerDigest: boolean;
 };
 
 const FREQUENCIES = [
@@ -114,11 +115,29 @@ function SettingsForm({ initial }: { initial: PerformanceSettings }) {
         </div>
       </DashboardCard>
 
-      <DashboardCard title="Appraisals" description="Appraisals for every active employee.">
+      <DashboardCard title="Team tasks" description="How shared tasks are scored in a manager review.">
         <div>
           <SettingRow
-            label="Create appraisals automatically"
-            hint="Adds an appraisal for each active employee in the current appraisal cycle."
+            label="Team result share (%)"
+            hint="How much of a shared task's score comes from the team's result. The rest comes from the person's own contribution."
+            htmlFor="team-result-weight"
+          >
+            <SavedNumberInput
+              id="team-result-weight"
+              value={s.teamResultWeight}
+              onSave={(value) =>
+                save("teamResultWeight", "team_result_weight", Math.min(100, Math.max(0, Math.round(value))))
+              }
+            />
+          </SettingRow>
+        </div>
+      </DashboardCard>
+
+      <DashboardCard title="Appraisals" description="A manager review for every active employee.">
+        <div>
+          <SettingRow
+            label="Create reviews automatically"
+            hint="Adds a manager review for anyone without one in the current cycle. It goes to their line manager."
             htmlFor="auto-appraisals"
           >
             <Switch
@@ -129,11 +148,20 @@ function SettingsForm({ initial }: { initial: PerformanceSettings }) {
               }
             />
           </SettingRow>
-          <SettingRow label="Appraisal frequency" htmlFor="appraisal-frequency">
-            <FrequencySelect
-              id="appraisal-frequency"
-              value={s.appraisalFrequency}
-              onChange={(value) => save("appraisalFrequency", "appraisals_frequency", value)}
+        </div>
+      </DashboardCard>
+
+      <DashboardCard title="Managers" description="Emails sent to people with reports.">
+        <div>
+          <SettingRow
+            label="Weekly digest"
+            hint="Monday morning: what's waiting for them, overdue tasks, who's off and what's coming up."
+            htmlFor="manager-digest"
+          >
+            <Switch
+              id="manager-digest"
+              checked={s.managerDigest}
+              onCheckedChange={(value) => save("managerDigest", "manager_digest", value)}
             />
           </SettingRow>
         </div>
@@ -164,7 +192,8 @@ export default function PerformanceSettingsPage() {
             autoCreateCycles: Boolean(data.autoCreateCycles),
             reviewFrequency: data.reviewFrequency || "quarterly",
             autoCreateAppraisals: Boolean(data.autoCreateAppraisals),
-            appraisalFrequency: data.appraisalFrequency || "quarterly",
+            teamResultWeight: data.teamResultWeight ?? 50,
+            managerDigest: Boolean(data.managerDigest),
           }}
         />
       )}

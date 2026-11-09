@@ -31,6 +31,7 @@ interface ConfigModalProps {
     name: string;
     description?: string;
     isAssetReturnStep?: boolean;
+    assignee?: "hr" | "manager";
   };
 }
 
@@ -47,6 +48,7 @@ const schemas = {
     name: z.string().min(1, "Name is required"),
     description: z.string().optional(),
     isAssetReturnStep: z.boolean().optional(),
+    assignee: z.enum(["hr", "manager"]).optional(),
   }),
 };
 
@@ -64,7 +66,7 @@ export default function OffboardingConfigModal({
     defaultValues: {
       name: "",
       description: "",
-      ...(activeTab === "checklist" ? { isAssetReturnStep: false } : {}),
+      ...(activeTab === "checklist" ? { isAssetReturnStep: false, assignee: "hr" as const } : {}),
     },
   });
 
@@ -103,6 +105,7 @@ export default function OffboardingConfigModal({
         name: data.name,
         description: data.description,
         isAssetReturnStep: data.isAssetReturnStep ?? false,
+        assignee: data.assignee ?? "hr",
       });
     } else {
       // Reset form to blank when adding
@@ -110,6 +113,7 @@ export default function OffboardingConfigModal({
         name: "",
         description: "",
         isAssetReturnStep: false,
+        assignee: "hr",
       });
     }
   }, [isEditing, data, form]);
@@ -181,6 +185,25 @@ export default function OffboardingConfigModal({
                     <Switch
                       checked={field.value}
                       onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          )}
+          {activeTab === "checklist" && (
+            <FormField
+              name="assignee"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <FormLabel>The line manager does this</FormLabel>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value === "manager"}
+                      onCheckedChange={(on) => field.onChange(on ? "manager" : "hr")}
                     />
                   </FormControl>
                 </FormItem>

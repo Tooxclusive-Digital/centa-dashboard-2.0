@@ -36,7 +36,7 @@ interface Field {
 
 interface ChecklistItem {
   title: string;
-  assignee: "employee" | "hr";
+  assignee: "employee" | "hr" | "manager";
   dueDaysAfterStart: number;
 }
 

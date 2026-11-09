@@ -3,6 +3,7 @@
 import { format, parseISO } from "date-fns";
 
 import { Avatars } from "@/shared/ui/avatars";
+import { Button } from "@/shared/ui/button";
 import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
 import { ClockIcon, GiftIcon, StarIcon, type IconComponent } from "@/shared/ui/icons";
 
@@ -29,8 +30,20 @@ function describe(item: ComingUp) {
   }
 }
 
+function ProbationAction({ item, onRecommend }: { item: ComingUp; onRecommend: (item: ComingUp) => void }) {
+  if (item.probationReview?.status === "awaiting_hr") {
+    return <span className="shrink-0 text-[12.5px] font-semibold text-ink-3">With HR</span>;
+  }
+  if (!item.canRecommend) return null;
+  return (
+    <Button size="sm" variant="outline" onClick={() => onRecommend(item)}>
+      Recommend
+    </Button>
+  );
+}
+
 /** Probation ends, birthdays and work anniversaries in the next 30 days. */
-export function TeamComingUp({ items }: { items: ComingUp[] }) {
+export function TeamComingUp({ items, onRecommend }: { items: ComingUp[]; onRecommend: (item: ComingUp) => void }) {
   return (
     <DashboardCard title="Coming up" description="The next 30 days">
       {items.length === 0 ? (
@@ -48,7 +61,11 @@ export function TeamComingUp({ items }: { items: ComingUp[] }) {
                     <Icon aria-hidden className="size-3.5 shrink-0" />
                     <span className="truncate">{describe(item)}</span>
                   </p>
+                  {item.probationReview?.status === "sent_back" && item.probationReview.decisionNote ? (
+                    <p className="mt-0.5 text-[12.5px] text-ink-3">HR: {item.probationReview.decisionNote}</p>
+                  ) : null}
                 </div>
+                {item.kind === "probation" ? <ProbationAction item={item} onRecommend={onRecommend} /> : null}
               </li>
             );
           })}
