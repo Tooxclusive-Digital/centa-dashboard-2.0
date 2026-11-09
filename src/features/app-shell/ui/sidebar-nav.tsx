@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { focusRingOnPanel } from "@/shared/ui/focus-ring";
 import { ChevronDownIcon } from "@/shared/ui/icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
+import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
 
 import type { NavModule } from "../config/admin-nav";
 import type { AdminNav } from "../model/use-admin-nav";
@@ -55,25 +56,51 @@ export function SidebarNav({
           ) : null}
 
           <ul className="flex flex-col gap-0.5">
-            {section.modules.map((mod) => (
-              <li key={mod.key}>
-                <ModuleItem
-                  mod={mod}
-                  collapsed={collapsed}
-                  active={activeModuleKey === mod.key}
-                  activeHref={activeHref}
-                  open={openKey === mod.key}
-                  onToggle={() =>
-                    setOpenKey((k) => (k === mod.key ? null : mod.key))
-                  }
-                  onNavigate={onNavigate}
-                />
-              </li>
-            ))}
+            {section.modules.map((mod) => {
+              const item = {
+                mod,
+                collapsed,
+                active: activeModuleKey === mod.key,
+                activeHref,
+                open: openKey === mod.key,
+                onToggle: () =>
+                  setOpenKey((k) => (k === mod.key ? null : mod.key)),
+                onNavigate,
+              };
+              return mod.badge === "approvals" ? (
+                <ApprovalsModuleItem key={mod.key} {...item} />
+              ) : (
+                <li key={mod.key}>
+                  <ModuleItem {...item} />
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}
     </nav>
+  );
+}
+
+type ModuleItemProps = {
+  mod: NavModule;
+  collapsed: boolean;
+  active: boolean;
+  activeHref: string | null;
+  open: boolean;
+  onToggle: () => void;
+  onNavigate?: () => void;
+  count?: number;
+};
+
+/** Only shown to people with something to approve, now or as a manager. */
+function ApprovalsModuleItem(props: ModuleItemProps) {
+  const { data } = useApprovalsSummary();
+  if (!data?.relevant) return null;
+  return (
+    <li>
+      <ModuleItem {...props} count={data.count} />
+    </li>
   );
 }
 
@@ -85,15 +112,8 @@ function ModuleItem({
   open,
   onToggle,
   onNavigate,
-}: {
-  mod: NavModule;
-  collapsed: boolean;
-  active: boolean;
-  activeHref: string | null;
-  open: boolean;
-  onToggle: () => void;
-  onNavigate?: () => void;
-}) {
+  count = 0,
+}: ModuleItemProps) {
   const listId = useId();
   const Icon = mod.icon;
   const icon = (
@@ -107,16 +127,22 @@ function ModuleItem({
         <TooltipTrigger asChild>
           <Link
             href={mod.href}
-            aria-label={mod.label}
+            aria-label={count ? `${mod.label}, ${count} waiting` : mod.label}
             aria-current={active ? "page" : undefined}
             onClick={onNavigate}
             className={cn(
-              "mx-auto flex size-11 items-center justify-center rounded-xl transition-colors",
+              "relative mx-auto flex size-11 items-center justify-center rounded-xl transition-colors",
               focusRingOnPanel,
               active ? "bg-white/10" : "hover:bg-white/[0.06]",
             )}
           >
             {icon}
+            {count ? (
+              <span
+                aria-hidden="true"
+                className="absolute right-2 top-2 size-2 rounded-full bg-coral"
+              />
+            ) : null}
           </Link>
         </TooltipTrigger>
         <TooltipContent
@@ -140,6 +166,12 @@ function ModuleItem({
       >
         {icon}
         <span className="flex-1">{mod.label}</span>
+        {count ? (
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1.5 text-[11.5px] font-semibold tabular-nums text-white">
+            <span className="sr-only">{count} waiting</span>
+            <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+          </span>
+        ) : null}
       </Link>
     );
   }

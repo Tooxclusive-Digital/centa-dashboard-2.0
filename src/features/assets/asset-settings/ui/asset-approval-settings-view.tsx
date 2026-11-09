@@ -5,7 +5,7 @@ import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
 
-import { approverRoles, fallbackRoles } from "../config/asset-approval-roles";
+import { fallbackRoles } from "../config/asset-approval-roles";
 import { useAssetSettingsQuery } from "../hooks/use-asset-settings-query";
 import { useAssetSettingsUpdate } from "../hooks/use-asset-settings-update";
 
@@ -23,7 +23,6 @@ export function AssetApprovalSettingsView() {
       ) : (
         <ApprovalWorkflowCard
           settings={data}
-          approverRoles={approverRoles}
           fallbackRoles={fallbackRoles}
           save={updateAssetSetting}
         />

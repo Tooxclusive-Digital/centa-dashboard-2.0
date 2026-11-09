@@ -3,22 +3,18 @@
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useToast } from "@/shared/hooks/use-toast";
+import type { ChainStep } from "@/shared/ui/approval-steps-editor";
 import { ApprovalWorkflowCard } from "@/shared/ui/approval-workflow-card";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
-
-const APPROVERS = [
-  { label: "Line manager", value: "manager" },
-  { label: "Finance manager", value: "finance_manager" },
-];
 
 const FALLBACKS = [
   { label: "CEO", value: "super_admin" },
   { label: "HR manager", value: "hr_manager" },
 ];
 
-type ExpenseSettings = { multiLevelApproval: boolean; approverChain: string[]; fallbackRoles?: string[] };
+type ExpenseSettings = { multiLevelApproval: boolean; approverChain: ChainStep[]; fallbackRoles?: string[] };
 
 export default function ExpenseApprovalSettings() {
   const axios = useAxiosAuth();
@@ -43,7 +39,7 @@ export default function ExpenseApprovalSettings() {
       ) : !data ? (
         <LoadError message="Expense settings didn’t load." onRetry={() => refetch()} />
       ) : (
-        <ApprovalWorkflowCard settings={data} approverRoles={APPROVERS} fallbackRoles={FALLBACKS} save={save} />
+        <ApprovalWorkflowCard settings={data} fallbackRoles={FALLBACKS} sizeUnit="amount" save={save} />
       )}
     </>
   );
