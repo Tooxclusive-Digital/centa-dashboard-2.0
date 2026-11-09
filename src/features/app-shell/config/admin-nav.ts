@@ -6,6 +6,7 @@ import {
   FolderIcon,
   GiftIcon,
   GridIcon,
+  InboxIcon,
   ReceiptIcon,
   TargetIcon,
   UsersIcon,
@@ -50,6 +51,8 @@ export type NavModule = {
   permissions: readonly string[];
   checklistKey?: ChecklistKey;
   children?: readonly NavChild[];
+  /** Approvals: a live count, and hidden from people with nothing to approve. */
+  badge?: "approvals";
 };
 
 export type NavSection = {
@@ -258,6 +261,14 @@ export const ADMIN_NAV: readonly NavSection[] = [
         href: "/dashboard",
         icon: GridIcon,
         permissions: [LOGIN],
+      },
+      {
+        key: "approvals",
+        label: "Approvals",
+        href: "/dashboard/approvals",
+        icon: InboxIcon,
+        permissions: [LOGIN],
+        badge: "approvals",
       },
     ],
   },

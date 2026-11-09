@@ -32,7 +32,7 @@ What this changes for people:
 - **"Manager" approval steps** for expenses and asset requests go to the requester's own line manager, else the default manager. Before, anyone with the manager role could approve anyone's. Leave falls back to the default manager before the super admin.
 - **Tasks:**
   - Anyone with people under them can assign tasks to them, including a team where everyone reports to them. These tasks don't need approval.
-  - A task you add for yourself goes to your line manager (or the default manager) for approval. Anyone above you can approve it.
+  - A task you add for yourself goes to your line manager (or the default manager) for approval. Someone higher up can only decide it once it has escalated (see Approvals below).
   - Owners can edit the wording and start a draft, but can't change the status or the owner.
   - Owners can archive only tasks they added themselves.
   - Editing a task no longer changes who it was assigned by.
@@ -43,14 +43,39 @@ What this changes for people:
   - The owner picker lists only your people (HR still sees everyone).
   - The approval email opens the task itself.
 
+## Approvals inbox (line manager phase 2)
+
+Do these in order:
+
+1. Run `backend/sql/add-approval-delegations.sql` **before** deploying this backend. Every approval checks this table for stand-ins, so approvals fail without it. The matching drizzle migration is `0028_approval_delegations`.
+2. Deploy the backend.
+
+What this changes for people:
+
+- **One inbox** at `/dashboard/approvals` and `/ess/approvals` for leave, expenses, asset requests and tasks, with approve and reject in place and bulk actions. It shows in the menu with a count, only for people with something to approve or someone reporting to them.
+- **Approval steps** in leave, expense and asset settings are now an ordered list: line manager, manager's manager, department head, any role, or one named person. Later steps can apply only above a number of days (leave) or an amount (expenses).
+- **Stand-ins:** anyone can hand over their approvals for a date range from the inbox.
+- **Reminders and escalation** (Settings › Access control › Approvals): a reminder after 2 days and escalation after 5 by default. Once escalated, the approver's manager and HR can decide it too. It escalates straight away if the approver is on leave with no stand-in.
+- **A change of manager** moves pending leave to the new manager. Expenses, assets and tasks already follow the current manager.
+- **Indirect reports:** managers can see everyone under them, but only the direct line manager approves until a request escalates.
+- **Fixed along the way:**
+  - Multi-level expense and asset chains ran in reverse order, so finance decided before the line manager. In-flight requests keep the order they started with.
+  - "Finance manager" was offered as an approver, but no such role exists. It now means finance officer.
+  - The leave approver options "HR" and "CEO" and the default chain's "line manager" threw errors.
+  - Rejecting a single-level leave request didn't check who was rejecting.
+  - The review sheet decided who could approve by job role in the browser. It now asks the server.
+  - The leave approval email went to the line manager even when another step came first.
+
 ## Still open
 
 ### Line manager: next phases
 
-- **CSV/PDF exports** of performance reports aren't limited to your team yet. The on-screen reports are.
-- **People with reports whose role is "employee"** use the portal, which only shows their own tasks and has no team view or approval inbox yet. The server already lets them approve and assign down their line.
-- **Who's off:** anything in the portal that read the company-wide leave list now sees only you and your line. Check whether a company-wide "who's off" view is wanted.
-- **Team grading** of group tasks is still per person.
+- **Phase 3, My team:** people with reports whose role is "employee" use the portal, which only shows their own tasks. They can approve from the inbox but have no team view yet. A company-wide "who's off today" belongs here too.
+- **Mobile app:** no approvals screen yet. Reminders appear in its notification list but don't open anything. It waits for the app's redesign.
+- **New-request alerts:** expense and asset approvers only learn of a new request from the inbox count and the day-2 reminder. Leave and tasks also send an email.
+- **Timesheet corrections** don't exist yet, so they aren't in the inbox (phase 5).
+- **Team grading** of group tasks is still per person (phase 4).
+- **Leave utilisation report** still shows company-wide totals by type and department. It has no individual rows.
 
 ### Security: 66 role checks aren't running
 

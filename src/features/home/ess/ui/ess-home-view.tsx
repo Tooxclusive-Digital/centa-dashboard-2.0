@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
+import { ApprovalsHomeCard } from "@/features/approvals/ui/approvals-home-card";
 import { AnnouncementsCard } from "@/features/home/dashboard/ui/announcements-card";
 import { GreetingHeader } from "@/features/home/dashboard/ui/greeting-header";
 import { UpcomingBirthdaysCard } from "@/features/home/dashboard/ui/people-cards";
@@ -65,6 +66,7 @@ export function EssHomeView() {
 
       <div className={COLUMNS}>
         <div className={MAIN}>
+          <ApprovalsHomeCard className="order-1" />
           <ClockCard className="order-1" />
           <QuickActions className="order-2" />
           {summary ? <TodoCard checklist={summary.pendingChecklists} className="order-4" /> : null}
