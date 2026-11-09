@@ -1,92 +1,54 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
+import { useReport } from "@/features/reports/hooks/use-report";
+import { ReportDownloadButton } from "@/features/reports/ui/report-download-button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
-import React from "react";
-import { LoanOutstandingColumns } from "./_components/LoanOutstandingColumns";
-import Loading from "@/shared/ui/loading";
-import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "@/lib/axios";
-import { useSession } from "next-auth/react";
-import { LoanMonthlySummaryChart } from "./_components/LoanMonthlySummary";
+import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
-import { Button } from "@/shared/ui/button";
-import { BiExport } from "react-icons/bi";
-import { useDownloadFile } from "@/shared/utils/useDownloadFile";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
-interface ExportButtonProps {
-  endpoint: string;
-  label?: string;
-}
+import { LoanMonthlySummaryChart, type MonthlySummary } from "./_components/LoanMonthlySummary";
+import { LoanOutstandingColumns, type LoanOutstandingRow } from "./_components/LoanOutstandingColumns";
 
-const LoanMonthlySummary = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
-  const token = session?.backendTokens?.accessToken;
-  const { download, isLoading: isDownloading } = useDownloadFile(token);
-
-  const fetchBalanceReport = async () => {
-    try {
-      const res = await axiosInstance.get("/api/payroll-report/summary");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return { loanBalances: [] };
-      }
-    }
-  };
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["loan-balance-report"],
-    queryFn: fetchBalanceReport,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
-
-  function ExportButton({ endpoint, label = "Export" }: ExportButtonProps) {
-    const handleExport = async () => {
-      try {
-        await download(`/api/payroll-report/${endpoint}`);
-      } finally {
-      }
-    };
-
-    return (
-      <Button
-        variant="secondary"
-        onClick={handleExport}
-        isLoading={isDownloading}
-        disabled={isDownloading}
-      >
-        <BiExport />
-        <span className="ml-2">{label}</span>
-      </Button>
-    );
-  }
-
-  return (
-    <div className="px-5 space-y-10">
-      <PageHeader
-        title="Loan Monthly Summary"
-        description="View the monthly summary of loans, repayments, and outstanding amounts."
-      >
-        <ExportButton endpoint="gen-loan-summary" />
-      </PageHeader>
-
-      <LoanMonthlySummaryChart data={data.monthlySummary} />
-
-      <div>
-        <h2 className="text-lg font-semibold">Loan Summary By Employees</h2>
-
-        <DataTable
-          columns={LoanOutstandingColumns}
-          data={data.outstandingSummary}
-        />
-      </div>
-    </div>
-  );
+type LoanSummary = {
+  monthlySummary: MonthlySummary[];
+  outstandingSummary: LoanOutstandingRow[];
 };
 
-export default LoanMonthlySummary;
+export default function LoanMonthlySummaryPage() {
+  const router = useRouter();
+  const { data, isPending, refetch } = useReport<LoanSummary>(
+    ["loan-balance-report"],
+    "/api/payroll-report/summary",
+  );
+
+  return (
+    <>
+      <PageHeader title="Loan monthly summary" description="Loans issued, repaid and still outstanding.">
+        <ReportDownloadButton path="/api/payroll-report/gen-loan-summary" />
+      </PageHeader>
+
+      {isPending ? (
+        <Skeleton className="h-[420px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="The loan summary didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <>
+          <LoanMonthlySummaryChart data={data.monthlySummary} />
+          <section>
+            <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">By employee</h2>
+            <DataTable
+              columns={LoanOutstandingColumns}
+              data={data.outstandingSummary}
+              filterKey="employeeName"
+              filterPlaceholder="Search employees"
+              onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+            />
+          </section>
+        </>
+      )}
+    </>
+  );
+}

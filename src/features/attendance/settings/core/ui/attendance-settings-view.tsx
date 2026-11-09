@@ -1,202 +1,135 @@
 "use client";
 
-import * as React from "react";
 import { useState } from "react";
 
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
-import { Input } from "@/shared/ui/input";
-import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
+import { SavedNumberInput, SavedTimeInput, SettingRow } from "@/shared/ui/setting-controls";
 import { Switch } from "@/shared/ui/switch";
 
 import { useAttendanceSettingsQuery } from "../hooks/use-attendance-settings-query";
-import { useDebouncedSetting } from "../hooks/use-debounced-setting";
 import { useUpdateAttendanceSetting } from "../hooks/use-update-attendance-setting";
 import type { AttendanceSettings } from "../types/attendance-settings.type";
 
-function SwitchRow({
-  id,
-  label,
-  description,
-  checked,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  description?: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-6">
-      <div className="min-w-0">
-        <Label htmlFor={id} className="cursor-pointer text-sm font-semibold text-ink">
-          {label}
-        </Label>
-        {description ? <p className="mt-0.5 text-[13px] text-ink-3">{description}</p> : null}
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
-    </div>
-  );
-}
-
-function Field({
-  id,
-  label,
-  ...props
-}: { id: string; label: string } & React.ComponentProps<typeof Input>) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-sm font-medium text-ink-2">
-        {label}
-      </Label>
-      <Input id={id} {...props} />
-    </div>
-  );
-}
-
 function SettingsForm({ initial }: { initial: AttendanceSettings }) {
   const [s, setS] = useState(initial);
-  const { runDebounced } = useDebouncedSetting();
   const { updateAttendanceSetting } = useUpdateAttendanceSetting();
 
-  const saveNow = <K extends keyof AttendanceSettings>(
+  const save = async <K extends keyof AttendanceSettings>(
     field: K,
     apiKey: string,
     value: AttendanceSettings[K],
   ) => {
-    setS((prev) => ({ ...prev, [field]: value }));
-    updateAttendanceSetting(apiKey, value);
-  };
-
-  const saveSoon = <K extends keyof AttendanceSettings>(
-    field: K,
-    apiKey: string,
-    value: AttendanceSettings[K],
-  ) => {
-    setS((prev) => ({ ...prev, [field]: value }));
-    runDebounced(apiKey, () => updateAttendanceSetting(apiKey, value));
+    const previous = s[field];
+    setS((current) => ({ ...current, [field]: value }));
+    const saved = await updateAttendanceSetting(apiKey, value);
+    if (!saved) setS((current) => ({ ...current, [field]: previous }));
   };
 
   return (
     <div className="flex max-w-[840px] flex-col gap-4 sm:gap-5">
       <DashboardCard title="Working hours">
-        <SwitchRow
-          id="use-shifts"
-          label="Use shifts"
-          description="Time people against their rostered shift. The hours below apply when they have none."
-          checked={s.useShifts}
-          onChange={(value) => saveNow("useShifts", "use_shifts", value)}
-        />
-        <div className="grid grid-cols-1 gap-4 border-t border-[#EEF1F3] pt-5 sm:grid-cols-2">
-          <Field
-            id="start-time"
-            label="Default start time"
-            type="time"
-            value={s.defaultStartTime}
-            onChange={(e) => saveSoon("defaultStartTime", "default_start_time", e.target.value)}
-          />
-          <Field
-            id="end-time"
-            label="Default end time"
-            type="time"
-            value={s.defaultEndTime}
-            onChange={(e) => saveSoon("defaultEndTime", "default_end_time", e.target.value)}
-          />
-          <Field
-            id="working-days"
-            label="Default working days"
-            type="number"
-            min={0}
-            value={s.defaultWorkingDays}
-            onChange={(e) =>
-              saveSoon("defaultWorkingDays", "default_working_days", Number(e.target.value))
-            }
-          />
+        <div>
+          <SettingRow
+            label="Use shifts"
+            hint="Time people against their rostered shift. The hours below apply when they have none."
+            htmlFor="use-shifts"
+          >
+            <Switch
+              id="use-shifts"
+              checked={s.useShifts}
+              onCheckedChange={(value) => save("useShifts", "use_shifts", value)}
+            />
+          </SettingRow>
+          <SettingRow label="Default start time" htmlFor="start-time">
+            <SavedTimeInput
+              id="start-time"
+              value={s.defaultStartTime}
+              onSave={(value) => save("defaultStartTime", "default_start_time", value)}
+            />
+          </SettingRow>
+          <SettingRow label="Default end time" htmlFor="end-time">
+            <SavedTimeInput
+              id="end-time"
+              value={s.defaultEndTime}
+              onSave={(value) => save("defaultEndTime", "default_end_time", value)}
+            />
+          </SettingRow>
+          <SettingRow label="Default working days" htmlFor="working-days">
+            <SavedNumberInput
+              id="working-days"
+              value={s.defaultWorkingDays}
+              onSave={(value) => save("defaultWorkingDays", "default_working_days", value)}
+            />
+          </SettingRow>
         </div>
       </DashboardCard>
 
       <DashboardCard title="Clocking in">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field
-            id="late-tolerance"
-            label="Late tolerance (minutes)"
-            type="number"
-            min={0}
-            value={s.lateToleranceMinutes}
-            onChange={(e) =>
-              saveSoon("lateToleranceMinutes", "late_tolerance_minutes", Number(e.target.value))
-            }
-          />
-          <Field
-            id="early-clockin"
-            label="Early clock-in window (minutes)"
-            type="number"
-            min={0}
-            value={s.earlyClockInWindowMinutes}
-            onChange={(e) =>
-              saveSoon(
-                "earlyClockInWindowMinutes",
-                "early_clock_in_window_minutes",
-                Number(e.target.value),
-              )
-            }
-          />
-        </div>
-        <div className="border-t border-[#EEF1F3] pt-5">
-          <SwitchRow
-            id="block-holiday"
-            label="Block on public holidays"
-            checked={s.blockOnHoliday}
-            onChange={(value) => saveNow("blockOnHoliday", "block_on_holiday", value)}
-          />
+        <div>
+          <SettingRow label="Late tolerance" hint="In minutes" htmlFor="late-tolerance">
+            <SavedNumberInput
+              id="late-tolerance"
+              value={s.lateToleranceMinutes}
+              onSave={(value) => save("lateToleranceMinutes", "late_tolerance_minutes", value)}
+            />
+          </SettingRow>
+          <SettingRow label="Early clock-in window" hint="In minutes" htmlFor="early-clockin">
+            <SavedNumberInput
+              id="early-clockin"
+              value={s.earlyClockInWindowMinutes}
+              onSave={(value) =>
+                save("earlyClockInWindowMinutes", "early_clock_in_window_minutes", value)
+              }
+            />
+          </SettingRow>
+          <SettingRow label="Block on public holidays" htmlFor="block-holiday">
+            <Switch
+              id="block-holiday"
+              checked={s.blockOnHoliday}
+              onCheckedChange={(value) => save("blockOnHoliday", "block_on_holiday", value)}
+            />
+          </SettingRow>
         </div>
       </DashboardCard>
 
       <DashboardCard title="Overtime and half days">
-        <SwitchRow
-          id="allow-overtime"
-          label="Allow overtime"
-          checked={s.allowOvertime}
-          onChange={(value) => saveNow("allowOvertime", "allow_overtime", value)}
-        />
-        {s.allowOvertime ? (
-          <div className="max-w-[320px]">
-            <Field
-              id="overtime-rate"
-              label="Overtime rate"
-              type="number"
-              min={0}
-              step="0.1"
-              value={s.overtimeRate}
-              onChange={(e) => saveSoon("overtimeRate", "overtime_rate", Number(e.target.value))}
+        <div>
+          <SettingRow label="Allow overtime" htmlFor="allow-overtime">
+            <Switch
+              id="allow-overtime"
+              checked={s.allowOvertime}
+              onCheckedChange={(value) => save("allowOvertime", "allow_overtime", value)}
             />
-          </div>
-        ) : null}
-
-        <div className="border-t border-[#EEF1F3] pt-5">
-          <SwitchRow
-            id="allow-half-day"
-            label="Allow half days"
-            checked={s.allowHalfDay}
-            onChange={(value) => saveNow("allowHalfDay", "allow_half_day", value)}
-          />
+          </SettingRow>
+          {s.allowOvertime ? (
+            <SettingRow label="Overtime rate" htmlFor="overtime-rate">
+              <SavedNumberInput
+                id="overtime-rate"
+                value={s.overtimeRate}
+                step="0.1"
+                onSave={(value) => save("overtimeRate", "overtime_rate", value)}
+              />
+            </SettingRow>
+          ) : null}
+          <SettingRow label="Allow half days" htmlFor="allow-half-day">
+            <Switch
+              id="allow-half-day"
+              checked={s.allowHalfDay}
+              onCheckedChange={(value) => save("allowHalfDay", "allow_half_day", value)}
+            />
+          </SettingRow>
+          {s.allowHalfDay ? (
+            <SettingRow label="Half-day length" hint="In hours" htmlFor="half-day-duration">
+              <SavedNumberInput
+                id="half-day-duration"
+                value={s.halfDayDuration}
+                onSave={(value) => save("halfDayDuration", "half_day_duration", value)}
+              />
+            </SettingRow>
+          ) : null}
         </div>
-        {s.allowHalfDay ? (
-          <div className="max-w-[320px]">
-            <Field
-              id="half-day-duration"
-              label="Half-day length (hours)"
-              type="number"
-              min={0}
-              value={s.halfDayDuration}
-              onChange={(e) =>
-                saveSoon("halfDayDuration", "half_day_duration", Number(e.target.value))
-              }
-            />
-          </div>
-        ) : null}
       </DashboardCard>
     </div>
   );

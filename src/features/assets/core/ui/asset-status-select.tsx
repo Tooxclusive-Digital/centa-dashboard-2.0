@@ -1,5 +1,8 @@
 "use client";
 
+import type { Asset } from "@/features/assets/core/types/asset.type";
+import { cn } from "@/lib/utils";
+import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import {
   Select,
   SelectContent,
@@ -7,63 +10,47 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import { Asset } from "@/features/assets/core/types/asset.type";
-import clsx from "clsx";
 
 type AssetStatus = Asset["status"];
 
-interface AssetStatusSelectProps {
-  assetId: string;
-  status: AssetStatus;
-}
-
-const statusColors = {
-  available: "bg-green-200 text-green-700",
-  assigned: "bg-blue-200 text-blue-700",
-  maintenance: "bg-yellow-200 text-yellow-700",
-  retired: "bg-gray-200 text-gray-700",
-  lost: "bg-red-100 text-red-700",
+const STATUS_TONES: Record<AssetStatus, string> = {
+  available: "bg-success-soft text-success-ink",
+  assigned: "bg-primary-soft text-primary",
+  maintenance: "bg-warning-soft text-warning-ink",
+  retired: "bg-[#F1F3F5] text-ink-2",
+  lost: "bg-danger-soft text-danger-ink",
 };
 
-const statusOptions: AssetStatus[] = [
-  "available",
-  "assigned",
-  "maintenance",
-  "retired",
-  "lost",
-];
+const STATUSES = Object.keys(STATUS_TONES) as AssetStatus[];
 
 export default function AssetStatusSelect({
   assetId,
   status,
-}: AssetStatusSelectProps) {
-  const statusClass = clsx(
-    "text-xs px-2 py-1 rounded-md w-[120px] h-6 text-center font-bold",
-    statusColors[status],
-  );
-
+}: {
+  assetId: string;
+  status: AssetStatus;
+}) {
   const update = useUpdateMutation({
     endpoint: `/api/assets/${assetId}/status`,
-    successMessage: "Asset updated",
+    successMessage: "Status updated",
     refetchKey: "assets",
   });
 
-  const handleStatusChange = async (newStatus: AssetStatus) => {
-    await update({
-      status: newStatus,
-    });
-  };
-
   return (
-    <Select defaultValue={status} onValueChange={handleStatusChange}>
-      <SelectTrigger className={statusClass}>
+    <Select value={status} onValueChange={(next: AssetStatus) => update({ status: next })}>
+      <SelectTrigger
+        aria-label="Asset status"
+        className={cn(
+          "h-7 w-[124px] rounded-full border-0 px-2.5 text-[12.5px] font-semibold capitalize",
+          STATUS_TONES[status],
+        )}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {statusOptions.map((s) => (
-          <SelectItem key={s} value={s}>
-            {s}
+        {STATUSES.map((option) => (
+          <SelectItem key={option} value={option} className="capitalize">
+            {option}
           </SelectItem>
         ))}
       </SelectContent>

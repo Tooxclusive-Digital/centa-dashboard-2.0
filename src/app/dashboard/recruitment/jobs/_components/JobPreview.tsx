@@ -1,8 +1,8 @@
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
 import { formatDate } from "date-fns";
 import { useSession } from "next-auth/react";
 import { Separator } from "@/shared/ui/separator";
@@ -16,7 +16,7 @@ interface JobDetailItemProps {
 
 const JobDetailItem = ({ label, value }: JobDetailItemProps) => (
   <div>
-    <h3 className="text-sm text-muted-foreground font-medium">{label}</h3>
+    <h3 className="text-sm text-ink-3 font-medium">{label}</h3>
     <p className="text-md font-medium capitalize">{value}</p>
     <Separator className="mt-3" />
   </div>
@@ -41,20 +41,19 @@ const JobPreview = ({ jobId }: { jobId: string }) => {
     enabled: !!jobId && Boolean(session?.backendTokens?.accessToken),
   });
 
-  if (isLoading) return <Loading />;
+  if (isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError) return <p>Failed to load job details</p>;
 
   return (
-    <div className="grid grid-cols-3 text-lg my-8 gap-10 items-start ">
-      <section className="col-span-2 space-y-4">
-        <h2 className="text-2xl font-bold">{job?.title}</h2>
+    <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12">
+      <section className="flex flex-col gap-5 rounded-[20px] border border-line-soft bg-white p-5 text-sm leading-relaxed text-ink-2 sm:p-6 xl:col-span-8">
         <div>
-          <h3 className="font-semibold">Description</h3>
+          <h3 className="mb-1 text-[15px] font-semibold text-ink">Description</h3>
           <p>{job?.description}</p>
         </div>
 
         <div>
-          <h3 className="font-semibold">Responsibilities</h3>
+          <h3 className="mb-1 text-[15px] font-semibold text-ink">Responsibilities</h3>
           <ul className="list-disc pl-5">
             {job?.responsibilities.map((r: string, idx: number) => (
               <li key={idx}>{r}</li>
@@ -63,7 +62,7 @@ const JobPreview = ({ jobId }: { jobId: string }) => {
         </div>
 
         <div>
-          <h3 className="font-semibold">Requirements</h3>
+          <h3 className="mb-1 text-[15px] font-semibold text-ink">Requirements</h3>
           <ul className="list-disc pl-5">
             {job?.requirements.map((r: string, idx: number) => (
               <li key={idx}>{r}</li>
@@ -72,7 +71,7 @@ const JobPreview = ({ jobId }: { jobId: string }) => {
         </div>
 
         <div>
-          <h3 className="font-semibold">Benefits</h3>
+          <h3 className="mb-1 text-[15px] font-semibold text-ink">Benefits</h3>
           <ul className="list-disc pl-5">
             {job?.benefits.map((r: string, idx: number) => (
               <li key={idx}>{r}</li>
@@ -80,7 +79,7 @@ const JobPreview = ({ jobId }: { jobId: string }) => {
           </ul>
         </div>
       </section>
-      <section className="space-y-6 bg-gray-50 shadow-2xs p-6 rounded-md">
+      <section className="flex flex-col gap-4 rounded-[20px] border border-line-soft bg-white p-5 sm:p-6 xl:col-span-4">
         <JobDetailItem
           label="Location"
           value={`${job?.city}, ${job?.state}, ${job?.country}`}
@@ -116,7 +115,6 @@ const JobPreview = ({ jobId }: { jobId: string }) => {
         />
       </section>
 
-      {/* Add pipeline or application form preview here if needed */}
     </div>
   );
 };

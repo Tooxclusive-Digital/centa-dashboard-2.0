@@ -1,197 +1,138 @@
 "use client";
 
-import PageHeader from "@/shared/ui/page-header";
-import { Button } from "@/shared/ui/button";
-import { Card, CardContent, CardHeader } from "@/shared/ui/card";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { Job } from "@/types/jobs.type";
-import { useQuery } from "@tanstack/react-query";
-import { formatDate } from "date-fns";
-import { useSession } from "next-auth/react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import React, { useState } from "react";
-import { FaPlus } from "react-icons/fa";
-import { MdWork } from "react-icons/md";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { Badge } from "@/shared/ui/badge";
-import { Input } from "@/shared/ui/input";
-import { formatSource } from "@/shared/utils/formatSource";
-import { Search } from "lucide-react";
-import EmptyState from "@/shared/ui/empty-state";
+import { format } from "date-fns";
 import { FaPlug } from "react-icons/fa6";
-import { HiOutlineBriefcase } from "react-icons/hi2";
+import { Search } from "lucide-react";
 
-const JobListingPage = () => {
-  const axiosInstance = useAxiosAuth();
-  const { data: session, status } = useSession();
-  const [searchTerm, setSearchTerm] = useState("");
+import { useReport } from "@/features/reports/hooks/use-report";
+import { cn } from "@/lib/utils";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { FilterPills } from "@/shared/ui/filter-pills";
+import { focusRing } from "@/shared/ui/focus-ring";
+import { PlusIcon } from "@/shared/ui/icons";
+import { Input } from "@/shared/ui/input";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
+import { formatSource } from "@/shared/utils/formatSource";
+import type { Job } from "@/types/jobs.type";
 
-  const fetchJobs = async () => {
-    try {
-      const res = await axiosInstance.get("/api/jobs");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
+const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
-  const {
-    data: jobs,
-    isLoading,
-    isError,
-  } = useQuery<Job[]>({
-    queryKey: ["jobs"],
-    queryFn: () => fetchJobs(),
-    enabled: Boolean(session?.backendTokens?.accessToken),
-    refetchOnMount: true,
-  });
+export default function JobListingPage() {
+  const { data: jobs, isPending, refetch } = useReport<Job[]>(["jobs"], "/api/jobs");
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
 
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+  const statuses = useMemo(() => Array.from(new Set((jobs ?? []).map((job) => job.status))), [jobs]);
+  const rows = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return (jobs ?? []).filter(
+      (job) =>
+        (status === "all" || job.status === status) &&
+        (!term || job.title.toLowerCase().includes(term) || job.jobType.toLowerCase().includes(term)),
+    );
+  }, [jobs, search, status]);
 
   return (
-    <section className="flex flex-col p-5">
-      <PageHeader
-        title="Jobs"
-        description="Manage your jobs and recruitment process"
-        icon={<MdWork size={24} />}
-      >
-        <Link
-          href={"/dashboard/integrations"}
-          className="flex items-center gap-2 text-textPrimary hover:text-brand"
-        >
-          <Button
-            variant={"clean"}
-            className="flex items-center gap-2 px-10 font-bold"
-          >
-            <FaPlug /> Integrate
-          </Button>
-        </Link>
-        <Link href="/dashboard/recruitment/jobs/create">
-          <Button>
-            <FaPlus />
-            Create New Job
-          </Button>
-        </Link>
+    <>
+      <PageHeader title="Jobs" description="Open roles and the people applying for them.">
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/integrations">
+            <FaPlug />
+            Integrate
+          </Link>
+        </Button>
+        <Button asChild>
+          <Link href="/dashboard/recruitment/jobs/create">
+            <PlusIcon />
+            New job
+          </Link>
+        </Button>
       </PageHeader>
 
-      {jobs?.length === 0 ? (
-        <div className="mt-20">
-          <div className="flex min-h-[60vh] items-center justify-center">
-            <EmptyState
-              title="No Jobs Found"
-              description="You don’t have any jobs yet. Once jobs are created, they’ll appear here."
-              icon={<HiOutlineBriefcase />}
-            />
-          </div>
+      {isPending ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-[200px] rounded-[20px]" />
+          ))}
         </div>
+      ) : !jobs ? (
+        <LoadError message="Jobs didn’t load." onRetry={() => refetch()} />
+      ) : jobs.length === 0 ? (
+        <DashboardCard title="No jobs yet">
+          <EmptyNote>Create a job to start receiving applications.</EmptyNote>
+        </DashboardCard>
       ) : (
-        <section>
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-10">
-            <p className="text-muted-foreground text-md">
-              Total Jobs:{" "}
-              <span className="font-medium">{jobs?.length ?? 0}</span>
-            </p>
-            <div className="w-full md:w-80">
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <FilterPills
+              label="Filter by status"
+              value={status}
+              onChange={setStatus}
+              options={[
+                { value: "all", label: "All", count: jobs.length },
+                ...statuses.map((value) => ({
+                  value,
+                  label: label(value),
+                  count: jobs.filter((job) => job.status === value).length,
+                })),
+              ]}
+            />
+            <div className="w-full sm:w-72">
               <Input
-                type="text"
-                placeholder="Search by title or job type..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full"
+                aria-label="Search jobs"
+                placeholder="Search jobs"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 leftIcon={<Search size={18} />}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-8 my-5">
-            {jobs
-              ?.filter(
-                (job) =>
-                  job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                  job.jobType.toLowerCase().includes(searchTerm.toLowerCase()),
-              )
-              .map((job: Job) => {
-                const isDraft = job.status === "draft";
-
-                const JobCardContent = (
-                  <Card className="flex flex-col justify-between h-full">
-                    <CardHeader>
-                      <div className="flex justify-between">
-                        <div className="flex items-center">
-                          <p className="text-gray-500 text-sm">Active Until:</p>
-                          <p className="font-semibold text-sm ml-1">
-                            {job.deadlineDate
-                              ? formatDate(new Date(job.deadlineDate), "PPP")
-                              : "Date not available"}
-                          </p>
-                        </div>
-                        <Badge
-                          variant={
-                            job.status === "open"
-                              ? "approved"
-                              : job.status === "draft"
-                                ? "pending"
-                                : job.status === "closed"
-                                  ? "rejected"
-                                  : undefined
-                          }
-                        >
-                          {job.status.charAt(0).toUpperCase() +
-                            job.status.slice(1)}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-
-                    <CardContent className="flex flex-col justify-between grow">
-                      <div className="mb-2">
-                        <h3 className="text-lg font-semibold line-clamp-2 min-h-8">
-                          {job.title}
-                        </h3>
-                        <p className="text-gray-600 text-sm line-clamp-3">
-                          {job.description}
-                        </p>
-                      </div>
-
-                      <div className="mt-4 flex justify-between items-end">
-                        <div className="flex gap-2">
-                          <Badge variant="outline">{job.jobType}</Badge>
-                          <Badge variant="outline">
-                            {formatSource(job.employmentType)}
-                          </Badge>
-                        </div>
-                        {isDraft && (
-                          <Link
-                            href={`/dashboard/recruitment/jobs/edit/${job.id}`}
-                          >
-                            <Button size="sm">Edit</Button>
-                          </Link>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-
-                return isDraft ? (
-                  <div key={job.id}>{JobCardContent}</div> // no link, just card with edit
-                ) : (
-                  <Link
-                    key={job.id}
-                    href={`/dashboard/recruitment/jobs/${job.id}`}
-                    className="block"
-                  >
-                    {JobCardContent}
-                  </Link>
-                );
-              })}
-          </div>
-        </section>
+          {rows.length ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+              {rows.map((job) => (
+                <Link
+                  key={job.id}
+                  href={
+                    job.status === "draft"
+                      ? `/dashboard/recruitment/jobs/edit/${job.id}`
+                      : `/dashboard/recruitment/jobs/${job.id}`
+                  }
+                  className={cn(
+                    "flex min-w-0 flex-col gap-3 rounded-[20px] border border-line-soft bg-white p-5 no-underline transition-colors hover:border-[#D3DAE0]",
+                    focusRing,
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="line-clamp-2 font-display text-lg font-semibold tracking-[-0.01em] text-ink">
+                      {job.title}
+                    </h2>
+                    <StatusBadge status={job.status as StatusBadgeProps["status"]} />
+                  </div>
+                  <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-ink-2">{job.description}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF1F3] pt-3 text-[13px] text-ink-3">
+                    <span className="capitalize">
+                      {job.jobType}, {formatSource(job.employmentType)}
+                    </span>
+                    {job.deadlineDate ? (
+                      <span>Closes {format(new Date(job.deadlineDate), "d MMM yyyy")}</span>
+                    ) : null}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <DashboardCard title="No matches">
+              <EmptyNote>No jobs match that search.</EmptyNote>
+            </DashboardCard>
+          )}
+        </>
       )}
-    </section>
+    </>
   );
-};
-
-export default JobListingPage;
+}

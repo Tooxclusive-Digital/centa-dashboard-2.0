@@ -1,70 +1,48 @@
 "use client";
 
-import { PayrollSchedule } from "@/features/payroll/core/ui/payroll-schedule";
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { Employee, EmployeeGroup } from "@/types/employees.type";
-import { EmployeeDetail } from "@/types/payRunDetails";
-import { SalaryBreakdown } from "@/types/salaryBreakdown";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import React from "react";
+
+import { PayrollSchedule } from "@/features/payroll/core/ui/payroll-schedule";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import { EmployeeDetail } from "@/types/payRunDetails";
 
-interface PayrollPreview {
-  allEmployees: Employee[];
-  groups: EmployeeGroup[];
-  payrollSummary: EmployeeDetail[];
-  salaryBreakdown: SalaryBreakdown;
-}
 export const PayrollHistory = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+  const { data: session } = useSession();
+  const axios = useAxiosAuth();
 
-  const fetchPayrollPreview = async () => {
-    try {
-      const res = await axiosInstance.get(
-        "/api/payroll-report/payroll-preview",
-      );
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const {
-    data: payrollPreview,
-    isLoading,
-    isError,
-  } = useQuery({
+  const { data, isPending, refetch } = useQuery<{ payrollSummary: EmployeeDetail[] }>({
     queryKey: ["payroll"],
-    queryFn: fetchPayrollPreview,
     enabled: !!session?.backendTokens?.accessToken,
+    queryFn: async () => {
+      const res = await axios.get("/api/payroll-report/payroll-preview");
+      return res.data.data;
+    },
   });
 
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
-
-  const { payrollSummary } = payrollPreview as PayrollPreview;
-
-  const pendingPayroll = payrollSummary?.filter(
-    (payroll) =>
-      payroll.paymentStatus === "in-progress" ||
-      payroll.paymentStatus === "paid",
-  );
-
   return (
-    <section className="my-10">
-      <PageHeader
-        title="Payroll History"
-        description="View all payroll history and details"
-      />
-      <div className="my-10">
-        <PayrollSchedule data={pendingPayroll} />
-      </div>
+    <section aria-labelledby="payroll-history">
+      <h2
+        id="payroll-history"
+        className="font-display text-lg font-semibold tracking-[-0.01em] text-ink"
+      >
+        Payroll history
+      </h2>
+      {isPending ? (
+        <Skeleton className="mt-5 h-[280px] rounded-2xl" />
+      ) : !data ? (
+        <div className="mt-5">
+          <LoadError message="Payroll history didn’t load." onRetry={() => refetch()} />
+        </div>
+      ) : (
+        <PayrollSchedule
+          data={data.payrollSummary?.filter(
+            (run) => run.paymentStatus === "in-progress" || run.paymentStatus === "paid",
+          )}
+        />
+      )}
     </section>
   );
 };

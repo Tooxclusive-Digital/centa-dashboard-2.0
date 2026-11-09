@@ -17,7 +17,6 @@ import Link from "next/link";
 import { UserPlusIcon } from "@/shared/ui/icons";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import EmptyState from "@/shared/ui/empty-state";
-import { SendOnboardingInviteSheet } from "../onboarding/_components/SendOnboardingInviteSheet";
 import { HiUsers } from "react-icons/hi2";
 
 const Employees = () => {
@@ -89,7 +88,12 @@ const Employees = () => {
         title="Employees"
         description="Manage your employees and their information."
       >
-        <SendOnboardingInviteSheet triggerVariant="outline" />
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/employees/onboarding/new">
+            <UserPlusIcon />
+            Send onboarding invite
+          </Link>
+        </Button>
 
         <Button variant="outline" onClick={() => setIsMultipleOpen(true)}>
           <Upload size={16} />

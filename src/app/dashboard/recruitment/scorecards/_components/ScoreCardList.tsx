@@ -1,36 +1,14 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/shared/ui/card";
-import { Button } from "@/shared/ui/button";
-import { FaBuilding, FaClone, FaGlobe, FaTrash } from "react-icons/fa";
-import { Badge } from "@/shared/ui/badge";
 import { useState } from "react";
+import { Copy } from "lucide-react";
+
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/shared/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
-import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
+import { EmptyNote } from "@/shared/ui/dashboard-card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
+import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
+
+import { TEMPLATE_GRID, TemplateCard, TemplateDeleteDialog } from "../../_components/template-card";
 
 export type ScoreCard = {
   id: string;
@@ -38,182 +16,81 @@ export type ScoreCard = {
   description: string;
   isSystem: boolean;
   createdAt: string;
-  criteria: {
-    id: string;
-    name: string;
-    description: string;
-    maxScore: number;
-  }[];
+  criteria: { id: string; name: string; description: string; maxScore: number }[];
 };
 
-export default function ScoreCardList({
-  scoreCards,
-}: {
-  scoreCards: ScoreCard[];
-}) {
-  const [isLoading, setIsLoading] = useState(false);
-
-  const cloneScoreCard = useCreateMutation({
-    endpoint: `/api/interviews/scorecards-templates/clone`,
-    successMessage: "Scorecard cloned successfully",
+export default function ScoreCardList({ scoreCards }: { scoreCards: ScoreCard[] }) {
+  const [selected, setSelected] = useState<ScoreCard | null>(null);
+  const [open, setOpen] = useState(false);
+  const clone = useCreateMutation({
+    endpoint: "/api/interviews/scorecards-templates/clone",
+    successMessage: "Scorecard copied",
     refetchKey: "scoreCards",
   });
 
-  const handleClone = async (card: ScoreCard) => {
-    setIsLoading(true);
-    try {
-      await cloneScoreCard({
-        templateId: card.id,
-      });
-    } catch (error) {
-      console.error("Error cloning scorecard:", error);
-    } finally {
-      setIsLoading(false);
-    }
+  const preview = (card: ScoreCard) => {
+    setSelected(card);
+    setOpen(true);
   };
-
-  function DeleteAlert({
-    id,
-    trigger,
-  }: {
-    id: string;
-    trigger?: React.ReactNode;
-  }) {
-    const [open, setOpen] = useState(false);
-
-    const deleteMutation = useDeleteMutation({
-      endpoint: `/api/interviews/scorecards-templates/${id}`,
-      refetchKey: "scoreCards",
-      successMessage: "Deleted successfully",
-    });
-
-    const handleConfirm = async () => {
-      await deleteMutation();
-      setOpen(false);
-    };
-
-    return (
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger asChild>
-          {trigger ?? (
-            <Button variant="destructive" size="sm">
-              Delete
-            </Button>
-          )}
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure you want to delete this scorecard?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. All data associated with this
-              scorecard will be permanently deleted.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button variant="destructive" onClick={handleConfirm}>
-              Confirm
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    );
-  }
+  const criteria = selected?.criteria?.filter((item) => item.id) ?? [];
 
   return (
-    <section>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
+    <>
+      <div className={TEMPLATE_GRID}>
         {scoreCards.map((card) => (
-          <Card
+          <TemplateCard
             key={card.id}
-            className="flex flex-col justify-between max-h-48"
-          >
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <CardTitle className="text-md truncate w-2/3">
-                  {card.name}
-                </CardTitle>
-                <Badge variant={card.isSystem ? "approved" : "outline"}>
-                  {card.isSystem ? (
-                    <FaGlobe className="mr-1" />
-                  ) : (
-                    <FaBuilding className="mr-1" />
-                  )}
-                  {card.isSystem ? "Global" : "Company"}
-                </Badge>
-              </div>
-              <CardDescription className="text-sm truncate">
-                {card.description}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex justify-between items-center pt-4">
-              <div className="space-x-2">
-                {card.isSystem && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleClone(card)}
-                    disabled={isLoading}
-                    isLoading={isLoading}
-                  >
-                    <FaClone />
-                  </Button>
-                )}
-                {!card.isSystem && (
-                  <DeleteAlert
-                    id={card.id}
-                    trigger={
-                      <Button variant="destructive" size="sm">
-                        <FaTrash />
-                      </Button>
-                    }
+            title={card.name}
+            description={card.description}
+            scope={card.isSystem ? "Global" : "Company"}
+            isGlobal={card.isSystem}
+            onOpen={() => preview(card)}
+            actions={[
+              { label: "Preview", icon: EyeIcon, onSelect: () => preview(card) },
+              card.isSystem && {
+                label: "Copy to company",
+                icon: Copy,
+                onSelect: () => clone({ templateId: card.id }),
+              },
+              !card.isSystem && {
+                label: "Delete",
+                icon: TrashIcon,
+                destructive: true,
+                host: (
+                  <TemplateDeleteDialog
+                    endpoint={`/api/interviews/scorecards-templates/${card.id}`}
+                    refetchKey="scoreCards"
+                    noun="scorecard"
                   />
-                )}
-              </div>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    Preview
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-xl">
-                  <DialogHeader>
-                    <DialogTitle>{card.name}</DialogTitle>
-                    <DialogDescription>{card.description}</DialogDescription>
-                  </DialogHeader>
-
-                  {card.criteria &&
-                  card.criteria.filter((c) => c.id).length > 0 ? (
-                    <ul className="mt-4 space-y-2">
-                      {card.criteria.map(
-                        (criterion) =>
-                          criterion.id && (
-                            <li
-                              key={criterion.id}
-                              className="border-b pb-2 last:border-none"
-                            >
-                              <p className="font-medium">{criterion.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {criterion.description} (Max Score:{" "}
-                                {criterion.maxScore})
-                              </p>
-                            </li>
-                          ),
-                      )}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-muted-foreground mt-4">
-                      No criteria defined yet.
-                    </p>
-                  )}
-                </DialogContent>
-              </Dialog>
-            </CardContent>
-          </Card>
+                ),
+              },
+            ]}
+          />
         ))}
       </div>
-    </section>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{selected?.name}</DialogTitle>
+            <DialogDescription>{selected?.description}</DialogDescription>
+          </DialogHeader>
+          {criteria.length ? (
+            <ul className="flex flex-col">
+              {criteria.map((item) => (
+                <li key={item.id} className="border-t border-[#EEF1F3] py-3 first:border-t-0">
+                  <p className="text-sm font-medium text-ink">{item.name}</p>
+                  <p className="mt-0.5 text-[13px] text-ink-3">
+                    {item.description} Scored out of {item.maxScore}.
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyNote>No criteria yet.</EmptyNote>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

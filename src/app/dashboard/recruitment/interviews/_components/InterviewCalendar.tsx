@@ -1,22 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  format,
-  startOfMonth,
-  endOfMonth,
-  addMonths,
-  subMonths,
   eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameDay,
   isSameMonth,
   isToday,
-  getDay,
+  isWeekend,
+  startOfMonth,
+  startOfWeek,
 } from "date-fns";
-import InterviewDetailsModal from "./InterviewDetailsModal"; // adjust path as needed
-import { Button } from "@/shared/ui/button";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 
-type Interview = {
+import { cn } from "@/lib/utils";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+
+import InterviewDetailsModal from "./InterviewDetailsModal";
+
+export type Interview = {
   id: string;
   scheduledFor: string;
   durationMins: number;
@@ -27,122 +30,110 @@ type Interview = {
   candidateName?: string;
 };
 
-type Props = {
-  interviews: Interview[] | undefined;
-};
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const stageName = (stage: string) => stage.replace(/_/g, " ");
 
-const InterviewCalendar = ({ interviews }: Props) => {
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedInterview, setSelectedInterview] = useState<Interview | null>(
-    null,
-  );
-  const [modalOpen, setModalOpen] = useState(false);
+export default function InterviewCalendar({
+  month,
+  interviews,
+}: {
+  month: Date;
+  interviews: Interview[];
+}) {
+  const [selected, setSelected] = useState<Interview | null>(null);
+  const [open, setOpen] = useState(false);
 
-  const openModal = (interview: Interview) => {
-    setSelectedInterview(interview);
-    setModalOpen(true);
+  const openInterview = (interview: Interview) => {
+    setSelected(interview);
+    setOpen(true);
   };
 
-  const firstDayOfMonth = startOfMonth(currentDate);
-  const lastDayOfMonth = endOfMonth(currentDate);
-  const daysInMonth = eachDayOfInterval({
-    start: firstDayOfMonth,
-    end: lastDayOfMonth,
+  const days = eachDayOfInterval({
+    start: startOfWeek(startOfMonth(month)),
+    end: endOfWeek(endOfMonth(month)),
   });
+  const inMonth = interviews
+    .filter((interview) => isSameMonth(new Date(interview.scheduledFor), month))
+    .sort((a, b) => a.scheduledFor.localeCompare(b.scheduledFor));
 
-  const handlePrevMonth = () => setCurrentDate(subMonths(currentDate, 1));
-  const handleNextMonth = () => setCurrentDate(addMonths(currentDate, 1));
-
-  const getInterviewsOnDate = (date: Date) => {
-    return interviews?.filter((interview) => {
-      const interviewDate = new Date(interview.scheduledFor);
-      return (
-        interviewDate.getFullYear() === date.getFullYear() &&
-        interviewDate.getMonth() === date.getMonth() &&
-        interviewDate.getDate() === date.getDate()
-      );
-    });
-  };
-
-  const renderDays = () => {
-    const startDay = getDay(firstDayOfMonth);
-    const totalCells = Math.ceil((daysInMonth.length + startDay) / 7) * 7;
-
-    return Array.from({ length: totalCells }).map((_, index) => {
-      const date = new Date(firstDayOfMonth);
-      date.setDate(date.getDate() + (index - startDay));
-
-      const isWeekend = getDay(date) === 0 || getDay(date) === 6;
-      const interviewEvents = getInterviewsOnDate(date);
-      const isCurrentMonth = isSameMonth(date, currentDate);
-      const isTodayDay = isToday(date);
-
-      let baseBg = "bg-white";
-      if (isTodayDay) baseBg = "bg-brand";
-      else if (isWeekend) baseBg = "bg-gray-50";
-
-      return (
-        <div
-          key={index}
-          className={`p-2 text-sm border h-[15vh] flex flex-col justify-between border-gray-100 ${
-            !isCurrentMonth ? "opacity-50" : ""
-          } ${baseBg}`}
-        >
-          <div className="font-semibold text-left">{format(date, "d")}</div>
-          <div className="flex flex-col gap-1 text-xs text-textPrimary">
-            {interviewEvents?.map((interview) => (
-              <Button
-                variant="link"
-                key={interview.id}
-                onClick={() => openModal(interview)}
-                className="text-xs truncate"
-              >
-                {format(new Date(interview.scheduledFor), "hh:mm a")} Interview
-                - {interview.stage}
-              </Button>
-            ))}
-          </div>
-        </div>
-      );
-    });
-  };
+  const chip = (interview: Interview) => (
+    <button
+      key={interview.id}
+      type="button"
+      onClick={() => openInterview(interview)}
+      title={interview.candidateName}
+      className="block w-full truncate rounded-md bg-primary-soft px-1.5 py-0.5 text-left text-[12px] font-medium capitalize text-primary"
+    >
+      {format(new Date(interview.scheduledFor), "h:mm a")} {interview.candidateName ?? stageName(interview.stage)}
+    </button>
+  );
 
   return (
-    <div>
-      <div className="bg-white mt-5">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold">
-            {format(currentDate, "MMMM yyyy")}
-          </h2>
-          <div className="flex items-center space-x-2">
-            <Button onClick={handlePrevMonth} size={"icon"}>
-              <ArrowLeft />
-            </Button>
-            <Button onClick={handleNextMonth} size={"icon"}>
-              <ArrowRight />
-            </Button>
-          </div>
-        </div>
-
-        {/* Weekday Headers */}
-        <div className="grid grid-cols-7 gap-1 text-center text-gray-600 font-medium mb-2">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-            <div key={day}>{day}</div>
+    <DashboardCard title={format(month, "MMMM yyyy")}>
+      <div className="hidden overflow-hidden rounded-xl border-l border-t border-[#EEF1F3] sm:block">
+        <div className="grid grid-cols-7">
+          {WEEKDAYS.map((day) => (
+            <div
+              key={day}
+              className="border-b border-r border-[#EEF1F3] bg-[#FAFBFC] py-2 text-center text-[13px] font-medium text-ink-3"
+            >
+              {day}
+            </div>
           ))}
+          {days.map((date) => {
+            const current = isSameMonth(date, month);
+            return (
+              <div
+                key={date.toISOString()}
+                className={cn(
+                  "flex min-h-[124px] min-w-0 flex-col gap-1 border-b border-r border-[#EEF1F3] p-1.5",
+                  isWeekend(date) || !current ? "bg-[#FAFBFC]" : "bg-white",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-6 items-center justify-center rounded-full text-[13px] font-medium tabular-nums",
+                    isToday(date) ? "bg-primary text-white" : current ? "text-ink-2" : "text-ink-4",
+                  )}
+                >
+                  {format(date, "d")}
+                </span>
+                {interviews.filter((item) => isSameDay(new Date(item.scheduledFor), date)).map(chip)}
+              </div>
+            );
+          })}
         </div>
-
-        {/* Calendar Grid */}
-
-        <div className="grid grid-cols-7">{renderDays()}</div>
       </div>
-      <InterviewDetailsModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        interview={selectedInterview}
-      />
-    </div>
-  );
-};
 
-export default InterviewCalendar;
+      <div className="sm:hidden">
+        {inMonth.length ? (
+          <ul className="flex flex-col">
+            {inMonth.map((interview) => (
+              <li key={interview.id} className="border-t border-[#EEF1F3] first:border-t-0">
+                <button
+                  type="button"
+                  onClick={() => openInterview(interview)}
+                  className="flex w-full items-center justify-between gap-3 py-3 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium capitalize text-ink">
+                      {interview.candidateName ?? stageName(interview.stage)}
+                    </span>
+                    <span className="block truncate text-[13px] capitalize text-ink-3">{stageName(interview.stage)}</span>
+                  </span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-ink-2">
+                    {format(new Date(interview.scheduledFor), "d MMM, h:mm a")}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyNote>No interviews this month.</EmptyNote>
+        )}
+      </div>
+
+      <InterviewDetailsModal isOpen={open} onClose={() => setOpen(false)} interview={selected} />
+    </DashboardCard>
+  );
+}

@@ -65,7 +65,7 @@ const LeaveTypeQuickCreateModal = ({ isOpen, onClose, onCreated }: Props) => {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Add Leave Type"
+      title="Add leave type"
       confirmText="Add"
       onConfirm={form.handleSubmit(onSubmit)}
       isLoading={form.formState.isSubmitting}
@@ -120,13 +120,13 @@ const LeaveTypeQuickCreateModal = ({ isOpen, onClose, onCreated }: Props) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Color Tag</FormLabel>
+                <FormLabel>Color tag</FormLabel>
                 <div className="flex items-center space-x-4">
                   <div className="w-62.5">
                     <HexColorPicker
                       color={field.value}
                       onChange={field.onChange}
-                      className="rounded-md border shadow-md"
+                      className="rounded-xl border border-line-soft"
                     />
                   </div>
                   <div className="w-22.5">

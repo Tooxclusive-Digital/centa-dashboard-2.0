@@ -23,7 +23,7 @@ export function EssShell({ children }: { children: React.ReactNode }) {
       accountLinks={canSeeProfile ? [{ label: "Profile", href: "/ess/profile" }] : []}
       bottomBar={<EssTabBar nav={nav} />}
     >
-      <PageContainer className="pb-[calc(env(safe-area-inset-bottom)+104px)] lg:pb-12">
+      <PageContainer className="pb-[calc(env(safe-area-inset-bottom)+104px)] [--form-actions-bottom:calc(env(safe-area-inset-bottom)+64px)] lg:pb-12 lg:[--form-actions-bottom:0px]">
         {children}
       </PageContainer>
     </AppFrame>

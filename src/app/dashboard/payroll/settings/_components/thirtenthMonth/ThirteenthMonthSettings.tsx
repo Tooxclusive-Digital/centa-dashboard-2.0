@@ -1,223 +1,153 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/shared/ui/card";
-import { Switch } from "@/shared/ui/switch";
-import { Label } from "@/shared/ui/label";
-import { Input } from "@/shared/ui/input";
+import { useEffect, useState } from "react";
+import { format, parseISO } from "date-fns";
+
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Button } from "@/shared/ui/button";
+import { Calendar } from "@/shared/ui/calendar";
+import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
+import { CalendarIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import {
   Select,
-  SelectItem,
   SelectContent,
+  SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { useToast } from "@/shared/hooks/use-toast";
-import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
-import { format } from "date-fns";
-import Loading from "@/shared/ui/loading";
-import { useQuery } from "@tanstack/react-query";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, CheckCircle } from "lucide-react";
-import { Button } from "@/shared/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
-import { Calendar } from "@/shared/ui/calendar";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { SavedNumberInput, SettingRow } from "@/shared/ui/setting-controls";
+import { Switch } from "@/shared/ui/switch";
+
+import { useSavePayrollSetting } from "../use-payroll-settings";
+
+type PaymentType = "fixed" | "percentage";
+type ThirteenthMonth = {
+  enable13thMonth: boolean;
+  paymentDate?: string;
+  paymentAmount?: number;
+  paymentPercentage?: number;
+  paymentType?: PaymentType;
+};
 
 export default function ThirteenthMonthSettings() {
-  const { toast } = useToast();
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+  const { data, isPending, refetch } = useReport<ThirteenthMonth>(
+    ["thirteenth-month-settings"],
+    "/api/payroll-settings/13th-month",
+  );
+  const save = useSavePayrollSetting();
+
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [typeSaved, setTypeSaved] = useState(false);
-  const [amountSaved, setAmountSaved] = useState(false);
   const [enabled, setEnabled] = useState(false);
-  const [paymentDate, setPaymentDate] = useState("2024-12-28");
-  const [amount, setAmount] = useState(100000);
+  const [paymentDate, setPaymentDate] = useState("");
+  const [amount, setAmount] = useState(0);
   const [percentage, setPercentage] = useState(0);
-  const [type, setType] = useState<"fixed" | "percentage">("fixed");
-  const [dateSaved, setDateSaved] = useState(false);
+  const [type, setType] = useState<PaymentType>("fixed");
 
-  async function update(key: string, value: unknown) {
-    try {
-      await axiosInstance.patch(
-        "/api/payroll-settings/update-payroll-setting",
-        { key, value },
-      );
-    } catch {
-      toast({
-        title: `Failed to update ${key}`,
-        variant: "destructive",
-      });
-    }
-  }
+  useEffect(() => {
+    if (!data) return;
+    setEnabled(Boolean(data.enable13thMonth));
+    setPaymentDate(data.paymentDate ?? "");
+    setAmount(Number(data.paymentAmount ?? 0));
+    setPercentage(Number(data.paymentPercentage ?? 0));
+    setType(data.paymentType ?? "fixed");
+  }, [data]);
 
-  async function fetchSettings() {
-    try {
-      const res = await axiosInstance.get("/api/payroll-settings/13th-month");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  }
-
-  const { isLoading, isError } = useQuery({
-    queryKey: ["thirteenth-month-settings"],
-    queryFn: async () => {
-      const data = await fetchSettings();
-      setEnabled(Boolean(data.enable13thMonth));
-      setPaymentDate(data.paymentDate || "2024-12-28");
-      setAmount(data.paymentAmount || 0);
-      setPercentage(data.paymentPercentage || 0);
-      setType(data.paymentType || "fixed");
-      return data;
-    },
-    enabled: !!session?.backendTokens?.accessToken,
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
-
-  const Saved = () => {
-    return (
-      <div className="flex items-center gap-1 ml-2">
-        <CheckCircle size={16} className="text-green-400" />
-        <span className="text-green-400 text-sm">Saved</span>
-      </div>
-    );
-  };
+  if (isPending) return <Skeleton className="h-[120px] max-w-[840px] rounded-2xl" />;
+  if (!data) return <LoadError message="13th month settings didn’t load." onRetry={() => refetch()} />;
 
   return (
-    <Card className="md:w-2/3 mt-4 mb-20">
-      <CardHeader>
-        <CardTitle className="text-xl font-semibold flex justify-between items-center">
-          13th Month Salary
-          <Switch
-            id="enable_13th_month"
-            checked={enabled}
-            onCheckedChange={(val) => {
-              setEnabled(val);
-              update("enable_13th_month", val);
-            }}
-          />
-        </CardTitle>
-      </CardHeader>
-
-      {enabled && (
-        <CardContent className="space-y-4 mt-2">
-          <Label className="mb-1 flex items-center gap-10">
-            Payment Date
-            {dateSaved && <Saved />}
-          </Label>
-          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  "w-[300px] justify-start text-left font-normal",
-                  !paymentDate && "text-muted-foreground",
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {paymentDate ? (
-                  format(new Date(paymentDate), "PPP")
-                ) : (
-                  <span>Pick a date</span>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 mt-2">
-              <Calendar
-                mode="single"
-                selected={paymentDate ? new Date(paymentDate) : undefined}
-                onSelect={(date) => {
-                  if (date instanceof Date) {
-                    const yyyy = date.getFullYear();
-                    const mm = String(date.getMonth() + 1).padStart(2, "0");
-                    const dd = String(date.getDate()).padStart(2, "0");
-                    const formattedDate = `${yyyy}-${mm}-${dd}`;
-                    setPaymentDate(formattedDate);
-                    update("13th_month_payment_date", formattedDate).then(
-                      () => {
-                        setDateSaved(true);
-                        setTimeout(() => setDateSaved(false), 4000);
-                      },
-                    );
+    <DashboardCard
+      title="13th month salary"
+      description="Pay an extra month’s salary once a year."
+      className="max-w-[840px]"
+      action={
+        <Switch
+          aria-label="Enable 13th month salary"
+          checked={enabled}
+          onCheckedChange={(next) => {
+            setEnabled(next);
+            save("enable_13th_month", next, () => setEnabled(!next));
+          }}
+        />
+      }
+    >
+      {enabled ? (
+        <div>
+          <SettingRow label="Payment date">
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="w-[180px] shrink-0 justify-start font-normal">
+                  <CalendarIcon />
+                  {paymentDate ? format(parseISO(paymentDate), "d MMM yyyy") : "Pick a date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={paymentDate ? parseISO(paymentDate) : undefined}
+                  onSelect={(date) => {
+                    if (!(date instanceof Date)) return;
+                    const previous = paymentDate;
+                    const value = format(date, "yyyy-MM-dd");
+                    setPaymentDate(value);
                     setCalendarOpen(false);
-                  }
-                }}
-                className="mb-4"
-              />
-            </PopoverContent>
-          </Popover>
+                    save("13th_month_payment_date", value, () => setPaymentDate(previous));
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
+          </SettingRow>
 
-          <div>
-            <Label className="mb-3 flex justify-between items-center gap-2">
-              Payment Type
-              {typeSaved && <Saved />}
-            </Label>
+          <SettingRow label="Payment type">
             <Select
               value={type}
-              onValueChange={(val: "fixed" | "percentage") => {
-                setType(val);
-                update("13th_month_payment_type", val);
-                setTypeSaved(true);
-                setTimeout(() => setTypeSaved(false), 3000);
+              onValueChange={(value: PaymentType) => {
+                const previous = type;
+                setType(value);
+                save("13th_month_payment_type", value, () => setType(previous));
               }}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Select type" />
+              <SelectTrigger className="w-[180px] shrink-0" aria-label="Payment type">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="fixed">Fixed Amount</SelectItem>
-                <SelectItem value="percentage">% of Gross Salary</SelectItem>
+                <SelectItem value="fixed">Fixed amount</SelectItem>
+                <SelectItem value="percentage">% of gross salary</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </SettingRow>
 
           {type === "fixed" ? (
-            <div>
-              <Label className="mb-3 flex justify-between items-center gap-2">
-                Fixed Amount (₦)
-                {amountSaved && <Saved />}
-              </Label>
-              <Input
-                type="number"
+            <SettingRow label="Amount" hint="In naira" htmlFor="thirteenth-amount">
+              <SavedNumberInput
+                id="thirteenth-amount"
                 value={amount}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  setAmount(val);
-                  update("13th_month_payment_amount", val);
-                  setAmountSaved(true);
-                  setTimeout(() => setAmountSaved(false), 3000);
+                className="w-[180px]"
+                onSave={(value) => {
+                  const previous = amount;
+                  setAmount(value);
+                  save("13th_month_payment_amount", value, () => setAmount(previous));
                 }}
               />
-            </div>
+            </SettingRow>
           ) : (
-            <div>
-              <Label className="mb-3 flex justify-between items-center gap-2">
-                Percentage of Salary (%)
-                {amountSaved && <Saved />}
-              </Label>
-              <Input
-                type="number"
+            <SettingRow label="Percentage of salary" htmlFor="thirteenth-percentage">
+              <SavedNumberInput
+                id="thirteenth-percentage"
                 value={percentage}
                 step="0.1"
-                onChange={async (e) => {
-                  const val = parseFloat(e.target.value);
-                  setPercentage(val);
-                  await update("13th_month_payment_percentage", val);
-                  setAmountSaved(true);
-                  setTimeout(() => setAmountSaved(false), 3000);
+                onSave={(value) => {
+                  const previous = percentage;
+                  setPercentage(value);
+                  save("13th_month_payment_percentage", value, () => setPercentage(previous));
                 }}
               />
-            </div>
+            </SettingRow>
           )}
-        </CardContent>
-      )}
-    </Card>
+        </div>
+      ) : null}
+    </DashboardCard>
   );
 }

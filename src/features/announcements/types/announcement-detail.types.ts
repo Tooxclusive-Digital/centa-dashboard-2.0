@@ -1,18 +1,5 @@
 import { ReactionCount } from "./announcements.types";
-
-export type CommentReaction = {
-  reactionType: string;
-  count: string | number;
-};
-
-export type Comment = {
-  id: string;
-  createdBy: string;
-  avatarUrl?: string;
-  comment: string;
-  createdAt: string;
-  reactions?: CommentReaction[];
-};
+import type { Comment } from "./comments.types";
 
 export type AnnouncementDetail = {
   announcement: {
@@ -20,6 +7,7 @@ export type AnnouncementDetail = {
     title: string;
     body: string;
     publishedAt?: string | null;
+    image?: string | null;
   };
   likeCount: ReactionCount[];
   likedByCurrentUser: boolean;

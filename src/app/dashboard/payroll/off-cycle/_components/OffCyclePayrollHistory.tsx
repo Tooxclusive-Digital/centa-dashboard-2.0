@@ -1,54 +1,32 @@
 "use client";
 
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { EmployeeDetail } from "@/types/payRunDetails";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import React from "react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { OffCycleDetailsTable } from "./OffCycleDetailsTable";
+import { PayrollSchedule } from "@/features/payroll/core/ui/payroll-schedule";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import type { EmployeeDetail } from "@/types/payRunDetails";
 
+/** Past off-cycle runs. Each opens the same run page as a regular pay run. */
 export const OffCyclePayrollHistory = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
-
-  const fetchPayrollPreview = async () => {
-    try {
-      const res = await axiosInstance.get(
-        "/api/off-cycle-report/off-payroll-summary",
-      );
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const {
-    data: payrollPreview,
-    isLoading,
-    isError,
-  } = useQuery<EmployeeDetail[]>({
-    queryKey: ["payroll"],
-    queryFn: fetchPayrollPreview,
-    enabled: !!session?.backendTokens?.accessToken,
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+  const { data, isPending, refetch } = useReport<EmployeeDetail[]>(
+    ["payroll", "off-cycle", "history"],
+    "/api/off-cycle-report/off-payroll-summary",
+  );
 
   return (
-    <section className="my-10">
-      <PageHeader
-        title="Payroll History"
-        description="View all payroll history and details"
-      />
-      <div className="my-10">
-        <OffCycleDetailsTable data={payrollPreview} />
-      </div>
+    <section aria-labelledby="off-cycle-history">
+      <h2 id="off-cycle-history" className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
+        Off-cycle history
+      </h2>
+      {isPending ? (
+        <Skeleton className="mt-5 h-[280px] rounded-2xl" />
+      ) : !data ? (
+        <div className="mt-5">
+          <LoadError message="Off-cycle history didn’t load." onRetry={() => refetch()} />
+        </div>
+      ) : (
+        <PayrollSchedule data={data} />
+      )}
     </section>
   );
 };

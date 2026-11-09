@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import BackButton from "@/shared/ui/back-button";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -17,6 +19,7 @@ import {
 } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import {
   Select,
   SelectContent,
@@ -28,11 +31,9 @@ import { useSession } from "next-auth/react";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { FaChevronCircleLeft } from "react-icons/fa";
 import Link from "next/link";
 import { OFFER_LETTER_VARIABLES } from "@/shared/constants/offerLetterVariables";
 import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
 import RenderHtml from "@/shared/ui/render-html";
 import { buildTemplatePreviewData } from "../../offers/_components/buildTemplatePreviewData";
 
@@ -79,7 +80,7 @@ export default function OfferTemplateEditPage() {
       const data = buildTemplatePreviewData(content);
       return Mustache.render(content, data);
     } catch {
-      return "<p class='text-red-500'>Template syntax error</p>";
+      return "<p class='text-danger-ink'>Template syntax error</p>";
     }
   })();
 
@@ -110,29 +111,24 @@ export default function OfferTemplateEditPage() {
     endpoint: `/api/offer-letter/template/${templateId}`,
     successMessage: "Template updated successfully",
     refetchKey: "offer-letter-templates",
-    onSuccess: () => router.push("/dashboard/employees/onboarding"),
+    onSuccess: () => router.push("/dashboard/recruitment/offer-templates"),
   });
 
   const onSubmit = async (vals: z.infer<typeof templateSchema>) => {
     await updateTemplate(vals);
   };
 
-  if (isLoading) return <Loading />;
+  if (isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
 
   return (
-    <div className="px-5">
-      <Link href="/dashboard/recruitment/offer-templates">
-        <Button variant={"link"} className="px-0 text-md mb-5 ">
-          <FaChevronCircleLeft size={30} />
-          Back to Offer Templates
-        </Button>
-      </Link>
+    <>
+      <BackButton href="/dashboard/recruitment/offer-templates" label="Back to offer templates" className="mb-0" />
       <PageHeader
-        title="Edit Offer Letter Template"
+        title="Edit offer letter template"
         description="Update this offer letter template and preview changes."
       />
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form id="offer-template-form" onSubmit={form.handleSubmit(onSubmit)}>
           <Tabs
             defaultValue="create"
             value={activeTab}
@@ -155,7 +151,7 @@ export default function OfferTemplateEditPage() {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Template Name</FormLabel>
+                        <FormLabel>Template name</FormLabel>
                         <Input {...field} />
                         <FormMessage />
                       </FormItem>
@@ -193,9 +189,6 @@ export default function OfferTemplateEditPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button type="submit" className="w-full">
-                    Save Changes
-                  </Button>
                 </div>
               </div>
             </TabsContent>
@@ -205,13 +198,22 @@ export default function OfferTemplateEditPage() {
             </TabsContent>
 
             <TabsContent value="raw">
-              <pre className="bg-muted p-4 text-xs overflow-x-auto">
+              <pre className="bg-surface p-4 text-xs overflow-x-auto">
                 {previewHtml}
               </pre>
             </TabsContent>
           </Tabs>
         </form>
       </Form>
-    </div>
+
+      <FormActions>
+        <Button type="submit" form="offer-template-form" isLoading={form.formState.isSubmitting}>
+          Save changes
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/recruitment/offer-templates">Cancel</Link>
+        </Button>
+      </FormActions>
+    </>
   );
 }

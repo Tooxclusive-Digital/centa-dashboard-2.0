@@ -124,12 +124,12 @@ export function ExpenseModal({
           ) : (
             <Button onClick={() => setIsOpen(true)}>
               <FaPlus className="mr-2" />
-              Add New
+              Add new
             </Button>
           )}
         </span>
       }
-      title={isEditing ? "Edit Expense" : "Add Expense"}
+      title={isEditing ? "Edit expense" : "Add expense"}
       footer={
         <div className="flex justify-end gap-2 mt-6">
           {error && <FormError message={error} />}
@@ -172,7 +172,7 @@ export function ExpenseModal({
                             variant="secondary"
                             className={cn(
                               "w-full justify-start text-left font-normal",
-                              !field.value && "text-muted-foreground",
+                              !field.value && "text-ink-3",
                             )}
                           >
                             <CalendarIcon className="mr-2 h-4 w-4" />
@@ -261,7 +261,7 @@ export function ExpenseModal({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Payment Method</FormLabel>
+                  <FormLabel>Payment method</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="e.g. Credit Card, Cash" />
                   </FormControl>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import TaxConfig from "./TaxConfigPage";
-import Loading from "@/shared/ui/loading";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { isAxiosError } from "@/lib/axios";
@@ -33,7 +33,7 @@ const Taxes = () => {
     enabled: Boolean(session?.backendTokens?.accessToken),
   });
 
-  if (status === "loading" || isLoading) return <Loading />;
+  if (status === "loading" || isLoading) return <Skeleton className="h-[420px] max-w-[840px] rounded-[20px]" />;
   if (isError) return <p>Error loading data</p>;
 
   return <TaxConfig taxDetail={taxDetails} />;

@@ -110,7 +110,7 @@ export function HolidayModal({
           </Button>
         )
       }
-      title={isEditing ? "Edit Holiday" : "Add Holiday"}
+      title={isEditing ? "Edit holiday" : "Add holiday"}
       footer={
         <div className="flex justify-end gap-2 mt-6">
           {error && <FormError message={error} />}
@@ -134,7 +134,7 @@ export function HolidayModal({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Holiday Name</FormLabel>
+                <FormLabel>Holiday name</FormLabel>
                 <FormControl>
                   <Input {...field} placeholder="e.g. Independence Day" />
                 </FormControl>
@@ -227,7 +227,7 @@ export function HolidayModal({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Country Code</FormLabel>
+                  <FormLabel>Country code</FormLabel>
                   <FormControl>
                     <Input {...field} disabled />
                   </FormControl>

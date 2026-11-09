@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/shared/ui/button";
-import { FaEye } from "react-icons/fa";
-import GenericSheet from "@/shared/ui/generic-sheet";
-import { AuditLog } from "@/types/audit.type";
+import { format } from "date-fns";
 
-export function AuditLogDetailsSheet({
-  initialData,
-}: {
-  initialData: AuditLog;
-}) {
+import { DetailRow } from "@/app/dashboard/performance/_components/detail-row";
+import { Button } from "@/shared/ui/button";
+import GenericSheet from "@/shared/ui/generic-sheet";
+import type { AuditLog } from "@/types/audit.type";
+
+export function AuditLogDetailsSheet({ initialData }: { initialData: AuditLog }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -18,43 +16,36 @@ export function AuditLogDetailsSheet({
       open={isOpen}
       onOpenChange={setIsOpen}
       trigger={
-        <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
-          <FaEye size={18} />
+        <Button variant="link" className="p-0" onClick={() => setIsOpen(true)}>
+          View
         </Button>
       }
-      title="Audit Log Details"
-      description={`Action: ${initialData.action}`}
+      title="Audit log"
+      description={initialData.action}
+      position="right"
     >
-      <div className="space-y-4 text-sm mt-8">
-        <Detail label="User" value={initialData.name} />
-        <Detail
-          label="Timestamp"
-          value={new Date(initialData.timestamp).toLocaleString()}
-        />
-        <Detail label="Entity" value={initialData.entity} />
-        <Detail label="Action" value={initialData.action} />
-        <Detail label="Details" value={initialData.details || "—"} />
-        <Detail label="IP Address" value={initialData.ipAddress || "—"} />
-        {initialData.changes && (
-          <div>
-            <div className="text-muted-foreground font-medium mb-1">
-              Changes
-            </div>
-            <pre className="rounded-md bg-muted p-4 overflow-auto text-xs text-muted-foreground">
-              {JSON.stringify(initialData.changes, null, 2)}
-            </pre>
-          </div>
-        )}
-      </div>
+      <dl className="mt-5">
+        <DetailRow label="User">
+          <span className="capitalize">{initialData.name ?? "System"}</span>
+        </DetailRow>
+        <DetailRow label="When">{format(new Date(initialData.timestamp), "d MMM yyyy, h:mm a")}</DetailRow>
+        <DetailRow label="Entity">
+          <span className="capitalize">{initialData.entity}</span>
+        </DetailRow>
+        <DetailRow label="Action">
+          <span className="capitalize">{initialData.action}</span>
+        </DetailRow>
+        <DetailRow label="Details">{initialData.details || "–"}</DetailRow>
+        <DetailRow label="IP address">{initialData.ipAddress || "–"}</DetailRow>
+      </dl>
+      {initialData.changes ? (
+        <div className="mt-5">
+          <p className="mb-2 text-sm font-semibold text-ink">Changes</p>
+          <pre className="overflow-auto rounded-xl bg-surface p-4 text-xs text-ink-2">
+            {JSON.stringify(initialData.changes, null, 2)}
+          </pre>
+        </div>
+      ) : null}
     </GenericSheet>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <div className="text-muted-foreground font-medium">{label}</div>
-      <div className="text-base break-all">{value}</div>
-    </div>
   );
 }

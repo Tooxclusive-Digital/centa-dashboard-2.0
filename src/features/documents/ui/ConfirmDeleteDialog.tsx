@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/shared/ui/alert-dialog";
-import { FaTrash } from "react-icons/fa6";
+import { Button } from "@/shared/ui/button";
 import { useState } from "react";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 
@@ -25,9 +25,7 @@ export function ConfirmDeleteDialog({ id, type }: ConfirmDeleteDialogProps) {
 
   const deleteAny = useDeleteMutation({
     endpoint: `/api/documents/${type === "folder" ? "folders" : "files"}/${id}`,
-    successMessage: `${
-      type.charAt(0).toUpperCase() + type.slice(1)
-    } deleted successfully.`,
+    successMessage: type === "folder" ? "Folder deleted" : "File deleted",
     refetchKey: "folders",
   });
 
@@ -41,10 +39,9 @@ export function ConfirmDeleteDialog({ id, type }: ConfirmDeleteDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <FaTrash
-          size={16}
-          className="hover:text-destructive cursor-pointer text-monzo-error"
-        />
+        <Button variant="ghost" size="sm">
+          Delete
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -60,7 +57,7 @@ export function ConfirmDeleteDialog({ id, type }: ConfirmDeleteDialogProps) {
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleDelete}
-            className="bg-destructive text-white"
+            className="bg-danger text-white hover:bg-danger-ink"
           >
             Delete
           </AlertDialogAction>

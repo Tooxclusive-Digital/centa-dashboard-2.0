@@ -1,58 +1,42 @@
 "use client";
 
-import Loading from "@/shared/ui/loading";
-import TaxesPage from "./TaxesPage";
-import { Taxes } from "@/types/taxes.type";
 import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "@/lib/axios";
 import { useSession } from "next-auth/react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+
 import { ClientGuard } from "@/lib/guard/ClientGuard";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import { Taxes } from "@/types/taxes.type";
 
-const TaxCompliance = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+import TaxesPage from "./TaxesPage";
 
-  const fetchTaxFiles = async () => {
-    try {
-      const res = await axiosInstance.get("/api/tax");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
+export default function TaxCompliance() {
+  const { data: session } = useSession();
+  const axios = useAxiosAuth();
 
   const {
     data: taxes,
-    isLoading,
-    error,
+    isPending,
+    refetch,
   } = useQuery<Taxes[]>({
     queryKey: ["taxes"],
-    queryFn: fetchTaxFiles,
     enabled: !!session?.backendTokens?.accessToken,
+    queryFn: async () => {
+      const res = await axios.get("/api/tax");
+      return res.data.data;
+    },
   });
 
-  if (status === "loading" || isLoading) {
-    return <Loading />;
-  }
-
-  if (error)
-    return (
-      <div>
-        <p>Error</p>
-      </div>
-    );
-
   return (
-    <ClientGuard
-      need={["dashboard.login", "payroll.run.calculate"]}
-      onMissing="/dashboard"
-    >
-      <TaxesPage taxes={taxes} />
+    <ClientGuard need={["dashboard.login", "payroll.run.calculate"]} onMissing="/dashboard">
+      {isPending ? (
+        <Skeleton className="h-[420px] rounded-[20px]" />
+      ) : !taxes ? (
+        <LoadError message="Remittances didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <TaxesPage taxes={taxes} />
+      )}
     </ClientGuard>
   );
-};
-
-export default TaxCompliance;
+}

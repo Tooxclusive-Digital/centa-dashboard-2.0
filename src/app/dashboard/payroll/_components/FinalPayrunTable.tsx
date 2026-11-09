@@ -4,6 +4,7 @@ import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { ChevronUpDown } from "@/shared/ui/chevron-up-down";
 import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
 
 import PaystubDownload from "@/features/payroll/core/ui/PaystubDownload";
@@ -90,7 +91,7 @@ export function FinalPayRunTable({
     },
     {
       accessorKey: "grossSalary",
-      header: () => <div className="text-right">Gross Salary</div>,
+      header: () => <div className="text-right">Gross salary</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("grossSalary"))}
@@ -101,7 +102,7 @@ export function FinalPayRunTable({
       accessorKey: "payeTax",
       header: () => <div className="text-right">PAYE</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap text-danger-ink">
           {formatCurrency(row.getValue("payeTax"))}
         </div>
       ),
@@ -110,7 +111,7 @@ export function FinalPayRunTable({
       accessorKey: "pensionContribution",
       header: () => <div className="text-right">Pension</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap text-danger-ink">
           {formatCurrency(row.getValue("pensionContribution"))}
         </div>
       ),
@@ -119,7 +120,7 @@ export function FinalPayRunTable({
       accessorKey: "nhfContribution",
       header: () => <div className="text-right">NHF</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
+        <div className="text-right font-medium tabular-nums whitespace-nowrap text-danger-ink">
           {formatCurrency(row.getValue("nhfContribution"))}
         </div>
       ),
@@ -154,9 +155,9 @@ export function FinalPayRunTable({
 
   const salaryAdvanceColumn: ColumnDef<EmployeeDetail> = {
     accessorKey: "salaryAdvance" as any,
-    header: () => <div className="text-right">Salary Advance</div>,
+    header: () => <div className="text-right">Salary advance</div>,
     cell: ({ row }) => (
-      <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
+      <div className="text-right font-medium tabular-nums whitespace-nowrap text-danger-ink">
         {formatCurrency(Number((row.original as any).salaryAdvance ?? 0))}
       </div>
     ),
@@ -164,9 +165,9 @@ export function FinalPayRunTable({
 
   const netSalaryColumn: ColumnDef<EmployeeDetail> = {
     id: "netSalary",
-    header: () => <div className="text-right">Net Salary</div>,
+    header: () => <div className="text-right">Net salary</div>,
     cell: ({ row }) => (
-      <div className="text-right font-semibold text-success">
+      <div className="text-right font-semibold text-success-ink">
         {formatCurrency((row.original as any).netSalary)}
       </div>
     ),
@@ -175,7 +176,7 @@ export function FinalPayRunTable({
   const payStubColumn: ColumnDef<EmployeeDetail> = {
     id: "Pay_Stub",
     enableHiding: false,
-    header: () => <div className="text-center">Pay Stub</div>,
+    header: () => <div className="text-center">Pay stub</div>,
     cell: ({ row }) => (
       <PaystubDownload row={row} deductionTypes={deductionTypes ?? []} />
     ),
@@ -190,7 +191,7 @@ export function FinalPayRunTable({
           []) as any[];
         const deduction = deductions.find((d) => d.typeId === type.id);
         return (
-          <div className="text-right font-medium tabular-nums whitespace-nowrap text-error">
+          <div className="text-right font-medium tabular-nums whitespace-nowrap text-danger-ink">
             {formatCurrency(Number(deduction?.amount ?? 0))}
           </div>
         );
@@ -216,7 +217,7 @@ export function FinalPayRunTable({
     deductionTypes,
   ]);
 
-  if (isLoadingTypes) return <div>Loading deduction types...</div>;
+  if (isLoadingTypes) return <Skeleton className="h-[280px] rounded-2xl" />;
 
   return (
     <div className="w-full space-y-4">

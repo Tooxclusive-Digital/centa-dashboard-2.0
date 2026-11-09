@@ -38,14 +38,14 @@ export const columns: ColumnDef<EmployeeGroup>[] = [
       const status = isActive ? "Active" : "Inactive";
 
       const statusColors: Record<string, string> = {
-        Active: "bg-green-100 text-green-700",
-        Inactive: "bg-red-100 text-red-700",
+        Active: "bg-success-soft text-success-ink",
+        Inactive: "bg-danger-soft text-danger-ink",
       };
 
       return (
         <span
           className={`px-3 py-1 font-semibold rounded-md ${
-            statusColors[status] ?? "bg-gray-100 text-gray-700"
+            statusColors[status] ?? "bg-surface text-ink-2"
           }`}
         >
           {status}
@@ -61,14 +61,14 @@ export const columns: ColumnDef<EmployeeGroup>[] = [
       const status = isActive ? "Active" : "Inactive";
 
       const statusColors: Record<string, string> = {
-        Active: "bg-green-100 text-green-700",
-        Inactive: "bg-red-100 text-red-700",
+        Active: "bg-success-soft text-success-ink",
+        Inactive: "bg-danger-soft text-danger-ink",
       };
 
       return (
         <span
           className={`px-3 py-1 font-semibold rounded-md ${
-            statusColors[status] ?? "bg-gray-100 text-gray-700"
+            statusColors[status] ?? "bg-surface text-ink-2"
           }`}
         >
           {status}
@@ -84,14 +84,14 @@ export const columns: ColumnDef<EmployeeGroup>[] = [
       const status = isActive ? "Active" : "Inactive";
 
       const statusColors: Record<string, string> = {
-        Active: "bg-green-100 text-green-700",
-        Inactive: "bg-red-100 text-red-700",
+        Active: "bg-success-soft text-success-ink",
+        Inactive: "bg-danger-soft text-danger-ink",
       };
 
       return (
         <span
           className={`px-3 py-1 font-semibold rounded-md ${
-            statusColors[status] ?? "bg-gray-100 text-gray-700"
+            statusColors[status] ?? "bg-surface text-ink-2"
           }`}
         >
           {status}
@@ -101,20 +101,20 @@ export const columns: ColumnDef<EmployeeGroup>[] = [
   },
   {
     accessorKey: "apply_additional",
-    header: "Additional Deductions",
+    header: "Additional deductions",
     cell: ({ row }) => {
       const isActive = Boolean(row.getValue("apply_additional"));
       const status = isActive ? "Active" : "Inactive";
 
       const statusColors: Record<string, string> = {
-        Active: "bg-green-100 text-green-700",
-        Inactive: "bg-red-100 text-red-700",
+        Active: "bg-success-soft text-success-ink",
+        Inactive: "bg-danger-soft text-danger-ink",
       };
 
       return (
         <span
           className={`px-3 py-1 font-semibold rounded-md ${
-            statusColors[status] ?? "bg-gray-100 text-gray-700"
+            statusColors[status] ?? "bg-surface text-ink-2"
           }`}
         >
           {status}
@@ -130,7 +130,7 @@ export const columns: ColumnDef<EmployeeGroup>[] = [
         className="px-0 hover:bg-transparent"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
-        Created At
+        Created at
         <ChevronUpDown />
       </Button>
     ),

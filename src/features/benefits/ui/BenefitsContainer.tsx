@@ -1,206 +1,190 @@
 "use client";
 
-import { TableRow } from "@/shared/ui/table";
-import { RowActions } from "@/shared/ui/row-actions";
-import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
-import React, { useMemo, useState } from "react";
-import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import { Plus } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import type { ColumnDef } from "@tanstack/react-table";
 
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/shared/ui/select";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
+import { FilterPills } from "@/shared/ui/filter-pills";
+import { PencilIcon, PlusIcon, TrashIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
-import { z } from "zod";
-import { useBenefitPlans } from "../hooks/use-benefit-plans";
+
+import { benefitTypes } from "../config/benefit.constants";
 import { useBenefitGroups } from "../hooks/use-benefit-groups";
-import { benefitTypes, categoryIcons } from "../config/benefit.constants";
-import { BenefitGroupSheet } from "./BenefitGroupSheet";
+import { useBenefitPlans } from "../hooks/use-benefit-plans";
 import { BenefitsGroupColumns } from "./BenefitsGroupColumns";
-import BenefitModal from "./BenefitModal";
-import { benefitSchema } from "../schema/benefit.schema";
+
+type Plan = {
+  id: string;
+  name: string;
+  category: string;
+  description?: string;
+  cost?: Record<string, string | number>;
+};
+
+const columns: ColumnDef<Plan>[] = [
+  {
+    accessorKey: "name",
+    header: ({ column }) => <SortHeader column={column} label="Plan" />,
+    cell: ({ row }) => <span className="font-medium text-ink">{row.original.name}</span>,
+  },
+  {
+    accessorKey: "category",
+    header: ({ column }) => <SortHeader column={column} label="Category" />,
+  },
+  {
+    accessorKey: "description",
+    header: "Description",
+    cell: ({ row }) => (
+      <div className="max-w-[320px] truncate text-ink-2">{row.original.description || "–"}</div>
+    ),
+  },
+  {
+    id: "coverage",
+    header: "Coverage",
+    cell: ({ row }) => {
+      const tiers = Object.entries(row.original.cost ?? {});
+      if (!tiers.length) return "–";
+      return (
+        <ul className="whitespace-nowrap text-ink-2">
+          {tiers.map(([label, amount]) => (
+            <li key={label}>
+              {label}: <span className="tabular-nums">{formatCurrency(Number(amount))}</span>
+            </li>
+          ))}
+        </ul>
+      );
+    },
+  },
+  {
+    id: "actions",
+    enableHiding: false,
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          {
+            label: "Edit",
+            icon: PencilIcon,
+            href: `/dashboard/benefits/${row.original.id}/edit`,
+          },
+          {
+            label: "Delete",
+            icon: TrashIcon,
+            destructive: true,
+            host: <DeleteIconDialog itemId={row.original.id} type="benefits" />,
+          },
+        ]}
+      />
+    ),
+  },
+];
 
 export function BenefitsContainer() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [selectedPlan, setSelectedPlan] = useState<any>(null);
-  const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("plans");
+  const [filter, setFilter] = useState("all");
 
-  const { plans, isLoadingBenefits, isErrorBenefits } = useBenefitPlans();
-  const { groups, isLoadingGroups, isErrorGroups } = useBenefitGroups();
+  const { plans, isLoadingBenefits, isErrorBenefits, refetchBenefits } = useBenefitPlans();
+  const { groups, isLoadingGroups, isErrorGroups, refetchGroups } = useBenefitGroups();
+  const allPlans = plans as Plan[];
 
-  const groupedPlans = useMemo(() => {
-    return benefitTypes.map((category) => ({
-      category,
-      icon: categoryIcons[category],
-      plans: (plans ?? []).filter((plan: any) => plan.category === category),
-    }));
-  }, [plans]);
-
-  if (isLoadingGroups || isLoadingBenefits) return <Loading />;
-  if (isErrorGroups || isErrorBenefits) return <p>Error loading data</p>;
+  const usedCategories = benefitTypes.filter((type) => allPlans.some((plan) => plan.category === type));
+  const activeFilter = usedCategories.some((type) => type === filter) ? filter : "all";
+  const rows = activeFilter === "all" ? allPlans : allPlans.filter((plan) => plan.category === activeFilter);
+  const hasGroups = groups.length > 0;
 
   return (
-    <div className="px-5">
-      <div className="flex justify-between items-center mb-4">
-        <PageHeader
-          title="Benefits"
-          description="Manage your employee benefits and perks."
-        />
-
-        <div className="flex justify-end mb-4">
-          {activeTab === "plans" && (
-            <div className="space-x-2">
-              <Select
-                disabled={!groups || groups.length === 0}
-                onValueChange={(value) => {
-                  setIsOpen(true);
-                  setSelectedCategory(value);
-                }}
-              >
-                <SelectTrigger className="w-[200px]">
-                  <Plus className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Add New Benefit" />
-                </SelectTrigger>
-                <SelectContent>
-                  {benefitTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {activeTab === "groups" && (
-            <div className="space-x-2">
-              <BenefitGroupSheet />
-            </div>
-          )}
-        </div>
-      </div>
-
-      <Tabs
-        defaultValue="plans"
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="mt-10"
-      >
-        <TabsList>
-          <TabsTrigger value="plans">Benefit Plans</TabsTrigger>
-          <TabsTrigger value="groups">Benefit Groups</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="plans" className="mt-6">
-          {plans.length === 0 ? (
-            <p className="text-muted-foreground mt-4">
-              No benefits have been added yet.
-            </p>
+    <>
+      <PageHeader title="Benefits" description="Plans and perks for your employees.">
+        {activeTab === "plans" ? (
+          hasGroups ? (
+            <Button asChild>
+              <Link href="/dashboard/benefits/new">
+                <PlusIcon />
+                Add benefit
+              </Link>
+            </Button>
           ) : (
-            <table className="w-full text-sm border rounded-md overflow-hidden">
-              <thead className="bg-muted">
-                <tr>
-                  <th className="text-left px-4 py-2">Plan Name</th>
-                  <th className="text-left px-4 py-2">Description</th>
-                  <th className="text-left px-4 py-2">Coverage</th>
-                  <th className="text-left px-4 py-2">Action</th>
-                </tr>
-              </thead>
+            <Button disabled>
+              <PlusIcon />
+              Add benefit
+            </Button>
+          )
+        ) : (
+          <Button asChild>
+            <Link href="/dashboard/benefits/groups/new">
+              <PlusIcon />
+              New group
+            </Link>
+          </Button>
+        )}
+      </PageHeader>
 
-              <tbody>
-                {groupedPlans
-                  .filter(({ plans }) => plans.length > 0)
-                  .map(({ category, icon, plans }) => (
-                    <React.Fragment key={category}>
-                      <tr>
-                        <td
-                          colSpan={4}
-                          className="bg-gray-50 font-semibold text-md px-4 py-2"
-                        >
-                          <div className="flex items-center space-x-2">
-                            {icon?.()}
-                            <span>{category}</span>
-                          </div>
-                        </td>
-                      </tr>
+      {isLoadingBenefits || isLoadingGroups ? (
+        <Skeleton className="h-[360px] rounded-2xl" />
+      ) : isErrorBenefits || isErrorGroups ? (
+        <LoadError
+          message="Benefits didn’t load."
+          onRetry={() => {
+            refetchBenefits();
+            refetchGroups();
+          }}
+        />
+      ) : (
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList>
+            <TabsTrigger value="plans">Plans</TabsTrigger>
+            <TabsTrigger value="groups">Groups</TabsTrigger>
+          </TabsList>
 
-                      {plans.map((plan: any) => (
-                        <TableRow key={plan.id} className="border-t mb-10 text-md">
-                          <td className="px-4 py-4 font-semibold text-lg flex justify-between items-center">
-                            {plan.name}
-                          </td>
+          <TabsContent value="plans" className="mt-0">
+            {allPlans.length === 0 ? (
+              <div className="mt-5">
+                <DashboardCard title="No benefit plans yet">
+                  <EmptyNote>
+                    {hasGroups
+                      ? "Use Add benefit to create your first plan."
+                      : "Plans belong to a group. Open the Groups tab and create one first."}
+                  </EmptyNote>
+                </DashboardCard>
+              </div>
+            ) : (
+              <DataTable
+                columns={columns}
+                data={rows}
+                filterKey="name"
+                filterPlaceholder="Search plans"
+                toolbarLeft={
+                  usedCategories.length > 1 ? (
+                    <FilterPills
+                      label="Filter by category"
+                      value={activeFilter}
+                      onChange={setFilter}
+                      options={[
+                        { value: "all", label: "All" },
+                        ...usedCategories.map((type) => ({ value: type, label: type })),
+                      ]}
+                    />
+                  ) : undefined
+                }
+              />
+            )}
+          </TabsContent>
 
-                          <td className="px-4 py-2 text-muted-foreground">
-                            {plan.description}
-                          </td>
+          <TabsContent value="groups" className="mt-0">
+            <DataTable columns={BenefitsGroupColumns} data={groups} filterKey="name" filterPlaceholder="Search groups" />
+          </TabsContent>
+        </Tabs>
+      )}
 
-                          <td className="px-4 py-2 text-muted-foreground">
-                            {plan.cost && Object.keys(plan.cost).length > 0
-                              ? Object.entries(plan.cost).map(
-                                  ([label, amount]) => (
-                                    <div key={label} className="block">
-                                      {label}:{" "}
-                                      {formatCurrency(amount as number)}
-                                    </div>
-                                  ),
-                                )
-                              : "—"}
-                          </td>
-
-                          <td className="px-4 py-2">
-                            <RowActions
-                              actions={[
-                                {
-                                  label: "Edit",
-                                  icon: PencilIcon,
-                                  onSelect: () => {
-                                    setSelectedCategory(plan.category);
-                                    setSelectedPlan(plan);
-                                    setIsOpen(true);
-                                  },
-                                },
-                                {
-                                  label: "Delete",
-                                  icon: TrashIcon,
-                                  destructive: true,
-                                  host: <DeleteIconDialog itemId={plan.id} type="benefits" />,
-                                },
-                              ]}
-                            />
-                          </td>
-                        </TableRow>
-                      ))}
-                    </React.Fragment>
-                  ))}
-              </tbody>
-            </table>
-          )}
-        </TabsContent>
-
-        <TabsContent value="groups" className="mt-6">
-          <DataTable columns={BenefitsGroupColumns} data={groups} />
-        </TabsContent>
-      </Tabs>
-
-      <BenefitModal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        benefitName={selectedCategory}
-        initialData={
-          selectedPlan as unknown as z.infer<typeof benefitSchema> & {
-            id?: string;
-          }
-        }
-      />
-    </div>
+    </>
   );
 }

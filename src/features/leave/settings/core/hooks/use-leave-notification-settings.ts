@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
 
 export type LeaveNotificationSettingsData = {
   notifyHr: boolean;
@@ -40,30 +39,25 @@ export function useLeaveNotificationSettings() {
     queryKey: ["leave-notification-settings"],
     enabled: Boolean(token),
     queryFn: async (): Promise<LeaveNotificationSettingsResponse> => {
-      try {
-        const res = await axiosInstance.get(
-          "/api/leave-settings/notifications",
-        );
-        const data = res.data?.data;
+      const res = await axiosInstance.get(
+        "/api/leave-settings/notifications",
+      );
+      const data = res.data?.data;
 
-        // normalize shape defensively
-        const notifications = data?.notifications ?? {};
-        return {
-          notifications: {
-            notifyHr: Boolean(notifications.notifyHr),
-            notifyApprover: Boolean(notifications.notifyApprover),
-            notifyLineManager: Boolean(notifications.notifyLineManager),
-            notifyEmployeeOnDecision: Boolean(
-              notifications.notifyEmployeeOnDecision,
-            ),
-            notificationCcRoles: notifications.notificationCcRoles ?? [],
-            notificationChannels: notifications.notificationChannels ?? [],
-          },
-        };
-      } catch (error) {
-        if (isAxiosError(error) && error.response) return EMPTY;
-        return EMPTY;
-      }
+      // normalize shape defensively
+      const notifications = data?.notifications ?? {};
+      return {
+        notifications: {
+          notifyHr: Boolean(notifications.notifyHr),
+          notifyApprover: Boolean(notifications.notifyApprover),
+          notifyLineManager: Boolean(notifications.notifyLineManager),
+          notifyEmployeeOnDecision: Boolean(
+            notifications.notifyEmployeeOnDecision,
+          ),
+          notificationCcRoles: notifications.notificationCcRoles ?? [],
+          notificationChannels: notifications.notificationChannels ?? [],
+        },
+      };
     },
   });
 

@@ -1,47 +1,28 @@
 "use client";
 
-import { AuditTable } from "./_components/audit.table";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { AuditLog } from "@/types/audit.type";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import type { AuditLog } from "@/types/audit.type";
 
-const AuditPage = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+import { AuditTable } from "./_components/audit.table";
 
-  const fetchAudit = async () => {
-    try {
-      const res = await axiosInstance.get("/api/audit/logs");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const { data, isLoading } = useQuery<AuditLog[] | undefined>({
-    queryKey: ["audit"],
-    queryFn: fetchAudit,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
+export default function AuditPage() {
+  const { data, isPending, refetch } = useReport<AuditLog[]>(["audit", "logs"], "/api/audit/logs");
 
   return (
-    <section className="">
-      <PageHeader
-        title="Audit Logs"
-        description="View all the audit logs for your account. Actions taken by users are logged here."
-        tooltip="Audit logs are used to track changes made to the system, including who made the change and when it was made. This information can be useful for security audits, compliance, and troubleshooting."
-      />
-      <AuditTable data={data} />
-    </section>
+    <>
+      <PageHeader title="Audit logs" description="Who changed what, and when." />
+      {isPending ? (
+        <Skeleton className="h-[360px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Audit logs didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <AuditTable data={data} />
+        </div>
+      )}
+    </>
   );
-};
-
-export default AuditPage;
+}

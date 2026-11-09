@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import PageHeader from "@/shared/ui/page-header";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useEffect, useState, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +16,6 @@ import Mustache from "mustache";
 import FormError from "@/shared/ui/form-error";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { useSession } from "next-auth/react";
-import Loading from "@/shared/ui/loading";
 import { FaChevronCircleLeft } from "react-icons/fa";
 import Link from "next/link";
 
@@ -91,13 +92,13 @@ export default function OfferEditPage() {
       const combined = { ...data.autoFilled, ...userInput };
       return Mustache.render(data.templateContent, combined);
     } catch {
-      return "<p class='text-red-500'>Error rendering preview</p>";
+      return "<p class='text-danger-ink'>Error rendering preview</p>";
     }
   }, [data, userInput]);
 
-  if (isLoading || status === "loading" || !offerId) return <Loading />;
+  if (isLoading || status === "loading" || !offerId) return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError || !data)
-    return <p className="text-red-500">Failed to load data.</p>;
+    return <p className="text-danger-ink">Failed to load data.</p>;
 
   const editableVars = data.variables.filter(
     (v: string) => !SIGNATURE_FIELDS.has(v),
@@ -107,14 +108,14 @@ export default function OfferEditPage() {
   );
 
   return (
-    <div className="max-w-4xl space-y-4 px-4">
+    <div className="flex max-w-4xl flex-col gap-6">
       <Link href="/dashboard/recruitment/offers">
         <Button variant={"link"} className="px-0 text-md ">
           <FaChevronCircleLeft size={30} />
           <span className="ml-2">Back to Offers</span>
         </Button>
       </Link>
-      <h1 className="text-2xl font-semibold">Edit Offer Letter</h1>
+      <PageHeader title="Edit offer letter" />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
         <TabsList className="mb-4">
@@ -143,10 +144,10 @@ export default function OfferEditPage() {
 
             {signatureVars.length > 0 && (
               <div className="mt-4">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-ink-3">
                   These fields are filled during signing:
                 </p>
-                <ul className="list-disc list-inside text-sm text-muted-foreground">
+                <ul className="list-disc list-inside text-sm text-ink-3">
                   {signatureVars.map((v: string) => (
                     <li key={v}>{formatSource(v)}</li>
                   ))}
@@ -156,7 +157,7 @@ export default function OfferEditPage() {
 
             {error && <FormError message={error} />}
             <Button onClick={handleSubmit} isLoading={isSubmitting}>
-              Save Changes
+              Save changes
             </Button>
           </div>
         </TabsContent>

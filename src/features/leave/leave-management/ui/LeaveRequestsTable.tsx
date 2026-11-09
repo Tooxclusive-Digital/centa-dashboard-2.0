@@ -1,141 +1,136 @@
 "use client";
 
-import * as React from "react";
-import { ColumnDef } from "@tanstack/react-table";
-import { Badge } from "@/shared/ui/badge";
-import { Button } from "@/shared/ui/button";
-import { ChevronsUpDown } from "lucide-react";
-import { format } from "date-fns";
-import DataTableRowActions from "@/shared/ui/data-table-row-actions";
+import { useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { format, parseISO } from "date-fns";
+
+import type { Leave } from "@/features/leave/types/leave.type";
 import { Avatars } from "@/shared/ui/avatars";
 import { DataTable } from "@/shared/ui/data-table";
+import { FilterPills } from "@/shared/ui/filter-pills";
+import { CheckCircleIcon, UserIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 
-export type LeaveRequest = {
-  requestId: string;
-  employeeName: string;
-  leaveType: string;
-  startDate: string;
-  endDate: string;
-  status: string;
-  reason?: string;
-  department?: string;
-  totalDays: string;
-};
+import EditRequestModal from "./EditRequestModal";
 
-/* ------------------ Columns ------------------ */
+type Filter = "all" | "pending" | "approved" | "rejected";
 
-export const leaveColumns: ColumnDef<LeaveRequest>[] = [
+function ReviewAction({ request }: { request: Leave }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <RowActions
+        actions={[
+          { label: "Review", icon: CheckCircleIcon, onSelect: () => setOpen(true) },
+          request.employeeId
+            ? { label: "View employee", icon: UserIcon, href: `/dashboard/employees/${request.employeeId}` }
+            : null,
+        ]}
+      />
+      {open ? (
+        <EditRequestModal
+          isOpen={open}
+          onClose={() => setOpen(false)}
+          id={request.requestId}
+          request={request}
+        />
+      ) : null}
+    </>
+  );
+}
+
+const columns: ColumnDef<Leave>[] = [
   {
-    id: "custom_id",
-    header: () => <span>#</span>,
-    cell: ({ row }) => {
-      const index = row.index + 1;
-      const formattedId = `${index.toString().padStart(2)}`;
-      return <div className="capitalize">{formattedId}</div>;
-    },
-  },
-  {
-    id: "employeeName",
     accessorKey: "employeeName",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Name <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
     cell: ({ row }) => (
-      <div className="flex items-center space-x-2">
+      <div className="flex min-w-0 items-center gap-2.5">
         {Avatars({ name: row.original.employeeName })}
-        <div className="capitalize font-semibold">
-          {row.original.employeeName}
+        <div className="min-w-0">
+          <div className="truncate font-medium capitalize text-ink">{row.original.employeeName}</div>
+          {row.original.department ? (
+            <div className="truncate text-[13px] text-ink-3">{row.original.department}</div>
+          ) : null}
         </div>
       </div>
     ),
   },
   {
-    id: "dateRange",
-    header: "Start Date",
+    accessorKey: "startDate",
+    header: ({ column }) => <SortHeader column={column} label="Dates" />,
     cell: ({ row }) => {
       const { startDate, endDate, totalDays } = row.original;
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-
+      const days = Number(totalDays);
       return (
-        <div>
-          <div>{`${format(start, "dd MMM")} - ${format(end, "dd MMM yyyy")}`}</div>
-          <div className="text-xs text-muted-foreground">
-            {Number(totalDays)} day(s)
+        <div className="whitespace-nowrap">
+          <div className="text-ink">
+            {format(parseISO(startDate), "d MMM")} – {format(parseISO(endDate), "d MMM yyyy")}
+          </div>
+          <div className="text-[13px] text-ink-3">
+            {days} {days === 1 ? "day" : "days"}
           </div>
         </div>
       );
     },
   },
   {
-    id: "leaveType",
-    header: "Leave Type",
-    cell: ({ row }) => (
-      <div className="capitalize">{row.original.leaveType}</div>
-    ),
+    accessorKey: "leaveType",
+    header: "Type",
+    cell: ({ row }) => <span className="capitalize">{row.original.leaveType}</span>,
   },
   {
-    id: "reason",
+    accessorKey: "reason",
     header: "Reason",
     cell: ({ row }) => (
-      <div className="capitalize">{row.original.reason ?? "—"}</div>
+      <div className="max-w-[240px] truncate text-ink-2">{row.original.reason || "–"}</div>
     ),
   },
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => {
-      const status = row.original.status?.toLowerCase();
-      return (
-        <Badge
-          variant={
-            status === "approved"
-              ? "approved"
-              : status === "pending"
-                ? "pending"
-                : "rejected"
-          }
-        >
-          {status}
-        </Badge>
-      );
-    },
+    cell: ({ row }) => (
+      <StatusBadge status={row.original.status?.toLowerCase() as StatusBadgeProps["status"]} />
+    ),
   },
   {
     id: "actions",
     enableHiding: false,
     header: () => <span className="sr-only">Actions</span>,
-    cell: ({ row }) => (
-      <div className="text-center">
-        <DataTableRowActions
-          row={row}
-          basePath="leave-requests"
-          getId={(data) => data?.requestId}
-        />
-      </div>
-    ),
+    cell: ({ row }) => <ReviewAction request={row.original} />,
   },
 ];
 
-/* ------------------ Component ------------------ */
+export function LeaveRequestsTable({ data }: { data: Leave[] }) {
+  const count = (status: string) => data.filter((leave) => leave.status === status).length;
+  const [filter, setFilter] = useState<Filter>(count("pending") ? "pending" : "all");
 
-export function LeaveRequestsTable({
-  data,
-}: {
-  data: LeaveRequest[] | undefined;
-}) {
+  const rows = useMemo(
+    () => (filter === "all" ? data : data.filter((leave) => leave.status === filter)),
+    [data, filter],
+  );
+
   return (
     <DataTable
-      columns={leaveColumns}
-      data={data ?? []}
+      columns={columns}
+      data={rows}
       filterKey="employeeName"
-      filterPlaceholder="Filter name..."
+      filterPlaceholder="Search employees"
+      defaultSorting={[{ id: "startDate", desc: true }]}
+      toolbarLeft={
+        <FilterPills
+          label="Filter by status"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "all", label: "All", count: data.length },
+            { value: "pending", label: "Pending", count: count("pending") },
+            { value: "approved", label: "Approved", count: count("approved") },
+            { value: "rejected", label: "Rejected", count: count("rejected") },
+          ]}
+        />
+      }
     />
   );
 }

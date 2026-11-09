@@ -1,11 +1,13 @@
 "use client";
 
+import BackButton from "@/shared/ui/back-button";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Mustache from "mustache";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import {
   Form,
   FormField,
@@ -27,9 +29,8 @@ import { OFFER_LETTER_VARIABLES } from "@/shared/constants/offerLetterVariables"
 import PageHeader from "@/shared/ui/page-header";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { formatSource } from "@/shared/utils/formatSource";
-import { CentaAISuggest } from "@/shared/ui/centa-ai-suggest";
+import { CentaAIButton } from "@/shared/ui/centa-ai";
 import { useRouter } from "next/navigation";
-import { FaChevronCircleLeft } from "react-icons/fa";
 import Link from "next/link";
 import RenderHtml from "@/shared/ui/render-html";
 import { buildTemplatePreviewData } from "../../offers/_components/buildTemplatePreviewData";
@@ -82,7 +83,7 @@ export default function OfferTemplateCreate() {
       const data = buildTemplatePreviewData(content);
       return Mustache.render(content, data);
     } catch {
-      return "<p class='text-red-500'>Template syntax error</p>";
+      return "<p class='text-danger-ink'>Template syntax error</p>";
     }
   })();
 
@@ -125,19 +126,14 @@ export default function OfferTemplateCreate() {
   };
 
   return (
-    <div className="px-5">
-      <Link href="/dashboard/recruitment/offer-templates">
-        <Button variant={"link"} className="px-0 text-md mb-5 ">
-          <FaChevronCircleLeft size={30} />
-          Back to Offer Templates
-        </Button>
-      </Link>
+    <>
+      <BackButton href="/dashboard/recruitment/offer-templates" label="Back to offer templates" className="mb-0" />
       <PageHeader
-        title="Create Offer Letter Template"
+        title="Create offer letter template"
         description="Design and save reusable offer letter templates for your company."
       />
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form id="offer-template-form" onSubmit={form.handleSubmit(onSubmit)}>
           <Tabs
             defaultValue="create"
             className="mt-5"
@@ -160,7 +156,7 @@ export default function OfferTemplateCreate() {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Template Name</FormLabel>
+                        <FormLabel>Template name</FormLabel>
                         <Input
                           placeholder="e.g. Senior Engineer Offer"
                           {...field}
@@ -177,16 +173,14 @@ export default function OfferTemplateCreate() {
                       <FormItem>
                         <div className="flex items-center justify-between mb-2">
                           <FormLabel>Body</FormLabel>
-                          <Button
+                          <CentaAIButton
                             type="button"
-                            variant="link"
                             onClick={() => generateTemplate("professional")}
-                            disabled={isLoading}
-                          >
-                            <CentaAISuggest isLoading={isLoading} />
-                          </Button>
+                            isLoading={isLoading}
+                            label="Write with Centa AI"
+                          />
                           {AiError && (
-                            <span className="text-red-500 text-sm">
+                            <span className="text-danger-ink text-sm">
                               {AiError}
                             </span>
                           )}
@@ -221,13 +215,6 @@ export default function OfferTemplateCreate() {
 
                   {/* live preview */}
 
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    isLoading={form.formState.isSubmitting}
-                  >
-                    Save Template
-                  </Button>
                 </div>
               </div>
             </TabsContent>
@@ -235,13 +222,22 @@ export default function OfferTemplateCreate() {
               <RenderHtml html={previewHtml} />
             </TabsContent>
             <TabsContent value="raw">
-              <pre className="bg-muted p-4 overflow-x-auto text-xs h-full">
+              <pre className="bg-surface p-4 overflow-x-auto text-xs h-full">
                 {previewHtml}
               </pre>
             </TabsContent>
           </Tabs>
         </form>
       </Form>
-    </div>
+
+      <FormActions>
+        <Button type="submit" form="offer-template-form" isLoading={form.formState.isSubmitting}>
+          Save template
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/recruitment/offer-templates">Cancel</Link>
+        </Button>
+      </FormActions>
+    </>
   );
 }

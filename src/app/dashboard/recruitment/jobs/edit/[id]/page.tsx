@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import BackButton from "@/shared/ui/back-button";
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -10,13 +12,11 @@ import { Button } from "@/shared/ui/button";
 import { Form } from "@/shared/ui/form";
 import { FileText, ClipboardList, CheckCircle, Check } from "lucide-react"; // Lucide icons
 import { isAxiosError } from "@/lib/axios";
-import Loading from "@/shared/ui/loading";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import FormError from "@/shared/ui/form-error";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { FaChevronCircleLeft } from "react-icons/fa";
 import Link from "next/link";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import JobDetailsForm from "../../_components/JobDetailsForm";
@@ -223,21 +223,16 @@ const EditJobPage = () => {
   }, [form, jobData]);
 
   if (status === "loading" || isTemplatesLoading || isJobLoading)
-    return <Loading />;
+    return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError || isJobError) return <p>Error loading data</p>;
 
   return (
-    <div className="max-w-5xl p-5">
-      <Link href="/dashboard/recruitment/jobs">
-        <Button variant={"link"} className="px-0 text-md mb-5 ">
-          <FaChevronCircleLeft size={30} />
-          Back to Jobs
-        </Button>
-      </Link>
+    <div className="flex max-w-5xl flex-col gap-6">
+      <BackButton href="/dashboard/recruitment/jobs" label="Back to jobs" className="mb-0" />
       <div className="relative flex justify-between mb-10 max-w-2xl">
-        <div className="absolute top-5 left-0 w-full h-2 bg-gray-300 z-0 rounded"></div>
+        <div className="absolute top-5 left-0 w-full h-2 bg-[#E1E5E9] z-0 rounded"></div>
         <div
-          className="absolute top-5 left-0 h-2 bg-brand z-10 rounded transition-all duration-500"
+          className="absolute top-5 left-0 h-2 bg-primary z-10 rounded transition-all duration-500"
           style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}
         />
         {steps.map((item, index) => {
@@ -253,17 +248,17 @@ const EditJobPage = () => {
                 className={`w-10 h-10 rounded-full border-2 flex items-center justify-center 
                   ${
                     isCompleted
-                      ? "bg-brand text-white border-brand"
+                      ? "bg-primary text-white border-brand"
                       : isActive
-                        ? "bg-white border-brand text-brand"
-                        : "bg-white border-gray-300 text-gray-400"
+                        ? "bg-white border-brand text-primary"
+                        : "bg-white border-line text-ink-4"
                   }`}
               >
                 {isCompleted ? <Check size={20} /> : <Icon size={20} />}
               </div>
               <span
                 className={`mt-2 text-sm ${
-                  isActive || isCompleted ? "text-black" : "text-gray-400"
+                  isActive || isCompleted ? "text-black" : "text-ink-4"
                 }`}
               >
                 {item.label}
@@ -348,7 +343,7 @@ const EditJobPage = () => {
                   await draftJobs({ ...formattedData }, setError);
                 }}
               >
-                Save Draft
+                Save draft
               </Button>
             )}
 
@@ -378,10 +373,10 @@ const EditJobPage = () => {
                     await publishJob();
                   }}
                 >
-                  Post Job
+                  Post job
                 </Button>
                 <Button type="button" className="w-44" variant={"outline"}>
-                  Edit Job
+                  Edit job
                 </Button>
               </>
             )}

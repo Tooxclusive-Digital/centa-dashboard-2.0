@@ -33,7 +33,8 @@ interface FieldDef {
 interface ReusableModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (values: Record<string, string>) => void;
+  /** Return false to keep what was typed, e.g. when saving failed. */
+  onSubmit: (values: Record<string, string>) => unknown;
   fields: FieldDef[];
   title: string;
   confirmText?: string;
@@ -60,9 +61,9 @@ export const RemitReusableModal = ({
     ),
   });
 
-  const handleSubmit = (values: Record<string, string>) => {
-    onSubmit(values);
-    form.reset();
+  const handleSubmit = async (values: Record<string, string>) => {
+    const result = await onSubmit(values);
+    if (result !== false) form.reset();
   };
 
   return (

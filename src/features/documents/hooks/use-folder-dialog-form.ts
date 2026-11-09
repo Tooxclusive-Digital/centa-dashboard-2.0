@@ -38,11 +38,13 @@ export function useFolderDialogForm(opts: {
       departmentIds: folder.departmentIds || [],
       officeIds: folder.officeIds || [],
     });
-  }, [folder, form]);
+    // Keyed on the id: a background refetch must not wipe what's being typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [folder?.id, form]);
 
   const createFolder = useCreateMutation({
     endpoint: "/api/documents/folders",
-    successMessage: "Folder created successfully",
+    successMessage: "Folder created",
     refetchKey: "folders",
     onSuccess: () => {
       onClose();
@@ -52,7 +54,7 @@ export function useFolderDialogForm(opts: {
 
   const updateFolder = useUpdateMutation({
     endpoint: `/api/documents/folders/${folder?.id}`,
-    successMessage: "Folder updated successfully",
+    successMessage: "Folder updated",
     refetchKey: "folders",
     onSuccess: () => {
       onClose();

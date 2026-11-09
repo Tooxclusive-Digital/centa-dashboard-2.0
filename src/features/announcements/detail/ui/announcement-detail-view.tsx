@@ -1,80 +1,111 @@
 "use client";
 
-import { format } from "date-fns";
-import BackButton from "@/shared/ui/back-button";
-import { MessageIcon } from "@/shared/ui/icons";
+import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Loading from "@/shared/ui/loading";
+import { format } from "date-fns";
+
+import CommentCard from "@/features/announcements/comments/ui/comment-card";
+import CommentForm from "@/features/announcements/comments/ui/comment-form";
+import BackButton from "@/shared/ui/back-button";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 import { RichTextViewer } from "@/shared/ui/RichTextViewer";
 
+import ReactionButton from "../../reactions/reaction-button";
 import { useAnnouncementDetail } from "../hooks/use-announcement-detail";
 
-// Use your feature-based components if you moved them already:
-import CommentForm from "@/features/announcements/comments/ui/comment-form";
-import CommentCard from "@/features/announcements/comments/ui/comment-card";
-import ReactionButton from "../../reactions/reaction-button";
-
 export function AnnouncementDetailView() {
-  const pathname = usePathname();
-  const { data, isLoading, isError } = useAnnouncementDetail();
+  const pathname = usePathname() ?? "";
+  const { data, isPending, refetch } = useAnnouncementDetail();
+  const isEss = pathname.startsWith("/ess");
 
-  if (isLoading || !data) return <Loading />;
-  if (isError) return <div>Error loading announcement</div>;
+  const back = (
+    <BackButton
+      href={isEss ? "/ess" : "/dashboard/announcement"}
+      label={isEss ? "Back to home" : "Back to announcements"}
+      className="mb-0"
+    />
+  );
+
+  if (isPending) {
+    return (
+      <div className="flex max-w-[840px] flex-col gap-6">
+        {back}
+        <Skeleton className="h-[420px] rounded-[20px]" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="flex max-w-[840px] flex-col gap-6">
+        {back}
+        <LoadError message="This announcement didn’t load." onRetry={() => refetch()} />
+      </div>
+    );
+  }
 
   const { announcement, likeCount, likedByCurrentUser, comments } = data;
 
-  const essPath = pathname.includes("/ess");
-
   return (
-    <div className={`flex max-w-[840px] flex-col gap-6 ${essPath ? "" : "p-5"}`}>
-      <BackButton
-        href={essPath ? "/ess" : "/dashboard/announcement"}
-        label={essPath ? "Back to home" : "Back to announcements"}
-        className="mb-0"
-      />
+    <div className="flex max-w-[840px] flex-col gap-6">
+      <div className="flex items-center justify-between gap-3">
+        {back}
+        {isEss ? null : (
+          <Button variant="outline" asChild>
+            <Link href={`/dashboard/announcement/${announcement.id}/edit`}>Edit</Link>
+          </Button>
+        )}
+      </div>
 
-      <section className="rounded-[20px] border border-line-soft bg-white p-5 sm:p-7">
-        <h1 className="mb-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">{announcement.title}</h1>
+      <article className="flex flex-col gap-5 rounded-[20px] border border-line-soft bg-white p-5 sm:p-7">
+        <header>
+          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">
+            {announcement.title}
+          </h1>
+          {announcement.publishedAt ? (
+            <p className="mt-1.5 text-sm text-ink-3">
+              {format(new Date(announcement.publishedAt), "d MMMM yyyy")}
+            </p>
+          ) : null}
+        </header>
 
-        {announcement.publishedAt ? (
-          <p className="mb-5 text-sm text-ink-3">
-            Published {format(new Date(announcement.publishedAt), "d MMMM yyyy")}
-          </p>
+        {announcement.image ? (
+          <Image
+            src={announcement.image}
+            alt=""
+            width={1280}
+            height={640}
+            unoptimized
+            className="max-h-[380px] w-full rounded-2xl object-cover"
+          />
         ) : null}
 
-        <div className="prose prose-md mb-8 rich-text-viewer">
+        <div className="prose prose-md rich-text-viewer max-w-none">
           <RichTextViewer html={announcement.body} />
         </div>
 
-        <div className="relative flex items-center justify-between border-t border-[#EEF1F3] pt-4">
-          <div className="flex items-center gap-6 text-ink-2">
-            <div className="flex items-center gap-2 text-sm">
-              <MessageIcon className="size-5" />
-              <span>{comments.length} {comments.length === 1 ? "comment" : "comments"}</span>
-            </div>
-
-            <ReactionButton
-              announcementId={announcement.id}
-              reactionCounts={likeCount}
-              userHasReacted={likedByCurrentUser}
-            />
-          </div>
+        <div className="border-t border-[#EEF1F3] pt-3.5">
+          <ReactionButton
+            announcementId={announcement.id}
+            reactionCounts={likeCount}
+            userHasReacted={likedByCurrentUser}
+          />
         </div>
-      </section>
+      </article>
 
-      <div className="flex flex-col gap-4">
-        <h2 className="text-base font-semibold text-ink">Comments</h2>
-
-        {comments.length === 0 ? (
-          <p className="text-sm text-ink-3">No comments yet.</p>
-        ) : null}
-
-        {comments.map((comment) => (
-          <CommentCard key={comment.id} comment={comment} />
-        ))}
-
+      <DashboardCard title={comments.length ? `Comments (${comments.length})` : "Comments"}>
         <CommentForm announcementId={announcement.id} />
-      </div>
+        {comments.length ? (
+          <ul className="flex flex-col">
+            {comments.map((comment) => (
+              <CommentCard key={comment.id} comment={comment} />
+            ))}
+          </ul>
+        ) : null}
+      </DashboardCard>
     </div>
   );
 }

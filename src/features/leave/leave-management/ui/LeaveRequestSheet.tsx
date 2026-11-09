@@ -24,7 +24,9 @@ import {
 } from "@/shared/ui/form";
 import FormError from "@/shared/ui/form-error";
 import { Textarea } from "@/shared/ui/textarea";
-import Loading from "@/shared/ui/loading";
+import { cn } from "@/lib/utils";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 import { LeaveRequestForm, leaveRequestSchema } from "../schema/schema";
 import { useEmployees } from "../hooks/use-employees";
 import { useLeaveTypes } from "../hooks/use-leave-types";
@@ -64,27 +66,37 @@ export const LeaveRequestSheet = () => {
     await createLeaveRequest(values, setError, form.reset);
   };
 
-  const loading = employees.isLoading || leaveTypes.isLoading;
+  const loading = employees.isPending || leaveTypes.isPending;
   const fetchError = employees.isError || leaveTypes.isError;
 
-  if (loading) return <Loading />;
-  if (fetchError) return <div>Error fetching employees</div>;
-
   const trigger = (
-    <Button onClick={() => setSheetOpen(true)}>Request Leave</Button>
+    <Button onClick={() => setSheetOpen(true)}>Request leave</Button>
   );
 
   return (
     <GenericSheet
       trigger={trigger}
-      title="New Leave Request"
-      description="Submit a new leave request"
+      title="New leave request"
+      description="Add a leave request for an employee."
       open={isSheetOpen}
       onOpenChange={setSheetOpen}
       position="right"
     >
+      {isSheetOpen && loading ? (
+        <Skeleton className="mt-6 h-[420px] rounded-xl" />
+      ) : fetchError ? (
+        <div className="mt-6">
+          <LoadError
+            message="Employees or leave types didn’t load."
+            onRetry={() => {
+              employees.refetch();
+              leaveTypes.refetch();
+            }}
+          />
+        </div>
+      ) : (
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 mt-6">
           {/* Employee Field */}
           <FormField
             name="employeeId"
@@ -94,33 +106,32 @@ export const LeaveRequestSheet = () => {
                 <FormLabel>Employee</FormLabel>
 
                 <Input
-                  placeholder="Search employee..."
+                  placeholder="Search employees"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
 
-                <div className="my-4 border rounded bg-white max-h-48 overflow-y-auto">
+                <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-line-soft bg-white">
                   {employees.filteredEmployees?.length ? (
                     employees.filteredEmployees.map((emp) => (
-                      <div
+                      <button
+                        type="button"
                         key={emp.id}
-                        className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
-                          field.value === emp.id
-                            ? "bg-gray-100 font-semibold"
-                            : ""
-                        }`}
+                        aria-pressed={field.value === emp.id}
+                        className={cn(
+                          "block w-full px-4 py-2.5 text-left text-sm capitalize text-ink transition-colors hover:bg-[#F8FAFB]",
+                          field.value === emp.id && "bg-primary-soft font-medium text-primary",
+                        )}
                         onClick={() => {
-                          form.setValue("employeeId", emp.id);
+                          form.setValue("employeeId", emp.id, { shouldValidate: true });
                           setSearchTerm(`${emp.firstName} ${emp.lastName}`);
                         }}
                       >
                         {emp.firstName} {emp.lastName}
-                      </div>
+                      </button>
                     ))
                   ) : (
-                    <div className="px-4 py-2 text-gray-500">
-                      No matches found
-                    </div>
+                    <p className="px-4 py-2.5 text-sm text-ink-3">No matches found</p>
                   )}
                 </div>
 
@@ -135,7 +146,7 @@ export const LeaveRequestSheet = () => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Leave Type</FormLabel>
+                <FormLabel>Leave type</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select leave type" />
@@ -159,7 +170,7 @@ export const LeaveRequestSheet = () => {
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Start Date</FormLabel>
+                  <FormLabel>Start date</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} value={field.value || ""} />
                   </FormControl>
@@ -172,7 +183,7 @@ export const LeaveRequestSheet = () => {
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>End Date</FormLabel>
+                  <FormLabel>End date</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} value={field.value || ""} />
                   </FormControl>
@@ -187,7 +198,7 @@ export const LeaveRequestSheet = () => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Partial Day</FormLabel>
+                <FormLabel>Partial day (optional)</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select AM or PM" />
@@ -220,13 +231,14 @@ export const LeaveRequestSheet = () => {
             )}
           />
 
-          <Button type="submit" className="bg-brand text-white w-full">
-            Submit Request
+          <Button type="submit" className="w-full">
+            Submit request
           </Button>
 
           {error && <FormError message={error} />}
         </form>
       </Form>
+      )}
     </GenericSheet>
   );
 };

@@ -1,37 +1,13 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/shared/ui/card";
-import { Button } from "@/shared/ui/button";
-import { FaGlobe, FaTrash } from "react-icons/fa";
-import { Badge } from "@/shared/ui/badge";
 import { useState } from "react";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/shared/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
-import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
-import { FaClone } from "react-icons/fa6";
+import { Copy } from "lucide-react";
+
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
+import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
+
+import { TEMPLATE_GRID, TemplateCard, TemplateDeleteDialog } from "../../_components/template-card";
 
 export type EmailTemplate = {
   id: string;
@@ -42,154 +18,64 @@ export type EmailTemplate = {
   createdAt: string;
 };
 
-export default function EmailTemplateList({
-  templates,
-}: {
-  templates: EmailTemplate[];
-}) {
-  const [deleting, setDeleting] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const cloneScoreCard = useCreateMutation({
-    endpoint: `/api/interviews/email-templates/clone`,
-    successMessage: "Email template cloned successfully",
+export default function EmailTemplateList({ templates }: { templates: EmailTemplate[] }) {
+  const [selected, setSelected] = useState<EmailTemplate | null>(null);
+  const [open, setOpen] = useState(false);
+  const clone = useCreateMutation({
+    endpoint: "/api/interviews/email-templates/clone",
+    successMessage: "Email template copied",
     refetchKey: "emailTemplates",
   });
 
-  const handleClone = async (card: EmailTemplate) => {
-    setIsLoading(true);
-    try {
-      await cloneScoreCard({
-        templateId: card.id,
-      });
-    } catch (error) {
-      console.error("Error cloning scorecard:", error);
-    } finally {
-      setIsLoading(false);
-    }
+  const preview = (template: EmailTemplate) => {
+    setSelected(template);
+    setOpen(true);
   };
 
-  function DeleteAlert({
-    id,
-    trigger,
-  }: {
-    id: string;
-    trigger?: React.ReactNode;
-  }) {
-    const [open, setOpen] = useState(false);
-
-    const deleteMutation = useDeleteMutation({
-      endpoint: `/api/interviews/email-templates/${id}`,
-      refetchKey: "emailTemplates",
-      successMessage: "Email template deleted successfully",
-    });
-
-    const handleConfirm = async () => {
-      setDeleting(true);
-      try {
-        await deleteMutation();
-      } finally {
-        setDeleting(false);
-        setOpen(false);
-      }
-    };
-
-    return (
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger asChild>
-          {trigger ?? (
-            <Button variant="destructive" size="sm">
-              Delete
-            </Button>
-          )}
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure you want to delete this email template?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. This template may be in use.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={handleConfirm}
-              disabled={deleting}
-            >
-              Confirm
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    );
-  }
-
   return (
-    <section>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
-        {templates.map((tpl) => (
-          <Card key={tpl.id} className="flex flex-col justify-between max-h-48">
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <CardTitle className="text-md truncate w-2/3">
-                  {tpl.name}
-                </CardTitle>
-                <Badge variant={tpl.isGlobal ? "approved" : "outline"}>
-                  <FaGlobe className="mr-1" />
-                  {tpl.isGlobal ? "Global" : "Custom"}
-                </Badge>
-              </div>
-              <CardDescription className="text-sm truncate">
-                {tpl.subject}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex justify-between items-center pt-4">
-              <div className="space-x-2">
-                {!tpl.isGlobal && (
-                  <DeleteAlert
-                    id={tpl.id}
-                    trigger={
-                      <Button variant="destructive" size="sm">
-                        <FaTrash />
-                      </Button>
-                    }
+    <>
+      <div className={TEMPLATE_GRID}>
+        {templates.map((template) => (
+          <TemplateCard
+            key={template.id}
+            title={template.name}
+            description={template.subject}
+            scope={template.isGlobal ? "Global" : "Company"}
+            isGlobal={template.isGlobal}
+            onOpen={() => preview(template)}
+            actions={[
+              { label: "Preview", icon: EyeIcon, onSelect: () => preview(template) },
+              template.isGlobal && {
+                label: "Copy to company",
+                icon: Copy,
+                onSelect: () => clone({ templateId: template.id }),
+              },
+              !template.isGlobal && {
+                label: "Delete",
+                icon: TrashIcon,
+                destructive: true,
+                host: (
+                  <TemplateDeleteDialog
+                    endpoint={`/api/interviews/email-templates/${template.id}`}
+                    refetchKey="emailTemplates"
+                    noun="email template"
                   />
-                )}
-                {tpl.isGlobal && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleClone(tpl)}
-                    disabled={isLoading}
-                    isLoading={isLoading}
-                  >
-                    <FaClone />
-                  </Button>
-                )}
-              </div>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    Preview
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-xl">
-                  <DialogHeader>
-                    <DialogTitle>{tpl.subject}</DialogTitle>
-                    <DialogDescription>{tpl.name}</DialogDescription>
-                  </DialogHeader>
-                  <div className="mt-4 whitespace-pre-wrap text-sm">
-                    {tpl.body}
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </CardContent>
-          </Card>
+                ),
+              },
+            ]}
+          />
         ))}
       </div>
-    </section>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{selected?.subject}</DialogTitle>
+            <DialogDescription>{selected?.name}</DialogDescription>
+          </DialogHeader>
+          <div className="whitespace-pre-wrap text-sm text-ink-2">{selected?.body}</div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

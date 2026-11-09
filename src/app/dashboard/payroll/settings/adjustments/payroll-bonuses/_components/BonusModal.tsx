@@ -69,10 +69,10 @@ const BonusModal = ({ isOpen, onClose, employee = null }: BonusModalProps) => {
     >
       <section>
         {/* Available Deductions */}
-        <h1 className="text-3xl font-bold flex items-center gap-2 my-2">
-          <PlusCircle className="text-red-500" /> Add Bonus
+        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink my-2">
+          <PlusCircle className="text-danger-ink" /> Add Bonus
         </h1>
-        <p className="text-gray-500 font-semibold">
+        <p className="text-ink-3 font-semibold">
           Add a new bonus for an employee here.
         </p>
 
@@ -87,7 +87,7 @@ const BonusModal = ({ isOpen, onClose, employee = null }: BonusModalProps) => {
               name="bonusType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Bonus Type</FormLabel>
+                  <FormLabel>Bonus type</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="e.g. performance" />
                   </FormControl>

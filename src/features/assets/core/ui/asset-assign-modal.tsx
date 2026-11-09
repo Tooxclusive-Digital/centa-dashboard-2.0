@@ -12,7 +12,6 @@ import {
   DialogFooter,
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
-import Loading from "@/shared/ui/loading";
 import { Input } from "@/shared/ui/input";
 import {
   Form,
@@ -36,7 +35,7 @@ export function AssignAssetModal({ assetId }: { assetId: string }) {
     defaultValues: { employeeId: "" },
   });
 
-  const { data: employees, isLoading, isError } = useEmployeesQuery();
+  const { data: employees } = useEmployeesQuery();
   const { searchTerm, setSearchTerm, filteredEmployees } =
     useEmployeeSearch(employees);
 
@@ -45,9 +44,6 @@ export function AssignAssetModal({ assetId }: { assetId: string }) {
     setSearchTerm("");
   });
 
-  if (isLoading) return <Loading />;
-  if (isError) return <div>Error fetching employees</div>;
-
   const onSubmit = async (payload: AssignAssetSchema) => {
     await assign(payload);
   };
@@ -55,14 +51,14 @@ export function AssignAssetModal({ assetId }: { assetId: string }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="link" className="p-0 underline">
-          <span className="text-sm text-monzo-brand">+ Assign</span>
+        <Button variant="link" className="p-0">
+          Assign
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Assign Asset</DialogTitle>
+          <DialogTitle>Assign asset</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -77,8 +73,8 @@ export function AssignAssetModal({ assetId }: { assetId: string }) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    Assigned To Employee
-                    <span className="text-xs text-gray-500 ml-2">
+                    Assigned to employee
+                    <span className="text-xs text-ink-3 ml-2">
                       (Search by name)
                     </span>
                   </FormLabel>
@@ -94,9 +90,9 @@ export function AssignAssetModal({ assetId }: { assetId: string }) {
                       filteredEmployees.map((emp) => (
                         <div
                           key={emp.id}
-                          className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
+                          className={`px-4 py-2 cursor-pointer hover:bg-surface ${
                             field.value === emp.id
-                              ? "bg-gray-100 font-semibold"
+                              ? "bg-surface font-semibold"
                               : ""
                           }`}
                           onClick={() => {
@@ -110,7 +106,7 @@ export function AssignAssetModal({ assetId }: { assetId: string }) {
                         </div>
                       ))
                     ) : (
-                      <div className="px-4 py-2 text-gray-500">
+                      <div className="px-4 py-2 text-ink-3">
                         No matches found
                       </div>
                     )}

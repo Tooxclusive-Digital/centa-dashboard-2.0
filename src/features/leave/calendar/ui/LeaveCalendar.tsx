@@ -1,346 +1,353 @@
 "use client";
 
-import React, { useState } from "react";
+import Link from "next/link";
 import {
-  format,
-  startOfMonth,
-  endOfMonth,
-  addMonths,
-  subMonths,
   eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
   isSameMonth,
   isToday,
-  getDay,
+  isWeekend,
   parseISO,
+  startOfMonth,
+  startOfWeek,
 } from "date-fns";
-import { Button } from "@/shared/ui/button"; // ShadCN button
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronDown,
-  ChevronUp,
-  CalendarIcon,
-} from "lucide-react";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/shared/ui/tooltip";
-import { TooltipProvider } from "@/shared/ui/tooltip";
-import { Holiday, Leave } from "@/features/leave/types/leave.type";
-import { FaListUl } from "react-icons/fa";
-import { LeaveRequest } from "@/features/leave/types/leave.type";
 
-type Props = {
-  leaves: Leave[] | undefined;
-  holidays: Holiday[] | undefined;
-};
+import type { Holiday, Leave } from "@/features/leave/types/leave.type";
+import { ChartKey } from "@/features/reports/ui/report-charts";
+import { cn } from "@/lib/utils";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shared/ui/tooltip";
 
-const CustomCalendar = ({ leaves, holidays }: Props) => {
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [viewMode, setViewMode] = useState<"calendar" | "list">("calendar");
-  const [showAll, setShowAll] = useState(false);
+export type CalendarView = "month" | "timeline";
 
-  const firstDayOfMonth = startOfMonth(currentDate);
-  const lastDayOfMonth = endOfMonth(currentDate);
-  const daysInMonth = eachDayOfInterval({
-    start: firstDayOfMonth,
-    end: lastDayOfMonth,
+const LEAVE_COLOR = "#1C8792";
+const HOLIDAY_COLOR = "#B8790A";
+const KEY = [
+  { label: "On leave", color: LEAVE_COLOR },
+  { label: "Public holiday", color: HOLIDAY_COLOR },
+];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MAX_CHIPS = 3;
+
+const keyOf = (date: Date) => format(date, "yyyy-MM-dd");
+const dayOf = (value: string) => value.slice(0, 10);
+const covers = (leave: Leave, key: string) =>
+  dayOf(leave.startDate) <= key && dayOf(leave.endDate) >= key;
+
+function rangeLabel(leave: Leave) {
+  const start = format(parseISO(dayOf(leave.startDate)), "d MMM");
+  const end = format(parseISO(dayOf(leave.endDate)), "d MMM");
+  return start === end ? start : `${start} – ${end}`;
+}
+
+function LeaveChip({ leave }: { leave: Leave }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          tabIndex={0}
+          className="block truncate rounded-md bg-primary-soft px-1.5 py-0.5 text-[12px] font-medium capitalize text-primary"
+        >
+          {leave.employeeName}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>
+        <span className="capitalize">{leave.leaveType}</span>, {rangeLabel(leave)}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function HolidayChip({ holiday }: { holiday: Holiday }) {
+  return (
+    <span
+      title={holiday.name}
+      className="block truncate rounded-md bg-warning-soft px-1.5 py-0.5 text-[12px] font-medium text-warning-ink"
+    >
+      {holiday.name}
+    </span>
+  );
+}
+
+function MoreOnDay({ date, leaves }: { date: Date; leaves: Leave[] }) {
+  return (
+    <Popover>
+      <PopoverTrigger className="rounded-md px-1.5 text-left text-[12px] font-medium text-ink-2 hover:text-ink">
+        +{leaves.length} more
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64">
+        <p className="text-sm font-semibold text-ink">{format(date, "EEEE d MMMM")}</p>
+        <ul className="mt-2 flex flex-col gap-2 text-sm">
+          {leaves.map((leave) => (
+            <li key={leave.requestId}>
+              <div className="font-medium capitalize text-ink">{leave.employeeName}</div>
+              <div className="text-[13px] capitalize text-ink-3">
+                {leave.leaveType}, {rangeLabel(leave)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function MonthGrid({
+  month,
+  leaves,
+  holidays,
+}: {
+  month: Date;
+  leaves: Leave[];
+  holidays: Holiday[];
+}) {
+  const days = eachDayOfInterval({
+    start: startOfWeek(startOfMonth(month)),
+    end: endOfWeek(endOfMonth(month)),
   });
 
-  const handlePrevMonth = () => setCurrentDate(subMonths(currentDate, 1));
-  const handleNextMonth = () => setCurrentDate(addMonths(currentDate, 1));
+  return (
+    <TooltipProvider>
+      <div className="overflow-hidden rounded-xl border-l border-t border-[#EEF1F3]">
+        <div className="grid grid-cols-7">
+          {WEEKDAYS.map((day) => (
+            <div
+              key={day}
+              className="border-b border-r border-[#EEF1F3] bg-[#FAFBFC] py-2 text-center text-[13px] font-medium text-ink-3"
+            >
+              {day}
+            </div>
+          ))}
+          {days.map((date) => {
+            const key = keyOf(date);
+            const inMonth = isSameMonth(date, month);
+            const dayLeaves = isWeekend(date) ? [] : leaves.filter((leave) => covers(leave, key));
+            const holiday = holidays.find((item) => dayOf(item.date) === key);
+            const room = MAX_CHIPS - (holiday ? 1 : 0);
+            const shown = dayLeaves.length > room ? dayLeaves.slice(0, room - 1) : dayLeaves;
+            const hidden = dayLeaves.slice(shown.length);
 
-  // Helpers
-  const isDateInLeaveRange = (date: Date) => {
-    const isWeekend = getDay(date) === 0 || getDay(date) === 6;
-    if (isWeekend) return []; // Don't show leave on weekends
-
-    return leaves?.filter((leave) => {
-      if (leave.status !== "approved") return false;
-      const start = parseISO(leave.startDate);
-      const end = parseISO(leave.endDate);
-      return date >= start && date <= end;
-    });
-  };
-
-  const getHolidayOnDate = (date: Date) => {
-    return holidays?.find((holiday) => {
-      const holidayDate = parseISO(holiday.date);
-      return holidayDate.toDateString() === date.toDateString();
-    });
-  };
-
-  // Render each calendar day
-  const renderDays = () => {
-    const startDay = getDay(firstDayOfMonth);
-    const totalCells = Math.ceil((daysInMonth.length + startDay) / 7) * 7;
-
-    return Array.from({ length: totalCells }).map((_, index) => {
-      const date = new Date(firstDayOfMonth);
-      date.setDate(date.getDate() + (index - startDay));
-
-      const isWeekend = getDay(date) === 0 || getDay(date) === 6;
-      const leaveEvents = isDateInLeaveRange(date);
-      const holiday = getHolidayOnDate(date);
-      const isCurrentMonth = isSameMonth(date, currentDate);
-      const isTodayDay = isToday(date);
-
-      // Build leave display
-      const leaveDisplay = leaveEvents?.map((leave) => {
-        const start = parseISO(leave.startDate);
-        const end = parseISO(leave.endDate);
-        return {
-          id: leave.requestId,
-          title: leave.leaveType,
-          employee: leave.employeeName,
-          range: `from ${format(start, "d")} – ${format(end, "d")}`,
-        };
-      });
-
-      // Determine base background
-      let baseBg = "bg-white";
-      if (isTodayDay) baseBg = "bg-brand";
-      else if (isWeekend) baseBg = "bg-gray-50";
-
-      const getLeaveEmoji = (type: string): string => {
-        const t = type.toLowerCase();
-
-        if (t.includes("sick")) return "🤒";
-        if (t.includes("vacation") || t.includes("annual")) return "🏖️";
-        if (t.includes("maternity")) return "👶";
-        if (t.includes("training")) return "🎓";
-        if (t.includes("conference")) return "🗣️";
-        if (t.includes("personal")) return "🧘";
-        if (t.includes("unpaid")) return "💸";
-        if (t.includes("sabbatical")) return "🌍";
-
-        return "📝"; // default/fallback
-      };
-
-      return (
-        <div
-          key={index}
-          className={`p-2 text-sm border h-35 flex flex-col justify-between border-gray-100 ${
-            !isCurrentMonth ? "opacity-50" : ""
-          }${baseBg}`}
-        >
-          {/* Top-left: Date number (always shown) */}
-          <div className="font-semibold text-left">{format(date, "d")}</div>
-
-          {/* Bottom: Stack leave + holiday items */}
-          <div className="flex flex-col gap-1 text-xs text-textPrimary">
-            {/* Leave Events */}
-            {leaveDisplay?.map((leave) => (
-              <Tooltip key={`leave-${leave.id}`}>
-                <TooltipTrigger asChild>
-                  <div className="flex items-center gap-1 cursor-pointer truncate">
-                    <div className="text-lg"> {getLeaveEmoji(leave.title)}</div>
-                    <span className="truncate">{leave.title}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>
-                    <strong>{leave.employee}</strong>
-                    <br />
-                    {leave.title}
-                    <br />
-                    {leave.range}
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            ))}
-
-            {/* Holiday */}
-            {holiday && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div className="flex items-center gap-1 cursor-pointer truncate">
-                    <CalendarIcon className="w-4 h-4 text-purple-600" />
-                    <span className="truncate">{holiday.name}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>
-                    <strong>{holiday.name}</strong>
-                    <br />
-                    Type: {holiday.type}
-                    <br />
-                    Date: {format(parseISO(holiday.date), "PPP")}
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            )}
-          </div>
+            return (
+              <div
+                key={key}
+                className={cn(
+                  "flex min-h-[124px] min-w-0 flex-col gap-1 border-b border-r border-[#EEF1F3] p-1.5",
+                  isWeekend(date) || !inMonth ? "bg-[#FAFBFC]" : "bg-white",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-6 items-center justify-center rounded-full text-[13px] font-medium tabular-nums",
+                    isToday(date) ? "bg-primary text-white" : inMonth ? "text-ink-2" : "text-ink-4",
+                  )}
+                >
+                  {format(date, "d")}
+                </span>
+                {holiday ? <HolidayChip holiday={holiday} /> : null}
+                {shown.map((leave) => (
+                  <LeaveChip key={leave.requestId} leave={leave} />
+                ))}
+                {hidden.length ? <MoreOnDay date={date} leaves={hidden} /> : null}
+              </div>
+            );
+          })}
         </div>
-      );
-    });
-  };
+      </div>
+    </TooltipProvider>
+  );
+}
 
-  const renderListView = () => {
-    const totalDays = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth() + 1,
-      0,
-    ).getDate();
-    const daysArray = Array.from({ length: totalDays }, (_, i) => i + 1);
+/** On phones a seven-column grid can't hold names, so the month reads as a list. */
+function Agenda({
+  leaves,
+  holidays,
+}: {
+  leaves: Leave[];
+  holidays: Holiday[];
+}) {
+  const entries = [
+    ...leaves.map((leave) => ({
+      id: leave.requestId,
+      sort: dayOf(leave.startDate),
+      when: rangeLabel(leave),
+      title: leave.employeeName,
+      detail: leave.leaveType,
+      color: LEAVE_COLOR,
+    })),
+    ...holidays.map((holiday) => ({
+      id: `holiday-${holiday.date}-${holiday.name}`,
+      sort: dayOf(holiday.date),
+      when: format(parseISO(dayOf(holiday.date)), "d MMM"),
+      title: holiday.name,
+      detail: "Public holiday",
+      color: HOLIDAY_COLOR,
+    })),
+  ].sort((a, b) => a.sort.localeCompare(b.sort));
 
-    // Group leaves by employee
-    const employeeLeavesMap: Record<string, LeaveRequest[]> = {};
-    leaves?.forEach((leave) => {
-      if (!employeeLeavesMap[leave.employeeName]) {
-        employeeLeavesMap[leave.employeeName] = [];
-      }
-      employeeLeavesMap[leave.employeeName].push(leave);
-    });
+  if (!entries.length) return <EmptyNote>No approved leave or holidays this month.</EmptyNote>;
 
-    const allEmployees = Object.entries(employeeLeavesMap);
+  return (
+    <ul className="flex flex-col">
+      {entries.map((entry) => (
+        <li key={entry.id} className="flex gap-3 border-t border-[#EEF1F3] py-3 first:border-t-0 first:pt-0">
+          <span
+            aria-hidden="true"
+            className="mt-1.5 size-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: entry.color }}
+          />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-medium capitalize text-ink">{entry.title}</div>
+            <div className="truncate text-[13px] capitalize text-ink-3">{entry.detail}</div>
+          </div>
+          <span className="shrink-0 text-[13px] tabular-nums text-ink-2">{entry.when}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-    const displayedEmployees = showAll
-      ? allEmployees
-      : allEmployees.slice(0, 17);
+function Timeline({
+  month,
+  leaves,
+  holidays,
+}: {
+  month: Date;
+  leaves: Leave[];
+  holidays: Holiday[];
+}) {
+  const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
+  const holidayKeys = new Set(holidays.map((holiday) => dayOf(holiday.date)));
 
-    const getLeaveEmoji = (type: string): string => {
-      const t = type.toLowerCase();
+  const people = new Map<string, Leave[]>();
+  for (const leave of leaves) {
+    people.set(leave.employeeName, [...(people.get(leave.employeeName) ?? []), leave]);
+  }
 
-      if (t.includes("sick")) return "🤒";
-      if (t.includes("vacation") || t.includes("annual")) return "🏖️";
-      if (t.includes("maternity")) return "👶";
-      if (t.includes("training")) return "🎓";
-      if (t.includes("conference")) return "🗣️";
-      if (t.includes("personal")) return "🧘";
-      if (t.includes("unpaid")) return "💸";
-      if (t.includes("sabbatical")) return "🌍";
+  if (!people.size) return <EmptyNote>No approved leave this month.</EmptyNote>;
 
-      return "📝"; // default/fallback
-    };
+  const columnTint = (date: Date) =>
+    holidayKeys.has(keyOf(date))
+      ? "bg-warning-soft"
+      : isWeekend(date)
+        ? "bg-[#FAFBFC]"
+        : undefined;
 
-    return (
-      <div className="overflow-x-auto mt-6">
-        <table className="min-w-full table-fixed border border-gray-300">
+  return (
+    <TooltipProvider>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
-              <th className="border p-3 text-left w-96 bg-gray-100">
+              <th className="sticky left-0 z-10 min-w-[180px] bg-white py-2 pr-3 text-left text-[13px] font-medium text-ink-3">
                 Employee
               </th>
-              {daysArray.map((day) => (
+              {days.map((date) => (
                 <th
-                  key={day}
-                  className="border shadow-md rounded-md p-6 text-center bg-gray-50"
+                  key={keyOf(date)}
+                  className={cn(
+                    "min-w-8 py-2 text-center text-[12px] font-medium tabular-nums",
+                    isToday(date) ? "text-primary" : "text-ink-3",
+                    columnTint(date),
+                  )}
                 >
-                  {day}
+                  <div>{format(date, "EEEEE")}</div>
+                  <div>{format(date, "d")}</div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {displayedEmployees.map(([employee, leaves]) => (
-              <tr key={employee} className="text-sm">
-                <td className="border-4 border-sidebar p-3 min-w-40 font-medium sticky left-0 z-10 bg-opacity-90 ">
-                  {employee}
-                </td>
-                {daysArray.map((day) => {
-                  const cellDate = new Date(
-                    currentDate.getFullYear(),
-                    currentDate.getMonth(),
-                    day,
-                  );
-
-                  const leave = leaves.find((leave) => {
-                    const start = parseISO(leave.startDate);
-                    const end = parseISO(leave.endDate);
-                    return cellDate >= start && cellDate <= end;
-                  });
-
-                  return (
-                    <td
-                      key={day}
-                      className="m-2 w-16 h-14 rounded-xl shadow-xl bg-white p-0 border-4 border-sidebar transition-all hover:shadow-2xl hover:ring-1 hover:ring-gray-300"
-                    >
-                      <div className="w-full h-full flex items-center justify-center text-3xl">
-                        {leave ? getLeaveEmoji(leave.leaveType) : ""}
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+            {Array.from(people, ([name, personLeaves]) => {
+              const employeeId = personLeaves[0].employeeId;
+              const onDay = days.map((date) =>
+                isWeekend(date)
+                  ? undefined
+                  : personLeaves.find((leave) => covers(leave, keyOf(date))),
+              );
+              return (
+                <tr key={name} className="border-t border-[#EEF1F3]">
+                  <td className="sticky left-0 z-10 max-w-[220px] truncate bg-white py-2 pr-3 font-medium capitalize text-ink">
+                    {employeeId ? (
+                      <Link href={`/dashboard/employees/${employeeId}`} className="no-underline hover:text-primary">
+                        {name}
+                      </Link>
+                    ) : (
+                      name
+                    )}
+                  </td>
+                  {days.map((date, index) => {
+                    const leave = onDay[index];
+                    return (
+                      <td key={keyOf(date)} className={cn("h-10 p-0", columnTint(date))}>
+                        {leave ? (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div
+                                tabIndex={0}
+                                aria-label={`${name}, ${leave.leaveType}, ${rangeLabel(leave)}`}
+                                className={cn(
+                                  "h-5 bg-[#1C8792]",
+                                  !onDay[index - 1] && "ml-1 rounded-l-full",
+                                  !onDay[index + 1] && "mr-1 rounded-r-full",
+                                )}
+                              />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <span className="capitalize">{leave.leaveType}</span>, {rangeLabel(leave)}
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : null}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
-
-        {/* Toggle Button */}
-        {allEmployees.length > 17 && (
-          <div className="mt-4 text-center">
-            <button
-              className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
-              onClick={() => setShowAll(!showAll)}
-            >
-              {showAll ? (
-                <>
-                  <ChevronUp className="w-4 h-4" />
-                  Show less
-                </>
-              ) : (
-                <>
-                  <ChevronDown className="w-4 h-4" />
-                  Show all ({allEmployees.length})
-                </>
-              )}
-            </button>
-          </div>
-        )}
       </div>
-    );
-  };
+    </TooltipProvider>
+  );
+}
+
+export default function LeaveCalendar({
+  month,
+  view,
+  leaves,
+  holidays,
+}: {
+  month: Date;
+  view: CalendarView;
+  leaves: Leave[];
+  holidays: Holiday[];
+}) {
+  const first = keyOf(startOfMonth(month));
+  const last = keyOf(endOfMonth(month));
+  const approved = leaves.filter(
+    (leave) =>
+      leave.status === "approved" && dayOf(leave.startDate) <= last && dayOf(leave.endDate) >= first,
+  );
+  const monthHolidays = holidays.filter(
+    (holiday) => dayOf(holiday.date) >= first && dayOf(holiday.date) <= last,
+  );
 
   return (
-    <div>
-      <div className="bg-white mt-5">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold">
-            {format(currentDate, "MMMM yyyy")}
-          </h2>
-          <div className="flex items-center space-x-2">
-            <Button
-              size={"icon"}
-              variant={viewMode === "calendar" ? "default" : "outline"}
-              onClick={() => setViewMode("calendar")}
-            >
-              <CalendarIcon size={20} />
-            </Button>
-            <Button
-              size={"icon"}
-              variant={viewMode === "list" ? "default" : "outline"}
-              onClick={() => setViewMode("list")}
-            >
-              <FaListUl size={20} />
-            </Button>
-            <Button onClick={handlePrevMonth} size={"icon"}>
-              <ArrowLeft />
-            </Button>
-            <Button onClick={handleNextMonth} size={"icon"}>
-              <ArrowRight />
-            </Button>
+    <DashboardCard title={format(month, "MMMM yyyy")} action={<ChartKey series={KEY} />}>
+      {view === "month" ? (
+        <>
+          <div className="hidden sm:block">
+            <MonthGrid month={month} leaves={approved} holidays={monthHolidays} />
           </div>
-        </div>
-        <div className="flex items-center gap-2 justify-end my-6"></div>
-
-        {/* Weekdays */}
-
-        {viewMode === "calendar" ? (
-          <>
-            <div className="grid grid-cols-7 gap-1 text-center text-gray-600 font-medium mb-2">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-                <div key={day}>{day}</div>
-              ))}
-            </div>
-            <TooltipProvider>
-              <div className="grid grid-cols-7">{renderDays()}</div>
-            </TooltipProvider>
-          </>
-        ) : (
-          renderListView()
-        )}
-      </div>
-    </div>
+          <div className="sm:hidden">
+            <Agenda leaves={approved} holidays={monthHolidays} />
+          </div>
+        </>
+      ) : (
+        <Timeline month={month} leaves={approved} holidays={monthHolidays} />
+      )}
+    </DashboardCard>
   );
-};
-
-export default CustomCalendar;
+}

@@ -1,63 +1,42 @@
 "use client";
 
-import Loading from "@/shared/ui/loading";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import React, { useState } from "react";
-import PageHeader from "@/shared/ui/page-header";
+import { useState } from "react";
+
+import { useReport } from "@/features/reports/hooks/use-report";
 import { Button } from "@/shared/ui/button";
-import { FaPlus } from "react-icons/fa6";
-import EmailTemplateList from "./_components/EmailTemplateList";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { PlusIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+
+import { TEMPLATE_GRID } from "../_components/template-card";
 import CreateEmailTemplateModal from "./_components/CreateEmailTemplateModal";
+import EmailTemplateList, { type EmailTemplate } from "./_components/EmailTemplateList";
 
-const EmailTemplateSettings = () => {
-  const axiosInstance = useAxiosAuth();
-  const [isOpen, setIsOpen] = useState(false);
-  const { data: session, status } = useSession();
-
-  const fetchEmailTemplates = async () => {
-    try {
-      const res = await axiosInstance.get("/api/interviews/email-templates");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const {
-    data: emailTemplates,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["emailTemplates"],
-    queryFn: () => fetchEmailTemplates(),
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading email templates</p>;
+export default function EmailTemplateSettings() {
+  const [creating, setCreating] = useState(false);
+  const { data, isPending, refetch } = useReport<EmailTemplate[]>(["emailTemplates"], "/api/interviews/email-templates");
 
   return (
-    <div className="px-4 mt-5">
-      <PageHeader
-        title="Interview Email Templates"
-        description="Customize your interview communication. Create or manage email templates for different stages of your hiring process."
-      >
-        <Button onClick={() => setIsOpen(true)}>
-          <FaPlus className="mr-2" />
-          Add New Template
+    <>
+      <PageHeader title="Email templates" description="Reusable messages for interview invitations.">
+        <Button onClick={() => setCreating(true)}>
+          <PlusIcon />
+          New template
         </Button>
       </PageHeader>
-
-      <EmailTemplateList templates={emailTemplates} />
-
-      <CreateEmailTemplateModal open={isOpen} setOpen={setIsOpen} />
-    </div>
+      {isPending ? (
+        <div className={TEMPLATE_GRID}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-[150px] rounded-[20px]" />
+          ))}
+        </div>
+      ) : !data ? (
+        <LoadError message="Email templates didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <EmailTemplateList templates={data} />
+      )}
+      <CreateEmailTemplateModal open={creating} setOpen={setCreating} />
+    </>
   );
-};
-
-export default EmailTemplateSettings;
+}

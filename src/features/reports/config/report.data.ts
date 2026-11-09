@@ -81,60 +81,60 @@ export const reportData: ReportCategory[] = [
 
 export const payrollReportData: ReportCategory[] = [
   {
-    category: "Payroll Reports",
+    category: "Payroll",
     reports: [
       {
-        title: "Payroll Summary",
+        title: "Payroll history",
         link: "/dashboard/payroll/reports/summary",
       },
       {
-        title: "Salary Report - Monthly",
+        title: "Salary report",
         link: "/dashboard/payroll/reports/salary-report-monthly",
       },
       {
-        title: "Deductions Summary",
+        title: "Deductions",
         link: "/dashboard/payroll/reports/deductions-summary",
       },
       {
-        title: "YTD Payroll Report",
+        title: "Year to date",
         link: "/dashboard/payroll/reports/ytd",
       },
       {
-        title: "Off Cycle Payroll Report",
+        title: "Off-cycle payroll",
         link: "/dashboard/payroll/reports/off-cycle",
       },
       {
-        title: "Variance Report",
+        title: "Payroll variance",
         link: "/dashboard/payroll/reports/variance-report",
       },
       {
-        title: "Payroll Cost Reports",
+        title: "Payroll cost",
         link: "/dashboard/payroll/reports/cost-report",
       },
       {
-        title: "GL Summary Report",
+        title: "GL summary",
         link: "/dashboard/payroll/reports/gl-summary-report",
       },
     ],
   },
   {
-    category: "Loan Reports",
+    category: "Loans",
     reports: [
       {
-        title: "Loan Summary Report",
+        title: "Loan monthly summary",
         link: "/dashboard/payroll/reports/loan-summary",
       },
       {
-        title: "Loan Repayment Report",
+        title: "Loan repayments",
         link: "/dashboard/payroll/reports/loan-repayment",
       },
     ],
   },
   {
-    category: "Expense Reports",
+    category: "Expenses",
     reports: [
       {
-        title: "Reimbursement Report",
+        title: "Reimbursements",
         link: "/dashboard/payroll/reports/reimbursement-report",
       },
     ],

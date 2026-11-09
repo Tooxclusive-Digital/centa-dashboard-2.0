@@ -103,7 +103,7 @@ export function AdditionalQuestionsForm({
       <Separator />
 
       {questions.map((q, index) => (
-        <div key={index} className="space-y-2 border p-4 rounded-md shadow-2xs">
+        <div key={index} className="space-y-2 border p-4 rounded-md">
           <div className="flex gap-2 items-center">
             <Input
               value={q.question}

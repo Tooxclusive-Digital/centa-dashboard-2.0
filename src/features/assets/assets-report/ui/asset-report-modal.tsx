@@ -32,7 +32,7 @@ export function AssetReportModal({
 
   const update = useUpdateMutation({
     endpoint: `/api/asset-reports/${id}`,
-    successMessage: "Asset Report updated",
+    successMessage: "Report updated",
     refetchKey: "asset-reports",
     onSuccess: () => setIsOpen(false),
     onError: setError,
@@ -54,7 +54,7 @@ export function AssetReportModal({
           <Edit size={20} />
         </Button>
       }
-      title="Update Asset Report"
+      title="Update asset report"
       footer={
         <div className="flex justify-end gap-2 mt-6">
           {error && <FormError message={error} />}
@@ -68,14 +68,14 @@ export function AssetReportModal({
       <div className="space-y-6 mt-10">
         {/* Report Status */}
         <div>
-          <label className="block font-medium mb-2">Report Status</label>
+          <label className="block font-medium mb-2">Report status</label>
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger>
               <SelectValue placeholder="Select report status" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="under review">Under Review</SelectItem>
+              <SelectItem value="under review">Under review</SelectItem>
               <SelectItem value="resolved">Resolved</SelectItem>
             </SelectContent>
           </Select>
@@ -83,7 +83,7 @@ export function AssetReportModal({
 
         {/* Asset Status */}
         <div>
-          <label className="block font-medium mb-2">Asset Status</label>
+          <label className="block font-medium mb-2">Asset status</label>
           <Select value={assetStatus} onValueChange={setAssetStatus}>
             <SelectTrigger>
               <SelectValue placeholder="Select asset status" />

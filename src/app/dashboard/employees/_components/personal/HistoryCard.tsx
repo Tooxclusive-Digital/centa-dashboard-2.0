@@ -1,5 +1,6 @@
 import React from "react";
-import { EntitySheet } from "../EntitySheet";
+import { RecordLink } from "../records/record-link";
+import { employeeBase, recordPath } from "../records/record-config";
 
 type HistoryType = "education" | "employment";
 
@@ -31,10 +32,13 @@ function yearRange(start?: string | null, end?: string | null) {
 export function HistoryCard({
   history,
   employeeId,
+  editBase,
 }: {
   history?: HistoryItem[] | null;
   employeeId: string;
+  editBase?: string;
 }) {
+  const base = editBase ?? employeeBase(employeeId);
   const sections: HistoryType[] = ["education", "employment"];
   const list = history ?? [];
 
@@ -51,12 +55,10 @@ export function HistoryCard({
             {/* Section Header with “Add” */}
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink first-letter:uppercase">{section}</h2>
-              <EntitySheet
-                entityType="history"
-                employeeId={employeeId}
-                // Tell the sheet which kind we’re creating
-                initialData={{ type: section }}
-                recordId={undefined}
+              <RecordLink
+                add
+                href={recordPath(base, "history", undefined, { type: section })}
+                label={`Add ${section}`}
               />
             </div>
 
@@ -69,8 +71,8 @@ export function HistoryCard({
                     <div key={item.id} className="flex">
                       {/* Bullet + Connector */}
                       <div className="flex flex-col items-center">
-                        <span className="w-2 h-2 bg-brand rounded-full" />
-                        {!isLast && <span className="flex-1 w-px bg-border" />}
+                        <span className="w-2 h-2 bg-primary rounded-full" />
+                        {!isLast && <span className="flex-1 w-px bg-line" />}
                       </div>
 
                       {/* Content */}
@@ -80,7 +82,7 @@ export function HistoryCard({
                             <span className="font-semibold">{item.title}</span>
                             {item.institution ? (
                               <>
-                                <span className="text-muted-foreground">
+                                <span className="text-ink-3">
                                   {" "}
                                   at{" "}
                                 </span>
@@ -89,17 +91,15 @@ export function HistoryCard({
                             ) : null}
                           </p>
                           {/* Edit button for each record */}
-                          <EntitySheet
-                            entityType="history"
-                            employeeId={employeeId}
-                            initialData={item}
-                            recordId={item.id}
+                          <RecordLink
+                            href={recordPath(base, "history", item.id)}
+                            label={`Edit ${item.title}`}
                           />
                         </div>
                         {item.description ? (
                           <p className="text-md">{item.description}</p>
                         ) : null}
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-ink-3">
                           {yearRange(item.startDate, item.endDate)}
                         </p>
                       </div>
@@ -108,7 +108,7 @@ export function HistoryCard({
                 })}
               </div>
             ) : (
-              <div className="flex-1 flex items-center justify-center text-muted-foreground">
+              <div className="flex-1 flex items-center justify-center text-ink-3">
                 No {section} records yet.
               </div>
             )}

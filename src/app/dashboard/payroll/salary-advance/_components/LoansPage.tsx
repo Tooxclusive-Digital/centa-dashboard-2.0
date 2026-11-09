@@ -1,299 +1,224 @@
 "use client";
 
-import { RowActions } from "@/shared/ui/row-actions";
-import { PencilIcon } from "@/shared/ui/icons";
-import { useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/ui/table";
-import { Progress } from "@/shared/ui/progress";
-import { Badge } from "@/shared/ui/badge";
-import LoanModal from "./LoanModal";
-import { Button } from "@/shared/ui/button";
-import { PlusCircle } from "lucide-react";
-import { Loan } from "@/types/loans.type";
-import { formatCurrency } from "@/shared/utils/formatCurrency";
-import EditLoanModal from "./EditLoanModal";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
-import { formatDate } from "@/shared/utils/formatDate";
-import PageHeader from "@/shared/ui/page-header";
-import { isAxiosError } from "@/lib/axios";
+import type { ColumnDef } from "@tanstack/react-table";
 import { useSession } from "next-auth/react";
-import SalaryAdvanceSettings from "./SalaryAdvanceSettings";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
-const LoansPage = ({ loans }: { loans: Loan[] | undefined }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { DataTable } from "@/shared/ui/data-table";
+import { CheckCircleIcon, ClockIcon, PencilIcon, PlusIcon, WalletIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import { RowActions } from "@/shared/ui/row-actions";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { StatTile } from "@/shared/ui/stat-tile";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { formatCurrency } from "@/shared/utils/formatCurrency";
+import { Loan } from "@/types/loans.type";
+
+import EditLoanModal from "./EditLoanModal";
+import LoanModal from "./LoanModal";
+import SalaryAdvanceSettings from "./SalaryAdvanceSettings";
+
+type LoanHistory = {
+  id: string;
+  employee: string;
+  action: string;
+  reason: string | null;
+  actionBy: string;
+  createdAt: string;
+};
+
+const sumOf = (loans: Loan[], pick: (loan: Loan) => string | number) =>
+  loans.reduce((total, loan) => total + Number(pick(loan)), 0);
+
+function LoanHistoryTab() {
+  const { data: session } = useSession();
+  const axios = useAxiosAuth();
+
+  const { data, isPending, refetch } = useQuery<LoanHistory[]>({
+    queryKey: ["loanHistory"],
+    enabled: !!session?.backendTokens?.accessToken,
+    queryFn: async () => {
+      const res = await axios.get("/api/salary-advance/history");
+      return res.data.data;
+    },
+  });
+
+  const columns: ColumnDef<LoanHistory>[] = [
+    {
+      accessorKey: "employee",
+      header: ({ column }) => <SortHeader column={column} label="Employee" />,
+      cell: ({ row }) => <span className="font-semibold text-ink">{row.original.employee}</span>,
+    },
+    {
+      accessorKey: "action",
+      header: "Action",
+      cell: ({ row }) => (
+        <StatusBadge status={row.original.action as StatusBadgeProps["status"]} />
+      ),
+    },
+    { accessorKey: "reason", header: "Reason", cell: ({ row }) => row.original.reason || "–" },
+    {
+      accessorKey: "actionBy",
+      header: "Action by",
+      cell: ({ row }) => (row.original.actionBy === "super_admin" ? "Super admin" : "Admin"),
+    },
+    {
+      accessorKey: "createdAt",
+      header: ({ column }) => <SortHeader column={column} label="Date" />,
+      cell: ({ row }) => formatDay(row.original.createdAt),
+    },
+  ];
+
+  if (isPending) return <Skeleton className="h-[280px] rounded-2xl" />;
+  if (!data) return <LoadError message="History didn’t load." onRetry={() => refetch()} />;
+  return <DataTable columns={columns} data={data} />;
+}
+
+export default function LoansPage({ loans }: { loans: Loan[] }) {
+  const [adding, setAdding] = useState(false);
   const [editingLoan, setEditingLoan] = useState<Loan | null>(null);
 
-  // Filter loans
-  const activeLoans = loans?.filter((loan) => loan.status !== "paid");
-  const inactiveLoans = loans?.filter((loan) => loan.status === "paid");
+  const ongoing = loans.filter((loan) => loan.status !== "paid");
+  const settled = loans.filter((loan) => loan.status === "paid");
 
-  const handleOpenModal = (loan?: Loan) => {
-    if (loan) {
-      setIsEditing(true);
-      setEditingLoan(loan);
-    } else {
-      setIsEditing(false);
-      setEditingLoan(null);
-    }
-  };
+  const columns = useMemo<ColumnDef<Loan>[]>(
+    () => [
+      {
+        accessorKey: "employeeName",
+        header: ({ column }) => <SortHeader column={column} label="Employee" />,
+        cell: ({ row }) => (
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-ink">{row.original.employeeName}</p>
+            <p className="truncate text-[13px] text-ink-3">{row.original.name}</p>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "amount",
+        header: "Amount",
+        cell: ({ row }) => formatCurrency(Number(row.original.amount)),
+      },
+      {
+        accessorKey: "totalPaid",
+        header: "Repaid",
+        cell: ({ row }) => formatCurrency(Number(row.original.totalPaid)),
+      },
+      {
+        accessorKey: "outstandingBalance",
+        header: "Outstanding",
+        cell: ({ row }) => formatCurrency(Number(row.original.outstandingBalance)),
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) => (
+          <StatusBadge status={row.original.status as StatusBadgeProps["status"]} />
+        ),
+      },
+      {
+        id: "progress",
+        header: "Progress",
+        cell: ({ row }) => {
+          const amount = Number(row.original.amount);
+          const percent = amount
+            ? Math.min(Math.round((Number(row.original.totalPaid) / amount) * 100), 100)
+            : 0;
+          return (
+            <div className="flex w-32 items-center gap-2.5">
+              <div
+                role="progressbar"
+                aria-label={`${row.original.employeeName} repayment`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EDF0F2]"
+              >
+                <div className="h-1.5 rounded-full bg-[#1C8792]" style={{ width: `${percent}%` }} />
+              </div>
+              <span className="w-9 text-right text-[13px] font-semibold tabular-nums text-ink">
+                {percent}%
+              </span>
+            </div>
+          );
+        },
+      },
+      {
+        id: "actions",
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) => (
+          <RowActions
+            actions={[
+              { label: "Edit", icon: PencilIcon, onSelect: () => setEditingLoan(row.original) },
+            ]}
+          />
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
-    <div className="px-6 space-y-6">
-      <PageHeader
-        title="Salary Advance"
-        description="Manage salary advances for employees."
-      >
-        <Button onClick={() => setIsOpen(true)}>
-          <PlusCircle />
-          Add Request
+    <>
+      <PageHeader title="Salary advance" description="Manage salary advances for employees.">
+        <Button onClick={() => setAdding(true)}>
+          <PlusIcon />
+          Add request
         </Button>
       </PageHeader>
 
-      {/* Loan Modal */}
-      <LoanModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
-      <EditLoanModal
-        isOpen={isEditing}
-        onClose={() => setIsEditing(false)}
-        editingLoan={editingLoan}
-        isEditing={isEditing}
-      />
+      <section
+        aria-label="Salary advance totals"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5"
+      >
+        <StatTile
+          icon={<WalletIcon />}
+          label="Outstanding"
+          value={formatCurrency(sumOf(ongoing, (loan) => loan.outstandingBalance))}
+        />
+        <StatTile icon={<ClockIcon />} label="Ongoing advances" value={ongoing.length} />
+        <StatTile
+          icon={<CheckCircleIcon />}
+          label="Repaid to date"
+          value={formatCurrency(sumOf(loans, (loan) => loan.totalPaid))}
+        />
+      </section>
 
-      {/* Tabs for Active & Inactive Loans */}
       <Tabs defaultValue="active">
-        <TabsList className="my-6">
+        <TabsList>
           <TabsTrigger value="active">Ongoing</TabsTrigger>
           <TabsTrigger value="paid">Settled</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
-        {/* Active Loans */}
-        <TabsContent value="active">
-          <LoanTable
-            loans={activeLoans}
-            setIsEditing={setIsEditing}
-            handleOpenModal={handleOpenModal}
-          />
+        <TabsContent value="active" className="mt-0">
+          <DataTable columns={columns} data={ongoing} filterKey="employeeName" filterPlaceholder="Search by employee" />
         </TabsContent>
-
-        {/* Inactive (Paid) Loans */}
-        <TabsContent value="paid">
-          <LoanTable
-            loans={inactiveLoans}
-            setIsEditing={setIsEditing}
-            handleOpenModal={handleOpenModal}
-          />
+        <TabsContent value="paid" className="mt-0">
+          <DataTable columns={columns} data={settled} filterKey="employeeName" filterPlaceholder="Search by employee" />
         </TabsContent>
-
-        <TabsContent value="history">
+        <TabsContent value="history" className="mt-5">
           <LoanHistoryTab />
         </TabsContent>
-
-        <TabsContent value="settings">
+        <TabsContent value="settings" className="mt-5">
           <SalaryAdvanceSettings />
         </TabsContent>
       </Tabs>
-    </div>
+
+      <LoanModal isOpen={adding} onClose={() => setAdding(false)} />
+      <EditLoanModal
+        isOpen={editingLoan !== null}
+        onClose={() => setEditingLoan(null)}
+        editingLoan={editingLoan}
+        isEditing={editingLoan !== null}
+      />
+    </>
   );
-};
-
-// Loan Table Component
-const LoanTable = ({
-  loans,
-  handleOpenModal,
-  setIsEditing,
-}: {
-  loans: Loan[] | undefined;
-  handleOpenModal: (loan: Loan) => void;
-  setIsEditing: (value: boolean) => void;
-}) => {
-  return (
-    <section>
-      <div>
-        <h3 className="my-4 text-xl font-semibold">Records</h3>
-      </div>
-      <div>
-        <Table className="text-md">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="py-4">Name</TableHead>
-              <TableHead className="py-4">Employee</TableHead>
-              <TableHead className="py-4">Amount</TableHead>
-              <TableHead className="py-4">Total Paid</TableHead>
-              <TableHead className="py-4">Outstanding</TableHead>
-              <TableHead className="py-4">Status</TableHead>
-              <TableHead className="py-4">Progress</TableHead>
-              <TableHead className="py-4 text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loans && loans.length > 0 ? (
-              loans?.map((loan) => (
-                <TableRow key={loan.loanId}>
-                  <TableCell className="py-4">{loan.name}</TableCell>
-                  <TableCell className="py-4">{loan.employeeName}</TableCell>
-                  <TableCell className="py-4">
-                    {formatCurrency(Number(loan.amount))}
-                  </TableCell>
-                  <TableCell className="py-4">
-                    {formatCurrency(Number(loan.totalPaid))}
-                  </TableCell>
-                  <TableCell className="py-4">
-                    {formatCurrency(Number(loan.outstandingBalance))}
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <Badge
-                      variant={
-                        loan.status === "approved"
-                          ? "approved"
-                          : loan.status === "rejected"
-                            ? "rejected"
-                            : "pending"
-                      }
-                    >
-                      {loan.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <Progress
-                      value={
-                        (Number(loan.totalPaid) / Number(loan.amount)) * 100
-                      }
-                      className="h-3"
-                    />
-                  </TableCell>
-                  <TableCell className="py-4 text-right">
-                    <RowActions
-                      actions={[
-                        {
-                          label: "Edit",
-                          icon: PencilIcon,
-                          onSelect: () => {
-                            handleOpenModal(loan);
-                            setIsEditing(true);
-                          },
-                        },
-                      ]}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="py-6 text-center text-gray-500"
-                >
-                  No Salary Advance found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-    </section>
-  );
-};
-
-const LoanHistoryTab = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
-
-  const fetchLoanHistory = async () => {
-    try {
-      const res = await axiosInstance.get("/api/salary-advance/history");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const { data: loanHistory, isLoading } = useQuery({
-    queryKey: ["loanHistory"],
-    queryFn: fetchLoanHistory,
-    enabled: !!session?.backendTokens?.accessToken,
-  });
-
-  if (status === "loading" || isLoading) {
-    return <Loading />;
-  }
-
-  return (
-    <section>
-      <h3 className="my-4 text-xl font-semibold">
-        Salary Advance History (Audit Log)
-      </h3>
-      <div>
-        <Table className="text-md">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="py-4">Employee</TableHead>
-              <TableHead className="py-4">Action</TableHead>
-              <TableHead className="py-4">Reason</TableHead>
-              <TableHead className="py-4">Action By</TableHead>
-              <TableHead className="py-4 text-right">Timestamp</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loanHistory.length > 0 ? (
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              loanHistory.map((history: any) => (
-                <TableRow key={history.id}>
-                  <TableCell className="py-4">{history.employee}</TableCell>
-                  <TableCell className="py-4">
-                    <Badge
-                      variant={
-                        history.action === "approved"
-                          ? "approved"
-                          : history.action === "rejected"
-                            ? "rejected"
-                            : "pending"
-                      }
-                    >
-                      {history.action}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    {history.reason || "—"}
-                  </TableCell>
-                  <TableCell className="py-4">
-                    {history.actionBy === "super_admin"
-                      ? "Super Admin"
-                      : "Admin"}
-                  </TableCell>
-                  <TableCell className="py-4 text-right">
-                    {formatDate(history.createdAt)}
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="py-6 text-center text-gray-500"
-                >
-                  No loan history found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-    </section>
-  );
-};
-
-export default LoansPage;
+}

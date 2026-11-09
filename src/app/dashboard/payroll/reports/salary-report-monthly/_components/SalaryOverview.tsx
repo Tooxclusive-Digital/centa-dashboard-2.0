@@ -1,102 +1,39 @@
 "use client";
 
-import { useDownloadFile } from "@/shared/utils/useDownloadFile";
-import { useSession } from "next-auth/react";
-import { BiExport } from "react-icons/bi";
-import { Button } from "@/shared/ui/button";
-import { useState } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import { EmployeeSalaryBreakdown } from "./EmployeeSalaryBreakdown";
+import { EmployeeSalaryBreakdown, type SalaryRow } from "./EmployeeSalaryBreakdown";
 import { SalaryDistribution } from "./EmployeeSalaryStats";
 
-interface spendByDepartmentType {
-  totalNetSalary: string;
-  departmentName: string;
-}
-interface salaryStats {
-  avgSalary: number;
-  highestPaid: number;
-  lowestPaid: number;
-}
+export type SalaryData = {
+  breakdown: SalaryRow[];
+  stats: { avgSalary: number; highestPaid: number; lowestPaid: number };
+  distribution: { salaryRange: string; count: number }[];
+  byDepartment: { totalNetSalary: string; departmentName: string }[];
+};
 
-interface salaryDistribution {
-  salaryRange: string;
-  count: number;
-}
-
-interface SalaryData {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  breakdown: any;
-  stats: salaryStats;
-  distribution: salaryDistribution[];
-  byDepartment: spendByDepartmentType[];
-}
-
-const SalaryOverview = ({ data }: { data: SalaryData }) => {
-  const { breakdown, stats, distribution, byDepartment } = data;
-  const { data: session } = useSession();
-  const token = session?.backendTokens?.accessToken;
-  const { download, isLoading } = useDownloadFile(token);
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
-
-  const availableMonths: string[] = Array.from(
-    new Set(
-      (data.breakdown as { payrollMonth: string }[])?.map(
-        (item) => item.payrollMonth,
-      ),
-    ),
-  )
-    .sort()
-    .reverse();
-
+export default function SalaryOverview({
+  data,
+  months,
+  month,
+  onMonthChange,
+}: {
+  data: SalaryData;
+  months: string[];
+  month: string;
+  onMonthChange: (month: string) => void;
+}) {
   return (
     <>
-      <EmployeeSalaryBreakdown data={breakdown} />
-      <div className="flex items-center space-x-4 justify-end mt-10">
-        <Select
-          value={selectedMonth ?? undefined}
-          onValueChange={setSelectedMonth}
-        >
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Select Payroll Month" />
-          </SelectTrigger>
-          <SelectContent>
-            {availableMonths.map((month: string) => (
-              <SelectItem key={month} value={month}>
-                {month}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Button
-          variant="secondary"
-          onClick={() =>
-            selectedMonth &&
-            download(
-              `/api/payroll-report/gen-cost-by-department?month=${selectedMonth}`,
-            )
-          }
-          isLoading={isLoading}
-          disabled={isLoading || !selectedMonth}
-        >
-          <BiExport className="mr-2" />
-          Export Cost By Department
-        </Button>
-      </div>
       <SalaryDistribution
-        salaryStats={stats}
-        salaryDistribution={distribution}
-        spendByDepartment={byDepartment}
+        salaryStats={data.stats}
+        salaryDistribution={data.distribution}
+        spendByDepartment={data.byDepartment}
+      />
+      <EmployeeSalaryBreakdown
+        data={data.breakdown}
+        months={months}
+        month={month}
+        onMonthChange={onMonthChange}
       />
     </>
   );
-};
-
-export default SalaryOverview;
+}

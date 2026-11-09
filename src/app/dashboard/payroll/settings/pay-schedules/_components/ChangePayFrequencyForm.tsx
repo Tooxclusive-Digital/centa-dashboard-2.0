@@ -149,7 +149,7 @@ export default function ChangePayFrequencyForm({
             }
             footer={
               <div className="flex items-center space-x-2">
-                {error && <p className="text-red-600">{error}</p>}
+                {error && <p className="text-danger-ink">{error}</p>}
                 <Button
                   form="pay-schedule-form"
                   type="submit"
@@ -172,7 +172,7 @@ export default function ChangePayFrequencyForm({
                   control={form.control}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Pay Frequency</FormLabel>
+                      <FormLabel>Pay frequency</FormLabel>
                       <div className="flex gap-4">
                         {payFrequencies.map((opt) => (
                           <div
@@ -181,8 +181,8 @@ export default function ChangePayFrequencyForm({
                             className={cn(
                               "flex flex-col w-1/2 cursor-pointer rounded-lg p-4 border-2",
                               field.value === opt.value
-                                ? "border-brand"
-                                : "border-gray-300 hover:bg-gray-50",
+                                ? "border-primary"
+                                : "border-line-soft hover:bg-surface",
                             )}
                           >
                             <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ export default function ChangePayFrequencyForm({
                               )}
                               <span className="font-medium">{opt.label}</span>
                             </div>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-sm text-ink-3">
                               {opt.description}
                             </p>
                           </div>
@@ -210,7 +210,7 @@ export default function ChangePayFrequencyForm({
                   control={form.control}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Start Date</FormLabel>
+                      <FormLabel>Start date</FormLabel>
                       <DateInput
                         value={field.value}
                         onChange={field.onChange}
@@ -226,7 +226,7 @@ export default function ChangePayFrequencyForm({
                   control={form.control}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Holiday Adjustment</FormLabel>
+                      <FormLabel>Holiday adjustment</FormLabel>
                       <div className="flex gap-4">
                         {holidayAdjustments.map((opt) => (
                           <div
@@ -235,8 +235,8 @@ export default function ChangePayFrequencyForm({
                             className={cn(
                               "flex items-center cursor-pointer rounded-lg px-4 py-2 border-2",
                               field.value === opt.value
-                                ? "border-brand"
-                                : "border-gray-300 hover:bg-gray-50",
+                                ? "border-primary"
+                                : "border-line-soft hover:bg-surface",
                             )}
                           >
                             {field.value === opt.value ? (

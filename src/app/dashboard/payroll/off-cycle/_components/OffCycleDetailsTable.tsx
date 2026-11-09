@@ -23,7 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/ui/table";
-import { Badge } from "@/shared/ui/badge";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { EmployeeDetail } from "@/types/payRunDetails";
 
@@ -37,7 +37,7 @@ function formatPayrollMonth(payrollMonth: string): string {
 export const columns: ColumnDef<EmployeeDetail>[] = [
   {
     accessorKey: "payrollMonth",
-    header: "Payroll Month",
+    header: "Payroll month",
     cell: ({ row }) => (
       <div className="capitalize">
         {formatPayrollMonth(row.getValue("payrollMonth"))}
@@ -53,7 +53,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
           className="px-0 hover:bg-transparent"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Payroll Date
+          Payroll date
           <ChevronUpDown />
         </Button>
       );
@@ -64,7 +64,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
   },
   {
     accessorKey: "totalPayrollCost",
-    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total Cost</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total cost</div>,
     cell: ({ row }) => {
       const total = Number(row.getValue("totalPayrollCost") ?? 0);
       return (
@@ -74,7 +74,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
   },
   {
     accessorKey: "totalGrossSalary",
-    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total Gross</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total gross</div>,
     cell: ({ row }) => {
       return (
         <div className="text-right font-medium tabular-nums whitespace-nowrap">
@@ -86,7 +86,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
 
   {
     accessorKey: "totalDeductions",
-    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total Deduction</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Total deduction</div>,
     cell: ({ row }) => {
       return (
         <div className="text-right font-medium tabular-nums whitespace-nowrap">
@@ -105,7 +105,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
             className="px-0 hover:bg-transparent flex items-center gap-1"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Approval Status
+            Approval status
             <ChevronUpDown />
           </Button>
         </div>
@@ -116,18 +116,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
 
       return (
         <div className="flex justify-center">
-          <Badge
-            variant={
-              status === "completed"
-                ? "approved"
-                : status === "rejected"
-                  ? "rejected"
-                  : "pending"
-            }
-            className="capitalize"
-          >
-            {status}
-          </Badge>
+          <StatusBadge status={status as StatusBadgeProps["status"]} />
         </div>
       );
     },
@@ -142,7 +131,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
             className="px-0 hover:bg-transparent flex items-center gap-1"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Payment Status
+            Payment status
             <ChevronUpDown />
           </Button>
         </div>
@@ -152,18 +141,7 @@ export const columns: ColumnDef<EmployeeDetail>[] = [
       const status = row.getValue("paymentStatus") as string;
       return (
         <div className="flex justify-center">
-          <Badge
-            variant={
-              status === "approved"
-                ? "approved"
-                : status === "rejected"
-                  ? "rejected"
-                  : "pending"
-            }
-            className="capitalize"
-          >
-            {status}
-          </Badge>
+          <StatusBadge status={status as StatusBadgeProps["status"]} />
         </div>
       );
     },
@@ -255,7 +233,7 @@ export function OffCycleDetailsTable({
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
+        <div className="flex-1 text-sm text-ink-3">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
           {table.getFilteredRowModel().rows.length} row(s) selected.
         </div>

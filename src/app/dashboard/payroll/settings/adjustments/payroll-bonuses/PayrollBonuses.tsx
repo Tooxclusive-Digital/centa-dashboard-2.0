@@ -1,7 +1,7 @@
 "use client";
 
 import { RowActions } from "@/shared/ui/row-actions";
-import { TrashIcon } from "@/shared/ui/icons";
+import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import {
@@ -24,49 +24,17 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
 } from "@/shared/ui/alert-dialog";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 import BonusModal from "./_components/BonusModal";
 import { Bonus } from "@/types/bonus.type";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
-import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { useSession } from "next-auth/react";
-import PageHeader from "@/shared/ui/page-header";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
 const BonusSettings = () => {
   const [isBonusOpen, setIsBonusOpen] = useState(false);
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
-
-  const fetchBonus = async () => {
-    try {
-      const res = await axiosInstance.get("/api/bonuses");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const {
-    data: bonus,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["bonus"],
-    queryFn: fetchBonus,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
-
-  function formatPayrollMonth(payrollMonth: string): string {
-    if (!payrollMonth) return "";
-    const [year, month] = payrollMonth?.split("-");
-    const date = new Date(parseInt(year), parseInt(month) - 1); // Month is 0-based in JS
-    return `${date.toLocaleString("en-US", { month: "long" })} ${year}`;
-  }
+  const { data: bonus, isPending, refetch } = useReport<Bonus[]>(["bonus"], "/api/bonuses");
 
   const Alert = ({
     icon,
@@ -79,7 +47,7 @@ const BonusSettings = () => {
   }) => {
     const deleteBonus = useDeleteMutation({
       endpoint: `/api/bonuses/${id}`,
-      successMessage: "Bonus deleted successfully",
+      successMessage: "Bonus deleted",
       refetchKey: "bonus",
     });
 
@@ -91,16 +59,16 @@ const BonusSettings = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {type === "edit" ? "Edit Bonus" : "Delete Bonus"}
+              Delete this bonus?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to {type} this bonus?
+              It won’t be paid in the next pay run.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="w-1/4 text-white bg-red-600 hover:bg-red-600"
+              className="bg-danger text-white hover:bg-danger-ink"
               onClick={() => deleteBonus()}
             >
               Delete
@@ -111,45 +79,47 @@ const BonusSettings = () => {
     );
   };
 
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError)
-    return <div className="text-red-500">Failed to load bonuses</div>;
+  if (isPending) return <Skeleton className="h-[280px] rounded-2xl" />;
+  if (!bonus) return <LoadError message="Bonuses didn’t load." onRetry={() => refetch()} />;
 
   return (
-    <section>
-      <div>
-        <PageHeader title="Bonuses" description="Manage bonuses for employees.">
-          <Button className="w-44" onClick={() => setIsBonusOpen(true)}>
-            <PlusCircle size={16} /> Add Bonus
-          </Button>
-        </PageHeader>
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Bonuses</h2>
+        <Button onClick={() => setIsBonusOpen(true)}>
+          <PlusCircle size={16} /> Add bonus
+        </Button>
       </div>
       <div>
-        {/* ✅ Table always visible */}
-        <div className="py-6 my-2 space-y-4">
+        <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
           <Table className="text-md">
             <TableHeader>
               <TableRow>
                 <TableHead>Type</TableHead>
-                <TableHead>Employee Name</TableHead>
+                <TableHead>Employee name</TableHead>
                 <TableHead>Amount</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {bonus?.length > 0 ? (
+              {bonus.length > 0 ? (
                 bonus.map((bonus: Bonus) => (
                   <TableRow key={bonus.id}>
-                    <TableCell>{bonus.bonus_type}</TableCell>
+                    <TableCell className="capitalize">{bonus.bonus_type.replace(/_/g, " ")}</TableCell>
                     <TableCell className="py-4">
                       {bonus.first_name} {bonus.last_name}
                     </TableCell>
-                    <TableCell className="font-semibold text-green-600">
+                    <TableCell className="font-medium tabular-nums text-ink">
                       {formatCurrency(bonus.amount)}
                     </TableCell>
                     <TableCell>
                       <RowActions
                         actions={[
+                          {
+                            label: "View employee",
+                            icon: EyeIcon,
+                            href: `/dashboard/employees/${bonus.employee_id}`,
+                          },
                           {
                             label: "Delete",
                             icon: TrashIcon,
@@ -165,8 +135,8 @@ const BonusSettings = () => {
                 /* Show empty state row */
                 <TableRow>
                   <TableCell
-                    colSpan={5}
-                    className="py-6 italic text-center text-gray-500"
+                    colSpan={4}
+                    className="py-6 text-center text-ink-3"
                   >
                     No bonuses added yet.
                   </TableCell>

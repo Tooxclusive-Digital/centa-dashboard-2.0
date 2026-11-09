@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
 export type LeaveApprovalSettings = {
@@ -26,13 +25,8 @@ export function useleaveapprovalsettings() {
     queryKey: ["leave-approval-settings"],
     enabled: Boolean(token),
     queryFn: async (): Promise<LeaveApprovalSettings> => {
-      try {
-        const res = await axiosInstance.get("/api/leave-settings/approval");
-        return res.data?.data ?? EMPTY;
-      } catch (error) {
-        if (isAxiosError(error) && error.response) return EMPTY;
-        return EMPTY;
-      }
+      const res = await axiosInstance.get("/api/leave-settings/approval");
+      return res.data?.data ?? EMPTY;
     },
   });
 

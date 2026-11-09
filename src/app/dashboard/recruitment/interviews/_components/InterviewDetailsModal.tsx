@@ -40,7 +40,7 @@ const InterviewDetailsModal = ({ isOpen, onClose, interview }: Props) => {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Interview Details</DialogTitle>
+          <DialogTitle>Interview details</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -88,16 +88,16 @@ const InterviewDetailsModal = ({ isOpen, onClose, interview }: Props) => {
             interview.scorecardCriteria.length > 0 && (
               <div>
                 <h4 className="font-semibold text-base mb-2">
-                  Scorecard Criteria
+                  Scorecard criteria
                 </h4>
                 <ul className="space-y-2">
                   {interview.scorecardCriteria.map((item) => (
                     <li key={item.id}>
                       <p className="font-medium">{item.label}</p>
-                      <p className="text-muted-foreground text-sm">
+                      <p className="text-ink-3 text-sm">
                         {item.description}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-ink-3">
                         Max Score: {item.maxScore}
                       </p>
                     </li>

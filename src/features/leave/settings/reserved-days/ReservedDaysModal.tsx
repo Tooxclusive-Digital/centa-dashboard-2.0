@@ -19,7 +19,6 @@ import GenericSheet from "@/shared/ui/generic-sheet";
 import FormError from "@/shared/ui/form-error";
 import { Edit } from "lucide-react";
 import { FaPlus } from "react-icons/fa";
-import Loading from "@/shared/ui/loading";
 import { isAxiosError } from "@/lib/axios";
 import { LeaveType } from "@/features/leave/types/leave.type";
 import { useQuery } from "@tanstack/react-query";
@@ -52,7 +51,7 @@ export function ReservedDaysModal({
   isEditing?: boolean;
   initialData?: ReservedDayForm;
 }) {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const axiosInstance = useAxiosAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState("");
@@ -81,7 +80,6 @@ export function ReservedDaysModal({
 
   const {
     data: leaveTypes,
-    isLoading: isLoadingLeaveTypes,
     isError: isErrorLeaveTypes,
   } = useQuery<LeaveType[]>({
     queryKey: ["leave-types"],
@@ -101,10 +99,6 @@ export function ReservedDaysModal({
   const onSubmit = (data: ReservedDayForm) => {
     create(data, setError, form.reset);
   };
-
-  if (status === "loading" || isLoadingLeaveTypes) {
-    return <Loading />;
-  }
 
   if (isErrorLeaveTypes) {
     return (
@@ -129,7 +123,7 @@ export function ReservedDaysModal({
           </Button>
         )
       }
-      title={isEditing ? "Edit Reserved Day" : "Add Reserved Day"}
+      title={isEditing ? "Edit reserved day" : "Add reserved day"}
       footer={
         <div className="flex justify-end gap-2 mt-6">
           {error && <FormError message={error} />}
@@ -161,7 +155,7 @@ export function ReservedDaysModal({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Start Date</FormLabel>
+                  <FormLabel>Start date</FormLabel>
                   <FormControl>
                     <DateInput
                       {...field}
@@ -177,7 +171,7 @@ export function ReservedDaysModal({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>End Date</FormLabel>
+                  <FormLabel>End date</FormLabel>
                   <FormControl>
                     <DateInput
                       {...field}
@@ -195,7 +189,7 @@ export function ReservedDaysModal({
             render={({ field }) => (
               <FormItem>
                 <div className="flex items-center justify-between">
-                  <FormLabel required>Leave Type</FormLabel>
+                  <FormLabel required>Leave type</FormLabel>
                 </div>
                 <Select
                   onValueChange={field.onChange}

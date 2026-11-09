@@ -1,62 +1,33 @@
 "use client";
 
-import React from "react";
-import { ReservedDaysColumns } from "./ReservedDaysColumns";
-import { ReservedDay } from "@/types/reservedDays.type";
-import Loading from "@/shared/ui/loading";
-import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "@/lib/axios";
-import { useSession } from "next-auth/react";
-import PageHeader from "@/shared/ui/page-header";
-import { ReservedDaysModal } from "./ReservedDaysModal";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import type { ReservedDay } from "@/types/reservedDays.type";
 
-const ReservedDaysPage = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
+import { ReservedDaysColumns } from "./ReservedDaysColumns";
+import { ReservedDaysModal } from "./ReservedDaysModal";
 
-  const fetchReservedDays = async () => {
-    try {
-      const res = await axiosInstance.get("/api/reserved-days");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const { data, isLoading, isError } = useQuery<ReservedDay[]>({
-    queryKey: ["reserved-days"],
-    queryFn: fetchReservedDays,
-    enabled: !!session?.backendTokens?.accessToken,
-    refetchOnMount: true,
-  });
-
-  if (status === "loading" || isLoading) {
-    return <Loading />;
-  }
-
-  if (isError) {
-    return (
-      <div>
-        <p>Error</p>
-      </div>
-    );
-  }
+export default function ReservedDaysPage() {
+  const { data, isPending, refetch } = useReport<ReservedDay[]>(["reserved-days"], "/api/reserved-days");
 
   return (
-    <div>
-      <PageHeader
-        title="Reserved Days"
-        description="Manage the reserved days for your organization."
-      >
+    <>
+      <PageHeader title="Reserved days" description="Days set aside for specific employees.">
         <ReservedDaysModal />
       </PageHeader>
-      <DataTable columns={ReservedDaysColumns} data={data} />
-    </div>
-  );
-};
 
-export default ReservedDaysPage;
+      {isPending ? (
+        <Skeleton className="h-[320px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Reserved days didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <div className="-mt-5">
+          <DataTable columns={ReservedDaysColumns} data={data} />
+        </div>
+      )}
+    </>
+  );
+}

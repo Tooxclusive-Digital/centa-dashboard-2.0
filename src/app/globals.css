@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./tw-animate.css";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -570,5 +570,40 @@ button.is_active {
   iframe#launcher {
     bottom: 90px !important; /* set to your nav height + padding */
     right: 16px !important;
+  }
+}
+
+/* Centa AI: the label shimmers teal to coral while it writes. */
+@keyframes centa-ai-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.centa-ai-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-ink-2) 0%,
+    var(--color-ink-2) 30%,
+    #00809a 45%,
+    #f2546b 55%,
+    var(--color-ink-2) 70%,
+    var(--color-ink-2) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: centa-ai-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .centa-ai-shimmer {
+    animation: none;
+    color: var(--color-ink-2);
+    background: none;
   }
 }

@@ -1,94 +1,81 @@
 "use client";
 
+import { Fragment } from "react";
+import Link from "next/link";
+
+import { EmptyNote } from "@/shared/ui/dashboard-card";
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/shared/ui/table";
-import React from "react";
 
-interface EmployeeVarianceRow {
+type EmployeeVarianceRow = {
   employee: string;
+  employeeId?: string;
   metric: string;
   variance: number;
-  [key: string]: string | number;
-}
+  [key: string]: string | number | undefined;
+};
 
-export default function EmployeeVarianceTable({
-  data,
-}: {
-  data: {
-    rows: EmployeeVarianceRow[];
-    columns: { field: string; title: string }[];
-  };
-}) {
-  const previousDate = data.columns.find((c) =>
-    c.title?.startsWith("Previous"),
-  )?.field;
-  const currentDate = data.columns.find((c) =>
-    c.title?.startsWith("Current"),
-  )?.field;
+export type EmployeeVariance = {
+  rows: EmployeeVarianceRow[];
+  columns: { field: string; title: string }[];
+};
 
-  const grouped = data.rows.reduce(
-    (acc, row) => {
-      const name = row.employee;
-      if (!acc[name]) acc[name] = [];
-      acc[name].push(row);
-      return acc;
-    },
-    {} as Record<string, EmployeeVarianceRow[]>,
-  );
+export default function EmployeeVarianceTable({ data }: { data: EmployeeVariance }) {
+  if (!data.rows.length) return <EmptyNote>Appears after your second pay run.</EmptyNote>;
+
+  const previousDate = data.columns.find((c) => c.title?.startsWith("Previous"))?.field ?? "";
+  const currentDate = data.columns.find((c) => c.title?.startsWith("Current"))?.field ?? "";
+
+  // Grouped by ID: two people can share a name.
+  const grouped = data.rows.reduce<Record<string, EmployeeVarianceRow[]>>((groups, row) => {
+    (groups[row.employeeId ?? row.employee] ??= []).push(row);
+    return groups;
+  }, {});
 
   return (
-    <div className="my-8">
-      <h2 className="text-xl font-semibold mb-4">Employee Payroll Variance</h2>
-      <Table className="text-md border shadow-2xs rounded-md">
-        <TableHeader className="bg-monzo-primary">
+    <div className="overflow-x-auto">
+      <Table>
+        <TableHeader>
           <TableRow>
-            <TableHead />
-            <TableHead className="font-bold">Metric</TableHead>
-            <TableHead className="font-bold">{previousDate}</TableHead>
-            <TableHead className="font-bold">{currentDate}</TableHead>
-            <TableHead className="font-bold">Variance (₦)</TableHead>
+            <TableHead>Metric</TableHead>
+            <TableHead>{previousDate}</TableHead>
+            <TableHead>{currentDate}</TableHead>
+            <TableHead>Variance (₦)</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.rows.length === 0 ? (
-            <TableRow>
-              <TableCell
-                colSpan={5}
-                className="text-center py-8 text-muted-foreground"
-              >
-                No employee variance data available.
-              </TableCell>
-            </TableRow>
-          ) : (
-            Object.entries(grouped).map(([employee, metrics]) => (
-              <React.Fragment key={employee}>
-                <TableRow>
-                  <TableCell colSpan={5} className="font-bold bg-muted">
-                    {employee}
-                  </TableCell>
+          {Object.entries(grouped).map(([key, metrics]) => (
+            <Fragment key={key}>
+              <TableRow>
+                <TableCell colSpan={4} className="bg-surface font-semibold capitalize text-ink">
+                  {metrics[0].employeeId ? (
+                    <Link
+                      href={`/dashboard/employees/${metrics[0].employeeId}`}
+                      className="text-ink no-underline hover:text-primary"
+                    >
+                      {metrics[0].employee}
+                    </Link>
+                  ) : (
+                    metrics[0].employee
+                  )}
+                </TableCell>
+              </TableRow>
+              {metrics.map((row, index) => (
+                <TableRow key={index}>
+                  <TableCell>{row.metric}</TableCell>
+                  <TableCell className="tabular-nums">{row[previousDate]}</TableCell>
+                  <TableCell className="tabular-nums">{row[currentDate]}</TableCell>
+                  <TableCell className="tabular-nums">{row.variance}</TableCell>
                 </TableRow>
-                {metrics.map((row, idx) => (
-                  <TableRow key={idx}>
-                    <TableCell />
-                    <TableCell>{row.metric}</TableCell>
-                    <TableCell>
-                      {row[previousDate as keyof EmployeeVarianceRow]}
-                    </TableCell>
-                    <TableCell>
-                      {row[currentDate as keyof EmployeeVarianceRow]}
-                    </TableCell>
-                    <TableCell>{row.variance}</TableCell>
-                  </TableRow>
-                ))}
-              </React.Fragment>
-            ))
-          )}
+              ))}
+            </Fragment>
+          ))}
         </TableBody>
       </Table>
     </div>

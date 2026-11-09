@@ -18,7 +18,7 @@ export function useCommentReaction(
 
   const createReaction = useCreateMutation({
     endpoint: `/api/announcement/comment/${commentId}/reaction`,
-    successMessage: "Reaction updated successfully",
+    successMessage: "",
     refetchKey: "announcement-detail announcement",
     onSuccess: () => {
       setLoading(false);

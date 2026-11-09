@@ -4,7 +4,8 @@ export type AttendanceStatus =
   | "absent"
   | "weekend"
   | "holiday"
-  | "on_leave";
+  | "on_leave"
+  | "day_off";
 
 export type AttendanceRecord = {
   date: string;

@@ -48,11 +48,13 @@ export function useCreateMutation<T>({
         },
       });
       if (res.data) {
-        toast({
-          title: successMessage,
-          description: "The operation was successful",
-          variant: "success",
-        });
+        if (successMessage) {
+          toast({
+            title: successMessage,
+            description: "The operation was successful",
+            variant: "success",
+          });
+        }
 
         resetForm?.(); // Reset form if provided
         onClose?.(); // Close modal if provided

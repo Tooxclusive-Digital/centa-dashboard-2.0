@@ -1,9 +1,10 @@
-import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-
-const openai = new OpenAI({ apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY });
+import { openai, rejectIfSignedOut } from "@/lib/ai";
 
 export async function POST(req: Request) {
+  const rejected = await rejectIfSignedOut();
+  if (rejected) return rejected;
+
   const {
     employeeName,
     role,
@@ -63,7 +64,7 @@ Example:
 <ul><li>...</li></ul>
 `;
 
-  const chat = await openai.chat.completions.create({
+  const chat = await openai().chat.completions.create({
     model: "gpt-4o",
     messages: [
       {

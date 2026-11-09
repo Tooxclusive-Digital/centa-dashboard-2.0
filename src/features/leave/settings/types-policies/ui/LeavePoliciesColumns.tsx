@@ -1,14 +1,12 @@
-import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import DataTableRowActions from "@/shared/ui/data-table-row-actions";
 import { LeavePolicy } from "@/features/leave/types/leave.type";
-import { LeavePolicyModal } from "./LeavePolicyModal";
 
 export const LeavePoliciesColumns: ColumnDef<LeavePolicy>[] = [
   {
     accessorKey: "leaveTypeName",
-    header: "Leave Type",
+    header: "Leave type",
     cell: ({ row }) => (
       <div className="capitalize font-medium">{row.original.leaveTypeName}</div>
     ),
@@ -27,7 +25,7 @@ export const LeavePoliciesColumns: ColumnDef<LeavePolicy>[] = [
   },
   {
     accessorKey: "accrualAmount",
-    header: "Accrual Amount",
+    header: "Accrual amount",
     cell: ({ row }) => <span>{row.original.accrualAmount || "—"}</span>,
   },
   {
@@ -37,7 +35,7 @@ export const LeavePoliciesColumns: ColumnDef<LeavePolicy>[] = [
   },
   {
     accessorKey: "maxBalance",
-    header: "Max Balance",
+    header: "Max balance",
     cell: ({ row }) => <span>{row.original.maxBalance ?? "—"}</span>,
   },
   {
@@ -63,7 +61,7 @@ export const LeavePoliciesColumns: ColumnDef<LeavePolicy>[] = [
         row={row}
         basePath="leave-policies"
         getId={(data) => data?.id}
-        extraActions={[{ label: "Edit", icon: PencilIcon, host: <LeavePolicyModal isEditing={true} initialData={row.original} /> }]}
+        extraActions={[{ label: "Edit", icon: PencilIcon, href: `/dashboard/leave/settings/types-policies/policies/${row.original.id}/edit` }]}
       />
     ),
   },

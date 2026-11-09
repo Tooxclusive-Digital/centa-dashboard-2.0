@@ -131,8 +131,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return token;
       }
 
-      // ─── Workspace switch ──────────────────────────────────────────────
+      // ─── Workspace switch / profile change ─────────────────────────────
       if (trigger === "update") {
+        // Name and picture after the user edits their profile. Only these
+        // display fields are taken from the client.
+        const profile = (session as any)?.user as
+          | { avatar?: string; firstName?: string; lastName?: string }
+          | undefined;
+        if (profile) {
+          const { avatar, firstName, lastName } = profile;
+          token.user = {
+            ...(token.user as any),
+            ...(avatar ? { avatar } : {}),
+            ...(firstName ? { firstName } : {}),
+            ...(lastName ? { lastName } : {}),
+          };
+        }
+
         const refreshed = (session as any)?.backendTokens as
           | Pick<BackendTokens, "accessToken" | "expiresIn">
           | undefined;

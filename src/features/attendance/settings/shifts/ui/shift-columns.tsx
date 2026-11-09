@@ -7,7 +7,6 @@ import { RowActions } from "@/shared/ui/row-actions";
 import { SortHeader } from "@/shared/ui/sort-header";
 import type { Shift } from "@/types/shift.type";
 
-import { ShiftModal } from "./shift-modal";
 
 const minutes = (allowed: boolean | undefined, value: number | undefined) =>
   allowed ? `${value || 0} mins` : "Off";
@@ -68,7 +67,7 @@ export const ShiftColumns: ColumnDef<Shift>[] = [
           {
             label: "Edit",
             icon: PencilIcon,
-            host: <ShiftModal isEditing initialData={row.original} id={row.original.id} />,
+            href: `/dashboard/attendance/settings/shift-management/${row.original.id}/edit`,
           },
           {
             label: "Delete",

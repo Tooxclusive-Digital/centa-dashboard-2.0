@@ -1,145 +1,92 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/shared/ui/card";
-import { Label } from "@/shared/ui/label";
-import { Switch } from "@/shared/ui/switch";
+
 import { useToast } from "@/shared/hooks/use-toast";
-import Loading from "@/shared/ui/loading";
-import { Input } from "@/shared/ui/input";
+import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
+import { Label } from "@/shared/ui/label";
+import { LoadError } from "@/shared/ui/load-error";
+import { Switch } from "@/shared/ui/switch";
+
 import {
   LeaveNotificationSettingsData,
   useLeaveNotificationSettings,
 } from "../hooks/use-leave-notification-settings";
+import { SavedListInput, SettingRow } from "@/shared/ui/setting-controls";
+
+const TOGGLES: { key: keyof LeaveNotificationSettingsData; label: string }[] = [
+  { key: "notifyHr", label: "Notify HR" },
+  { key: "notifyApprover", label: "Notify approver" },
+  { key: "notifyLineManager", label: "Notify line manager" },
+  { key: "notifyEmployeeOnDecision", label: "Notify employee when approved or rejected" },
+];
 
 export default function LeaveNotificationSettings() {
   const { toast } = useToast();
-  const { data, isLoading, isError, updateNotifications } =
-    useLeaveNotificationSettings();
+  const { data, isPending, refetch, updateNotifications } = useLeaveNotificationSettings();
 
-  const [notifications, setNotifications] =
-    useState<LeaveNotificationSettingsData>({
-      notifyHr: false,
-      notifyApprover: false,
-      notifyLineManager: false,
-      notifyEmployeeOnDecision: false,
-      notificationCcRoles: [],
-      notificationChannels: [],
-    });
+  const [notifications, setNotifications] = useState<LeaveNotificationSettingsData>({
+    notifyHr: false,
+    notifyApprover: false,
+    notifyLineManager: false,
+    notifyEmployeeOnDecision: false,
+    notificationCcRoles: [],
+    notificationChannels: [],
+  });
 
-  // sync server → local state
   useEffect(() => {
-    if (!data?.notifications) return;
-    setNotifications(data.notifications);
+    if (data?.notifications) setNotifications(data.notifications);
   }, [data]);
 
-  if (isLoading) return <Loading />;
-  if (isError) return <p>Error loading notifications</p>;
+  if (isPending) return <Skeleton className="h-[240px] max-w-[840px] rounded-2xl" />;
+  if (!data) return <LoadError message="Notification settings didn’t load." onRetry={() => refetch()} />;
 
-  async function updateLocalAndSave(
-    update: Partial<LeaveNotificationSettingsData>,
-  ) {
+  async function saveChange(update: Partial<LeaveNotificationSettingsData>) {
     const next = { ...notifications, ...update };
     setNotifications(next);
-
     try {
       await updateNotifications(next);
-      toast({
-        title: "Notification Settings Updated",
-        variant: "success",
-      });
+      toast({ title: "Setting saved", variant: "success" });
     } catch {
-      toast({
-        title: "Failed to update notifications",
-        variant: "destructive",
-      });
+      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
     }
   }
 
   return (
-    <Card className="md:w-2/3 mt-4">
-      <CardHeader>
-        <CardTitle className="text-xl font-semibold">
-          Leave Notifications
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="space-y-6">
-        {/* Individual Toggles */}
-        <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <Label>Notify HR</Label>
-            <Switch
-              checked={notifications.notifyHr}
-              onCheckedChange={(val) => updateLocalAndSave({ notifyHr: val })}
-            />
-          </div>
-
-          <div className="flex justify-between items-center">
-            <Label>Notify Approver</Label>
-            <Switch
-              checked={notifications.notifyApprover}
-              onCheckedChange={(val) =>
-                updateLocalAndSave({ notifyApprover: val })
-              }
-            />
-          </div>
-
-          <div className="flex justify-between items-center">
-            <Label>Notify Line Manager</Label>
-            <Switch
-              checked={notifications.notifyLineManager}
-              onCheckedChange={(val) =>
-                updateLocalAndSave({ notifyLineManager: val })
-              }
-            />
-          </div>
-
-          <div className="flex justify-between items-center">
-            <Label>Notify Employee When Approved/Rejected</Label>
-            <Switch
-              checked={notifications.notifyEmployeeOnDecision}
-              onCheckedChange={(val) =>
-                updateLocalAndSave({ notifyEmployeeOnDecision: val })
-              }
-            />
-          </div>
-        </div>
-
-        {/* Channels */}
-        <div className="space-y-2">
-          <Label htmlFor="channels">
-            Notification Channels (comma-separated)
-          </Label>
-          <Input
-            id="channels"
-            value={notifications.notificationChannels.join(", ")}
-            onChange={(e) => {
-              const channels = e.target.value
-                .split(",")
-                .map((c) => c.trim())
-                .filter(Boolean);
-              updateLocalAndSave({ notificationChannels: channels });
-            }}
+    <DashboardCard title="Notifications" className="max-w-[840px]">
+      <div>
+      {TOGGLES.map((toggle) => (
+        <SettingRow key={toggle.key} label={toggle.label} htmlFor={toggle.key}>
+          <Switch
+            id={toggle.key}
+            checked={Boolean(notifications[toggle.key])}
+            onCheckedChange={(value) => saveChange({ [toggle.key]: value })}
           />
-        </div>
-
-        {/* CC Roles */}
-        <div className="space-y-2">
-          <Label htmlFor="cc-roles">CC Roles (comma-separated)</Label>
-          <Input
-            id="cc-roles"
-            value={notifications.notificationCcRoles.join(", ")}
-            onChange={(e) => {
-              const roles = e.target.value
-                .split(",")
-                .map((r) => r.trim())
-                .filter(Boolean);
-              updateLocalAndSave({ notificationCcRoles: roles });
-            }}
-          />
-        </div>
-      </CardContent>
-    </Card>
+        </SettingRow>
+      ))}
+      <div className="border-t border-[#EEF1F3] py-3.5">
+        <Label htmlFor="channels" className="text-sm font-medium text-ink">
+          Channels
+        </Label>
+        <p className="mb-2 mt-0.5 text-[13px] text-ink-3">Separate with commas</p>
+        <SavedListInput
+          id="channels"
+          value={notifications.notificationChannels}
+          onSave={(notificationChannels) => saveChange({ notificationChannels })}
+        />
+      </div>
+      <div className="border-t border-[#EEF1F3] pt-3.5">
+        <Label htmlFor="cc-roles" className="text-sm font-medium text-ink">
+          CC roles
+        </Label>
+        <p className="mb-2 mt-0.5 text-[13px] text-ink-3">Separate with commas</p>
+        <SavedListInput
+          id="cc-roles"
+          value={notifications.notificationCcRoles}
+          onSave={(notificationCcRoles) => saveChange({ notificationCcRoles })}
+        />
+      </div>
+      </div>
+    </DashboardCard>
   );
 }

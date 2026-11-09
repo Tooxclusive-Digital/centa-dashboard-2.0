@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
-import { UploadIcon } from "@/shared/ui/icons";
+import { PlusIcon, UploadIcon } from "@/shared/ui/icons";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
 
 import { useShiftsQuery } from "../hooks/use-shifts-query";
 import { ShiftColumns } from "./shift-columns";
-import { ShiftModal } from "./shift-modal";
 
 export function ShiftManagementView() {
   const [isOpen, setIsOpen] = useState(false);
@@ -28,7 +28,12 @@ export function ShiftManagementView() {
           <UploadIcon />
           Bulk import
         </Button>
-        <ShiftModal />
+        <Button asChild>
+          <Link href="/dashboard/attendance/settings/shift-management/new">
+            <PlusIcon />
+            Add shift
+          </Link>
+        </Button>
       </PageHeader>
 
       {isPending ? (

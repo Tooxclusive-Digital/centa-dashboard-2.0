@@ -82,10 +82,10 @@ const LoanModal = ({ isOpen, onClose }: LoanModalProps) => {
     >
       <section>
         {/* Loan Header */}
-        <h1 className="text-3xl font-bold flex items-center gap-2 my-2">
-          <PlusCircle className="text-blue-500" /> Add Salary Advance
+        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink my-2">
+          <PlusCircle className="text-primary" /> Add Salary Advance
         </h1>
-        <p className="text-gray-500 font-semibold">
+        <p className="text-ink-3 font-semibold">
           Assign a new loan to an employee.
         </p>
 
@@ -140,7 +140,7 @@ const LoanModal = ({ isOpen, onClose }: LoanModalProps) => {
               name="preferredMonthlyPayment"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Preferred Monthly Payment</FormLabel>
+                  <FormLabel>Preferred monthly payment</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>

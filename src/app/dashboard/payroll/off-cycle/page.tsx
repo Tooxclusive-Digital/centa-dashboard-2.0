@@ -6,13 +6,7 @@ import Loading from "@/shared/ui/loading";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import PageHeader from "@/shared/ui/page-header";
-import {
-  Banknote,
-  Calendar as CalendarIcon,
-  FileText,
-  CheckSquare,
-  Check,
-} from "lucide-react";
+import { Calendar as CalendarIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
 import { format } from "date-fns";
@@ -32,13 +26,9 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { OffCyclePayOverviewTable } from "./_components/OffCyclePayOverviewTable";
 import { OffCyclePayrollHistory } from "./_components/OffCyclePayrollHistory";
 import { ClientGuard } from "@/lib/guard/ClientGuard";
-
-const steps = [
-  { label: "Start", icon: <CalendarIcon className="h-5 w-5" /> },
-  { label: "Review", icon: <FileText className="h-5 w-5" /> },
-  { label: "Pay", icon: <Banknote className="h-5 w-5" /> },
-  { label: "Confirm", icon: <CheckSquare className="h-5 w-5" /> },
-];
+import { DashboardCard } from "@/shared/ui/dashboard-card";
+import { ChevronLeftIcon } from "@/shared/ui/icons";
+import { PayrollStepper } from "../_components/run/payroll-stepper";
 
 export default function Payroll() {
   const { data: session, status } = useSession();
@@ -202,103 +192,46 @@ export default function Payroll() {
       need={["dashboard.login", "payroll.run.calculate"]}
       onMissing="/dashboard"
     >
-      <div className="px-6">
-        <div className="">
-          <PageHeader
-            title="Preview Off-Cycle Pay Run"
-            description="Review and confirm the off-cycle pay run for your employees."
-          />
-        </div>
+      <PageHeader
+        title="Off-cycle pay run"
+        description="Pay individual employees outside the regular payroll."
+      >
+        {activeStep > 0 && !isStepDisabled ? (
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (activeStep === 1) {
+                setPayrollSummary([]);
+                setActiveStep(0);
+              } else {
+                setActiveStep((prev) => Math.max(prev - 1, 0));
+              }
+            }}
+          >
+            <ChevronLeftIcon />
+            Back
+          </Button>
+        ) : null}
+        {activeStep === 0 || activeStep === 1 || activeStep === 3 ? (
+          <Button
+            onClick={handleNext}
+            isLoading={loadingStep}
+            disabled={activeStep === 0 && offCycleEmployees.length === 0}
+          >
+            {activeStep === 0
+              ? "Calculate payroll"
+              : activeStep === 1
+                ? "Continue to approval"
+                : "Finish pay run"}
+          </Button>
+        ) : null}
+      </PageHeader>
 
-        {/* Progress Indicator */}
-        <div className="w-full mt-16 flex justify-center">
-          <div className="w-full flex items-center justify-between">
-            {/* Back on the left */}
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (activeStep === 1) {
-                  setPayrollSummary([]);
-                  setActiveStep(0);
-                } else {
-                  // otherwise just go back one step
-                  setActiveStep((prev) => Math.max(prev - 1, 0));
-                }
-              }}
-              disabled={isStepDisabled}
-            >
-              Back
-            </Button>
+      <PayrollStepper current={activeStep} />
 
-            {/* Steps in the center */}
-            <div className="flex-1 flex items-center max-w-lg justify-center space-x-6 mx-4">
-              {steps.map((step, idx) => (
-                <React.Fragment key={step.label}>
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={cn(
-                        "p-3 rounded-full border-4",
-                        idx < activeStep
-                          ? "border-brand bg-brand"
-                          : idx === activeStep
-                            ? "border-brand bg-white"
-                            : "border-gray-300 bg-white",
-                      )}
-                    >
-                      {idx < activeStep ? (
-                        <Check size={25} className="text-white" />
-                      ) : (
-                        step.icon
-                      )}
-                    </div>
-                    <span
-                      className={cn(
-                        "text-sm mt-1",
-                        idx <= activeStep
-                          ? "text-brand"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {step.label}
-                    </span>
-                  </div>
-
-                  {idx < steps.length - 1 && (
-                    <div
-                      className={cn(
-                        "flex-1 self-center h-1.5 mb-5 mx-1", // slightly thicker
-                        idx < activeStep ? "bg-brand" : "bg-gray-300",
-                      )}
-                    />
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-
-            {/* Next on the right */}
-
-            {activeStep < steps.length ? (
-              <Button
-                onClick={handleNext}
-                isLoading={loadingStep}
-                disabled={activeStep === 0 && offCycleEmployees.length === 0}
-              >
-                {activeStep === 0
-                  ? "Calculate Payroll"
-                  : activeStep === 1
-                    ? "Send for Approval"
-                    : activeStep === 2
-                      ? "Pay Employees "
-                      : activeStep === 3
-                        ? "Finalize"
-                        : ""}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
+      <div className="flex flex-col gap-6">
         {activeStep === 0 && (
-          <section className="mt-20">
+          <section>
             <div className="flex space-x-4 justify-end">
               {/* Calendar Picker */}
               {activeStep === 0 && (
@@ -309,7 +242,7 @@ export default function Payroll() {
                         variant="outline"
                         className={cn(
                           "w-[300px] justify-start text-left font-normal",
-                          !nextPayDate && "text-muted-foreground",
+                          !nextPayDate && "text-ink-3",
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
@@ -353,7 +286,7 @@ export default function Payroll() {
                 variant="outline"
               >
                 <MdOutlineSync size={25} />
-                Sync Payroll
+                Sync payroll
               </Button>
             </div>
           </section>
@@ -361,7 +294,7 @@ export default function Payroll() {
         {/* History */}
         {activeStep === 0 && offCycleEmployees.length > 0 && (
           <section>
-            <h2 className="text-lg font-semibold mb-4">Off-Cycle Details</h2>
+            <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink mb-4">Off-cycle details</h2>
             <OffCyclePayrollTable
               data={offCycleEmployees}
               setOffCycleEmployees={setOffCycleEmployees}
@@ -370,19 +303,19 @@ export default function Payroll() {
         )}
 
         {activeStep === 0 && (
-          <section className="mt-12">
+          <section>
             <OffCyclePayrollHistory />
           </section>
         )}
 
         {/* Loading */}
         {activeStep === 1 && (
-          <section className="mt-12">
+          <section>
             <OffCyclePayOverviewTable data={employeesOnPayroll} name="" />
           </section>
         )}
         {activeStep == 2 && (
-          <section className="mt-12">
+          <section>
             <SendPayrollForApproval
               payrollRunId={payrollSummary[0].payrollRunId}
               data={data}
@@ -390,8 +323,16 @@ export default function Payroll() {
           </section>
         )}
 
+        {activeStep === 3 ? (
+          <DashboardCard title="Approved">
+            <p className="text-[15px] leading-relaxed text-ink-2">
+              This pay run has been approved. Finish it to pay these employees.
+            </p>
+          </DashboardCard>
+        ) : null}
+
         {payrollSummary.length > 0 && activeStep === 4 && (
-          <section className="mt-12">
+          <section>
             <OffCyclePayOverviewTable data={payrollSummary} name="" />
           </section>
         )}

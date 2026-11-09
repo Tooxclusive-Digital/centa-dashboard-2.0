@@ -1,169 +1,127 @@
-import { Card } from "@/shared/ui/card";
-import { format } from "date-fns";
-import { Eye, MessageCircle } from "lucide-react";
-import { FaUserCircle, FaRegSmile } from "react-icons/fa";
-import { MdEdit } from "react-icons/md";
+"use client";
+
 import Image from "next/image";
-import { Button } from "@/shared/ui/button";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { format } from "date-fns";
+
+import { cn } from "@/lib/utils";
+import { Avatars } from "@/shared/ui/avatars";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
-import { Announcement } from "../../types/announcements.types";
-import { stripHtml, truncateWords } from "../../lib/text";
+import { focusRing } from "@/shared/ui/focus-ring";
+import { MessageIcon, PencilIcon, TrashIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+
+import { buildTopReactionsFromCounts, reactionMap } from "../../lib/reactions";
 import { formatRole } from "../../lib/role";
+import { stripHtml, truncateWords } from "../../lib/text";
+import type { Announcement } from "../../types/announcements.types";
 
 export default function AnnouncementCard({
   announcement,
+  featured = false,
 }: {
   announcement: Announcement;
+  featured?: boolean;
 }) {
-  const router = useRouter();
-
-  const plainText = stripHtml(announcement.body);
-  const previewText = truncateWords(plainText, 50);
-
-  const reactionMap: Record<string, string> = {
-    like: "👍",
-    celebrate: "🎉",
-    love: "❤️",
-    happy: "😄",
-    clap: "👏",
-    sad: "😢",
-    angry: "😡",
-  };
-
-  const reactions = announcement.reactionCounts; // assuming object structure
-
-  // Convert to array & parse count to number
-  const reactionArray = Object.entries(reactions).map(([type, count]) => ({
-    type,
-    count: Number(count), // ✅ convert string or number to number
-  }));
-
-  // Total count
-  const totalCount = reactionArray.reduce((sum, r) => sum + r.count, 0);
-
-  // Sort by count (optional, to show most frequent reactions first)
-  const sortedReactions = reactionArray.sort((a, b) => b.count - a.count);
-
-  // Pick top 2
-  const topReactions = sortedReactions.slice(0, 2);
+  const preview = truncateWords(stripHtml(announcement.body), featured ? 60 : 32);
+  const { totalCount, topReactions } = buildTopReactionsFromCounts(announcement.reactionCounts, 3);
+  const meta = [
+    formatRole(announcement.role),
+    announcement.publishedAt ? format(new Date(announcement.publishedAt), "d MMM yyyy") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const comments = announcement.commentCount;
 
   return (
-    <Card className="p-4 border rounded-md shadow-md bg-white">
-      {/* Header */}
-      <div className="flex justify-between mb-3">
-        {/* Left side: avatar, name, role, date */}
-        <div className="flex items-center space-x-2">
-          <div>
-            {announcement.avatarUrl ? (
-              <Image
-                src={announcement.avatarUrl}
-                alt={announcement.createdBy}
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-full object-cover"
-              />
-            ) : (
-              <FaUserCircle className="w-10 h-10 text-gray-400" />
-            )}
-          </div>
-          <div>
-            <div className="font-medium">{announcement.createdBy}</div>
-            <div className="flex items-center space-x-1">
-              <div className="text-sm">{formatRole(announcement.role)}</div>
-              <span className="text-gray-400">•</span>
-              <div className="text-sm">
-                {format(new Date(announcement.publishedAt), "MMMM d, yyyy")}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right side: edit and more */}
-        <div className="flex items-center space-x-2">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() =>
-              router.push(`/dashboard/announcement/${announcement.id}/edit`)
-            }
-          >
-            <MdEdit className="w-5 h-5 text-gray-500 hover:text-blue-500" />
-          </Button>
-          <DeleteIconDialog itemId={announcement.id} type="announcement" />
-        </div>
-      </div>
-
-      {/* Category */}
-      <div className="mb-4">
-        <span className="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-600 font-semibold">
-          {announcement.category}
-        </span>
-      </div>
-
-      {/* Title & Body */}
-      <h3 className="font-semibold text-lg mb-2">{announcement.title}</h3>
-      <p className="text-gray-600 mb-3 leading-relaxed text-md">
-        {previewText}
-      </p>
-
-      {/* Reactions Summary */}
-      <div className="flex justify-between text-sm text-gray-500 mt-6 mb-3">
-        <div className="flex items-center space-x-2 text-md">
-          {totalCount === 0 ? (
-            <FaRegSmile className="w-5 h-5 text-gray-400" />
-          ) : (
-            <>
-              {topReactions.map((r) => (
-                <span key={r.type}>
-                  {reactionMap[r.type]} {r.count}
-                </span>
-              ))}
-            </>
+    <article
+      className={cn(
+        "relative flex min-w-0 flex-col gap-4 rounded-[20px] border border-line-soft bg-white p-5 transition-colors hover:border-[#D3DAE0] sm:p-6",
+        featured && "lg:col-span-2",
+      )}
+    >
+      {announcement.image ? (
+        <div
+          className={cn(
+            "relative -mx-5 -mt-5 overflow-hidden rounded-t-[20px] bg-surface sm:-mx-6 sm:-mt-6",
+            featured ? "aspect-[21/9]" : "aspect-[16/9]",
           )}
-          <span className="text-gray-500 ml-2">
-            {totalCount} Reaction{totalCount !== 1 && "s"}
-          </span>
+        >
+          <Image
+            src={announcement.image}
+            alt=""
+            fill
+            unoptimized
+            sizes={featured ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
+            className="object-cover"
+          />
         </div>
-        <span>
-          {announcement.commentCount}{" "}
-          {announcement.commentCount === 1 ? "comment" : "comments"}
+      ) : null}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatars name={announcement.createdBy} src={announcement.avatarUrl} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold capitalize text-ink">{announcement.createdBy}</p>
+            <p className="truncate text-[13px] text-ink-3">{meta}</p>
+          </div>
+        </div>
+        <div className="relative z-10 shrink-0">
+          <RowActions
+            label={`Actions for ${announcement.title}`}
+            actions={[
+              {
+                label: "Edit",
+                icon: PencilIcon,
+                href: `/dashboard/announcement/${announcement.id}/edit`,
+              },
+              {
+                label: "Delete",
+                icon: TrashIcon,
+                destructive: true,
+                host: <DeleteIconDialog itemId={announcement.id} type="announcement" />,
+              },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col items-start gap-2">
+        {announcement.category ? (
+          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[12.5px] font-semibold text-primary">
+            {announcement.category}
+          </span>
+        ) : null}
+        <h2 className={cn("font-display font-semibold tracking-[-0.01em] text-ink", featured ? "text-xl" : "text-lg")}>
+          <Link
+            href={`/dashboard/announcement/${announcement.id}`}
+            className={cn(
+              "rounded-sm text-inherit no-underline after:absolute after:inset-0 after:rounded-[20px] hover:text-primary",
+              focusRing,
+            )}
+          >
+            {announcement.title}
+          </Link>
+        </h2>
+        <p className="text-sm leading-relaxed text-ink-2">{preview}</p>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-[#EEF1F3] pt-3.5 text-[13px] text-ink-2">
+        {totalCount ? (
+          <span className="flex items-center gap-2.5">
+            {topReactions.map((reaction) => (
+              <span key={reaction.type} className="tabular-nums">
+                {reactionMap[reaction.type]} {reaction.count}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="text-ink-3">No reactions yet</span>
+        )}
+        <span className="flex items-center gap-1.5">
+          <MessageIcon className="size-4" />
+          {comments} {comments === 1 ? "comment" : "comments"}
         </span>
       </div>
-
-      {/* Separator */}
-      <hr className="my-3" />
-
-      {/* Bottom Action Buttons */}
-      <div className="flex justify-between items-center text-sm py-2">
-        <div className="flex justify-between items-center text-sm space-x-4">
-          <button
-            className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
-            onClick={() =>
-              router.push(`/dashboard/announcement/${announcement.id}`)
-            }
-          >
-            <FaRegSmile className="w-5 h-5" /> <span>React</span>
-          </button>
-          <button
-            className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
-            onClick={() =>
-              router.push(`/dashboard/announcement/${announcement.id}`)
-            }
-          >
-            <MessageCircle className="w-5 h-5" /> <span>Comment</span>
-          </button>
-        </div>
-
-        <button
-          className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
-          onClick={() =>
-            router.push(`/dashboard/announcement/${announcement.id}`)
-          }
-        >
-          <Eye className="w-5 h-5" /> <span>View Full Post</span>
-        </button>
-      </div>
-    </Card>
+    </article>
   );
 }

@@ -21,7 +21,7 @@ import React from "react";
 import { PipelineTemplateSelector } from "./pipeline-template-selector";
 import { Textarea } from "@/shared/ui/textarea";
 import { formatSource } from "@/shared/utils/formatSource";
-import { CentaAISuggest } from "@/shared/ui/centa-ai-suggest";
+import { CentaAIButton } from "@/shared/ui/centa-ai";
 import { DateInput } from "@/shared/ui/date-input";
 import { Controller } from "react-hook-form";
 
@@ -76,7 +76,7 @@ const JobDetailsForm = ({
         name="title"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Job Title</FormLabel>
+            <FormLabel>Job title</FormLabel>
             <FormControl>
               <Input placeholder="e.g. Frontend Developer" {...field} />
             </FormControl>
@@ -107,7 +107,7 @@ const JobDetailsForm = ({
           name="state"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>State or Region</FormLabel>
+              <FormLabel>State or region</FormLabel>
               <FormControl>
                 <Input placeholder="e.g. Lagos" {...field} />
               </FormControl>
@@ -136,7 +136,7 @@ const JobDetailsForm = ({
           name="jobType"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Job Type</FormLabel>
+              <FormLabel>Job type</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -160,7 +160,7 @@ const JobDetailsForm = ({
           name="employmentType"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Employment Type</FormLabel>
+              <FormLabel>Employment type</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -185,11 +185,11 @@ const JobDetailsForm = ({
           name="experienceLevel"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Experience Level</FormLabel>
+              <FormLabel>Experience level</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Experience Level" />
+                    <SelectValue placeholder="Select experience level" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -209,11 +209,11 @@ const JobDetailsForm = ({
           name="yearsOfExperience"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Years of Experience</FormLabel>
+              <FormLabel>Years of experience</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Years" />
+                    <SelectValue placeholder="Select years" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -237,11 +237,11 @@ const JobDetailsForm = ({
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Qualification" />
+                    <SelectValue placeholder="Select qualification" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="high_school">High School</SelectItem>
+                  <SelectItem value="high_school">High school</SelectItem>
                   <SelectItem value="bachelor">Bachelor&apos;s</SelectItem>
                   <SelectItem value="master">Master&apos;s</SelectItem>
                   <SelectItem value="phd">Ph.D</SelectItem>
@@ -266,11 +266,8 @@ const JobDetailsForm = ({
             <FormItem>
               <div className="flex items-center justify-between my-2">
                 <FormLabel>Description</FormLabel>
-                <Button
+                <CentaAIButton
                   type="button"
-                  variant="link"
-                  className="text-xl font-medium p-0"
-                  disabled={isLoading}
                   onClick={async () => {
                     setIsLoading(true);
                     const res = await fetch("/api/suggest", {
@@ -283,12 +280,9 @@ const JobDetailsForm = ({
                         experienceLevel: form.watch("experienceLevel"),
                       }),
                     });
-
                     const data = await res.json();
                     setIsLoading(false);
-
                     if (!res.ok) return;
-
                     if (data.description) {
                       form.setValue("description", data.description);
                     }
@@ -308,9 +302,9 @@ const JobDetailsForm = ({
                       );
                     }
                   }}
-                >
-                  <CentaAISuggest isLoading={isLoading} />
-                </Button>
+                  isLoading={isLoading}
+                  label="Fill in with Centa AI"
+                />
               </div>
 
               <FormControl>
@@ -443,7 +437,7 @@ const JobDetailsForm = ({
             name="salaryRangeFrom"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Salary Range From</FormLabel>
+                <FormLabel>Salary range from</FormLabel>
                 <FormControl>
                   <Input placeholder="e.g. 5000" {...field} />
                 </FormControl>
@@ -457,7 +451,7 @@ const JobDetailsForm = ({
             name="salaryRangeTo"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Salary Range To</FormLabel>
+                <FormLabel>Salary range to</FormLabel>
                 <FormControl>
                   <Input placeholder="e.g. 8000" {...field} />
                 </FormControl>
@@ -473,7 +467,7 @@ const JobDetailsForm = ({
         name="deadlineDate"
         render={({ field }) => (
           <FormItem className="flex flex-col">
-            <FormLabel>Application Deadline</FormLabel>
+            <FormLabel>Application deadline</FormLabel>
             <DateInput value={field.value} onChange={field.onChange} />
             <FormMessage />
           </FormItem>
@@ -493,7 +487,7 @@ const JobDetailsForm = ({
           )}
         />
         {form.formState.errors.pipelineTemplateId && (
-          <p className="text-red-500 text-sm mt-1">
+          <p className="text-danger-ink text-sm mt-1">
             Pipeline Template {form.formState.errors.pipelineTemplateId.message}
           </p>
         )}

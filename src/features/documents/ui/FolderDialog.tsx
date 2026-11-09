@@ -20,10 +20,9 @@ import {
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
-import Loading from "@/shared/ui/loading";
 import { FormMultiSelect } from "@/shared/ui/form-multi-select";
 import FormError from "@/shared/ui/form-error";
-import { FaFolderPlus } from "react-icons/fa6";
+import { FolderIcon } from "@/shared/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
@@ -64,7 +63,7 @@ export function FolderDialog({
   trigger,
   parentId = null,
 }: FolderDialogProps) {
-  const { status, data: session } = useSession();
+  const { data: session } = useSession();
   const axios = useAxiosAuth();
   const [open, setOpen] = useState(false);
 
@@ -102,27 +101,15 @@ export function FolderDialog({
     }
   }, [open, mode, parentId, form]);
 
-  if (
-    status === "loading" ||
-    companyElements.isLoading ||
-    (open && foldersQuery.isLoading)
-  ) {
-    return <Loading />;
-  }
-
-  if (companyElements.isError || foldersQuery.isError) {
-    return <p>Error loading data</p>;
-  }
-
   const data = companyElements.data ?? {};
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
-          <Button>
-            <FaFolderPlus className="mr-2" />
-            Create Folder
+          <Button variant="outline">
+            <FolderIcon />
+            New folder
           </Button>
         )}
       </DialogTrigger>
@@ -130,7 +117,7 @@ export function FolderDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {mode === "edit" ? "Edit Folder" : "Create Folder"}
+            {mode === "edit" ? "Edit folder" : "New folder"}
           </DialogTitle>
         </DialogHeader>
 
@@ -145,7 +132,7 @@ export function FolderDialog({
               name="parentId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Parent Folder</FormLabel>
+                  <FormLabel>Parent folder</FormLabel>
                   <FormControl>
                     <Select
                       value={(field.value ?? "root") as string}
@@ -160,7 +147,7 @@ export function FolderDialog({
                         <SelectValue placeholder="Select parent (optional)" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="root">No parent (root)</SelectItem>
+                        <SelectItem value="root">None (top level)</SelectItem>
                         {folderOptions.map((f) => (
                           <SelectItem key={f.id} value={f.id}>
                             {f.name}
@@ -180,9 +167,9 @@ export function FolderDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Folder Name</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Payroll Reports" {...field} />
+                    <Input placeholder="e.g. Payroll reports" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -194,9 +181,9 @@ export function FolderDialog({
               control={form.control}
               name="permissionControlled"
               render={({ field }) => (
-                <FormItem className="flex items-center justify-between rounded-lg border p-4">
+                <FormItem className="flex items-center justify-between gap-4 rounded-xl border border-line-soft p-4">
                   <div className="space-y-0.5">
-                    <FormLabel className="text-base">
+                    <FormLabel>
                       Restrict folder access
                     </FormLabel>
                     <FormDescription>
@@ -246,7 +233,7 @@ export function FolderDialog({
 
             <DialogFooter>
               <Button type="submit" isLoading={form.formState.isSubmitting}>
-                {mode === "edit" ? "Save Changes" : "Create"}
+                {mode === "edit" ? "Save changes" : "Create folder"}
               </Button>
             </DialogFooter>
           </form>

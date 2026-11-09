@@ -1,50 +1,42 @@
 "use client";
 
-import React from "react";
-import LoansPage from "./_components/LoansPage";
 import { useQuery } from "@tanstack/react-query";
-import { Loan } from "@/types/loans.type";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
 import { useSession } from "next-auth/react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+
 import { ClientGuard } from "@/lib/guard/ClientGuard";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
+import { Loan } from "@/types/loans.type";
 
-const SalaryAdvance = () => {
+import LoansPage from "./_components/LoansPage";
+
+export default function SalaryAdvance() {
   const { data: session } = useSession();
-  const axiosInstance = useAxiosAuth();
-
-  const fetchLoans = async () => {
-    try {
-      const res = await axiosInstance.get("/api/salary-advance");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
+  const axios = useAxiosAuth();
 
   const {
     data: loans,
-    isLoading: loadingSalariesAdvance,
-    isError: errorSalariesAdvance,
+    isPending,
+    refetch,
   } = useQuery<Loan[]>({
     queryKey: ["loans"],
-    queryFn: fetchLoans,
     enabled: !!session?.backendTokens?.accessToken,
+    queryFn: async () => {
+      const res = await axios.get("/api/salary-advance");
+      return res.data.data;
+    },
   });
 
-  if (loadingSalariesAdvance) return <Loading />;
-  if (errorSalariesAdvance) return <p>Error loading data</p>;
   return (
-    <ClientGuard
-      need={["dashboard.login", "payroll.run.calculate"]}
-      onMissing="/dashboard"
-    >
-      <LoansPage loans={loans} />;
+    <ClientGuard need={["dashboard.login", "payroll.run.calculate"]} onMissing="/dashboard">
+      {isPending ? (
+        <Skeleton className="h-[420px] rounded-[20px]" />
+      ) : !loans ? (
+        <LoadError message="Salary advances didn’t load." onRetry={() => refetch()} />
+      ) : (
+        <LoansPage loans={loans} />
+      )}
     </ClientGuard>
   );
-};
-
-export default SalaryAdvance;
+}

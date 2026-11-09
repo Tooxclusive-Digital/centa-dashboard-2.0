@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import PageHeader from "@/shared/ui/page-header";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useMemo } from "react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
@@ -137,21 +138,21 @@ export default function OfferCreatePage() {
       const combined = { ...data.autoFilled, ...userInput };
       return Mustache.render(data.templateContent, combined);
     } catch {
-      return "<p class='text-red-500'>Error rendering preview</p>";
+      return "<p class='text-danger-ink'>Error rendering preview</p>";
     }
   }, [data, userInput]);
 
   if (isLoading || status === "loading" || !applicationId || !templateId)
-    return <Loading />;
+    return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError || !data)
-    return <p className="text-red-500">Failed to load offer template data.</p>;
+    return <p className="text-danger-ink">Failed to load offer template data.</p>;
 
   const editableVars = data.variables.filter((v) => !SIGNATURE_FIELDS.has(v));
   const signatureVars = data.variables.filter((v) => SIGNATURE_FIELDS.has(v));
 
   return (
-    <div className="max-w-4xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">Create Offer Letter</h1>
+    <div className="flex max-w-4xl flex-col gap-6">
+      <PageHeader title="Create offer letter" />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
         <TabsList className="mb-4">
@@ -171,7 +172,7 @@ export default function OfferCreatePage() {
                   <label className="text-sm font-medium">
                     {formatSource(key)}
                     {autoValue && (
-                      <span className="ml-2 text-muted-foreground">
+                      <span className="ml-2 text-ink-3">
                         (auto-filled)
                       </span>
                     )}
@@ -224,10 +225,10 @@ export default function OfferCreatePage() {
 
             {signatureVars.length > 0 && (
               <div className="mt-6">
-                <h4 className="text-sm font-semibold text-muted-foreground mb-1">
+                <h4 className="text-sm font-semibold text-ink-3 mb-1">
                   Will be filled during signing:
                 </h4>
-                <ul className="text-sm text-muted-foreground list-disc list-inside">
+                <ul className="text-sm text-ink-3 list-disc list-inside">
                   {signatureVars.map((v) => (
                     <li key={v}>{formatSource(v)}</li>
                   ))}

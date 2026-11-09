@@ -55,7 +55,7 @@ const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
   return (
     <FormItem>
       <div className="flex items-center justify-between mb-1">
-        <FormLabel>Email Template</FormLabel>
+        <FormLabel>Email template</FormLabel>
         <Button
           type="button"
           variant="link"
@@ -63,7 +63,7 @@ const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
           onClick={() => setIsOpen(true)}
           className="text-sm"
         >
-          Create New Template
+          Create new template
         </Button>
       </div>
       <Select value={value} onValueChange={onChange}>
@@ -108,7 +108,7 @@ const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
                         }}
                       />
                     ) : (
-                      <p className="text-muted-foreground">
+                      <p className="text-ink-3">
                         No email content provided.
                       </p>
                     )}

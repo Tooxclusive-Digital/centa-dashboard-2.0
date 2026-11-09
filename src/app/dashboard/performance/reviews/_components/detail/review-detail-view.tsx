@@ -29,7 +29,6 @@ import ConclusionSection from "../Conclusion";
 import FeedbackSection from "../FeedbackSection";
 import GoalsSection from "../GoalsSection";
 import QuestionnaireSection from "../QuestionnaireSection";
-import { HrReviewActions } from "./hr-review-actions";
 import { ReviewHero } from "./review-hero";
 import {
   CompetencyScoresCard,
@@ -131,7 +130,9 @@ export function ReviewDetailView({ id }: { id: string }) {
 
     const notStarted = review.status === "not_started";
     const { isReviewer, isHr } = review.viewer;
-    const showHrActions = isHr && conclusion.data?.reviewStatus === "pending_hr";
+    // HR can open it on the reviewer's behalf; only the reviewer answers.
+    const canStart = notStarted && (isReviewer || isHr);
+    const reviewer = review.reviewerName?.trim() || "the reviewer";
 
     // Only the reviewer can answer, and only until the review is submitted.
     const locked = review.status === "submitted" || !isReviewer;
@@ -209,6 +210,7 @@ export function ReviewDetailView({ id }: { id: string }) {
             employeeName={review.revieweeName}
             role={role}
             viewer={review.viewer}
+            reviewerName={review.reviewerName}
           />
         ),
       },
@@ -221,13 +223,11 @@ export function ReviewDetailView({ id }: { id: string }) {
           title={review.revieweeName}
           description={`${humanize(review.type)} review · ${review.cycleName ?? review.templateName}`}
         >
-          {notStarted && isReviewer ? (
+          {canStart ? (
             <Button onClick={start} disabled={starting}>
               <CheckIcon />
               Start review
             </Button>
-          ) : showHrActions ? (
-            <HrReviewActions assessmentId={id} />
           ) : null}
         </PageHeader>
 
@@ -240,7 +240,9 @@ export function ReviewDetailView({ id }: { id: string }) {
                 <p className="text-[15px] leading-relaxed text-ink-2">
                   {isReviewer
                     ? "Start the review to answer the questions and write the conclusion."
-                    : `Waiting for ${review.reviewerName?.trim() || "the reviewer"} to start it.`}
+                    : isHr
+                      ? `Starting it opens it for ${reviewer}. Only they can answer the questions and write the conclusion.`
+                      : `Waiting for ${reviewer} to start it.`}
                 </p>
               </DashboardCard>
             ) : (

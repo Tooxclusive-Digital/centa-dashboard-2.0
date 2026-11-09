@@ -9,6 +9,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Button } from "@/shared/ui/button";
+import { FormActions } from "@/shared/ui/form-actions";
 import Loading from "@/shared/ui/loading";
 import FormError from "@/shared/ui/form-error";
 import { useRouter } from "next/navigation";
@@ -145,12 +146,12 @@ const ContinueOffboardingPage = () => {
     : "";
 
   return (
-    <div className="space-y-6">
+    <>
       <div>
-        <h1 className="text-2xl font-semibold">Continue Offboarding</h1>
-        <p className="text-muted-foreground mt-2">
+        <h1 className="text-2xl font-semibold">Continue offboarding</h1>
+        <p className="text-ink-2 mt-2">
           Proceed with termination for{" "}
-          <span className="font-semibold text-brandDark">
+          <span className="font-semibold text-ink">
             {sessionInfo.employeeName || sessionInfo.employeeId}
           </span>
           ? Employee will not have access to their ESS portal past the
@@ -161,7 +162,7 @@ const ContinueOffboardingPage = () => {
       {/* Read-only details */}
       <div className="grid grid-cols-2 gap-4 rounded-[20px] border border-line-soft bg-white p-6 text-center sm:grid-cols-3 lg:grid-cols-5">
         <div>
-          <div className="text-xs uppercase text-muted-foreground">
+          <div className="text-xs uppercase text-ink-2">
             Employee
           </div>
           <div className="mt-1 font-medium">
@@ -170,26 +171,26 @@ const ContinueOffboardingPage = () => {
         </div>
 
         <div>
-          <div className="text-xs uppercase text-muted-foreground">
+          <div className="text-xs uppercase text-ink-2">
             Termination Type
           </div>
           <div className="mt-1">{sessionInfo.terminationType}</div>
         </div>
 
         <div>
-          <div className="text-xs uppercase text-muted-foreground">Reason</div>
+          <div className="text-xs uppercase text-ink-2">Reason</div>
           <div className="mt-1">{sessionInfo.terminationReason}</div>
         </div>
 
         <div>
-          <div className="text-xs uppercase text-muted-foreground">
+          <div className="text-xs uppercase text-ink-2">
             Termination Date
           </div>
           <div className="mt-1">{prettyDate}</div>
         </div>
 
         <div>
-          <div className="text-xs uppercase text-muted-foreground">
+          <div className="text-xs uppercase text-ink-2">
             Eligible for Rehire
           </div>
           <div className="mt-1">
@@ -200,7 +201,7 @@ const ContinueOffboardingPage = () => {
 
       {/* Form */}
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form id="offboarding-continue-form" onSubmit={form.handleSubmit(onSubmit)}>
           <FormField
             name="checklistItemIds"
             control={form.control}
@@ -234,7 +235,7 @@ const ContinueOffboardingPage = () => {
                         <div className="flex items-center justify-between w-full max-w-3xl">
                           <span className="font-medium">{item.name}</span>
                           {item.description && (
-                            <span className="text-sm text-muted-foreground">
+                            <span className="text-sm text-ink-2">
                               {item.description}
                             </span>
                           )}
@@ -290,33 +291,23 @@ const ContinueOffboardingPage = () => {
             )}
           />
 
-          {/* Actions */}
-          <div className="flex justify-between gap-2 mt-10">
-            <Button type="button" variant="destructive" onClick={onCancel}>
-              <MdCancel /> Cancel Termination
-            </Button>
-
-            <div className="space-x-6">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={form.handleSubmit(onSubmit)}
-              >
-                <FaArrowAltCircleRight />
-                Continue Later
-              </Button>
-
-              <Button type="submit">
-                <IoLogOutOutline className="mr-2" />
-                Terminate Employee
-              </Button>
-            </div>
-          </div>
         </form>
 
         {error && <FormError message={error} />}
       </Form>
-    </div>
+
+      <FormActions>
+        <Button type="submit" form="offboarding-continue-form">
+          <IoLogOutOutline /> Terminate employee
+        </Button>
+        <Button type="button" variant="outline" onClick={form.handleSubmit(onSubmit)}>
+          <FaArrowAltCircleRight /> Continue later
+        </Button>
+        <Button type="button" variant="destructive" onClick={onCancel}>
+          <MdCancel /> Cancel termination
+        </Button>
+      </FormActions>
+    </>
   );
 };
 

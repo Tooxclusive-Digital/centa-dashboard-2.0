@@ -1,12 +1,12 @@
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { RichTextEditor } from "@/shared/ui/rich-text-editor";
 import { Button } from "@/shared/ui/button";
 import React, { useState } from "react";
 import { InterviewerWithScorecard } from "@/types/application";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useToast } from "@/shared/hooks/use-toast";
-import Loading from "@/shared/ui/loading";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "@/lib/axios";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -134,11 +134,11 @@ const GradingSection = ({
     refetchOnMount: true,
   });
 
-  if (status === "loading" || isLoading) return <Loading />;
+  if (status === "loading" || isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError) return <p>Error loading data</p>;
 
   if (!interviewers || interviewers.length === 0) {
-    return <p className="text-muted-foreground">No interviewers assigned.</p>;
+    return <p className="text-ink-3">No interviewers assigned.</p>;
   }
 
   return (
@@ -155,7 +155,7 @@ const GradingSection = ({
           <div key={interviewer.id}>
             {data?.overallAverage != null && (
               <div className="mb-4 text-right  text-xl">
-                <span className="font-medium text-muted-foreground">
+                <span className="font-medium text-ink-3">
                   Overall Interview Score:
                 </span>{" "}
                 <span className="text-2xl font-bold">
@@ -166,15 +166,15 @@ const GradingSection = ({
             )}
             <div className="mb-4 flex justify-between items-start">
               <div>
-                <p className="text-muted-foreground text-2xl">
+                <p className="text-ink-3 text-2xl">
                   {scorecard.name}
                 </p>
-                <p className="text-muted-foreground">{scorecard.description}</p>
+                <p className="text-ink-3">{scorecard.description}</p>
                 {/* Average per interviewer */}
                 {feedbackEntry?.average != null && !editing && (
                   <p className="text-xl mt-1">
-                    <span className="font-medium text-muted-foreground">
-                      Your Average Score
+                    <span className="font-medium text-ink-3">
+                      Your average score
                     </span>{" "}
                     <span className="font-bold text-2xl">
                       {feedbackEntry.average.toFixed(2)}(
@@ -197,7 +197,7 @@ const GradingSection = ({
                     }));
                   }}
                 >
-                  Edit Feedback
+                  Edit feedback
                 </Button>
               )}
             </div>
@@ -212,10 +212,10 @@ const GradingSection = ({
                   return (
                     <li
                       key={crit.criterionId}
-                      className="border p-4 rounded-md shadow-2xs bg-muted"
+                      className="border p-4 rounded-md bg-surface"
                     >
                       <p className="font-medium text-lg">{crit.label}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-ink-3">
                         {crit.description}
                       </p>
                       <p className="mt-2 text-md">
@@ -256,11 +256,11 @@ const GradingSection = ({
                     return (
                       <li
                         key={key}
-                        className="border p-4 rounded-md space-y-3 shadow-md"
+                        className="border p-4 rounded-md space-y-3"
                       >
                         <div>
                           <p className="font-medium text-lg">{crit.label}</p>
-                          <p className="text-muted-foreground text-md">
+                          <p className="text-ink-3 text-md">
                             {crit.description}
                           </p>
                         </div>
@@ -290,7 +290,7 @@ const GradingSection = ({
                                   }
                                   className="accent-brand"
                                 />
-                                <span className="text-lg text-muted-foreground">
+                                <span className="text-lg text-ink-3">
                                   {displayLabel}
                                 </span>
                               </label>

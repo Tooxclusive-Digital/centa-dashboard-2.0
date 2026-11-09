@@ -1,4 +1,3 @@
-import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import DataTableRowActions from "@/shared/ui/data-table-row-actions";
@@ -8,7 +7,7 @@ import LeaveTypeModal from "./LeaveTypeModal";
 export const LeaveTypesColumns: ColumnDef<LeaveType>[] = [
   {
     accessorKey: "name",
-    header: "Leave Type",
+    header: "Leave type",
     cell: ({ row }) => (
       <div className="font-medium capitalize">{row.original.name}</div>
     ),
@@ -27,8 +26,7 @@ export const LeaveTypesColumns: ColumnDef<LeaveType>[] = [
           className="w-4 h-4 rounded-full"
           style={{ backgroundColor: row.original.colorTag }}
         />
-        <span>{row.original.colorTag}</span>
-      </div>
+              </div>
     ),
   },
   {

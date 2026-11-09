@@ -9,7 +9,7 @@ export function useCreateComment(announcementId: string) {
 
   const sendComment = useCreateMutation({
     endpoint: `/api/announcement/${announcementId}/comment`,
-    successMessage: "Comment added successfully",
+    successMessage: "Comment added",
     refetchKey: "announcement-detail",
     onSuccess: () => {
       setComment("");

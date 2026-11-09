@@ -1,26 +1,18 @@
 "use client";
 
-import BackButton from "@/shared/ui/back-button";
-import React from "react";
+import { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-import { ReactNode } from "react";
+import BackButton from "@/shared/ui/back-button";
 
-const Layout = ({ children }: { children: ReactNode }) => {
+export default function Layout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   return (
-    <div>
-      <div className="px-5">
-        {usePathname() !== "/dashboard/payroll/reports" && (
-          <BackButton
-            href="/dashboard/payroll/reports"
-            className="mb-4"
-            label="Back to reports"
-          />
-        )}
-      </div>
+    <>
+      {pathname !== "/dashboard/payroll/reports" ? (
+        <BackButton href="/dashboard/payroll/reports" className="mb-0" label="Back to reports" />
+      ) : null}
       {children}
-    </div>
+    </>
   );
-};
-
-export default Layout;
+}

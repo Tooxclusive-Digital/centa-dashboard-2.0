@@ -1,197 +1,127 @@
-import { Button } from "@/shared/ui/button";
-import { EmployeeDetail } from "@/types/payRunDetails";
-import { formatCurrency } from "@/shared/utils/formatCurrency";
-import { format } from "date-fns";
-import { Download } from "lucide-react";
-import React from "react";
-import { isAxiosError } from "@/lib/axios";
-import { useSession } from "next-auth/react";
+"use client";
+
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
+import { format, isValid } from "date-fns";
+import { useSession } from "next-auth/react";
+
+import { DetailRow } from "@/app/dashboard/performance/_components/detail-row";
+import { HeroFigure } from "@/features/attendance/core/ui/day-hero";
+import { cn } from "@/lib/utils";
 import { useToast } from "@/shared/hooks/use-toast";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { BrandRing } from "@/shared/ui/brand-ring";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { focusRingOnPanel } from "@/shared/ui/focus-ring";
+import { ArrowDownIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import { PANEL_LINK_CLASS, PANEL_CLASS } from "@/shared/ui/panel-meter";
+import { formatCurrency } from "@/shared/utils/formatCurrency";
+import { EmployeeDetail } from "@/types/payRunDetails";
 
-const PaySummary = ({
-  payrollSummary,
-}: {
-  payrollSummary: EmployeeDetail[];
-}) => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [selectedFormat, setSelectedFormat] = React.useState("bank");
+function change(value: number, isCount = false) {
+  if (value === 0) return "No change";
+  const amount = isCount ? Math.abs(value) : formatCurrency(Math.abs(value));
+  return `${value > 0 ? "+" : "−"}${amount}`;
+}
+
+const PaySummary = ({ payrollSummary }: { payrollSummary: EmployeeDetail[] }) => {
+  const { data: session } = useSession();
+  const axios = useAxiosAuth();
   const { toast } = useToast();
-  const handleDownload = async () => {
-    try {
-      setIsLoading(true);
-      const res = await axiosInstance.get(
-        `/api/payroll-report/payment-advice/${payrollSummary[0].payrollRunId}?format=${selectedFormat}`,
-      );
+  const [downloading, setDownloading] = React.useState(false);
 
+  const download = async (reportFormat: "bank" | "internal") => {
+    setDownloading(true);
+    try {
+      const res = await axios.get(
+        `/api/payroll-report/payment-advice/${payrollSummary[0].payrollRunId}?format=${reportFormat}`,
+      );
       const url = res.data?.data?.url?.url;
       if (url) {
         window.open(url, "_blank");
       } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to get download link.",
-        });
+        toast({ variant: "destructive", title: "Couldn’t get the download link" });
       }
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Something went wrong.",
-      });
+      toast({ variant: "destructive", title: "Download failed", description: "Please try again." });
     } finally {
-      setIsLoading(false);
+      setDownloading(false);
     }
   };
 
-  const fetchPayrollVariance = async () => {
-    try {
-      const res = await axiosInstance.get(
-        "/api/payroll-report/company-payroll-variance",
-      );
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const {
-    data,
-    isLoading: isLoadingVariance,
-    isError,
-  } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["variance"],
-    queryFn: fetchPayrollVariance,
     enabled: Boolean(session?.backendTokens?.accessToken),
+    queryFn: async () => {
+      const res = await axios.get("/api/payroll-report/company-payroll-variance");
+      return res.data.data;
+    },
   });
 
-  if (!payrollSummary || payrollSummary.length === 0) {
-    return (
-      <div className="flex justify-center items-center">
-        <p className="text-muted-foreground">No payroll summary available</p>
-      </div>
-    );
+  if (!payrollSummary?.length) return <EmptyNote>No payroll summary available.</EmptyNote>;
+  if (isPending) return <Skeleton className="h-[260px] rounded-[20px]" />;
+  if (!data?.current) {
+    return <LoadError message="This pay run’s totals didn’t load." onRetry={() => refetch()} />;
   }
 
-  if (status === "loading" || isLoadingVariance) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+  const { current, variance } = data;
+  const paidOn = new Date(current.payroll_date);
 
   return (
-    <div className="md:w-[90%] mx-auto mt-6">
-      {data?.current && (
-        <section className="flex space-x-6">
-          <div className="border border-background rounded-md p-6 shadow-2xs bg-background/30 w-[65%]">
-            <div>
-              <p className="text-md text-textPrimary capitalize">
-                You are paying <strong>{data?.current.employee_count}</strong>{" "}
-                employees for Period{" "}
-                <span className="font-semibold">
-                  {data?.current.payroll_date &&
-                  !isNaN(new Date(data?.current.payroll_date).getTime())
-                    ? format(new Date(data?.current.payroll_date), "MMMM, yyyy")
-                    : "N/A"}
-                </span>
-              </p>
-            </div>
-            <div className="flex items-center space-x-1">
-              <p className="text-sm">
-                For breakdown of how these amounts were calculated
-              </p>
-              <Button
-                variant="link"
-                className="p-0 text-sm"
-                onClick={() => {
-                  setSelectedFormat("internal");
-                  handleDownload();
-                }}
-                disabled={isLoading}
-              >
-                <Download size={16} />
-                open the detailed report
-              </Button>
-            </div>
-            <div className="flex items-center space-x-16 w-full my-6">
-              <div>
-                <p className="font-medium text-2xl">
-                  {formatCurrency(data?.current.totalPayrollCost)}
-                </p>
-                <p className="text-muted-foreground text-xs mt-1">
-                  Total Payroll Cost
-                </p>
-              </div>
-              <div>
-                <p className="font-medium text-2xl">
-                  {formatCurrency(data?.current.total_netSalary)}
-                </p>
-                <p className="text-muted-foreground text-xs mt-1">
-                  Employee Net Pay
-                </p>
-              </div>
-            </div>
-            <Button
-              className="mt-4"
-              onClick={() => {
-                setSelectedFormat("bank");
-                handleDownload();
-              }}
-              disabled={isLoading}
-            >
-              <Download size={16} />
-              Download Bank Advice
-            </Button>
-          </div>
-          <div className="w-[30%] hidden md:block border border-background rounded-md p-6 shadow-2xs space-y-4 mx-auto text-center">
-            <h3 className="text-md font-semibold text-textPrimary">
-              Last Payroll Variance
-            </h3>
+    <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+      <section aria-label="Payment summary" className={cn(PANEL_CLASS, "gap-7 xl:col-span-8")}>
+        <BrandRing className="-bottom-[170px] -right-24 size-80 max-md:hidden" />
 
-            {[
-              { label: "Gross", value: data?.variance.gross_salary_variance },
-              { label: "Net", value: data?.variance.netSalary_variance },
-              {
-                label: "Deductions",
-                value: data?.variance.deductions_variance,
-              },
-              {
-                label: "Payroll Cost",
-                value: data?.variance.payroll_cost_variance,
-              },
-              {
-                label: "Employees",
-                value: data?.variance.employee_count_variance,
-              },
-            ].map((item) => {
-              const isPositive = item.value > 0;
-              const isZero = item.value === 0;
-              const arrow = isZero ? null : isPositive ? "↑" : "↓";
-              const color = isZero
-                ? "text-gray-500"
-                : isPositive
-                  ? "text-green-600"
-                  : "text-red-600";
+        <div className="relative flex flex-col gap-2">
+          <span className="text-sm font-medium text-panel-ink">
+            Paying {current.employee_count}{" "}
+            {Number(current.employee_count) === 1 ? "employee" : "employees"}
+            {isValid(paidOn) ? ` for ${format(paidOn, "MMMM yyyy")}` : ""}
+          </span>
+          <span className="font-display text-[36px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-cream sm:text-[48px]">
+            {formatCurrency(current.totalPayrollCost)}
+          </span>
+          <span className="text-[15px] text-panel-ink">Total payroll cost</span>
+        </div>
 
-              return (
-                <div key={item.label} className="text-md flex justify-between">
-                  <span className="text-textSecondary">{item.label}:</span>{" "}
-                  <span className={`font-medium ${color}`}>
-                    {arrow}{" "}
-                    {item.label === "Employees"
-                      ? item.value
-                      : formatCurrency(item.value)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+        <div className="relative max-w-[320px]">
+          <HeroFigure label="Employee net pay" value={formatCurrency(current.total_netSalary)} />
+        </div>
+
+        <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Button
+            onClick={() => download("bank")}
+            disabled={downloading}
+            className={cn("bg-cream text-panel shadow-none hover:bg-white", focusRingOnPanel)}
+          >
+            <ArrowDownIcon />
+            Download bank advice
+          </Button>
+          <button
+            type="button"
+            onClick={() => download("internal")}
+            disabled={downloading}
+            className={cn(PANEL_LINK_CLASS, "cursor-pointer")}
+          >
+            Open the detailed report
+          </button>
+        </div>
+      </section>
+
+      <DashboardCard
+        title="Change from last payroll"
+        className="xl:col-span-4"
+      >
+        <dl className="flex flex-col">
+          <DetailRow label="Gross">{change(variance.gross_salary_variance)}</DetailRow>
+          <DetailRow label="Net">{change(variance.netSalary_variance)}</DetailRow>
+          <DetailRow label="Deductions">{change(variance.deductions_variance)}</DetailRow>
+          <DetailRow label="Payroll cost">{change(variance.payroll_cost_variance)}</DetailRow>
+          <DetailRow label="Employees">{change(variance.employee_count_variance, true)}</DetailRow>
+        </dl>
+      </DashboardCard>
     </div>
   );
 };

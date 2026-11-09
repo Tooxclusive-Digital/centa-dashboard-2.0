@@ -2,22 +2,15 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useQuery } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { marked } from "marked";
 
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { isAxiosError } from "@/lib/axios";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import { useToast } from "@/shared/hooks/use-toast";
 
-import { announcementSchema } from "@/schema/annoucement.schema";
-import type { z } from "zod";
-import { CreateAnnouncementElements } from "../../types/create-elements.types";
+import { announcementSchema, type AnnouncementFormValues } from "@/schema/annoucement.schema";
 
-export type AnnouncementFormValues = z.infer<typeof announcementSchema>;
+import { useAnnouncementElements } from "../../form/hooks/use-announcement-elements";
 
 type UploadImage = {
   name: string;
@@ -26,10 +19,7 @@ type UploadImage = {
 } | null;
 
 export function useCreateAnnouncement() {
-  const { toast } = useToast();
-  const axiosAuth = useAxiosAuth();
   const router = useRouter();
-  const { data: session } = useSession();
 
   const [image, setImage] = useState<UploadImage>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,24 +31,12 @@ export function useCreateAnnouncement() {
     defaultValues: { isPublished: false },
   });
 
-  const enabled = !!session?.backendTokens?.accessToken;
-
-  const fetchElements =
-    useCallback(async (): Promise<CreateAnnouncementElements> => {
-      const res = await axiosAuth.get("/api/announcement/create-elements");
-      return res.data.data;
-    }, [axiosAuth]);
-
-  const elementsQuery = useQuery({
-    queryKey: ["announcement", "create-elements"],
-    queryFn: fetchElements,
-    enabled,
-  });
+  const elementsQuery = useAnnouncementElements();
 
   const createAnnouncement = useCreateMutation({
     endpoint: `/api/announcement`,
-    successMessage: "Announcement created successfully",
-    refetchKey: "announcements",
+    successMessage: "Announcement published",
+    refetchKey: "announcement",
     onSuccess: () => router.push("/dashboard/announcement"),
   });
 
@@ -93,7 +71,7 @@ export function useCreateAnnouncement() {
     const categoryId = form.getValues("categoryId");
 
     if (!title) {
-      setAiError("Please enter title first.");
+      setAiError("Add a title first.");
       return;
     }
 
@@ -117,21 +95,21 @@ export function useCreateAnnouncement() {
       setError(null);
 
       if (!values.categoryId) {
-        toast({
-          title: "Category Required",
-          description: "Please select a category for the announcement.",
-          variant: "destructive",
-        });
+        form.setError("categoryId", { message: "Choose a category" });
         return;
       }
 
       await createAnnouncement(
-        { ...values, image: image?.base64 || "" },
+        {
+          ...values,
+          image: image?.base64 || "",
+          publishedAt: values.publishedAt || new Date().toISOString(),
+        },
         setError,
         form.reset,
       );
     },
-    [createAnnouncement, form.reset, image?.base64, toast],
+    [createAnnouncement, form, image?.base64],
   );
 
   return useMemo(

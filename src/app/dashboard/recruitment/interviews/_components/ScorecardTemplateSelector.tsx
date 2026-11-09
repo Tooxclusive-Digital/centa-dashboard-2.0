@@ -55,7 +55,7 @@ const ScorecardTemplateSelector: React.FC<ScorecardTemplateSelectorProps> = ({
   return (
     <FormItem>
       <div className="flex items-center justify-between mb-1">
-        <FormLabel>Scorecard Template</FormLabel>
+        <FormLabel>Scorecard template</FormLabel>
         <Button
           type="button"
           variant="link"
@@ -63,7 +63,7 @@ const ScorecardTemplateSelector: React.FC<ScorecardTemplateSelectorProps> = ({
           onClick={() => setIsOpen(true)}
           className="text-sm"
         >
-          Create New Template
+          Create new template
         </Button>
       </div>
       <Select value={value} onValueChange={onChange}>
@@ -104,7 +104,7 @@ const ScorecardTemplateSelector: React.FC<ScorecardTemplateSelectorProps> = ({
                   {selectedPreview?.criteria?.length ? (
                     <ul className="mt-4 list-disc space-y-3 pl-4 text-sm ">
                       {selectedPreview.criteria.map((q, i) => (
-                        <li key={i} className="text-md text-muted-foreground">
+                        <li key={i} className="text-md text-ink-3">
                           <span className="font-medium text-black">
                             {q.name}
                           </span>
@@ -113,7 +113,7 @@ const ScorecardTemplateSelector: React.FC<ScorecardTemplateSelectorProps> = ({
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-muted-foreground mt-4">
+                    <p className="text-sm text-ink-3 mt-4">
                       No questions listed in this scorecard.
                     </p>
                   )}

@@ -41,14 +41,13 @@ const PayGroupSettings = () => {
   if (isError) return <p>Error loading data</p>;
 
   return (
-    <section className="px-4">
+    <section className="flex flex-col gap-6">
       <PageHeader
-        title="Pay Groups"
+        title="Pay groups"
         description="Manage employee groups and their settings"
-      />
-      <div className="flex justify-end">
+      >
         <GroupModal />
-      </div>
+      </PageHeader>
       <EmployeeGroupsTable data={groups} />
     </section>
   );

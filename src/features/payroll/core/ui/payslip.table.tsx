@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { DeductionType } from "@/types/deduction.type";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
 
 export function PayslipTable({
@@ -87,7 +88,7 @@ export function PayslipTable({
     },
     {
       accessorKey: "grossSalary",
-      header: () => <div className="text-right tabular-nums whitespace-nowrap">Gross Salary</div>,
+      header: () => <div className="text-right tabular-nums whitespace-nowrap">Gross salary</div>,
       cell: ({ row }) => (
         <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(row.getValue("grossSalary"))}
@@ -98,7 +99,7 @@ export function PayslipTable({
       accessorKey: "payeTax",
       header: () => <div className="text-right tabular-nums whitespace-nowrap">PAYE</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium text-danger-ink">
           {formatCurrency(row.getValue("payeTax"))}
         </div>
       ),
@@ -107,7 +108,7 @@ export function PayslipTable({
       accessorKey: "pensionContribution",
       header: () => <div className="text-right tabular-nums whitespace-nowrap">Pension</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium text-danger-ink">
           {formatCurrency(row.getValue("pensionContribution"))}
         </div>
       ),
@@ -116,7 +117,7 @@ export function PayslipTable({
       accessorKey: "nhfContribution",
       header: () => <div className="text-right tabular-nums whitespace-nowrap">NHF</div>,
       cell: ({ row }) => (
-        <div className="text-right font-medium text-error">
+        <div className="text-right font-medium text-danger-ink">
           {formatCurrency(row.getValue("nhfContribution"))}
         </div>
       ),
@@ -150,9 +151,9 @@ export function PayslipTable({
 
   const salaryAdvanceColumn: ColumnDef<EmployeeDetail> = {
     accessorKey: "salaryAdvance",
-    header: () => <div className="text-right tabular-nums whitespace-nowrap">Salary Advance</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Salary advance</div>,
     cell: ({ row }) => (
-      <div className="text-right font-medium text-error">
+      <div className="text-right font-medium text-danger-ink">
         {formatCurrency(Number(row.original.salaryAdvance ?? 0))}
       </div>
     ),
@@ -160,9 +161,9 @@ export function PayslipTable({
 
   const netSalaryColumn: ColumnDef<EmployeeDetail> = {
     id: "netSalary",
-    header: () => <div className="text-right tabular-nums whitespace-nowrap">Net Salary</div>,
+    header: () => <div className="text-right tabular-nums whitespace-nowrap">Net salary</div>,
     cell: ({ row }) => (
-      <div className="text-right font-semibold text-success">
+      <div className="text-right font-semibold text-success-ink">
         {formatCurrency(row.original.netSalary)}
       </div>
     ),
@@ -171,7 +172,7 @@ export function PayslipTable({
   const payStubColumn: ColumnDef<EmployeeDetail> = {
     id: "Pay_Stub",
     enableHiding: false,
-    header: () => <div className="text-center">Pay Stub</div>,
+    header: () => <div className="text-center">Pay stub</div>,
     cell: ({ row }) => (
       <PaystubDownload row={row} deductionTypes={deductionTypes ?? []} />
     ),
@@ -185,7 +186,7 @@ export function PayslipTable({
         const deductions = row.original.voluntaryDeductions || [];
         const deduction = deductions.find((d) => d.typeId === type.id);
         return (
-          <div className="text-right font-medium text-error">
+          <div className="text-right font-medium text-danger-ink">
             {formatCurrency(Number(deduction?.amount ?? 0))}
           </div>
         );
@@ -211,13 +212,13 @@ export function PayslipTable({
     deductionTypes,
   ]);
 
-  if (isLoadingTypes) return <div>Loading deduction types...</div>;
+  if (isLoadingTypes) return <Skeleton className="h-[280px] rounded-2xl" />;
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-center py-6">
-        <p className="text-xl font-medium">{name}</p>
-      </div>
+      {name ? (
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">{name}</h2>
+      ) : null}
 
       <DataTable<EmployeeDetail, unknown>
         columns={allColumns}

@@ -102,10 +102,10 @@ const DeductionModal = ({
       isLoading={form.formState.isSubmitting}
     >
       <section>
-        <h1 className="text-3xl font-bold flex items-center gap-2 ">
-          <BadgeMinus className="text-red-500" /> Assign Deduction
+        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
+          <BadgeMinus className="text-danger-ink" /> Assign Deduction
         </h1>
-        <p className="text-gray-500 font-semibold">
+        <p className="text-ink-3 font-semibold">
           Assign a deduction type to an employee.
         </p>
 
@@ -120,7 +120,7 @@ const DeductionModal = ({
               name="deductionTypeId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Deduction Type</FormLabel>
+                  <FormLabel>Deduction type</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -147,7 +147,7 @@ const DeductionModal = ({
               name="rateType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Rate Type</FormLabel>
+                  <FormLabel>Rate type</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -171,7 +171,7 @@ const DeductionModal = ({
               name="rateValue"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Rate Value</FormLabel>
+                  <FormLabel>Rate value</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="e.g. 500 or 10%" />
                   </FormControl>
@@ -186,7 +186,7 @@ const DeductionModal = ({
               name="startDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Start Date</FormLabel>
+                  <FormLabel>Start date</FormLabel>
                   <FormControl>
                     <DateInput
                       {...field}
@@ -205,7 +205,7 @@ const DeductionModal = ({
               name="endDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>End Date</FormLabel>
+                  <FormLabel>End date</FormLabel>
                   <FormControl>
                     <DateInput
                       {...field}

@@ -113,7 +113,7 @@ export default function BenefitPlanCard({
           Payment Split:{" "}
           <span className="capitalize font-medium">{plan.split}</span>
           {plan.split === "shared" && plan.employerContribution > 0 && (
-            <> – Employer contributes ₦{plan.employerContribution}</>
+            <> – Employer contributes {plan.employerContribution}%</>
           )}
         </p>
       </CardContent>

@@ -1,41 +1,28 @@
 "use client";
 
-import Image from "next/image";
-import { FaUserCircle } from "react-icons/fa";
 import { format } from "date-fns";
+
+import { Avatars } from "@/shared/ui/avatars";
+
+import type { Comment } from "../../types/comments.types";
 import CommentReactionButton from "./comment-reaction-button";
 
-export default function CommentCard({ comment }: any) {
+export default function CommentCard({ comment }: { comment: Comment }) {
   return (
-    <div className="border rounded p-4 bg-white shadow-xs flex space-x-4 w-full items-start">
-      <div>
-        {comment.avatarUrl ? (
-          <Image
-            src={comment.avatarUrl}
-            alt={comment.createdBy}
-            width={48}
-            height={48}
-            className="rounded-full object-cover"
-          />
-        ) : (
-          <FaUserCircle className="w-12 h-12 text-ink-3" />
-        )}
-      </div>
-
-      <div className="flex-1">
-        <div className="flex justify-between items-center">
-          <p className="font-semibold text-gray-800">{comment.createdBy}</p>
-          <p className="text-xs text-ink-3">
-            {format(new Date(comment.createdAt), "PPPpp")}
+    <li className="flex items-start gap-3 border-t border-[#EEF1F3] py-4 first:border-t-0 first:pt-0 last:pb-0">
+      <Avatars name={comment.createdBy} src={comment.avatarUrl} size="sm" />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <p className="text-sm font-semibold capitalize text-ink">{comment.createdBy}</p>
+          <p className="text-[13px] text-ink-3">
+            {format(new Date(comment.createdAt), "d MMM yyyy, h:mm a")}
           </p>
         </div>
-
-        <p className="text-gray-700 leading-relaxed mb-2">{comment.comment}</p>
-        <CommentReactionButton
-          commentId={comment.id}
-          userReactions={comment.reactions || []}
-        />
+        <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink-2">{comment.comment}</p>
+        <div className="mt-2">
+          <CommentReactionButton commentId={comment.id} userReactions={comment.reactions || []} />
+        </div>
       </div>
-    </div>
+    </li>
   );
 }

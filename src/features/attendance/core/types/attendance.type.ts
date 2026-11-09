@@ -4,7 +4,7 @@ export interface AttendanceSummaryItem {
   department: string;
   checkInTime: string | null;
   checkOutTime: string | null;
-  status: "present" | "late" | "absent" | "weekend" | "holiday" | "on_leave";
+  status: "present" | "late" | "absent" | "weekend" | "holiday" | "on_leave" | "day_off";
   employeeNumber: string;
   totalWorkedMinutes: number | null;
 }

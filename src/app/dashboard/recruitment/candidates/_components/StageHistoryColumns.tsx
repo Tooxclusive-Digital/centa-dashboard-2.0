@@ -17,14 +17,14 @@ export const stageHistoryColumns: ColumnDef<StageHistoryItem>[] = [
   },
   {
     accessorKey: "movedAt",
-    header: "Moved At",
+    header: "Moved at",
     cell: ({ row }) => (
       <div>{format(new Date(row.original.movedAt), "PPPpp")}</div>
     ),
   },
   {
     accessorKey: "movedBy",
-    header: "Moved By",
+    header: "Moved by",
     cell: ({ row }) => <div>{row.original.movedBy}</div>,
   },
 ];

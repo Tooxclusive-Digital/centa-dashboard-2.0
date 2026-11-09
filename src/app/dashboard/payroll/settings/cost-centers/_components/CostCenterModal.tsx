@@ -93,10 +93,10 @@ export const CostCenterModal = ({
     >
       <section>
         {/* Available Deductions */}
-        <h1 className="text-3xl font-bold flex items-center gap-2 my-2">
-          <PlusCircle className="text-red-500" /> CostCenter
+        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink my-2">
+          <PlusCircle className="text-danger-ink" /> CostCenter
         </h1>
-        <p className="text-gray-500 font-semibold">
+        <p className="text-ink-3 font-semibold">
           Manage your cost center settings here. You can add, edit, or delete
         </p>
 

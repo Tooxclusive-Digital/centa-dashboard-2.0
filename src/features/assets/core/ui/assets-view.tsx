@@ -1,34 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { DataTable } from "@/shared/ui/data-table";
-import PageHeader from "@/shared/ui/page-header";
-import EmptyState from "@/shared/ui/empty-state";
-import Loading from "@/shared/ui/loading";
-import { Button } from "@/shared/ui/button";
-import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
-import { MapPin, Layers, BadgeCheck, Package } from "lucide-react";
+import Link from "next/link";
 import { LuImport } from "react-icons/lu";
-import { MdComputer } from "react-icons/md";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import { useAssetsQuery } from "../hooks/use-assets-query";
+
+import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
+import { Button } from "@/shared/ui/button";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { DataTable } from "@/shared/ui/data-table";
+import { FilterPills } from "@/shared/ui/filter-pills";
+import { FilterSelect } from "@/shared/ui/filter-select";
+import { PlusIcon } from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+
 import { useAssetsFilters } from "../hooks/use-assets-filters";
-import { AssetModal } from "./asset-modal";
+import { useAssetsQuery } from "../hooks/use-assets-query";
 import { AssetColumns } from "./asset-columns";
 
-export function AssetsView() {
-  const [isBulkOpen, setIsBulkOpen] = useState(false);
+const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
-  const { data, isLoading, isError } = useAssetsQuery();
+export function AssetsView() {
+  const [importing, setImporting] = useState(false);
+  const { data, isPending, refetch } = useAssetsQuery();
   const {
+    statusFilter,
     setStatusFilter,
+    categoryFilter,
     setCategoryFilter,
+    locationFilter,
     setLocationFilter,
     statusOptions,
     categoryOptions,
@@ -36,104 +36,83 @@ export function AssetsView() {
     filteredAssets,
   } = useAssetsFilters(data);
 
-  if (isLoading) return <Loading />;
-  if (isError) return <div>Error fetching assets</div>;
-
-  const isEmpty = (data ?? []).length === 0;
-
   return (
-    <div className="p-5">
-      <PageHeader
-        title="Assets"
-        description="Manage your organization's assets, including laptops, monitors, phones, and more. AI-powered depreciation modeling — smarter, market-aware asset valuation at scale."
-        icon={<MdComputer className="h-6 w-6" />}
-      >
-        <div className="flex items-center gap-2">
-          <Button onClick={() => setIsBulkOpen(true)} variant={"outline"}>
-            <LuImport />
-            Import
-          </Button>
-
-          <AssetModal />
-        </div>
+    <>
+      <PageHeader title="Assets" description="Laptops, phones and other company equipment.">
+        <Button variant="outline" onClick={() => setImporting(true)}>
+          <LuImport />
+          Import
+        </Button>
+        <Button asChild>
+          <Link href="/dashboard/assets/new">
+            <PlusIcon />
+            Add asset
+          </Link>
+        </Button>
       </PageHeader>
 
-      {isEmpty ? (
-        <div className="flex min-h-[70vh] items-center justify-center">
-          <EmptyState
-            title="No Assets Found"
-            description="It seems like you haven't added any assets yet. Click the button above to get started."
-            icon={<Package size={56} className="text-muted-foreground" />}
+      {isPending ? (
+        <Skeleton className="h-[420px] rounded-2xl" />
+      ) : !data ? (
+        <LoadError message="Assets didn’t load." onRetry={() => refetch()} />
+      ) : data.length === 0 ? (
+        <DashboardCard title="No assets yet">
+          <EmptyNote>Add an asset or import a file to start tracking equipment.</EmptyNote>
+        </DashboardCard>
+      ) : (
+        <div className="-mt-5">
+          <DataTable
+            columns={AssetColumns}
+            data={filteredAssets}
+            filterKey="name"
+            filterPlaceholder="Search assets"
+            toolbarLeft={
+              <FilterPills
+                label="Filter by status"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={[
+                  { value: "all", label: "All", count: data.length },
+                  ...statusOptions.map((status) => ({
+                    value: status,
+                    label: label(status),
+                    count: data.filter((asset) => asset.status === status).length,
+                  })),
+                ]}
+              />
+            }
+            toolbarRight={
+              <>
+                <FilterSelect
+                  label="Category"
+                  value={categoryFilter}
+                  onChange={setCategoryFilter}
+                  allLabel="All categories"
+                  options={categoryOptions}
+                />
+                <FilterSelect
+                  label="Location"
+                  value={locationFilter}
+                  onChange={setLocationFilter}
+                  allLabel="All locations"
+                  options={locationOptions}
+                />
+              </>
+            }
           />
         </div>
-      ) : (
-        <>
-          <section className="flex gap-4 justify-end mt-14 mb-6">
-            <div className="flex gap-4 justify-end">
-              {/* Status Filter */}
-              <Select onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-50">
-                  <BadgeCheck className="mr-2 h-6 w-6 text-monzo-success" />
-                  <SelectValue placeholder="Filter by Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  {statusOptions.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Category Filter */}
-              <Select onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-50">
-                  <Layers className="mr-2 h-5 w-5 text-monzo-monzoOrange" />
-                  <SelectValue placeholder="Filter by Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categoryOptions.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Location Filter */}
-              <Select onValueChange={setLocationFilter}>
-                <SelectTrigger className="w-50">
-                  <MapPin className="mr-2 h-5 w-5 text-muted-foreground" />
-                  <SelectValue placeholder="Filter by Location" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Locations</SelectItem>
-                  {locationOptions.map((l) => (
-                    <SelectItem key={l} value={l}>
-                      {l}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </section>
-
-          <DataTable columns={AssetColumns} data={filteredAssets} />
-        </>
       )}
 
       <BulkUploadModal
-        isOpen={isBulkOpen}
-        onClose={() => setIsBulkOpen(false)}
-        title="Bulk Upload Expenses"
+        isOpen={importing}
+        onClose={() => setImporting(false)}
+        title="Import assets"
         endpoint="/api/assets/bulk"
         refetchKey="assets"
-        successMessage="Assets uploaded successfully"
+        successMessage="Assets added"
         exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585685/assets_furiv2.csv"
         exampleDownloadLabel=""
       />
-    </div>
+    </>
   );
 }

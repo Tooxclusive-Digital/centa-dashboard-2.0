@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -21,7 +22,6 @@ import {
 } from "@/shared/ui/select";
 import Modal from "@/shared/ui/modal";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import Loading from "@/shared/ui/loading";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -275,7 +275,7 @@ export function ScheduleInterviewModal({
     isLoadingEmailTemplates ||
     isLoadingUsers
   )
-    return <Loading />;
+    return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError || isErrorUsers) return <p>Error loading data</p>;
 
   return (
@@ -295,7 +295,7 @@ export function ScheduleInterviewModal({
               name="scheduledFor"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Date & Time</FormLabel>
+                  <FormLabel>Date & time</FormLabel>
                   <FormControl>
                     <Input
                       type="datetime-local"
@@ -399,7 +399,7 @@ export function ScheduleInterviewModal({
           />
 
           {googleConnected && googleConnected.id ? (
-            <p className="text-sm text-muted-foreground font-medium">
+            <p className="text-sm text-ink-3 font-medium">
               Google Meet link will be generated automatically.
             </p>
           ) : (
@@ -408,7 +408,7 @@ export function ScheduleInterviewModal({
               name="manualLink"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Meeting Link</FormLabel>
+                  <FormLabel>Meeting link</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="https://meet.example.com/..."
@@ -425,7 +425,7 @@ export function ScheduleInterviewModal({
             name="mode"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Interview Mode</FormLabel>
+                <FormLabel>Interview mode</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}

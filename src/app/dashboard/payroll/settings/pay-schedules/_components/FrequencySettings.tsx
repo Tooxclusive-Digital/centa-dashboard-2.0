@@ -38,9 +38,9 @@ const FrequencySettings = () => {
   if (isError) return <p>Error loading data</p>;
 
   return (
-    <div className="px-4">
+    <div className="flex flex-col gap-6">
       <PageHeader
-        title="Pay Schedules"
+        title="Pay schedules"
         description="Manage your company's pay schedules"
       />
       <ChangePayFrequencyForm schedules={schedule} />

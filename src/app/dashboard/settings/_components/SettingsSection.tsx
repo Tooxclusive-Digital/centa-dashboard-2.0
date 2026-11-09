@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 
+import { cn } from "@/lib/utils";
+import { focusRing } from "@/shared/ui/focus-ring";
+
 interface SettingItem {
   title: string;
   description: string;
@@ -9,34 +12,27 @@ interface SettingItem {
   link: string;
 }
 
-export default function SettingsSection({
-  title,
-  items,
-}: {
-  title: string;
-  items: SettingItem[];
-}) {
+export default function SettingsSection({ title, items }: { title: string; items: SettingItem[] }) {
   return (
-    <section className="mb-8">
-      <h2 className="text-sm font-semibold mb-4">{title}</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+    <section className="flex flex-col gap-4">
+      <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => (
-          <Link key={item.link} href={item.link}>
-            <div className="hover:bg-sidebar rounded-md transition-shadow h-full p-4 flex items-start gap-5">
-              <div className="flex flex-row items-center gap-4">
-                <div className="text-brand bg-sidebar w-12 h-12 flex justify-center items-center rounded-full">
-                  {item.icon}
-                </div>
-              </div>
-              <div>
-                <h2 className="text-sm text-brand font-semibold">
-                  {item.title}
-                </h2>
-                <p className="text-md text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            </div>
+          <Link
+            key={item.link}
+            href={item.link}
+            className={cn(
+              "flex items-start gap-4 rounded-[20px] border border-line-soft bg-white p-5 no-underline transition-colors hover:border-[#D3DAE0]",
+              focusRing,
+            )}
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              {item.icon}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold text-ink">{item.title}</span>
+              <span className="mt-0.5 block text-sm leading-5 text-ink-2">{item.description}</span>
+            </span>
           </Link>
         ))}
       </div>

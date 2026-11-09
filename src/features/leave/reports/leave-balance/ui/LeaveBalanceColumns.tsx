@@ -1,9 +1,10 @@
-import { Avatars } from "@/shared/ui/avatars";
-import { Button } from "@/shared/ui/button";
-import { ColumnDef } from "@tanstack/react-table";
-import { ChevronsUpDown } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
 
-type LeaveBalance = {
+import { Avatars } from "@/shared/ui/avatars";
+import { SortHeader } from "@/shared/ui/sort-header";
+
+export type LeaveBalanceRow = {
+  employeeId: string;
   employeeName: string;
   leaveTypeName: string;
   year: number;
@@ -12,73 +13,33 @@ type LeaveBalance = {
   balance: string;
 };
 
-export const leaveBalanceColumns: ColumnDef<LeaveBalance>[] = [
+function daysColumn(key: "entitlement" | "used" | "balance", label: string): ColumnDef<LeaveBalanceRow> {
+  return {
+    id: key,
+    accessorFn: (row) => Number(row[key] ?? 0),
+    header: () => <div className="text-right">{label}</div>,
+    cell: ({ getValue }) => <div className="text-right tabular-nums">{getValue<number>()}</div>,
+  };
+}
+
+export const leaveBalanceColumns: ColumnDef<LeaveBalanceRow>[] = [
   {
     accessorKey: "employeeName",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Name <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-2.5">
+        {Avatars({ name: row.original.employeeName })}
+        <span className="font-medium capitalize text-ink">{row.original.employeeName}</span>
+      </div>
     ),
-    cell: ({ row }) => {
-      return (
-        <div className="flex items-center space-x-2">
-          {Avatars({
-            name: row.original.employeeName,
-          })}
-          <div className="capitalize font-semibold">
-            {row.original.employeeName}
-          </div>
-        </div>
-      );
-    },
   },
   {
     accessorKey: "leaveTypeName",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Leave Type <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader column={column} label="Type" />,
+    cell: ({ row }) => <span className="capitalize">{row.original.leaveTypeName}</span>,
   },
-  {
-    accessorKey: "year",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Year <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-  },
-  {
-    accessorKey: "entitlement",
-    header: "Entitlement",
-  },
-  {
-    accessorKey: "used",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        className="px-0 hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      >
-        Used <ChevronsUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-  },
-  {
-    accessorKey: "balance",
-    header: "Balance",
-  },
+  { accessorKey: "year", header: ({ column }) => <SortHeader column={column} label="Year" /> },
+  daysColumn("entitlement", "Entitlement"),
+  daysColumn("used", "Used"),
+  daysColumn("balance", "Days left"),
 ];

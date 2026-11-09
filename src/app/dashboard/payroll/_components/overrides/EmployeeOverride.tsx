@@ -81,7 +81,7 @@ export const EmployeeOverride = ({
         onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-4 my-6"
       >
-        <h2 className="text-lg font-semibold">
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
           Current Payroll Date: {payrollDate}
         </h2>
 
@@ -102,9 +102,9 @@ export const EmployeeOverride = ({
                   filteredEmployees.map((employee) => (
                     <div
                       key={employee.id}
-                      className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
+                      className={`px-4 py-2 cursor-pointer hover:bg-surface ${
                         field.value === employee.id
-                          ? "bg-gray-100 font-semibold"
+                          ? "bg-surface font-semibold"
                           : ""
                       }`}
                       onClick={() => {
@@ -118,7 +118,7 @@ export const EmployeeOverride = ({
                     </div>
                   ))
                 ) : (
-                  <div className="px-4 py-2 text-gray-500">
+                  <div className="px-4 py-2 text-ink-3">
                     No matches found
                   </div>
                 )}
@@ -148,7 +148,7 @@ export const EmployeeOverride = ({
         <Button
           type="submit"
           form="employee-form"
-          className="bg-brand text-white"
+          className="bg-primary text-white"
         >
           Submit
         </Button>

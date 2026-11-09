@@ -1,11 +1,13 @@
 "use client";
 
-import * as React from "react";
-import { ColumnDef } from "@tanstack/react-table";
-import { formatCurrency } from "@/shared/utils/formatCurrency";
-import { DataTable } from "@/shared/ui/data-table"; // ⬅️ adjust path if needed
+import { useRouter } from "next/navigation";
+import type { ColumnDef } from "@tanstack/react-table";
 
-type YtdEmployee = {
+import { moneyColumn } from "@/features/reports/ui/report-columns";
+import { DataTable } from "@/shared/ui/data-table";
+import { SortHeader } from "@/shared/ui/sort-header";
+
+export type YtdEmployee = {
   employeeId: string;
   employeeNumber: string;
   firstName: string;
@@ -18,87 +20,34 @@ type YtdEmployee = {
   nhf_contribution_ytd: number;
 };
 
-export const ytdColumns: ColumnDef<YtdEmployee>[] = [
+const columns: ColumnDef<YtdEmployee>[] = [
+  { accessorKey: "employeeNumber", header: "Employee ID" },
   {
-    id: "rowIndex",
-    header: "#",
-    cell: ({ row }) => <div>{row.index + 1}</div>,
+    id: "name",
+    accessorFn: (row) => `${row.firstName} ${row.lastName}`,
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ getValue }) => <span className="font-medium capitalize text-ink">{getValue<string>()}</span>,
   },
-  {
-    accessorKey: "employeeNumber",
-    header: "Employee #",
-    cell: ({ row }) => (
-      <div className="font-medium">{row.getValue("employeeNumber")}</div>
-    ),
-  },
-  {
-    accessorKey: "firstName",
-    header: "Name",
-    cell: ({ row }) => {
-      const first = row.original.firstName;
-      const last = row.original.lastName;
-      return <div>{`${first} ${last}`}</div>;
-    },
-  },
-  {
-    accessorKey: "gross_salary_ytd",
-    header: "Gross YTD",
-    cell: ({ row }) => (
-      <div>{formatCurrency(row.getValue("gross_salary_ytd"))}</div>
-    ),
-  },
-  {
-    accessorKey: "net_salary_ytd",
-    header: "Net YTD",
-    cell: ({ row }) => (
-      <div>{formatCurrency(row.getValue("net_salary_ytd"))}</div>
-    ),
-  },
-  {
-    accessorKey: "paye_tax_ytd",
-    header: "PAYE YTD",
-    cell: ({ row }) => (
-      <div>{formatCurrency(row.getValue("paye_tax_ytd"))}</div>
-    ),
-  },
-  {
-    accessorKey: "pension_contribution_ytd",
-    header: "Pension (Emp)",
-    cell: ({ row }) => (
-      <div>{formatCurrency(row.getValue("pension_contribution_ytd"))}</div>
-    ),
-  },
-  {
-    accessorKey: "employer_pension_contribution_ytd",
-    header: "Pension (Er)",
-    cell: ({ row }) => (
-      <div>
-        {formatCurrency(row.getValue("employer_pension_contribution_ytd"))}
-      </div>
-    ),
-  },
-  {
-    accessorKey: "nhf_contribution_ytd",
-    header: "NHF YTD",
-    cell: ({ row }) => (
-      <div>{formatCurrency(row.getValue("nhf_contribution_ytd"))}</div>
-    ),
-  },
+  moneyColumn<YtdEmployee>("gross_salary_ytd", "Gross"),
+  moneyColumn<YtdEmployee>("net_salary_ytd", "Net"),
+  moneyColumn<YtdEmployee>("paye_tax_ytd", "PAYE"),
+  moneyColumn<YtdEmployee>("pension_contribution_ytd", "Employee pension"),
+  moneyColumn<YtdEmployee>("employer_pension_contribution_ytd", "Employer pension"),
+  moneyColumn<YtdEmployee>("nhf_contribution_ytd", "NHF"),
 ];
 
 export function YtdEmployeeTable({ data = [] }: { data: YtdEmployee[] }) {
+  const router = useRouter();
   return (
-    <div className="w-full">
-      <div className="mb-2 flex justify-between items-end">
-        <div>
-          <h3 className="text-xl my-1 font-semibold">YTD Employee Report</h3>
-          <p className="text-gray-500 text-sm">
-            Year-to-date payroll totals for each employee
-          </p>
-        </div>
-      </div>
-
-      <DataTable<YtdEmployee, unknown> columns={ytdColumns} data={data} />
-    </div>
+    <section>
+      <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">By employee</h2>
+      <DataTable
+        columns={columns}
+        data={data}
+        filterKey="name"
+        filterPlaceholder="Search employees"
+        onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+      />
+    </section>
   );
 }

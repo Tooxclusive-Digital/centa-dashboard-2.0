@@ -1,47 +1,80 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Loading from "@/shared/ui/loading";
+import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
-import PageHeader from "@/shared/ui/page-header";
-import {
-  Banknote,
-  Calendar as CalendarIcon,
-  FileText,
-  CheckSquare,
-  Check,
-} from "lucide-react";
-import { Button } from "@/shared/ui/button";
-import { Calendar } from "@/shared/ui/calendar";
-import { format } from "date-fns";
-import { cn } from "@/lib/utils";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
-import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import { PayslipTable } from "@/features/payroll/core/ui/payslip.table";
-import { EmployeeDetail } from "@/types/payRunDetails";
-import { SendPayrollForApproval } from "./_components/SendPayrollForApproval";
-import PaySummary from "./_components/PaySummary";
-import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import { FinalPayRunTable } from "./_components/FinalPayrunTable";
-import { PayrollHistory } from "./_components/PayrollHistory";
-import { MdOutlineSync } from "react-icons/md";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useNextPayDate } from "@/shared/hooks/use-next-pay-date";
-import { FaTrash } from "react-icons/fa6";
-import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
-import { ClientGuard } from "@/lib/guard/ClientGuard";
 
-const steps = [
-  { label: "Start", icon: <CalendarIcon className="h-5 w-5" /> },
-  { label: "Review", icon: <FileText className="h-5 w-5" /> },
-  { label: "Pay", icon: <Banknote className="h-5 w-5" /> },
-  { label: "Confirm", icon: <CheckSquare className="h-5 w-5" /> },
+import { PayslipTable } from "@/features/payroll/core/ui/payslip.table";
+import { ClientGuard } from "@/lib/guard/ClientGuard";
+import { isAxiosError } from "@/lib/axios";
+import { useNextPayDate } from "@/shared/hooks/use-next-pay-date";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
+import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
+import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/shared/ui/alert-dialog";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import {
+  ArrowRightIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  GridIcon,
+  ReceiptIcon,
+  TrashIcon,
+  UsersIcon,
+  WalletIcon,
+} from "@/shared/ui/icons";
+import { LoadError } from "@/shared/ui/load-error";
+import PageHeader from "@/shared/ui/page-header";
+import { StatTile } from "@/shared/ui/stat-tile";
+import { formatCurrency } from "@/shared/utils/formatCurrency";
+import { EmployeeDetail } from "@/types/payRunDetails";
+
+import { FinalPayRunTable } from "./_components/FinalPayrunTable";
+import PaySummary from "./_components/PaySummary";
+import { PayrollHistory } from "./_components/PayrollHistory";
+import { PayrollStepper } from "./_components/run/payroll-stepper";
+import { StartStep } from "./_components/run/start-step";
+import { SendPayrollForApproval } from "./_components/SendPayrollForApproval";
+
+const STEP_DESCRIPTIONS = [
+  "Pick the pay date and calculate this month’s payroll.",
+  "Check the figures and add any bonuses or deductions.",
+  "Send this pay run to your approvers.",
+  "Download the bank advice and finish the run.",
+  "This pay run is done. Payslips are ready below.",
 ];
 
+function deductionsOf(employee: EmployeeDetail) {
+  const voluntary = (employee.voluntaryDeductions ?? []).reduce(
+    (sum, deduction) => sum + Number(deduction.amount || 0),
+    0,
+  );
+  return (
+    Number(employee.payeTax || 0) +
+    Number(employee.pensionContribution || 0) +
+    Number(employee.nhfContribution || 0) +
+    Number(employee.salaryAdvance || 0) +
+    voluntary
+  );
+}
+
 export default function Payroll() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const axiosInstance = useAxiosAuth();
   const queryClient = useQueryClient();
 
@@ -53,7 +86,6 @@ export default function Payroll() {
 
   const [loadingStep, setLoadingStep] = useState(false);
   const [nextPayDate, setNextPayDate] = useState<string | undefined>(undefined);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [payrollSummary, setPayrollSummary] = useState<EmployeeDetail[]>([]);
   const [payrollRunId, setPayrollRunId] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
@@ -131,11 +163,8 @@ export default function Payroll() {
     enabled: !!payrollRunId && !!session?.backendTokens?.accessToken,
   });
 
-  const {
-    data: fetchedPayDate,
-    isLoading,
-    isError,
-  } = useNextPayDate({ staleTime: 0 });
+  const payDateQuery = useNextPayDate({ staleTime: 0 });
+  const fetchedPayDate = payDateQuery.data;
 
   useEffect(() => {
     if (fetchedPayDate !== undefined) setNextPayDate(fetchedPayDate);
@@ -230,250 +259,186 @@ export default function Payroll() {
     setIsLoadingReSync(false);
   };
 
-  if (status === "loading" || isLoading || isLoadingStatus || isSummaryLoading)
-    return <Loading />;
-  if (isError) return <p>Error loading data</p>;
-
-  const stepActions: Array<() => Promise<void>> = [
-    async () => {
-      setLoadingStep(true);
-      await createPayroll();
-      setLoadingStep(false);
-    },
-    async () => {
-      setActiveStep(2);
-    },
-    async () => console.log("Triggering payment…"),
-    async () => {
-      setLoadingStep(true);
-      await completePayRun();
-      setLoadingStep(false);
-    },
-  ];
-
-  const handleNext = async () => {
-    try {
-      await stepActions[activeStep]();
-    } catch (err) {
-      console.error(err);
-    }
+  const calculate = async () => {
+    setLoadingStep(true);
+    await createPayroll();
+    setLoadingStep(false);
   };
 
-  const isStepDisabled = [0, 1, 3, 4].includes(activeStep) || loadingStep;
+  const finish = async () => {
+    setLoadingStep(true);
+    await completePayRun();
+    setLoadingStep(false);
+  };
 
   const employeesOnPayroll = payrollSummary.filter(
     (e) => !(e.isStarter ?? false) && !(e.isLeaver ?? false),
   );
-
   const startersOnPayroll = payrollSummary.filter(
     (e) => (e.isStarter ?? false) && !(e.isLeaver ?? false),
   );
-
   const leaversOnPayroll = payrollSummary.filter((e) => e.isLeaver ?? false);
+
+  const total = (pick: (employee: EmployeeDetail) => number) =>
+    payrollSummary.reduce((sum, employee) => sum + pick(employee), 0);
+
+  const isLoading =
+    payDateQuery.isPending || isLoadingStatus || isSummaryLoading;
 
   return (
     <ClientGuard
       need={["dashboard.login", "payroll.run.calculate"]}
       onMissing="/dashboard"
     >
-      <div className="px-6">
-        <div className="">
-          <PageHeader
-            title="Preview Payroll"
-            description="Add Or Update any deductions or bonuses before proceeding to payment."
-          />
-        </div>
+      <PageHeader
+        title={activeStep === 4 ? "Pay run complete" : "Run payroll"}
+        description={STEP_DESCRIPTIONS[activeStep]}
+      >
+        {activeStep === 0 ? (
+          <Button
+            onClick={calculate}
+            isLoading={loadingStep}
+            disabled={!nextPayDate}
+          >
+            <WalletIcon />
+            Calculate payroll
+          </Button>
+        ) : null}
 
-        <div className="w-full mt-16 flex justify-center">
-          <div className="w-full flex items-center justify-between">
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (activeStep === 1) {
-                  setPayrollSummary([]);
-                  setActiveStep(0);
-                } else {
-                  setActiveStep((prev) => Math.max(prev - 1, 0));
-                }
-              }}
-              disabled={isStepDisabled}
-            >
-              Back
+        {activeStep === 1 && payrollSummary.length > 0 ? (
+          <>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline">
+                  <TrashIcon />
+                  Discard
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Discard this pay run?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Its calculations will be removed and you’ll start again. This can’t be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep pay run</AlertDialogCancel>
+                  <AlertDialogAction className="bg-danger text-white hover:bg-danger-ink" onClick={() => discardPayrun()}>Discard</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <Button variant="outline" onClick={handleResync} isLoading={isLoadingReSync}>
+              <CheckCircleIcon />
+              Sync payroll
             </Button>
+            <Button onClick={() => setActiveStep(2)}>
+              Continue to approval
+              <ArrowRightIcon />
+            </Button>
+          </>
+        ) : null}
 
-            <div className="flex-1 flex items-center max-w-lg justify-center space-x-6 mx-4">
-              {steps.map((step, idx) => (
-                <React.Fragment key={step.label}>
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={cn(
-                        "p-3 rounded-full border-4",
-                        idx < activeStep
-                          ? "border-brand bg-brand"
-                          : idx === activeStep
-                            ? "border-brand bg-white"
-                            : "border-gray-300 bg-white",
-                      )}
-                    >
-                      {idx < activeStep ? (
-                        <Check size={25} className="text-white" />
-                      ) : (
-                        step.icon
-                      )}
-                    </div>
-                    <span
-                      className={cn(
-                        "text-sm mt-1",
-                        idx <= activeStep
-                          ? "text-brand"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {step.label}
-                    </span>
-                  </div>
+        {activeStep === 2 ? (
+          <Button variant="outline" onClick={() => setActiveStep(1)}>
+            <ChevronLeftIcon />
+            Back to review
+          </Button>
+        ) : null}
 
-                  {idx < steps.length - 1 && (
-                    <div
-                      className={cn(
-                        "flex-1 self-center h-1.5 mb-5 mx-1",
-                        idx < activeStep ? "bg-brand" : "bg-gray-300",
-                      )}
-                    />
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
+        {activeStep === 3 ? (
+          <Button onClick={finish} isLoading={loadingStep}>
+            <CheckIcon />
+            Finish pay run
+          </Button>
+        ) : null}
 
-            {activeStep < steps.length ? (
-              <Button onClick={handleNext} isLoading={loadingStep}>
-                {activeStep === 0
-                  ? "Calculate Payroll"
-                  : activeStep === 1
-                    ? "Send for Approval"
-                    : activeStep === 2
-                      ? "Pay Employees"
-                      : activeStep === 3
-                        ? "Finish"
-                        : ""}
-              </Button>
-            ) : (
-              ""
-            )}
-          </div>
-        </div>
+        {activeStep === 4 ? (
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/payroll/overview">
+              <GridIcon />
+              Back to overview
+            </Link>
+          </Button>
+        ) : null}
+      </PageHeader>
 
-        {activeStep === 0 && (
-          <section className="flex justify-center mt-16">
-            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className={cn(
-                    "w-75 justify-start text-left font-normal",
-                    !nextPayDate && "text-muted-foreground",
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {nextPayDate ? (
-                    format(new Date(nextPayDate), "PPP")
-                  ) : (
-                    <span>Pick a date</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 mt-2">
-                <Calendar
-                  mode="single"
-                  selected={nextPayDate ? new Date(nextPayDate) : undefined}
-                  onSelect={(date: Date | undefined) => {
-                    if (date) {
-                      const yyyy = date.getFullYear();
-                      const mm = String(date.getMonth() + 1).padStart(2, "0");
-                      const dd = String(date.getDate()).padStart(2, "0");
-                      setNextPayDate(`${yyyy}-${mm}-${dd}`);
-                      setCalendarOpen(false);
-                    }
-                  }}
-                  className="mb-4"
+      <PayrollStepper current={activeStep} />
+
+      {isLoading ? (
+        <Skeleton className="h-[320px] rounded-[20px]" />
+      ) : payDateQuery.isError && activeStep === 0 ? (
+        <LoadError message="The pay date didn’t load." onRetry={() => payDateQuery.refetch()} />
+      ) : (
+        <>
+          {activeStep === 0 ? (
+            <>
+              <StartStep payDate={nextPayDate} onChange={setNextPayDate} />
+              <PayrollHistory />
+            </>
+          ) : null}
+
+          {activeStep === 1 && payrollSummary.length > 0 ? (
+            <>
+              <section
+                aria-label="Pay run totals"
+                className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-4"
+              >
+                <StatTile icon={<UsersIcon />} label="Employees" value={payrollSummary.length} />
+                <StatTile
+                  icon={<WalletIcon />}
+                  label="Gross pay"
+                  value={formatCurrency(total((e) => Number(e.grossSalary || 0)))}
                 />
-              </PopoverContent>
-            </Popover>
-          </section>
-        )}
+                <StatTile
+                  icon={<ReceiptIcon />}
+                  label="Deductions"
+                  value={formatCurrency(total(deductionsOf))}
+                />
+                <StatTile
+                  icon={<CalendarIcon />}
+                  label="Net pay"
+                  value={formatCurrency(total((e) => Number(e.netSalary || 0)))}
+                />
+              </section>
 
-        {activeStep === 0 && (
-          <section className="mt-12">
-            <PayrollHistory />
-          </section>
-        )}
-
-        {payrollSummary.length > 0 && activeStep === 1 && (
-          <section className="mt-12">
-            <div className="flex space-x-4 justify-between">
-              <div>
-                <Button onClick={() => discardPayrun()} variant="destructive">
-                  <FaTrash size={25} />
-                  Discard PayRun
-                </Button>
-              </div>
-              <div className="space-x-3">
-                <Button
-                  onClick={() => handleResync()}
-                  isLoading={isLoadingReSync}
-                  variant="outline"
-                >
-                  <MdOutlineSync size={25} />
-                  Sync Payroll
-                </Button>
-              </div>
-            </div>
-
-            {/* ✅ CHANGE: force remount when run changes */}
-            <PayslipTable
-              key={payrollRunId ?? "no-run-main"}
-              data={employeesOnPayroll}
-              name=""
-            />
-            {startersOnPayroll.length > 0 && (
+              {/* Remounts when the run changes so old rows can't linger. */}
               <PayslipTable
-                key={(payrollRunId ?? "no-run") + "-starters"}
-                data={startersOnPayroll}
-                name="New Starters"
+                key={payrollRunId ?? "no-run-main"}
+                data={employeesOnPayroll}
+                name=""
               />
-            )}
+              {startersOnPayroll.length > 0 ? (
+                <PayslipTable
+                  key={(payrollRunId ?? "no-run") + "-starters"}
+                  data={startersOnPayroll}
+                  name="New starters"
+                />
+              ) : null}
+              {leaversOnPayroll.length > 0 ? (
+                <PayslipTable
+                  key={(payrollRunId ?? "no-run") + "-leavers"}
+                  data={leaversOnPayroll}
+                  name="Leavers"
+                />
+              ) : null}
+            </>
+          ) : null}
 
-            {leaversOnPayroll.length > 0 && (
-              <PayslipTable
-                key={(payrollRunId ?? "no-run") + "-leavers"}
-                data={leaversOnPayroll}
-                name="Leavers"
-              />
-            )}
-          </section>
-        )}
-
-        {activeStep === 2 && (
-          <section className="mt-12">
+          {activeStep === 2 ? (
             <SendPayrollForApproval payrollRunId={payrollRunId!} data={data} />
-          </section>
-        )}
+          ) : null}
 
-        {activeStep === 3 && (
-          <section className="mt-12">
-            <PaySummary payrollSummary={payrollSummary} />
-          </section>
-        )}
+          {activeStep === 3 ? <PaySummary payrollSummary={payrollSummary} /> : null}
 
-        {activeStep === 4 &&
-          (isFinalSummaryLoading ? (
-            <Loading />
-          ) : (
-            <section className="mt-12">
+          {activeStep === 4 ? (
+            isFinalSummaryLoading ? (
+              <Skeleton className="h-[320px] rounded-2xl" />
+            ) : (
               <FinalPayRunTable data={finalSummary ?? []} />
-            </section>
-          ))}
-      </div>
+            )
+          ) : null}
+        </>
+      )}
     </ClientGuard>
   );
 }

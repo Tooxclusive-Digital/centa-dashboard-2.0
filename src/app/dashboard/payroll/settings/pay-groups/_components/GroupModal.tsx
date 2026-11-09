@@ -175,7 +175,7 @@ const GroupModal = ({ id, isEditing = false, name }: GroupModalProps) => {
   ) : (
     <Button onClick={() => setSheetOpen(true)}>
       <FaCirclePlus className="mr-2 h-4 w-4" />
-      Add Pay Group
+      Add pay group
     </Button>
   );
 
@@ -193,7 +193,7 @@ const GroupModal = ({ id, isEditing = false, name }: GroupModalProps) => {
           <Button
             form="group-form"
             type="submit"
-            className="px-4 py-2 bg-brand text-white rounded"
+            className="px-4 py-2 bg-primary text-white rounded"
             disabled={form.formState.isSubmitting}
           >
             {isEditing ? "Update" : "Create"}
@@ -213,7 +213,7 @@ const GroupModal = ({ id, isEditing = false, name }: GroupModalProps) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>Group Name</FormLabel>
+                <FormLabel required>Group name</FormLabel>
                 <FormControl>
                   <Input {...field} placeholder="Enter group name" />
                 </FormControl>
@@ -248,7 +248,7 @@ const GroupModal = ({ id, isEditing = false, name }: GroupModalProps) => {
                     </FormControl>
                     <label
                       htmlFor={name}
-                      className="text-md font-bold text-gray-700 cursor-pointer leading-relaxed"
+                      className="text-md font-bold text-ink-2 cursor-pointer leading-relaxed"
                     >
                       {label}
                     </label>
@@ -266,7 +266,7 @@ const GroupModal = ({ id, isEditing = false, name }: GroupModalProps) => {
                 control={form.control}
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel>Select Pay Schedule</FormLabel>
+                    <FormLabel>Select pay schedule</FormLabel>
                     <Select
                       onValueChange={(selectedPayGroup) => {
                         field.onChange(selectedPayGroup);

@@ -7,7 +7,10 @@ import {
   TableBody,
   TableCell,
 } from "@/shared/ui/table";
-import { EntitySheet } from "../EntitySheet";
+import { PencilIcon } from "@/shared/ui/icons";
+import { RowActions } from "@/shared/ui/row-actions";
+import { RecordLink } from "../records/record-link";
+import { employeeBase, recordPath } from "../records/record-config";
 import { format, isValid } from "date-fns";
 
 type Dependent = {
@@ -27,23 +30,21 @@ function formatDob(d?: string | null) {
 export function FamilyCard({
   family,
   employeeId,
+  editBase,
 }: {
   family?: Dependent[] | null;
   employeeId: string;
+  editBase?: string;
 }) {
+  const base = editBase ?? employeeBase(employeeId);
   const rows = family ?? [];
 
   return (
-    <div className="rounded-[20px] border border-line-soft bg-white p-5 sm:p-6">
+    <div className="min-w-0 rounded-[20px] border border-line-soft bg-white p-5 sm:p-6">
       {/* Header with Add button */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink first-letter:uppercase">Family</h2>
-        <EntitySheet
-          entityType="dependent"
-          employeeId={employeeId}
-          initialData={undefined} // add new
-          recordId={undefined}
-        />
+        <RecordLink add href={recordPath(base, "dependent")} label="Add a dependent" />
       </div>
 
       {/* Table of dependents, with inline Edit */}
@@ -53,9 +54,11 @@ export function FamilyCard({
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Relationship</TableHead>
-              <TableHead>Date of Birth</TableHead>
+              <TableHead>Date of birth</TableHead>
               <TableHead className="text-center">Beneficiary</TableHead>
-              <TableHead className="text-center">Actions</TableHead>
+              <TableHead className="w-12">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
 
@@ -64,7 +67,7 @@ export function FamilyCard({
               <TableRow>
                 <TableCell
                   colSpan={5}
-                  className="text-center text-muted-foreground"
+                  className="text-center text-ink-3"
                 >
                   No dependents yet.
                 </TableCell>
@@ -78,13 +81,12 @@ export function FamilyCard({
                   <TableCell className="text-center">
                     {f.isBeneficiary ? "✓" : "—"}
                   </TableCell>
-                  {/* Edit action */}
-                  <TableCell className="text-center">
-                    <EntitySheet
-                      entityType="dependent"
-                      employeeId={employeeId}
-                      initialData={f}
-                      recordId={f.id}
+                                    <TableCell>
+                    <RowActions
+                      label={`Actions for ${f.name}`}
+                      actions={[
+                        { label: "Edit", icon: PencilIcon, href: recordPath(base, "dependent", f.id) },
+                      ]}
                     />
                   </TableCell>
                 </TableRow>

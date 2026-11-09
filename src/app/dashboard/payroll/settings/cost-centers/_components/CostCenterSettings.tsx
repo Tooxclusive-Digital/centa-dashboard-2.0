@@ -26,14 +26,12 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
-import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
-import { isAxiosError } from "@/lib/axios";
-import { useSession } from "next-auth/react";
 import { FaFileImport } from "react-icons/fa";
 import PageHeader from "@/shared/ui/page-header";
 import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 import { CostCenterModal } from "./CostCenterModal";
 
 export interface CostCenter {
@@ -44,8 +42,6 @@ export interface CostCenter {
 }
 
 const CostCenterSettings = () => {
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
   const [isCostCenterOpen, setIsCostCenterOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
 
@@ -53,22 +49,7 @@ const CostCenterSettings = () => {
   const [selectedCostCenter, setSelectedCostCenter] =
     useState<CostCenter | null>(null);
 
-  const fetchCostCenters = async () => {
-    try {
-      const res = await axiosInstance.get("/api/cost-centers");
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["cost-centers"],
-    queryFn: fetchCostCenters,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
+  const { data, isPending, refetch } = useReport<CostCenter[]>(["cost-centers"], "/api/cost-centers");
 
   const Alert = ({
     icon,
@@ -81,7 +62,7 @@ const CostCenterSettings = () => {
   }) => {
     const deleteBonus = useDeleteMutation({
       endpoint: `/api/cost-centers/${id}`,
-      successMessage: "Cost Centers deleted successfully",
+      successMessage: "Cost center deleted",
       refetchKey: "cost-centers onboarding payroll",
     });
 
@@ -93,16 +74,16 @@ const CostCenterSettings = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {type === "edit" ? "Edit Cost Centers" : "Cost Centers"}
+              Delete this cost center?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to {type} this bonus?
+              This cost center will be removed. This can’t be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="text-white w-1/4 bg-red-600 hover:bg-red-600"
+              className="bg-danger text-white hover:bg-danger-ink"
               onClick={() => deleteBonus()}
             >
               Delete
@@ -113,45 +94,43 @@ const CostCenterSettings = () => {
     );
   };
 
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError)
-    return <div className="text-red-500">Failed to load bonuses</div>;
+  if (isPending) return <Skeleton className="h-[280px] rounded-2xl" />;
+  if (!data) return <LoadError message="Cost centers didn’t load." onRetry={() => refetch()} />;
 
   return (
-    <section className="px-4">
+    <section className="flex flex-col gap-6">
       <PageHeader
-        title="Cost Centers"
+        title="Cost centers"
         description="Manage your cost centers here."
       >
-        <div className="space-x-2">
-          <Button className="w-32" onClick={() => setIsCostCenterOpen(true)}>
-            <PlusCircle size={16} /> Add
+        <div className="flex gap-2.5">
+          <Button onClick={() => setIsCostCenterOpen(true)}>
+            <PlusCircle size={16} /> Add cost center
           </Button>
-          <Button className="w-32" onClick={() => setIsImportOpen(true)}>
-            <FaFileImport size={16} /> import
+          <Button variant="outline" onClick={() => setIsImportOpen(true)}>
+            <FaFileImport size={16} /> Import
           </Button>
         </div>
       </PageHeader>
 
       <div>
-        {/* ✅ Table always visible */}
-        <div className="my-2 space-y-4 py-6">
+        <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
           <Table className="text-md">
-            <TableHeader className="shadow-2xs rounded-lg border">
+            <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Code</TableHead>
-                <TableHead>Budget</TableHead>
-                <TableHead className="text-right pr-10">Actions</TableHead>
+                <TableHead className="text-right">Budget</TableHead>
+                <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data?.length > 0 ? (
+              {data.length > 0 ? (
                 data.map((bonus: CostCenter) => (
                   <TableRow key={bonus.id}>
                     <TableCell>{bonus.name}</TableCell>
                     <TableCell className="py-4">{bonus.code}</TableCell>
-                    <TableCell className="font-semibold text-green-600">
+                    <TableCell className="text-right font-medium tabular-nums text-ink">
                       {formatCurrency(bonus.budget)}
                     </TableCell>
                     <TableCell>
@@ -181,10 +160,10 @@ const CostCenterSettings = () => {
                 /* Show empty state row */
                 <TableRow>
                   <TableCell
-                    colSpan={5}
-                    className="text-center py-6 text-gray-500 italic"
+                    colSpan={4}
+                    className="py-6 text-center text-ink-3"
                   >
-                    No bonuses added yet.
+                    No cost centers yet.
                   </TableCell>
                 </TableRow>
               )}
@@ -206,7 +185,7 @@ const CostCenterSettings = () => {
         <BulkUploadModal
           isOpen={isImportOpen}
           onClose={() => setIsImportOpen(false)}
-          title="Bulk Upload Shifts"
+          title="Import cost centers"
           endpoint="/api/cost-centers/bulk"
           refetchKey="cost-centers"
           successMessage="Cost centers added successfully!"

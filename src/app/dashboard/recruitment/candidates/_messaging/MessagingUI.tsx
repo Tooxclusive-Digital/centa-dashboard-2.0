@@ -1,7 +1,7 @@
+import { Skeleton } from "@/shared/ui/dashboard-card";
 // MessagingUI.tsx
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
 import ComposeModal from "./ComposeModal";
 import MessageList from "./MessageList";
 import MessageDetail from "./MessageDetail";
@@ -44,10 +44,10 @@ export default function MessagingUI({
     }
   }, [thread, selectedMessage]);
 
-  if (isLoading) return <Loading />;
+  if (isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
   if (isError)
     return (
-      <div className="text-red-500">Error: {(error as Error).message}</div>
+      <div className="text-danger-ink">Error: {(error as Error).message}</div>
     );
   if (!thread)
     return (
@@ -81,7 +81,7 @@ export default function MessagingUI({
         {selectedMessage ? (
           <MessageDetail message={selectedMessage} />
         ) : (
-          <p className="text-gray-500">Select a message to view</p>
+          <p className="text-ink-3">Select a message to view</p>
         )}
       </div>
     </div>

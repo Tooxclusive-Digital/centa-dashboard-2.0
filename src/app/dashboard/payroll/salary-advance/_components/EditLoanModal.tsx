@@ -81,10 +81,10 @@ const EditLoanModal = ({
     >
       <section>
         {/* Loan Header */}
-        <h1 className="text-3xl font-bold flex items-center gap-2 my-2">
-          Review Loan Request
+        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink my-2">
+          Review loan request
         </h1>
-        <p className="text-gray-500 font-semibold text-sm">
+        <p className="text-ink-3 font-semibold text-sm">
           Review and approve or reject the loan request.
         </p>
 
@@ -100,7 +100,7 @@ const EditLoanModal = ({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Review Salary Advance</FormLabel>
+                  <FormLabel>Review salary advance</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -128,7 +128,7 @@ const EditLoanModal = ({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason if Rejected</FormLabel>
+                  <FormLabel>Reason if rejected</FormLabel>
                   <FormControl>
                     <Input type="text" {...field} />
                   </FormControl>

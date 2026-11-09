@@ -19,8 +19,7 @@ import { RichTextEditor } from "@/shared/ui/rich-text-editor";
 import { useState } from "react";
 import { marked } from "marked";
 import FormError from "@/shared/ui/form-error";
-import { CentaAISuggest } from "@/shared/ui/centa-ai-suggest";
-import { Button } from "@/shared/ui/button";
+import { CentaAIButton } from "@/shared/ui/centa-ai";
 
 const emailTemplateSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -68,7 +67,7 @@ const CreateEmailTemplateModal: React.FC<CreateEmailTemplateModalProps> = ({
     <Modal
       isOpen={open}
       onClose={() => setOpen(false)}
-      title="Create Email Template"
+      title="Create email template"
       confirmText="Create"
       cancelText="Cancel"
       onConfirm={form.handleSubmit(onSubmit)}
@@ -110,23 +109,17 @@ const CreateEmailTemplateModal: React.FC<CreateEmailTemplateModalProps> = ({
                 <div className="space-y-2 flex items-center justify-between">
                   <FormLabel>Body</FormLabel>
                   {AiError && <FormError message={AiError} />}
-                  <Button
+                  <CentaAIButton
                     type="button"
-                    variant="link"
-                    disabled={isSubmitting}
-                    className="mb-3 text-xl font-semibold p-0"
                     onClick={async () => {
                       const name = form.getValues("name");
                       const subject = form.getValues("subject");
-
                       if (!name || !subject) {
                         setAIError("Please fill name and subject first.");
                         return;
                       }
-
                       setIsSubmitting(true);
                       setAIError(null);
-
                       const res = await fetch("/api/email-templates", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -135,21 +128,18 @@ const CreateEmailTemplateModal: React.FC<CreateEmailTemplateModalProps> = ({
                           jobTitle: subject,
                         }),
                       });
-
                       const data = await res.json();
                       setIsSubmitting(false);
-
                       if (!res.ok) {
                         setAIError(data.error || "AI generation failed.");
                         return;
                       }
-
                       const htmlContent = await marked(data.body);
                       form.setValue("body", htmlContent);
                     }}
-                  >
-                    <CentaAISuggest isLoading={isSubmitting} />
-                  </Button>
+                    isLoading={isSubmitting}
+                    label="Write with Centa AI"
+                  />
                 </div>
                 <RichTextEditor value={field.value} onChange={field.onChange} />
                 <FormMessage />

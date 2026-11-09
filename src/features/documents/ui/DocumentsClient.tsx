@@ -1,59 +1,67 @@
 "use client";
 
-import Loading from "@/shared/ui/loading";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
-import { FolderList } from "./FolderList";
-import { FileTable } from "./FileTable";
+
 import { useFolders } from "../hooks/use-folders";
-import { FolderItem } from "../types/documents.type";
+import type { FolderItem } from "../types/documents.type";
+import { FileTable } from "./FileTable";
+import { FolderDialog } from "./FolderDialog";
+import { FolderList } from "./FolderList";
+import { UploadDocumentDialog } from "./UploadDocumentDialog";
 
 type FolderNode = FolderItem & { children?: FolderNode[] };
 
-function findFolderById(
-  nodes: FolderNode[] | undefined,
-  id: string | null,
-): FolderNode | null {
+function findFolderById(nodes: FolderNode[] | undefined, id: string | null): FolderNode | null {
   if (!nodes || !id) return null;
-
-  for (const n of nodes) {
-    if (n.id === id) return n;
-    const hit = findFolderById(n.children, id);
+  for (const node of nodes) {
+    if (node.id === id) return node;
+    const hit = findFolderById(node.children, id);
     if (hit) return hit;
   }
   return null;
 }
 
 export default function DocumentsClient() {
-  const {
-    status,
-    folders,
-    isLoading,
-    isError,
-    activeFolderId,
-    setActiveFolderId,
-  } = useFolders();
-
-  const activeFolder = findFolderById(folders as FolderNode[], activeFolderId);
-
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError) return <p>Error loading data</p>;
+  const { folders, isPending, failed, refetch, activeFolderId, setActiveFolderId } = useFolders();
+  const nodes = folders as FolderNode[];
+  const activeFolder = findFolderById(nodes, activeFolderId);
 
   return (
-    <section className="p-5">
-      <PageHeader
-        title="Documents"
-        description="Manage your company documents and folders. Upload, organize, and access files easily."
-      />
-      <div className="grid grid-cols-3 gap-6 mt-10">
-        <FolderList
-          folders={folders as FolderNode[]}
-          activeFolderId={activeFolderId}
-          onSelectFolder={setActiveFolderId}
-        />
-        <div className="col-span-2">
-          <FileTable files={activeFolder?.files ?? []} id={activeFolderId} />
+    <>
+      <PageHeader title="Documents" description="Company files, organised into folders.">
+        <FolderDialog mode="create" />
+        <UploadDocumentDialog folderId={activeFolderId} />
+      </PageHeader>
+
+      {isPending ? (
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+          <Skeleton className="h-[420px] rounded-[20px] xl:col-span-4" />
+          <Skeleton className="h-[420px] rounded-[20px] xl:col-span-8" />
         </div>
-      </div>
-    </section>
+      ) : failed ? (
+        <LoadError message="Documents didn’t load." onRetry={() => refetch()} />
+      ) : nodes.length === 0 ? (
+        <DashboardCard title="No folders yet">
+          <EmptyNote>Create a folder to start storing company files.</EmptyNote>
+        </DashboardCard>
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12">
+          <FolderList
+            className="xl:col-span-4"
+            folders={nodes}
+            activeFolderId={activeFolderId}
+            onSelectFolder={setActiveFolderId}
+          />
+          <section className="min-w-0 xl:col-span-8">
+            <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
+              {activeFolder?.name ?? "Files"}
+            </h2>
+            <FileTable files={activeFolder?.files ?? []} />
+          </section>
+        </div>
+      )}
+    </>
   );
 }

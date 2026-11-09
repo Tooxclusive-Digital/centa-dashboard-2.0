@@ -23,7 +23,7 @@ export function OfferTemplatePreviewModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[95vh] overflow-auto">
         <DialogHeader>
-          <DialogTitle>Template Preview</DialogTitle>
+          <DialogTitle>Template preview</DialogTitle>
         </DialogHeader>
         <style jsx global>{`
           .offer-preview p {

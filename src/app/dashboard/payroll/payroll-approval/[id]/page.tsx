@@ -1,11 +1,8 @@
 "use client";
 
 import { use, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
-import { Badge } from "@/shared/ui/badge";
-import { ScrollArea } from "@/shared/ui/scroll-area";
 import Loading from "@/shared/ui/loading";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -16,6 +13,9 @@ import { useToast } from "@/shared/hooks/use-toast";
 import { Download } from "lucide-react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { ClientGuard } from "@/lib/guard/ClientGuard";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+import { CheckCircleIcon } from "@/shared/ui/icons";
+import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -117,99 +117,71 @@ export default function PayrollApprovalPage({ params }: Props) {
       need={["dashboard.login", "payroll.run.calculate"]}
       onMissing="/dashboard"
     >
-      <div className="max-w-3xl mt-10 space-y-6 px-5">
-        <PageHeader
-          title="Payroll Approval"
-          description="Manage payroll approvals and audit trails."
+      <PageHeader
+        title="Payroll approval"
+        description={`Approval workflow for ${format(new Date(data.payrollDate), "MMMM yyyy")}`}
+      >
+        <Button variant="outline" onClick={() => handleDownload()} disabled={isLoadingDownload}>
+          <Download size={16} />
+          Detailed report
+        </Button>
+      </PageHeader>
+
+      <div className="grid max-w-[1000px] grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-2">
+        <DashboardCard title="Workflow">
+          <ul className="flex flex-col gap-3">
+            {steps.map((step, index) => (
+              <li key={index} className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-medium capitalize text-ink">
+                  {step.role.replace(/_/g, " ")}
+                </span>
+                <StatusBadge status={step.status as StatusBadgeProps["status"]} />
+              </li>
+            ))}
+          </ul>
+        </DashboardCard>
+
+        <DashboardCard
+          title="Your approval"
+          description={`Signed in as ${currentUserRole?.replace(/_/g, " ") ?? "–"}`}
         >
-          <Button
-            variant="link"
-            className="p-0 text-md"
-            onClick={() => {
-              handleDownload();
-            }}
-            disabled={isLoadingDownload}
-          >
-            <Download size={16} />
-            open the detailed report
-          </Button>
-        </PageHeader>
-
-        {/* Step Overview */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-xl">
-              Approval Workflow For{" "}
-              {format(new Date(data.payrollDate), "MMMM yyyy")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              {steps.map((step, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between text-sm"
-                >
-                  <div className="capitalize font-medium">
-                    {step.role.replace("_", " ")}
-                  </div>
-                  <Badge variant={step.status}>
-                    {step.status.toUpperCase()}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Approval Panel */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Approval Panel</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-muted-foreground text-sm">
-              You are logged in as:{" "}
-              <span className="font-medium capitalize text-foreground">
-                {currentUserRole?.replace("_", " ")}
-              </span>
+          {currentUserRole === currentStep?.role ? (
+            <form onSubmit={handleApprove} className="flex flex-col gap-3">
+              <Textarea
+                aria-label="Remarks"
+                placeholder="Add optional remarks"
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
+              />
+              <Button type="submit" className="self-end">
+                Approve
+              </Button>
+            </form>
+          ) : (
+            <p className="text-sm text-ink-2">
+              {currentStep
+                ? `Waiting for ${currentStep.role.replace(/_/g, " ")} to approve.`
+                : "Every approval is complete."}
             </p>
+          )}
+        </DashboardCard>
 
-            {currentUserRole === currentStep?.role ? (
-              <form onSubmit={handleApprove} className="space-y-4">
-                <Textarea
-                  placeholder="Add optional remarks"
-                  value={remarks}
-                  onChange={(e) => setRemarks(e.target.value)}
-                />
-                <Button type="submit">Approve</Button>
-              </form>
-            ) : (
-              <p className="text-muted-foreground">
-                Waiting for {currentStep?.role.replace("_", " ")}&apos;s
-                approval.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Audit Trail */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Audit Trail</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ScrollArea className="h-40 pr-2">
-              <ul className="space-y-2 text-sm">
-                {steps
-                  .filter((s) => s.status === "approved")
-                  .map((s) => (
-                    <li key={s.id}>✅ {s.role.replace("_", " ")} – Approved</li>
-                  ))}
-              </ul>
-            </ScrollArea>
-          </CardContent>
-        </Card>
+        <DashboardCard title="Approved so far" className="lg:col-span-2">
+          {steps.some((step) => step.status === "approved") ? (
+            <ul className="flex flex-col gap-2.5">
+              {steps
+                .filter((step) => step.status === "approved")
+                .map((step) => (
+                  <li key={step.id} className="flex items-center gap-2.5 text-sm capitalize text-ink">
+                    <CheckCircleIcon className="size-[18px] text-success-ink" />
+                    {step.role.replace(/_/g, " ")}
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <EmptyNote>No approvals yet.</EmptyNote>
+          )}
+        </DashboardCard>
       </div>
     </ClientGuard>
   );

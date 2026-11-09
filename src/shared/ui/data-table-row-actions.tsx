@@ -20,7 +20,6 @@ import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import GroupModal from "@/app/dashboard/payroll/settings/pay-groups/_components/GroupModal";
 import DepartmentModal from "@/features/company/departments/ui/DepartmentModal";
 import JobRoleModal from "@/features/company/job-roles/ui/JobRoleModal";
-import EditRequestModal from "@/features/leave/leave-management/ui/EditRequestModal";
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -53,7 +52,6 @@ const DataTableRowActions = <TData,>({
   const [isDeleting, setIsDeleting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isDepartmentOpen, setIsDepartmentOpen] = React.useState(false);
-  const [isLeaveRequestOpen, setIsLeaveRequestOpen] = React.useState(false);
   const [isJobRoleOpen, setIsJobRoleOpen] = React.useState(false);
 
   const deleteDepartment = useDeleteMutation({
@@ -102,8 +100,6 @@ const DataTableRowActions = <TData,>({
       router.push(`/dashboard/${basePath}/${id}`);
     } else if (basePath === "departments") {
       setIsDepartmentOpen(true);
-    } else if (basePath === "leave-requests") {
-      setIsLeaveRequestOpen(true);
     } else if (basePath === "job-roles") {
       setIsJobRoleOpen(true);
     }
@@ -121,18 +117,12 @@ const DataTableRowActions = <TData,>({
       icon: PencilIcon,
       onSelect: viewItem,
     },
-    basePath === "leave-requests" && {
-      label: "Edit request",
-      icon: PencilIcon,
-      onSelect: viewItem,
-    },
     basePath === "groups" && {
       label: "Edit",
       icon: PencilIcon,
       host: <GroupModal id={id} isEditing={true} name={name} />,
     },
-    basePath !== "leave-requests" &&
-      basePath !== "employees" && {
+    basePath !== "employees" && {
         label: "Delete",
         icon: TrashIcon,
         destructive: true,
@@ -166,13 +156,6 @@ const DataTableRowActions = <TData,>({
         />
       )}
 
-      {isLeaveRequestOpen && (
-        <EditRequestModal
-          isOpen={isLeaveRequestOpen}
-          onClose={() => setIsLeaveRequestOpen(false)}
-          id={id}
-        />
-      )}
 
       <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
         <AlertDialogContent>

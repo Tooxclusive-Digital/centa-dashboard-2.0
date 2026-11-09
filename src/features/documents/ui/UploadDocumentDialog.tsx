@@ -25,7 +25,7 @@ import { useState } from "react";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import FormError from "@/shared/ui/form-error";
 import { FileUploader } from "@/shared/ui/file-uploader";
-import { FaCloudUploadAlt } from "react-icons/fa";
+import { UploadIcon } from "@/shared/ui/icons";
 
 const documentSchema = z.object({
   type: z.string().min(1, "Type is required"),
@@ -58,7 +58,7 @@ export function UploadDocumentDialog({
 
   const uploadDocument = useCreateMutation({
     endpoint: "/api/documents",
-    successMessage: "File uploaded successfully",
+    successMessage: "File uploaded",
     refetchKey: "folders",
     onSuccess: () => {
       setOpen(false);
@@ -84,14 +84,14 @@ export function UploadDocumentDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <FaCloudUploadAlt className="mr-2" />
-          Upload Document
+        <Button disabled={!folderId}>
+          <UploadIcon />
+          Upload file
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Upload New Document</DialogTitle>
+          <DialogTitle>Upload file</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -132,11 +132,12 @@ export function UploadDocumentDialog({
               name="file"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Document File</FormLabel>
+                  <FormLabel>File</FormLabel>
                   <FormControl>
                     <FileUploader
                       value={field.value}
                       onChange={field.onChange}
+                      label="Choose a file"
                     />
                   </FormControl>
                   <FormMessage />

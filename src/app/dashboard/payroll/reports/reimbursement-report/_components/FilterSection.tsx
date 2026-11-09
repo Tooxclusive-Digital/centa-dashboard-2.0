@@ -35,7 +35,7 @@ export const FilterSection = ({
   const [toOpen, setToOpen] = useState(false);
 
   return (
-    <section className="flex items-center justify-end mb-4 w-full gap-2">
+    <section className="flex w-full flex-wrap items-center justify-end gap-2">
       {/* From Date */}
       <Popover open={fromOpen} onOpenChange={setFromOpen}>
         <PopoverTrigger asChild>
@@ -43,7 +43,7 @@ export const FilterSection = ({
             <CalendarIcon className="mr-2 h-4 w-4" />
             {fromDate
               ? format(new Date(fromDate), "MMM dd, yyyy")
-              : "From Date"}
+              : "From date"}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="p-0">
@@ -51,7 +51,7 @@ export const FilterSection = ({
             mode="single"
             selected={fromDate ? new Date(fromDate) : undefined}
             onSelect={(date) => {
-              setFromDate(date ? date.toISOString().split("T")[0] : "");
+              setFromDate(date ? format(date, "yyyy-MM-dd") : "");
               setFromOpen(false);
             }}
           />
@@ -63,7 +63,7 @@ export const FilterSection = ({
         <PopoverTrigger asChild>
           <Button variant="outline" className="w-[180px] justify-start">
             <CalendarIcon className="mr-2 h-4 w-4" />
-            {toDate ? format(new Date(toDate), "MMM dd, yyyy") : "To Date"}
+            {toDate ? format(new Date(toDate), "MMM dd, yyyy") : "To date"}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="p-0">
@@ -71,7 +71,7 @@ export const FilterSection = ({
             mode="single"
             selected={toDate ? new Date(toDate) : undefined}
             onSelect={(date) => {
-              setToDate(date ? date.toISOString().split("T")[0] : "");
+              setToDate(date ? format(date, "yyyy-MM-dd") : "");
               setToOpen(false);
             }}
           />

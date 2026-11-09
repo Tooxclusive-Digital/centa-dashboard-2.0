@@ -1,26 +1,19 @@
-import React from "react";
-import { StageHistoryItem, stageHistoryColumns } from "./StageHistoryColumns";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
 import { DataTable } from "@/shared/ui/data-table";
-import PageHeader from "@/shared/ui/page-header";
 
-const StageHistorySection = ({
+import { StageHistoryItem, stageHistoryColumns } from "./StageHistoryColumns";
+
+export default function StageHistorySection({
   stageHistory,
 }: {
   stageHistory: StageHistoryItem[] | undefined;
-}) => {
-  if (!stageHistory || stageHistory.length === 0) {
-    return <p className="text-muted-foreground">No stage history found.</p>;
+}) {
+  if (!stageHistory?.length) {
+    return (
+      <DashboardCard title="Stage history">
+        <EmptyNote>No stage changes yet.</EmptyNote>
+      </DashboardCard>
+    );
   }
-
-  return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Stage History"
-        description="View the history of stages this candidate has moved through."
-      />
-      <DataTable columns={stageHistoryColumns} data={stageHistory} />
-    </div>
-  );
-};
-
-export default StageHistorySection;
+  return <DataTable columns={stageHistoryColumns} data={stageHistory} />;
+}

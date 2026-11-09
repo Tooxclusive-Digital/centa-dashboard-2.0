@@ -1,61 +1,35 @@
 "use client";
 
-import React from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/shared/ui/card";
-import { Badge } from "@/shared/ui/badge";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/shared/ui/chart";
-import {
-  XAxis,
-  CartesianGrid,
-  PieChart,
-  Pie,
-  Label,
-  LineChart,
-  Line,
-} from "recharts";
+import { useRouter } from "next/navigation";
+import type { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
 
+import { DetailRow, formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import {
+  CATEGORY_COLORS,
+  ChartKey,
+  RankedBars,
+  ReportBarChart,
+} from "@/features/reports/ui/report-charts";
+import { moneyColumn } from "@/features/reports/ui/report-columns";
+import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+import { DataTable } from "@/shared/ui/data-table";
+import { SortHeader } from "@/shared/ui/sort-header";
+import { StatTile } from "@/shared/ui/stat-tile";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
-import PageHeader from "@/shared/ui/page-header";
 
-interface PayrollSummaryItem {
+type Payment = {
   employeeId: string;
   name: string;
   payrollDate: string;
   type: string;
   amount: string;
   taxable: boolean;
-}
+};
 
-interface VsRegularData {
-  regular: {
-    gross: number;
-    tax: number;
-    net: number;
-  };
-  offCycle: {
-    gross: number;
-    tax: number;
-    net: number;
-  };
-  offPercent: number;
-}
+type Totals = { gross: number; tax: number; net: number };
 
-interface TypeBreakdownItem {
-  type: string;
-  total: string;
-}
-
-interface TaxImpactLine {
+type TaxImpactLine = {
   payrollDate: string;
   gross: string;
   pension: string;
@@ -63,302 +37,133 @@ interface TaxImpactLine {
   paye: string;
   net: string;
   type: string;
+};
+
+export type PayrollDashboardData = {
+  summary: Payment[];
+  vsRegular: { regular: Totals; offCycle: Totals; offPercent: number };
+  typeBreakdown: { type: string; total: string }[];
+  taxImpact: { lines: TaxImpactLine[]; totalRegularTax: string };
+};
+
+const SERIES = [
+  { key: "net", label: "Net", color: CATEGORY_COLORS[0] },
+  { key: "pension", label: "Pension", color: CATEGORY_COLORS[2] },
+  { key: "paye", label: "PAYE", color: CATEGORY_COLORS[1] },
+  { key: "nhf", label: "NHF", color: CATEGORY_COLORS[3] },
+] as const;
+
+function typeLabel(type: string) {
+  const words = type.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-interface TaxImpact {
-  lines: TaxImpactLine[];
-  totalRegularTax: string;
+const columns: ColumnDef<Payment>[] = [
+  {
+    accessorKey: "name",
+    header: ({ column }) => <SortHeader column={column} label="Employee" />,
+    cell: ({ row }) => <span className="font-medium capitalize text-ink">{row.original.name}</span>,
+  },
+  { accessorKey: "type", header: "Type", cell: ({ row }) => typeLabel(row.original.type) },
+  moneyColumn<Payment>("amount", "Amount"),
+  { accessorKey: "taxable", header: "Taxable", cell: ({ row }) => (row.original.taxable ? "Yes" : "No") },
+  {
+    accessorKey: "payrollDate",
+    header: ({ column }) => <SortHeader column={column} label="Date" />,
+    cell: ({ row }) => formatDay(row.original.payrollDate),
+  },
+];
+
+/** One bar per pay date, since a date can hold several off-cycle payments. */
+function toDateRows(lines: TaxImpactLine[]) {
+  const dates = new Map<string, { net: number; pension: number; paye: number; nhf: number; gross: number }>();
+  for (const line of lines) {
+    const total = dates.get(line.payrollDate) ?? { net: 0, pension: 0, paye: 0, nhf: 0, gross: 0 };
+    total.net += Number(line.net);
+    total.pension += Number(line.pension);
+    total.paye += Number(line.paye);
+    total.nhf += Number(line.nhf);
+    total.gross += Number(line.gross);
+    dates.set(line.payrollDate, total);
+  }
+  return Array.from(dates, ([date, total]) => ({
+    date,
+    label: format(new Date(date), "d MMM"),
+    title: format(new Date(date), "d MMMM yyyy"),
+    ...total,
+  })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-interface byEmployeeData {
-  employeeId: string;
-  name: string;
-  payrollDate: string;
-  type: string;
-  amount: string;
-  taxable: boolean;
+function TotalsCard({ title, totals }: { title: string; totals: Totals }) {
+  return (
+    <DashboardCard title={title}>
+      <dl>
+        <DetailRow label="Gross">{formatCurrency(totals.gross)}</DetailRow>
+        <DetailRow label="Tax">{formatCurrency(totals.tax)}</DetailRow>
+        <DetailRow label="Net">{formatCurrency(totals.net)}</DetailRow>
+      </dl>
+    </DashboardCard>
+  );
 }
 
-interface PayrollDashboardData {
-  summary: PayrollSummaryItem[];
-  vsRegular: VsRegularData;
-  byEmployee: byEmployeeData[];
-  typeBreakdown: TypeBreakdownItem[];
-  taxImpact: TaxImpact;
-}
-
-export default function OffCyclePayrollReport({
-  data,
-}: {
-  data: PayrollDashboardData;
-}) {
-  const vsRegular = data.vsRegular;
-  const summary = data.summary;
-  const typeBreakdown = data.typeBreakdown;
-  const taxImpact = data.taxImpact;
-
-  const pieChartData = typeBreakdown.map((item, index) => ({
-    name: item.type
-      .split("_")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" "),
-    value: parseFloat(item.total),
-    fill: `hsl(var(--chart-${index + 1}))`,
-  }));
-
-  const chartConfig = {
-    gross: {
-      label: "Gross",
-      color: "#007A8B", // brand
-    },
-    net: {
-      label: "Net",
-      color: "#00626F", // brandDark
-    },
-    pension: {
-      label: "Pension",
-      color: "#4BB78F", // monzoGreen
-    },
-    nhf: {
-      label: "NHF",
-      color: "#F1BD76", // monzoOrange
-    },
-    paye: {
-      label: "PAYE",
-      color: "#FE4B60", // error
-    },
-  } satisfies Record<string, { label: string; color: string }>;
+export default function OffCyclePayrollReport({ data }: { data: PayrollDashboardData }) {
+  const router = useRouter();
+  const { vsRegular, summary, typeBreakdown, taxImpact } = data;
+  const rows = toDateRows(taxImpact.lines);
 
   return (
-    <div className="space-y-6 my-16">
-      <PageHeader
-        title="Off-Cycle Payroll Report"
-        description="View and analyze off-cycle payroll data."
-      />
-
-      {/* Summary */}
-
-      {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Regular Payroll</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-md">
-            <p>
-              <strong>Gross:</strong> {formatCurrency(vsRegular.regular.gross)}
-            </p>
-            <p>
-              <strong>Tax:</strong> {formatCurrency(vsRegular.regular.tax)}
-            </p>
-            <p>
-              <strong>Net:</strong> {formatCurrency(vsRegular.regular.net)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Off-Cycle Payroll</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-md">
-            <p>
-              <strong>Gross:</strong> {formatCurrency(vsRegular.offCycle.gross)}
-            </p>
-            <p>
-              <strong>Tax:</strong> {formatCurrency(vsRegular.offCycle.tax)}
-            </p>
-            <p>
-              <strong>Net:</strong> {formatCurrency(vsRegular.offCycle.net)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-muted/40">
-          <CardHeader>
-            <CardTitle>Off-Cycle %</CardTitle>
-          </CardHeader>
-          <CardContent className="flex justify-center items-center">
-            <Badge variant="completed" className="text-lg p-2">
-              {vsRegular.offPercent.toFixed(2)}%
-            </Badge>
-          </CardContent>
-        </Card>
+    <>
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
+        <TotalsCard title="Regular payroll" totals={vsRegular.regular} />
+        <TotalsCard title="Off-cycle payroll" totals={vsRegular.offCycle} />
+        <StatTile
+          label="Off-cycle share"
+          value={`${vsRegular.offPercent.toFixed(1)}%`}
+          footer="Of gross pay across both"
+        />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {/* Pie Chart */}
-        <Card className="flex flex-col">
-          <CardHeader className="items-center pb-0">
-            <CardTitle>Off Cycle Type Breakdown</CardTitle>
-            <CardDescription>Breakdown of Off-Cycle Types</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-1 pb-0">
-            <ChartContainer
-              config={{}}
-              className="mx-auto aspect-square max-h-[300px] w-full"
-            >
-              <PieChart>
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent hideLabel />}
-                />
-                <Pie
-                  data={pieChartData}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={70}
-                  strokeWidth={10}
-                >
-                  <Label
-                    content={({ viewBox }) => {
-                      const total = pieChartData.reduce(
-                        (sum, item) => sum + item.value,
-                        0,
-                      );
-                      if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                        return (
-                          <text
-                            x={viewBox.cx}
-                            y={viewBox.cy}
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                          >
-                            <tspan
-                              x={viewBox.cx}
-                              y={viewBox.cy}
-                              className="fill-foreground text-lg font-bold"
-                            >
-                              {formatCurrency(total)}
-                            </tspan>
-                            <tspan
-                              x={viewBox.cx}
-                              y={(viewBox.cy || 0) + 24}
-                              className="fill-muted-foreground"
-                            >
-                              Total
-                            </tspan>
-                          </text>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                </Pie>
-              </PieChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12">
+        <DashboardCard title="By type" description="Total paid" className="xl:col-span-4">
+          {typeBreakdown.length ? (
+            <RankedBars
+              rows={typeBreakdown.map((item) => ({ label: typeLabel(item.type), value: Number(item.total) }))}
+            />
+          ) : (
+            <EmptyNote>No off-cycle payments yet.</EmptyNote>
+          )}
+        </DashboardCard>
 
-        {/* Bar Chart */}
-        <Card className="col-span-2">
-          <CardHeader>
-            <CardTitle>Tax Impact Trend</CardTitle>
-            <CardDescription>
-              Gross vs Net vs Pension per Payroll Date
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer
-              config={chartConfig}
-              className="max-h-[300px] w-full"
-            >
-              <LineChart
-                data={taxImpact.lines}
-                margin={{ left: 12, right: 12 }}
-                accessibilityLayer
-                width={500}
-                height={100}
-              >
-                <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="payrollDate"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={4}
-                  interval={0}
-                  tickFormatter={(value) => value.slice(5)} // show day only (MM-DD)
-                />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent />}
-                />
-                <Line
-                  dataKey="net"
-                  stroke={chartConfig.net.color}
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  dataKey="pension"
-                  stroke={chartConfig.pension.color}
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  dataKey="nhf"
-                  stroke={chartConfig.nhf.color}
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  dataKey="paye"
-                  stroke={chartConfig.paye.color}
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
+        <DashboardCard
+          title="Tax impact"
+          description="Where each pay date’s gross went"
+          className="xl:col-span-8"
+          action={<ChartKey series={SERIES} />}
+        >
+          {rows.length ? (
+            <ReportBarChart
+              name="Off-cycle pay by date"
+              rows={rows}
+              series={SERIES}
+              stacked
+              extraTooltipRows={(row) => [{ label: "Gross", value: formatCurrency(row.gross) }]}
+            />
+          ) : (
+            <EmptyNote>No off-cycle payments yet.</EmptyNote>
+          )}
+        </DashboardCard>
       </div>
 
-      {/* Summary Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Off-Cycle Payments Summary</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <table className="w-full text-md">
-            <thead>
-              <tr className="border-b">
-                <th className="py-2 text-left">Name</th>
-                <th className="py-2 text-left">Type</th>
-                <th className="py-2 text-right">Amount</th>
-                <th className="py-2 text-center">Taxable</th>
-                <th className="py-2 text-center">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {summary.map(
-                (item: {
-                  employeeId: string;
-                  name: string;
-                  payrollDate: string;
-                  type: string;
-                  amount: string;
-                  taxable: boolean;
-                }) => (
-                  <tr
-                    key={item.employeeId + item.payrollDate}
-                    className="border-b last:border-b-0"
-                  >
-                    <td className="py-4">{item.name}</td>
-                    <td className="py-4">{item.type.replace(/_/g, " ")}</td>
-                    <td className="py-4 text-right">
-                      {formatCurrency(parseFloat(item.amount))}
-                    </td>
-                    <td className="py-4 text-center">
-                      {item.taxable ? "Yes" : "No"}
-                    </td>
-                    <td className="py-4 text-center">{item.payrollDate}</td>
-                  </tr>
-                ),
-              )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
-    </div>
+      <section>
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Payments</h2>
+        <DataTable
+          columns={columns}
+          data={summary}
+          filterKey="name"
+          filterPlaceholder="Search employees"
+          onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+        />
+      </section>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { RowActions } from "@/shared/ui/row-actions";
-import { TrashIcon } from "@/shared/ui/icons";
+import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
 import {
   Table,
   TableBody,
@@ -26,42 +26,22 @@ import { useState } from "react";
 import { Trash } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
-import { useQuery } from "@tanstack/react-query";
-import Loading from "@/shared/ui/loading";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
-import { useSession } from "next-auth/react";
-import { isAxiosError } from "@/lib/axios";
+import { useReport } from "@/features/reports/hooks/use-report";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 import DeductionModal from "./_components/DeductionModal";
-import PageHeader from "@/shared/ui/page-header";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
 const DeductionSettings = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { data: session, status } = useSession();
-  const axiosInstance = useAxiosAuth();
-
-  const fetchCustomDeductions = async () => {
-    try {
-      const res = await axiosInstance.get(
-        "/api/deductions/company/employee-deductions",
-      );
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
   const {
     data: customDeductions,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["employeeDeductions"],
-    queryFn: fetchCustomDeductions,
-    enabled: Boolean(session?.backendTokens?.accessToken),
-  });
+    isPending,
+    refetch,
+  } = useReport<EmployeeDeduction[]>(
+    ["employeeDeductions"],
+    "/api/deductions/company/employee-deductions",
+  );
 
   const Alert = ({
     icon,
@@ -74,7 +54,7 @@ const DeductionSettings = () => {
   }) => {
     const deleteDeduction = useDeleteMutation({
       endpoint: `/api/deductions/employee-deductions/${id}`,
-      successMessage: "Deduction Removed",
+      successMessage: "Deduction removed",
       refetchKey: "employeeDeductions",
     });
 
@@ -86,16 +66,16 @@ const DeductionSettings = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {type === "edit" ? "Edit Deduction" : "Delete Deduction"}
+              Delete this deduction?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to {type} this deduction?
+              It will no longer apply from the next pay run.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="w-1/4 text-white bg-red-600 hover:bg-red-600"
+              className="bg-danger text-white hover:bg-danger-ink"
               onClick={() => deleteDeduction()}
             >
               Delete
@@ -105,46 +85,43 @@ const DeductionSettings = () => {
       </AlertDialog>
     );
   };
-  if (status === "loading" || isLoading) return <Loading />;
-  if (isError)
-    return <div className="text-red-500">Failed to load bonuses</div>;
+  if (isPending) return <Skeleton className="h-[280px] rounded-2xl" />;
+  if (!customDeductions)
+    return <LoadError message="Deductions didn’t load." onRetry={() => refetch()} />;
 
   return (
-    <section>
-      <PageHeader
-        title="Payroll Deductions"
-        description="Manage your payroll deductions here."
-      >
-        <Button className="ml-auto" onClick={() => setIsOpen(true)}>
-          Add Deduction
-        </Button>
-      </PageHeader>
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Deductions</h2>
+        <Button onClick={() => setIsOpen(true)}>Add deduction</Button>
+      </div>
 
       <div>
-        {/* ✅ Table always visible */}
-        <div className="py-6 my-2 space-y-4">
+        <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
           <Table className="text-md">
             <TableHeader>
               <TableRow>
-                <TableHead>Employee Name</TableHead>
-                <TableHead>Deduction Name</TableHead>
-                <TableHead>Rate Type</TableHead>
+                <TableHead>Employee name</TableHead>
+                <TableHead>Deduction name</TableHead>
+                <TableHead>Rate type</TableHead>
                 <TableHead>Amount</TableHead>
-                <TableHead>Start Date</TableHead>
-                <TableHead className="text-center">Actions</TableHead>
+                <TableHead>Start date</TableHead>
+                <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {customDeductions?.length > 0 ? (
+              {customDeductions.length > 0 ? (
                 customDeductions.map((deduction: EmployeeDeduction) => (
                   <TableRow key={deduction.id}>
                     <TableCell>{deduction.employeeName}</TableCell>
                     <TableCell className="py-4">
                       {deduction.deductionTypeName}
                     </TableCell>
-                    <TableCell className="py-4">{deduction.rateType}</TableCell>
-                    <TableCell className="font-semibold text-green-600">
-                      {formatCurrency(Number(deduction.rateValue))}
+                    <TableCell className="py-4 capitalize">{deduction.rateType}</TableCell>
+                    <TableCell className="font-medium tabular-nums text-ink">
+                      {deduction.rateType === "percentage"
+                        ? `${Number(deduction.rateValue)}%`
+                        : formatCurrency(Number(deduction.rateValue))}
                     </TableCell>
                     <TableCell className="py-4">
                       {new Date(deduction.startDate).toLocaleDateString()}
@@ -152,6 +129,11 @@ const DeductionSettings = () => {
                     <TableCell>
                       <RowActions
                         actions={[
+                          {
+                            label: "View employee",
+                            icon: EyeIcon,
+                            href: `/dashboard/employees/${deduction.employeeId}`,
+                          },
                           {
                             label: "Delete",
                             icon: TrashIcon,
@@ -167,8 +149,8 @@ const DeductionSettings = () => {
                 /* Show empty state row */
                 <TableRow>
                   <TableCell
-                    colSpan={4}
-                    className="py-6 italic text-center text-gray-500"
+                    colSpan={6}
+                    className="py-6 text-center text-ink-3"
                   >
                     No deductions added yet.
                   </TableCell>

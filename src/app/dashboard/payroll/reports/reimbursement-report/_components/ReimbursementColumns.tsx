@@ -93,7 +93,7 @@ export const ReimbursementColumns: ColumnDef<ReimbursementRow>[] = [
   },
   {
     accessorKey: "paymentMethod",
-    header: "Payment Method",
+    header: "Payment method",
   },
   {
     accessorKey: "approvedBy",
