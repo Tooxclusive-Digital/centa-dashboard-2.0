@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+
+import { safeBack } from "@/shared/utils/safe-back";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -80,6 +82,8 @@ const selfSchema = z.object({
   description: z.string().optional(),
   startDate: z.string().min(1, "Add a start date"),
   dueDate: z.string().min(1, "Add a due date"),
+  // Set when a portal manager assigns a task to someone under them.
+  employeeId: z.string().uuid().optional().nullable(),
 });
 
 type AdminValues = z.infer<typeof adminSchema>;
@@ -93,7 +97,10 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
   const [error, setError] = useState<string | null>(null);
   const editing = Boolean(task);
   const base = selfService ? "/ess/performance/goals" : "/dashboard/performance/goals";
-  const backHref = task ? `${base}/${task.id}` : base;
+  const params = useSearchParams();
+  const assignTo = editing ? null : params.get("employeeId");
+  const assigning = selfService && Boolean(assignTo);
+  const backHref = safeBack(params.get("back"), task ? `${base}/${task.id}` : base);
 
   const form = useForm<Values>({
     resolver: (selfService ? zodResolver(selfSchema) : zodResolver(adminSchema)) as never,
@@ -105,7 +112,7 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
       dueDate: toDay(task?.dueDate) ?? "",
       cycleId: task?.cycleId ?? null,
       ownerType: (task as { groupId?: string | null } | undefined)?.groupId ? "group" : "employee",
-      employeeId: task?.employeeId ?? null,
+      employeeId: task?.employeeId ?? assignTo ?? null,
       groupId: (task as { groupId?: string | null } | undefined)?.groupId ?? null,
       status: task?.status === "draft" ? "draft" : "active",
       weight: task?.weight ?? null,
@@ -161,7 +168,12 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
           dueDate: values.dueDate,
           ...(editing
             ? {}
-            : { employeeId: session?.employeeId ?? session?.user?.id, status: "active" }),
+            : {
+                employeeId: assigning
+                  ? (values.employeeId ?? assignTo)
+                  : (session?.employeeId ?? session?.user?.id),
+                status: "active",
+              }),
         }
       : {
           title: values.title,
@@ -228,6 +240,12 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
               />
             </div>
           </DashboardCard>
+
+          {assigning ? (
+            <DashboardCard title="Who it’s for">
+              <EmployeeSingleSelect name="employeeId" label="Employee" required scope="team" />
+            </DashboardCard>
+          ) : null}
 
           {selfService ? null : (
             <DashboardCard title="Owner" description="One person, or a whole team.">
@@ -441,5 +459,9 @@ function EditTask({ id, selfService }: { id: string; selfService: boolean }) {
 
 /** /new and /[id]/edit for tasks, in the dashboard and the employee portal. */
 export function TaskFormPage({ id, selfService = false }: { id?: string; selfService?: boolean }) {
-  return id ? <EditTask id={id} selfService={selfService} /> : <TaskForm selfService={selfService} />;
+  return (
+    <Suspense fallback={null}>
+      {id ? <EditTask id={id} selfService={selfService} /> : <TaskForm selfService={selfService} />}
+    </Suspense>
+  );
 }

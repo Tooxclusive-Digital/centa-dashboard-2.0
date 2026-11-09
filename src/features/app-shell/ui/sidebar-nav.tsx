@@ -67,8 +67,8 @@ export function SidebarNav({
                   setOpenKey((k) => (k === mod.key ? null : mod.key)),
                 onNavigate,
               };
-              return mod.badge === "approvals" ? (
-                <ApprovalsModuleItem key={mod.key} {...item} />
+              return mod.badge ? (
+                <LiveModuleItem key={mod.key} {...item} />
               ) : (
                 <li key={mod.key}>
                   <ModuleItem {...item} />
@@ -93,13 +93,14 @@ type ModuleItemProps = {
   count?: number;
 };
 
-/** Only shown to people with something to approve, now or as a manager. */
-function ApprovalsModuleItem(props: ModuleItemProps) {
+/** Only for people it applies to: those with reports, or something to approve. */
+function LiveModuleItem(props: ModuleItemProps) {
   const { data } = useApprovalsSummary();
-  if (!data?.relevant) return null;
+  const isApprovals = props.mod.badge === "approvals";
+  if (!(isApprovals ? data?.relevant : data?.hasTeam)) return null;
   return (
     <li>
-      <ModuleItem {...props} count={data.count} />
+      <ModuleItem {...props} count={isApprovals ? data?.count : 0} />
     </li>
   );
 }
