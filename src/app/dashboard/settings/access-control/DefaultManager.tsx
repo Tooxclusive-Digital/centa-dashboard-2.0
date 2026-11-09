@@ -63,7 +63,7 @@ export default function DefaultManagerSettings() {
   return (
     <DashboardCard
       title="Default manager"
-      description="Used when an imported employee has no line manager."
+      description="Approves for anyone without a line manager, and for imported employees with none."
       className="max-w-[840px]"
     >
       <Select value={managerId ?? ""} onValueChange={save}>

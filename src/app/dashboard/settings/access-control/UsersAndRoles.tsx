@@ -16,6 +16,7 @@ import { SortHeader } from "@/shared/ui/sort-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import type { User } from "@/types/user.type";
 
+import ApprovalTimingSettings from "./ApprovalTiming";
 import DefaultManagerSettings from "./DefaultManager";
 import SecurityHistoryPage from "./SecurityHistory";
 import TwoFactorAuthToggle from "./TwoFactor";
@@ -113,7 +114,7 @@ export default function UsersAndRoles({ users }: { users: User[] }) {
         <TabsList>
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="roles">Roles</TabsTrigger>
-          <TabsTrigger value="default-manager">Default manager</TabsTrigger>
+          <TabsTrigger value="default-manager">Approvals</TabsTrigger>
           <TabsTrigger value="two-step">Two-step sign-in</TabsTrigger>
           <TabsTrigger value="history">Security history</TabsTrigger>
         </TabsList>
@@ -132,8 +133,9 @@ export default function UsersAndRoles({ users }: { users: User[] }) {
             </dl>
           </DashboardCard>
         </TabsContent>
-        <TabsContent value="default-manager" className="mt-5">
+        <TabsContent value="default-manager" className="mt-5 flex flex-col gap-5">
           <DefaultManagerSettings />
+          <ApprovalTimingSettings />
         </TabsContent>
         <TabsContent value="two-step" className="mt-5">
           <TwoFactorAuthToggle />

@@ -1,6 +1,8 @@
+import type { ChainStep } from "@/shared/ui/approval-steps-editor";
+
 export type AssetSettings = {
   multiLevelApproval: boolean;
-  approverChain: string[];
+  approverChain: ChainStep[];
   fallbackRoles?: string[];
 };
 

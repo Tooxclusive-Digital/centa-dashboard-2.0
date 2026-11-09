@@ -5,29 +5,24 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/shared/hooks/use-toast";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
+import { ApprovalStepsEditor, type ChainStep } from "@/shared/ui/approval-steps-editor";
 import { Switch } from "@/shared/ui/switch";
 
 import { useleaveapprovalsettings } from "../hooks/use-leave-approval-settings";
 import { SavedNumberInput, SettingRow } from "@/shared/ui/setting-controls";
-
-const availableRoles = [
-  { label: "Manager", value: "manager" },
-  { label: "HR", value: "hr_manager" },
-  { label: "Super admin", value: "super_admin" },
-];
 
 export default function LeaveApprovalSettings() {
   const { toast } = useToast();
   const { data, isPending, refetch, updateSetting } = useleaveapprovalsettings();
 
   const [enabled, setEnabled] = useState(false);
-  const [approverChain, setApproverChain] = useState<string[]>([]);
+  const [approverChain, setApproverChain] = useState<ChainStep[]>([]);
   const [autoApproveAfterDays, setAutoApproveAfterDays] = useState(0);
 
   useEffect(() => {
     if (!data) return;
     setEnabled(data.multiLevelApproval);
-    setApproverChain(data.approverChain);
+    setApproverChain(data.approverChain?.length ? data.approverChain : ["manager"]);
     setAutoApproveAfterDays(data.autoApproveAfterDays);
   }, [data]);
 
@@ -47,7 +42,7 @@ export default function LeaveApprovalSettings() {
   return (
     <DashboardCard
       title="Approval workflow"
-      description={enabled ? "Roles sign off in the order you switch them on" : "Require more than one approver"}
+      description={enabled ? "Each step decides in this order" : "Require more than one approver"}
       className="max-w-[840px]"
       action={
         <Switch
@@ -61,23 +56,18 @@ export default function LeaveApprovalSettings() {
       }
     >
       <div>
-      {enabled
-        ? availableRoles.map((role) => (
-            <SettingRow key={role.value} label={role.label}>
-              <Switch
-                aria-label={`${role.label} approves`}
-                checked={approverChain.includes(role.value)}
-                onCheckedChange={(checked) => {
-                  const updated = checked
-                    ? [...approverChain, role.value]
-                    : approverChain.filter((item) => item !== role.value);
-                  setApproverChain(updated);
-                  save("approver_chain", updated);
-                }}
-              />
-            </SettingRow>
-          ))
-        : null}
+      {enabled ? (
+        <div className="mb-4">
+          <ApprovalStepsEditor
+            chain={approverChain}
+            sizeUnit="days"
+            onChange={(next) => {
+              setApproverChain(next);
+              save("approver_chain", next);
+            }}
+          />
+        </div>
+      ) : null}
       <SettingRow
         label="Auto-approve after"
         hint="Days with no decision before a request is approved. Requests whose leave has already started are left for a person. 0 turns this off."
