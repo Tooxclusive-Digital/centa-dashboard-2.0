@@ -10,7 +10,7 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import BackButton from "@/shared/ui/back-button";
 import { Button } from "@/shared/ui/button";
-import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
+import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
 import {
   CheckCircleIcon,
   CheckIcon,
@@ -91,7 +91,8 @@ export function ReviewDetailView({ id, selfService = false }: { id: string; self
     enabled: signedIn,
   });
 
-  const conclusion = useQuery<ReviewConclusion | null>({
+  // "hidden": the API refused, e.g. it's your own review and it isn't finished.
+  const conclusion = useQuery<ReviewConclusion | null | "hidden">({
     queryKey: ["assessment", id, "conclusion"],
     queryFn: async () => {
       try {
@@ -100,6 +101,7 @@ export function ReviewDetailView({ id, selfService = false }: { id: string; self
       } catch (error) {
         // The API answers 404 until a conclusion has been written.
         if (isAxiosError(error) && error.response?.status === 404) return null;
+        if (isAxiosError(error) && error.response?.status === 403) return "hidden";
         throw error;
       }
     },
@@ -199,6 +201,10 @@ export function ReviewDetailView({ id, selfService = false }: { id: string; self
         icon: <CheckCircleIcon className="size-4" />,
         content: conclusion.isPending ? (
           <Skeleton className="h-[320px] rounded-[20px]" />
+        ) : conclusion.data === "hidden" ? (
+          <DashboardCard title="Conclusion">
+            <EmptyNote>You’ll be able to see the conclusion once this review is finished.</EmptyNote>
+          </DashboardCard>
         ) : conclusion.data === undefined ? (
           <LoadError
             message="The conclusion didn’t load."
