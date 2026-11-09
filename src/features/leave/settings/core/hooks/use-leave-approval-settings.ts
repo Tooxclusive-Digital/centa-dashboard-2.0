@@ -3,10 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import type { ChainStep } from "@/shared/ui/approval-steps-editor";
 
 export type LeaveApprovalSettings = {
   multiLevelApproval: boolean;
-  approverChain: string[];
+  approverChain: ChainStep[];
   autoApproveAfterDays: number;
 };
 

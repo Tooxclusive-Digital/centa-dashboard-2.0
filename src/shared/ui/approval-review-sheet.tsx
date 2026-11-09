@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useSession } from "next-auth/react";
 
 import { useReport } from "@/features/reports/hooks/use-report";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
@@ -25,6 +24,11 @@ type ApprovalStep = {
   role: string;
   status: "pending" | "approved" | "rejected";
   fallbackRoles?: string[];
+  /** Readable name of who this step belongs to. */
+  label?: string;
+  /** Worked out on the server from the reporting line. */
+  isUserEligible?: boolean;
+  isFallback?: boolean;
 };
 
 type Decision = "approved" | "rejected";
@@ -44,7 +48,6 @@ function ReviewForm({
   noun: string;
   onDone: () => void;
 }) {
-  const { data: session } = useSession();
   const { data, isPending, refetch } = useReport<{ steps: ApprovalStep[] }>(
     ["approval-status", statusPath],
     statusPath,
@@ -70,11 +73,8 @@ function ReviewForm({
 
   const steps = data.steps ?? [];
   const current = steps.find((step) => step.status === "pending");
-  const role = session?.user?.role;
-  const isFallback = Boolean(
-    role && current && role !== current.role && current.fallbackRoles?.includes(role),
-  );
-  const canAct = Boolean(current && (role === current.role || isFallback));
+  const isFallback = Boolean(current?.isFallback);
+  const canAct = Boolean(current?.isUserEligible);
 
   const submit = async () => {
     setSubmitting(true);
@@ -117,7 +117,7 @@ function ReviewForm({
         </>
       ) : current ? (
         <p className="rounded-xl bg-surface px-4 py-3 text-sm text-ink-2">
-          Waiting on <span className="font-medium capitalize">{roleLabel(current.role)}</span>.
+          Waiting on <span className="font-medium capitalize">{current.label ?? roleLabel(current.role)}</span>.
         </p>
       ) : null}
 
@@ -130,7 +130,7 @@ function ReviewForm({
                 key={step.id}
                 className="flex items-center justify-between gap-3 border-t border-[#EEF1F3] py-2.5 text-sm first:border-t-0"
               >
-                <span className="capitalize text-ink-2">{roleLabel(step.role)}</span>
+                <span className="capitalize text-ink-2">{step.label ?? roleLabel(step.role)}</span>
                 <StatusBadge status={step.status as StatusBadgeProps["status"]} />
               </li>
             ))}
