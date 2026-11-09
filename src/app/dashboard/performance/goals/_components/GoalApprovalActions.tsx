@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/shared/ui/button";
+
+import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,126 +14,109 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/shared/ui/alert-dialog";
-import { FaCheck, FaTimes } from "react-icons/fa";
-import { Goal } from "@/types/performance/goals.type";
-import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
+import { Button } from "@/shared/ui/button";
+import { CheckIcon, CloseIcon } from "@/shared/ui/icons";
+import { Textarea } from "@/shared/ui/textarea";
 
-interface GoalApprovalActionsProps {
-  goal: Goal;
-  onDone?: () => void;
-  refetchKey?: string; // defaults to "goals" if not provided
-}
+type ApprovableTask = { id: string; status: string | null };
 
+/**
+ * Approve or reject a task someone added for themselves. The server allows
+ * HR and anyone above the owner in the reporting line. Row actions open these
+ * by clicking the first (approve) or second (reject) button.
+ */
 export default function GoalApprovalActions({
   goal,
   onDone,
   refetchKey = "goals",
-}: GoalApprovalActionsProps) {
-  const [rejectReason, setRejectReason] = useState("");
-  const [loading, setLoading] = useState(false);
+}: {
+  goal: ApprovableTask;
+  onDone?: () => void;
+  refetchKey?: string;
+}) {
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  // Only show for pending approval
-  if (goal.status !== "pending_approval") return null;
-
-  // Approve mutation (no body)
-  const approveGoal = useUpdateMutation<void>({
+  const approveTask = useUpdateMutation<void>({
     endpoint: `/api/performance-goals/${goal.id}/approve`,
     successMessage: "Task approved",
     refetchKey,
     onSuccess: () => onDone?.(),
   });
 
-  // Reject mutation (needs reason)
-  const rejectGoal = useUpdateMutation<{ reason: string }>({
+  const rejectTask = useUpdateMutation<{ reason: string }>({
     endpoint: `/api/performance-goals/${goal.id}/reject`,
     successMessage: "Task rejected",
     refetchKey,
     onSuccess: () => {
-      setRejectReason("");
+      setReason("");
       onDone?.();
     },
   });
 
-  const approve = async () => {
-    try {
-      setLoading(true);
-      await approveGoal(); // no payload
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (goal.status !== "pending_approval") return null;
 
-  const reject = async () => {
-    const reason = rejectReason.trim();
-    if (!reason) return;
-
+  const run = async (action: () => Promise<unknown>) => {
+    setBusy(true);
     try {
-      setLoading(true);
-      await rejectGoal({ reason });
+      await action();
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
 
   return (
     <div className="flex items-center gap-2">
-      {/* Approve */}
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button size="sm" variant="default" disabled={loading}>
-            <FaCheck className="mr-1" /> Approve
+          <Button disabled={busy}>
+            <CheckIcon />
+            Approve
           </Button>
         </AlertDialogTrigger>
-
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Approve task?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will activate the task and notify the employee.
-            </AlertDialogDescription>
+            <AlertDialogTitle>Approve this task?</AlertDialogTitle>
+            <AlertDialogDescription>It becomes active, and they can start adding progress.</AlertDialogDescription>
           </AlertDialogHeader>
-
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={approve} disabled={loading}>
-              Approve task
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => run(() => approveTask())} disabled={busy}>
+              Approve
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Reject */}
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button size="sm" variant="destructive" disabled={loading}>
-            <FaTimes className="mr-1" /> Reject
+          <Button variant="outline" disabled={busy}>
+            <CloseIcon />
+            Reject
           </Button>
         </AlertDialogTrigger>
-
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reject task?</AlertDialogTitle>
+            <AlertDialogTitle>Reject this task?</AlertDialogTitle>
             <AlertDialogDescription>
-              Please provide a reason. The employee will be asked to revise the
-              task.
+              Say why, so they know what to change. The reason is added to the task’s comments.
             </AlertDialogDescription>
           </AlertDialogHeader>
-
-          <textarea
-            className="w-full border rounded-md p-2 text-sm"
-            placeholder="Reason for rejection"
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            disabled={loading}
+          <Textarea
+            aria-label="Reason"
+            placeholder="Reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            disabled={busy}
+            rows={3}
           />
-
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={reject}
-              disabled={loading || !rejectReason.trim()}
+              onClick={() => run(() => rejectTask({ reason: reason.trim() }))}
+              disabled={busy || !reason.trim()}
             >
-              Reject task
+              Reject
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

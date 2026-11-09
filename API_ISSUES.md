@@ -19,7 +19,38 @@ What this changes for people:
 - **A company that unticked one of these permissions** gets it back from the SQL. Those ticks never took effect, and nothing records which were deliberate.
 - **Leave auto-approve starts running**, daily at 7am server time. Every company has the default of 7 days, so the first run approves pending requests that are more than 7 days old and whose leave hasn't started yet. Set it to 0 in Leave settings for any company that doesn't want this.
 
+## Reporting-line access (line manager phases 0 and 1)
+
+Access now follows the reporting line, not the role. Everyone sees themselves and everyone under them, at any depth. Only these roles see the whole company: super admin, admin and HR manager, plus finance officer and payroll specialist for expenses. The rules live in `backend/src/common/team-scope/team-scope.service.ts`.
+
+After deploying the backend, run `backend/sql/fix-manager-review-reviewers.sql`. It moves manager reviews that haven't started to the reviewee's line manager (or the default manager), and lists each change before applying it.
+
+What this changes for people:
+
+- **Managers' lists are their team only:** tasks, reviews, feedback, the performance overview and reports, leave, expenses, asset requests, the timesheet and the rota calendar. Counts match the lists.
+- **Opening a record by ID** (a task, a review, an expense, an asset request, or someone's leave, shifts or balance) returns 403 outside your line. Expense and asset requests didn't check the company before, so they could be read from another company.
+- **"Manager" approval steps** for expenses and asset requests go to the requester's own line manager, else the default manager. Before, anyone with the manager role could approve anyone's. Leave falls back to the default manager before the super admin.
+- **Tasks:**
+  - Anyone with people under them can assign tasks to them, including a team where everyone reports to them. These tasks don't need approval.
+  - A task you add for yourself goes to your line manager (or the default manager) for approval. Anyone above you can approve it.
+  - Owners can edit the wording and start a draft, but can't change the status or the owner.
+  - Owners can archive only tasks they added themselves.
+  - Editing a task no longer changes who it was assigned by.
+- **Reviews:** a manager review is written by the reviewee's line manager, and a self review by the reviewee. Before, both went to whoever created the review.
+- **Dashboard:**
+  - The Tasks page is in the nav for anyone who can read tasks.
+  - The task page shows Approve/Reject while a task waits for approval.
+  - The owner picker lists only your people (HR still sees everyone).
+  - The approval email opens the task itself.
+
 ## Still open
+
+### Line manager: next phases
+
+- **CSV/PDF exports** of performance reports aren't limited to your team yet. The on-screen reports are.
+- **People with reports whose role is "employee"** use the portal, which only shows their own tasks and has no team view or approval inbox yet. The server already lets them approve and assign down their line.
+- **Who's off:** anything in the portal that read the company-wide leave list now sees only you and your line. Check whether a company-wide "who's off" view is wanted.
+- **Team grading** of group tasks is still per person.
 
 ### Security: 66 role checks aren't running
 

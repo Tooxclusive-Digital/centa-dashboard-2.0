@@ -49,21 +49,24 @@ function useDebounced<T>(value: T, delay = 250) {
   return debounced;
 }
 
+/** "team": only you and the people under you in the reporting line (HR still sees everyone). */
+export type EmployeeScope = "all" | "team";
+
 /**
  * Active employees, searched on the server (name, email, number). Refetches
  * when the tab regains focus, so someone added in another tab shows up.
  */
-export function useEmployeeSearch(search: string, enabled: boolean) {
+export function useEmployeeSearch(search: string, enabled: boolean, scope: EmployeeScope = "all") {
   const { data: session } = useSession();
   const axios = useAxiosAuth();
   const q = useDebounced(search.trim());
 
   return useQuery<EmployeeOption[]>({
-    queryKey: ["employees-summary", q],
+    queryKey: ["employees-summary", scope, q],
     enabled: enabled && Boolean(session?.backendTokens?.accessToken),
     queryFn: async () => {
       const res = await axios.get("/api/employees/all/summary", {
-        params: q ? { search: q } : {},
+        params: { ...(q ? { search: q } : {}), ...(scope === "team" ? { scope } : {}) },
       });
       const rows = (res.data?.data ?? []) as EmployeeOption[];
       remember(rows);
@@ -164,15 +167,17 @@ export function EmployeeSearchPanel({
   excludeIds,
   allowAddNew,
   footerEnd,
+  scope = "all",
 }: {
   isSelected: (id: string) => boolean;
   onPick: (employee: EmployeeOption) => void;
   excludeIds?: string[];
   allowAddNew: boolean;
   footerEnd?: React.ReactNode;
+  scope?: EmployeeScope;
 }) {
   const [search, setSearch] = React.useState("");
-  const { data: rows = [], isFetching, isPending } = useEmployeeSearch(search, true);
+  const { data: rows = [], isFetching, isPending } = useEmployeeSearch(search, true, scope);
   const visible = excludeIds?.length ? rows.filter((row) => !excludeIds.includes(row.id)) : rows;
 
   return (
@@ -196,7 +201,13 @@ export function EmployeeSearchPanel({
 
       <CommandPrimitive.List className="max-h-[max(8rem,min(20rem,calc(var(--radix-popover-content-available-height)_-_7.5rem)))] overflow-y-auto px-2 pb-2">
         <CommandPrimitive.Empty className="px-2 py-6 text-center text-sm text-ink-3">
-          {isPending ? "Loading…" : search ? `No one matches “${search}”.` : "No employees yet."}
+          {isPending
+            ? "Loading…"
+            : search
+              ? `No one matches “${search}”.`
+              : scope === "team"
+                ? "No one reports to you yet."
+                : "No employees yet."}
         </CommandPrimitive.Empty>
         {visible.map((employee) => (
           <CommandPrimitive.Item
@@ -245,6 +256,8 @@ type ComboboxProps = {
   /** Defaults to whether the user can add employees. */
   allowAddNew?: boolean;
   excludeIds?: string[];
+  /** "team" lists only you and the people under you. */
+  scope?: EmployeeScope;
   /** Replaces the default field-style button. */
   trigger?: React.ReactElement;
   id?: string;
@@ -261,6 +274,7 @@ export function EmployeeCombobox({
   disabled,
   allowAddNew,
   excludeIds,
+  scope = "all",
   trigger,
   ...aria
 }: ComboboxProps) {
@@ -325,7 +339,8 @@ export function EmployeeCombobox({
           isSelected={(id) => id === value}
           onPick={(employee) => choose(employee)}
           excludeIds={excludeIds}
-          allowAddNew={allowAddNew ?? canAdd}
+          scope={scope}
+          allowAddNew={allowAddNew ?? (scope === "all" && canAdd)}
           footerEnd={
             value ? (
               <button
