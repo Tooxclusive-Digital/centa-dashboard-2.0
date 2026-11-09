@@ -9,13 +9,13 @@ import { ChevronRightIcon, InboxIcon } from "@/shared/ui/icons";
 import { useApprovalsSummary } from "../hooks/use-approvals";
 
 /** On the portal home, for the moment something is waiting. */
-export function ApprovalsHomeCard({ className }: { className?: string }) {
+export function ApprovalsHomeCard({ className, href = "/ess/approvals" }: { className?: string; href?: string }) {
   const { data } = useApprovalsSummary();
   if (!data?.count) return null;
 
   return (
     <Link
-      href="/ess/approvals"
+      href={href}
       className={cn(
         "flex items-center gap-3 rounded-[20px] border border-line-soft bg-white p-4 no-underline transition-colors hover:border-line",
         focusRing,

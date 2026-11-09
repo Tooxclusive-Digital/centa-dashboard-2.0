@@ -40,6 +40,9 @@ export const employeeName = (employee: EmployeeOption) =>
 const known = new Map<string, EmployeeOption>();
 const remember = (rows: EmployeeOption[]) => rows.forEach((row) => known.set(row.id, row));
 
+/** For pages that already hold these people, so a preset picker can name them. */
+export const rememberEmployees = remember;
+
 function useDebounced<T>(value: T, delay = 250) {
   const [debounced, setDebounced] = React.useState(value);
   React.useEffect(() => {

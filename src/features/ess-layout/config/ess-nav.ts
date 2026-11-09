@@ -9,6 +9,7 @@ import {
   ReceiptIcon,
   TargetIcon,
   UserIcon,
+  UsersIcon,
   WalletIcon,
 } from "@/shared/ui/icons";
 
@@ -36,6 +37,14 @@ export const ESS_NAV: readonly NavSection[] = [
         icon: InboxIcon,
         permissions: [LOGIN],
         badge: "approvals",
+      },
+      {
+        key: "team",
+        label: "My team",
+        href: "/ess/team",
+        icon: UsersIcon,
+        permissions: [LOGIN],
+        badge: "team",
       },
       {
         key: "profile",

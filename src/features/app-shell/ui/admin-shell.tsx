@@ -27,6 +27,7 @@ const FULL_BLEED_PREFIXES = [
   "/dashboard/recruitment",
   "/dashboard/settings",
   "/dashboard/approvals",
+  "/dashboard/team",
 ];
 
 function isFullBleed(pathname: string) {

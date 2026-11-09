@@ -66,11 +66,27 @@ What this changes for people:
   - The review sheet decided who could approve by job role in the browser. It now asks the server.
   - The leave approval email went to the line manager even when another step came first.
 
+## My team (line manager phase 3)
+
+No database or deploy steps beyond the phases before it.
+
+- **My team** at `/dashboard/team` and `/ess/team` shows the people under you: who's in today, task progress, this cycle's review, two weeks of leave, and probation ends, birthdays and work anniversaries for the next 30 days. It appears in the menu only for people with reports, and it's always your own line, including for HR.
+- **Actions on each person:** assign a task, give feedback, and start or open their review. Starting a review is only offered for direct reports, because the review belongs to their line manager.
+- **Portal managers can now do this work.** The portal task form can assign to someone under you, and `/ess/performance/reviews/team/[id]` is the dashboard's review page.
+
+**A permissions bug on `main`, fixed in this branch.** Nine routes listed alternative permissions, but the guard requires all of them. Until this ships:
+
+- People with the employee role can't send feedback or save answers on a review.
+- The manager role can't read or write review conclusions.
+- Only roles holding every key (super admin, admin, HR) get through.
+
+These routes now need any one of the keys. Reading a review's answers or conclusion is checked per person: the reviewer, or someone who can see the reviewee, and the reviewee only once it's finished.
+
 ## Still open
 
 ### Line manager: next phases
 
-- **Phase 3, My team:** people with reports whose role is "employee" use the portal, which only shows their own tasks. They can approve from the inbox but have no team view yet. A company-wide "who's off today" belongs here too.
+- **Company-wide "who's off":** My team shows only your own line. Nothing shows the whole company to staff.
 - **Mobile app:** no approvals screen yet. Reminders appear in its notification list but don't open anything. It waits for the app's redesign.
 - **New-request alerts:** expense and asset approvers only learn of a new request from the inbox count and the day-2 reminder. Leave and tasks also send an email.
 - **Timesheet corrections** don't exist yet, so they aren't in the inbox (phase 5).
