@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
@@ -10,7 +11,6 @@ import { Skeleton } from "@/shared/ui/dashboard-card";
 import { PlusIcon } from "@/shared/ui/icons";
 import PageHeader from "@/shared/ui/page-header";
 
-import GoalModal from "../../goals/_components/GoalFormModal";
 import CreateCycleModal from "../CreateCycleModal";
 import { LoadError } from "@/shared/ui/load-error";
 import {
@@ -45,7 +45,6 @@ export function PerformanceOverviewView() {
   const { data: session } = useSession();
   const axios = useAxiosAuth();
   const [creatingCycle, setCreatingCycle] = useState(false);
-  const [creatingTask, setCreatingTask] = useState(false);
 
   const { data, isPending, isError, refetch } = useQuery<PerformanceOverview>({
     queryKey: ["performance-overview"],
@@ -62,9 +61,11 @@ export function PerformanceOverviewView() {
         title="Performance"
         description="Cycles, assessments, tasks and feedback at a glance."
       >
-        <Button variant="outline" onClick={() => setCreatingTask(true)}>
-          <PlusIcon />
-          Create task
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/performance/goals/new">
+            <PlusIcon />
+            Create task
+          </Link>
         </Button>
         <Button onClick={() => setCreatingCycle(true)}>
           <PlusIcon />
@@ -109,7 +110,6 @@ export function PerformanceOverviewView() {
       )}
 
       <CreateCycleModal open={creatingCycle} setOpen={setCreatingCycle} />
-      <GoalModal open={creatingTask} setOpen={setCreatingTask} />
     </>
   );
 }

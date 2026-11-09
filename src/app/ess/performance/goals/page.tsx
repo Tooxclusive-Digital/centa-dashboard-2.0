@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -16,11 +17,9 @@ import { PlusIcon } from "@/shared/ui/icons";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
 
-import GoalModal from "./_components/GoalFormModal";
 
 export default function GoalsPage() {
   const [status, setStatus] = useState("published");
-  const [open, setOpen] = useState(false);
   const { data: session } = useSession();
   const axios = useAxiosAuth();
 
@@ -52,9 +51,11 @@ export default function GoalsPage() {
   return (
     <>
       <PageHeader title="Tasks" description="Keep track of what you’re working on.">
-        <Button onClick={() => setOpen(true)}>
-          <PlusIcon />
-          Create task
+        <Button asChild>
+          <Link href="/ess/performance/goals/new">
+            <PlusIcon />
+            Create task
+          </Link>
         </Button>
       </PageHeader>
 
@@ -68,7 +69,6 @@ export default function GoalsPage() {
         )}
       </TaskStatusTabs>
 
-      <GoalModal open={open} setOpen={setOpen} />
     </>
   );
 }

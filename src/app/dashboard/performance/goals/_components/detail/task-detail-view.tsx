@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
@@ -9,7 +10,7 @@ import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import BackButton from "@/shared/ui/back-button";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
-import { CheckIcon, PlusIcon, UploadIcon } from "@/shared/ui/icons";
+import { CheckIcon, PencilIcon, PlusIcon, UploadIcon } from "@/shared/ui/icons";
 import PageHeader from "@/shared/ui/page-header";
 
 import { LoadError } from "@/shared/ui/load-error";
@@ -96,6 +97,16 @@ export function TaskDetailView({
       ) : (
         <>
           <PageHeader title={task.title} description={task.cycleName}>
+            {task.status === "archived" ? null : (
+              <Button variant="outline" asChild>
+                <Link
+                  href={`${selfService ? "/ess/performance/goals" : "/dashboard/performance/goals"}/${task.id}/edit`}
+                >
+                  <PencilIcon />
+                  Edit
+                </Link>
+              </Button>
+            )}
             {task.status === "draft" ? (
               <Button onClick={start} disabled={starting}>
                 <CheckIcon />

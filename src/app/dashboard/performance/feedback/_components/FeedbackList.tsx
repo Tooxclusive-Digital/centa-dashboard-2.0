@@ -4,13 +4,12 @@ import { RowActions } from "@/shared/ui/row-actions";
 import { TrashIcon, EyeIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table";
-import { Button } from "@/shared/ui/button";
 import { format } from "date-fns";
 import { Avatars } from "@/shared/ui/avatars";
 import { Feedback } from "@/types/performance/feedback.type";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
-import ViewFeedbackModal from "./ViewFeedbackModal";
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useMemo } from "react";
 import type { DataTableMobileRowProps } from "@/shared/ui/data-table";
 import { MobileRow } from "@/shared/ui/mobile-row";
 
@@ -22,10 +21,7 @@ type Props = {
 };
 
 export default function FeedbackList({ feedbacks, disabledAction, selfService }: Props) {
-  const [open, setOpen] = useState(false);
-  const [selectedFeedbackId, setSelectedFeedbackId] = useState<string | null>(
-    null,
-  );
+  const base = selfService ? "/ess/performance/feedback" : "/dashboard/performance/feedback";
 
   const columns: ColumnDef<Feedback>[] = [
     {
@@ -38,17 +34,12 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
           <div> {Avatars({ name: row.original.employeeName })}</div>
 
           <div className="flex flex-col">
-            <Button
-              variant="link"
-              className="p-0 h-auto text-xmd"
-              type="button"
-              onClick={() => {
-                setSelectedFeedbackId(row.original.id);
-                setOpen(true);
-              }}
+            <Link
+              href={`${base}/${row.original.id}`}
+              className="text-sm font-semibold capitalize text-ink no-underline hover:text-primary"
             >
               {row.original.employeeName}
-            </Button>
+            </Link>
             <div className="capitalize font-medium text-xs text-muted-foreground ml-1">
               {row.original.jobRoleName || "No Job Role"}
             </div>
@@ -93,7 +84,7 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
         return (
           <RowActions
             actions={[
-              { label: "View", icon: EyeIcon, onSelect: () => { setSelectedFeedbackId(feedback.id); setOpen(true); } },
+              { label: "View", icon: EyeIcon, href: `${base}/${feedback.id}` },
               !disabledAction && (!selfService || feedback.type === "self") && { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={feedback.id} type="feedback" /> },
             ]}
           />
@@ -114,14 +105,7 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
             trailing={
               <RowActions
                 actions={[
-                  {
-                    label: "View",
-                    icon: EyeIcon,
-                    onSelect: () => {
-                      setSelectedFeedbackId(item.id);
-                      setOpen(true);
-                    },
-                  },
+                  { label: "View", icon: EyeIcon, href: `${base}/${item.id}` },
                   !disabledAction && isSelf && {
                     label: "Delete",
                     icon: TrashIcon,
@@ -134,7 +118,7 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
           />
         );
       },
-    [disabledAction],
+    [disabledAction, base],
   );
 
   return (
@@ -144,13 +128,6 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
         data={feedbacks}
         mobileRow={selfService ? SelfServiceRow : undefined}
       />
-      {open && selectedFeedbackId && (
-        <ViewFeedbackModal
-          open={open}
-          onClose={() => setOpen(false)}
-          id={selectedFeedbackId}
-        />
-      )}
     </>
   );
 }

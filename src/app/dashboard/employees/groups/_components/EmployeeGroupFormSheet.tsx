@@ -394,8 +394,8 @@ export default function EmployeeGroupFormModal({
             {/* Members Multi-Select -> stores Option[] when showName, ids[] otherwise */}
             <EmployeeMultiSelect
               name="employeeIds"
-              placeholder="Search and Search employees…"
-              label="Team Members"
+              placeholder="Add people"
+              label="Team members"
               showName
             />
 

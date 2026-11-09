@@ -1,59 +1,35 @@
 "use client";
 
+import Link from "next/link";
+
+import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import { Button } from "@/shared/ui/button";
-import { IoIosChatboxes } from "react-icons/io";
+import { ChevronDownIcon, MessageIcon } from "@/shared/ui/icons";
 
-type FeedbackType =
-  | "self"
-  | "peer"
-  | "manager_to_employee"
-  | "employee_to_manager";
+import { FEEDBACK_TYPE_LABELS, type FeedbackType } from "./feedback-form";
 
-type FeedbackRule = {
-  type: FeedbackType;
-  enabled: boolean;
-};
-
-type FeedbackSettings = {
-  rules: {
-    employee?: FeedbackRule[];
-    manager?: FeedbackRule[];
-  };
-};
+type FeedbackRule = { type: FeedbackType; enabled: boolean };
+type FeedbackSettings = { rules: { employee?: FeedbackRule[]; manager?: FeedbackRule[] } };
 
 type Props = {
-  onSelect: (type: FeedbackType) => void;
   settings: FeedbackSettings;
   userRole: string;
+  /** The feedback list the new page belongs to. */
+  basePath: string;
 };
 
-const LABELS: Record<FeedbackType, string> = {
-  self: "Self",
-  peer: "Peer",
-  manager_to_employee: "Manager to Employee",
-  employee_to_manager: "Employee to Manager",
-};
-
-export default function FeedbackTypeDropdown({
-  onSelect,
-  settings,
-  userRole,
-}: Props) {
-  const isPrivileged = ["super_admin", "hr", "admin"].includes(userRole);
-  const simplifiedRole: "employee" | "manager" = [
-    "manager",
-    "team_lead",
-  ].includes(userRole)
+/** "Give feedback", listing the kinds this role may send; each opens its own page. */
+export default function FeedbackTypeDropdown({ settings, userRole, basePath }: Props) {
+  const isPrivileged = ["super_admin", "hr", "hr_manager", "admin"].includes(userRole);
+  const simplifiedRole: "employee" | "manager" = ["manager", "team_lead"].includes(userRole)
     ? "manager"
     : "employee";
 
-  // Define allowed types based on role
   const allowedTypes: FeedbackType[] =
     simplifiedRole === "manager"
       ? ["self", "peer", "employee_to_manager", "manager_to_employee"]
@@ -70,22 +46,16 @@ export default function FeedbackTypeDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="flex items-center">
-          <IoIosChatboxes className="mr-2 w-4 h-4" />
-          Add Feedback
+        <Button>
+          <MessageIcon />
+          Give feedback
+          <ChevronDownIcon className="size-4" />
         </Button>
       </DropdownMenuTrigger>
-
-      <DropdownMenuContent>
+      <DropdownMenuContent align="end">
         {enabledTypes.map((type) => (
-          <DropdownMenuItem
-            key={type}
-            onClick={() => {
-              // Add animation frame to prevent freeze issues
-              requestAnimationFrame(() => onSelect(type));
-            }}
-          >
-            {LABELS[type]}
+          <DropdownMenuItem key={type} asChild>
+            <Link href={`${basePath}/new?type=${type}`}>{FEEDBACK_TYPE_LABELS[type]}</Link>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

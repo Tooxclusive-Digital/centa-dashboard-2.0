@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FaListUl, FaPlusCircle } from "react-icons/fa";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -10,7 +11,6 @@ import GoalList from "./_components/GoalList";
 import { TaskStatusTabs } from "./_components/task-status-tabs";
 import PageHeader from "@/shared/ui/page-header";
 import { Button } from "@/shared/ui/button";
-import GoalModal from "./_components/GoalFormModal";
 import Loading from "@/shared/ui/loading";
 import { Input } from "@/shared/ui/input";
 import {
@@ -29,7 +29,6 @@ export default function GoalsPage() {
   const [status, setStatus] = useState("published");
   const { data: session } = useSession();
   const axios = useAxiosAuth();
-  const [open, setOpen] = useState(false);
 
   const { data: goals = [], isLoading } = useQuery({
     queryKey: ["goals", status],
@@ -92,8 +91,10 @@ export default function GoalsPage() {
         description="Manage your performance tasks effectively."
         icon={<TbTarget />}
       >
-        <Button onClick={() => setOpen(true)}>
-          <FaPlusCircle className="w-4 h-4 mr-2" /> Create Task
+        <Button asChild>
+          <Link href="/dashboard/performance/goals/new">
+            <FaPlusCircle className="w-4 h-4 mr-2" /> Create task
+          </Link>
         </Button>
       </PageHeader>
 
@@ -140,7 +141,6 @@ export default function GoalsPage() {
           )}
         </div>
       </TaskStatusTabs>
-      <GoalModal open={open} setOpen={setOpen} />
     </section>
   );
 }

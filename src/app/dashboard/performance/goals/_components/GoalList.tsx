@@ -12,8 +12,6 @@ import { Avatars } from "@/shared/ui/avatars";
 import { DeleteWithTwoIdsDialog } from "@/shared/ui/delete-with-two-Ids-dialog";
 import { FaCheck } from "react-icons/fa";
 import Link from "next/link";
-import GoalModal from "./GoalFormModal";
-import { useState } from "react";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import GoalApprovalActions from "./GoalApprovalActions";
 import { GoalsMobileRow } from "./goals-mobile-row";
@@ -36,8 +34,6 @@ export default function GoalTable({
   disabledAction = false,
   selfService = false,
 }: GoalTableProps) {
-  const [open, setOpen] = useState(false);
-  const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
 
   const columns: ColumnDef<Goal>[] = [
     !selfService && {
@@ -166,7 +162,7 @@ export default function GoalTable({
             actions={[
               pending && { label: "Approve", icon: CheckCircleIcon, skipRowClick: true, host: <GoalApprovalActions goal={goal} />, hostTrigger: 0 },
               pending && { label: "Reject", icon: XCircleIcon, skipRowClick: true, host: <GoalApprovalActions goal={goal} />, hostTrigger: 1 },
-              active && { label: "Edit", icon: PencilIcon, onSelect: () => { setSelectedGoal(goal); setOpen(true); } },
+              active && { label: "Edit", icon: PencilIcon, href: `/dashboard/performance/goals/${goal.id}/edit` },
               active && {
                 label: "Archive",
                 icon: ArchiveIcon,
@@ -195,7 +191,6 @@ export default function GoalTable({
         data={goals}
         mobileRow={selfService ? GoalsMobileRow : undefined}
       />
-      <GoalModal open={open} setOpen={setOpen} initialData={selectedGoal} />
     </div>
   );
 }
