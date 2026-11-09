@@ -82,15 +82,66 @@ No database or deploy steps beyond the phases before it.
 
 These routes now need any one of the keys. Reading a review's answers or conclusion is checked per person: the reviewer, or someone who can see the reviewee, and the reviewee only once it's finished.
 
+## Team work and grading (line manager phase 4)
+
+Run `backend/sql/add-team-grading.sql` **before** deploying this backend. Task lists read the new column, so they fail without it. It only adds columns and tables and is safe to run twice. The matching drizzle migration is `0029_team_grading`.
+
+What this changes for people:
+
+- **Team tasks:** when a task goes to a team, you choose one shared task or a separate copy for each person. Shared is the default in the form.
+- **A shared task** has one progress record and one comment thread for everyone on it. Its page shows the team instead of one owner, and edits to the title or dates apply to everyone.
+- **Rating tasks in a manager review:** every task gets 1 to 5 stars. A shared task gets one team-result rating, seen in every member's review, plus a contribution rating for each person.
+- **Suggested score:** the ratings produce a score out of 100, averaged by task weight. HR sets the team and individual split in Performance › General settings (default 50/50).
+- **Adjusting the score:** the reviewer can change it, but a different score needs a reason before the review can be completed. Both the suggestion and the reason are stored.
+- **Who can work on a task:** adding progress, comments or files now needs you to be the owner, on the same shared task, above them in the line, or HR. Before, anyone in the company could.
+
+Limits:
+
+- Team tasks that already exist stay as separate copies.
+- Someone who joins or leaves a team later isn't added to or removed from its shared tasks.
+- A shared task's team result is one rating, so if a team spans two reviewers the last save wins.
+- Team tasks are created from the dashboard. The portal assigns to one person at a time.
+- Ratings apply to manager reviews only, not self or peer reviews or the separate Appraisals module.
+
+## Manager lifecycle (line manager phase 5)
+
+Run `backend/sql/add-manager-lifecycle.sql` **before** deploying this backend. It only adds, and is safe to run twice. The matching drizzle migration is `0030_manager_lifecycle_and_extras`, shared with phase 6.
+
+- **Probation:** on My team the line manager recommends confirm, extend or end, and is reminded 14 and 3 days before the end date. HR decides from the Approvals inbox, or sends it back with a reason. Confirming and extending update the employee. Ending records the decision, and HR then runs the offboarding as usual.
+- **Timesheet corrections:** employees request one from the portal timesheet, and their line manager decides in the inbox. Approving updates the record, or creates it for a missed day, and leaves an adjustment trail.
+- **Manager checklist items:** onboarding templates offer first-week plan, buddy and 30-day check-in as manager tasks. Offboarding items can be marked "the line manager does this". They appear on My team.
+- **Rota:** managers can only assign, change or remove shifts for their own people. Removing shifts wasn't checked at all before. Editing a clock-in directly follows the same rule, and now checks the company.
+- **Blocked and reserved days** are HR only.
+
+## One-to-ones, objectives, calibration, digest (line manager phase 6)
+
+Run in this order:
+
+1. `backend/sql/add-one-on-ones-objectives-calibration.sql` **before** deploying. Task lists read a new column, so they fail without it.
+2. Deploy the backend.
+3. `backend/sql/merge-appraisals-into-reviews.sql`, after checking its printed preview. Change its last line to `ROLLBACK` for a dry run.
+
+What's new:
+
+- **One-to-ones:** a manager books one from My team. There's a shared agenda that can link tasks, shared notes, and private notes only their author sees. Open items carry into the next meeting. Only the two people can open it, HR included.
+- **Objectives:** HR sets company objectives and managers set team ones under them. Tasks link to an objective, and progress rolls up. A team task counts once.
+- **Calibration:** HR and managers of managers compare finished reviews across teams, by score band and by reviewer, and can adjust a score with a reason. It replaces the score everyone sees and keeps the reviewer's original.
+- **Weekly digest:** a Monday email for managers. It's **off by default**; turn it on in Performance › General settings.
+- **Reviews and Appraisals:** the daily job now creates manager reviews instead of old-style appraisals. The script copies old appraisals that someone worked on into Reviews.
+
+Limits on the merge:
+
+- The old `performance_appraisal*` tables and pages stay. Nothing is deleted, and removing them is a separate decision once you've checked the copied history.
+- Copied reviews carry the score, recommendation and note. Competency-level detail stays in the old tables.
+- Empty appraisals the old job created, and any with no manager login, aren't copied.
+
 ## Still open
 
-### Line manager: next phases
+### Line manager: after the phases
 
 - **Company-wide "who's off":** My team shows only your own line. Nothing shows the whole company to staff.
 - **Mobile app:** no approvals screen yet. Reminders appear in its notification list but don't open anything. It waits for the app's redesign.
 - **New-request alerts:** expense and asset approvers only learn of a new request from the inbox count and the day-2 reminder. Leave and tasks also send an email.
-- **Timesheet corrections** don't exist yet, so they aren't in the inbox (phase 5).
-- **Team grading** of group tasks is still per person (phase 4).
 - **Leave utilisation report** still shows company-wide totals by type and department. It has no individual rows.
 
 ### Security: 66 role checks aren't running

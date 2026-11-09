@@ -19,7 +19,7 @@ import GoalApprovalActions from "../GoalApprovalActions";
 import { ProgressModal } from "../ProgressModal";
 import { TaskActivity } from "./task-activity";
 import { TaskProgressHero } from "./task-progress-hero";
-import { TaskDetailsCard, TaskOwnerCard } from "./task-sidebar";
+import { TaskDetailsCard, TaskOwnerCard, TaskTeamCard } from "./task-sidebar";
 import type { TaskDetail } from "./types";
 
 const COLUMNS = "grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12";
@@ -146,7 +146,11 @@ export function TaskDetailView({
             </div>
             <div className={SIDE}>
               <TaskDetailsCard task={task} selfService={selfService} />
-              <TaskOwnerCard task={task} selfService={selfService} />
+              {task.team ? (
+                <TaskTeamCard team={task.team} />
+              ) : (
+                <TaskOwnerCard task={task} selfService={selfService} />
+              )}
             </div>
           </div>
         </>

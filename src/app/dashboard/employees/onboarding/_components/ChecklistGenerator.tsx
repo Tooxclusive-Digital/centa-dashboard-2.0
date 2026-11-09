@@ -12,7 +12,7 @@ interface Field {
 
 interface ChecklistItem {
   title: string;
-  assignee: "employee" | "hr";
+  assignee: "employee" | "hr" | "manager";
   dueDaysAfterStart: number;
 }
 
@@ -54,6 +54,21 @@ const OPTIONAL_TASKS: ChecklistItem[] = [
     title: "Attend onboarding call",
     assignee: "hr",
     dueDaysAfterStart: 4,
+  },
+  {
+    title: "Share a first-week plan",
+    assignee: "manager",
+    dueDaysAfterStart: 1,
+  },
+  {
+    title: "Assign a buddy",
+    assignee: "manager",
+    dueDaysAfterStart: 1,
+  },
+  {
+    title: "Hold a 30-day check-in",
+    assignee: "manager",
+    dueDaysAfterStart: 30,
   },
 ];
 

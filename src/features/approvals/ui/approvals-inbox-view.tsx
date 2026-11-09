@@ -26,8 +26,15 @@ import { RejectDialog } from "./reject-dialog";
 import { StandInDialog, StandInStrip } from "./stand-in";
 
 type Filter = "all" | ApprovalKind;
-const KINDS: ApprovalKind[] = ["leave", "expense", "asset", "task"];
-const PLURAL: Record<ApprovalKind, string> = { leave: "Leave", expense: "Expenses", asset: "Assets", task: "Tasks" };
+const KINDS: ApprovalKind[] = ["leave", "expense", "asset", "task", "timesheet", "probation"];
+const PLURAL: Record<ApprovalKind, string> = {
+  leave: "Leave",
+  expense: "Expenses",
+  asset: "Assets",
+  task: "Tasks",
+  timesheet: "Timesheets",
+  probation: "Probation",
+};
 
 function describe(count: number, escalateAfterDays: number) {
   const waiting = count === 0 ? "Nothing is waiting for you." : `${count} waiting for you, oldest first.`;

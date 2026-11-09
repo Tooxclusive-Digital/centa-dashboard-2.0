@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { useObjectives } from "@/features/objectives/ui/objectives-view";
 import { safeBack } from "@/shared/utils/safe-back";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -59,6 +60,8 @@ const adminSchema = z
     ownerType: z.enum(["employee", "group"]),
     employeeId: z.string().uuid().optional().nullable(),
     groupId: z.string().uuid().optional().nullable(),
+    sharing: z.enum(["shared", "copies"]),
+    objectiveId: z.string().optional().nullable(),
     status: z.enum(["draft", "active"]),
     weight: z.coerce.number().int().min(0, "0 to 100").max(100, "0 to 100").optional().nullable(),
     isRecurring: z.boolean(),
@@ -82,6 +85,7 @@ const selfSchema = z.object({
   description: z.string().optional(),
   startDate: z.string().min(1, "Add a start date"),
   dueDate: z.string().min(1, "Add a due date"),
+  objectiveId: z.string().optional().nullable(),
   // Set when a portal manager assigns a task to someone under them.
   employeeId: z.string().uuid().optional().nullable(),
 });
@@ -90,6 +94,11 @@ type AdminValues = z.infer<typeof adminSchema>;
 type Values = Partial<AdminValues> & z.infer<typeof selfSchema>;
 
 const toDay = (value?: string | null) => (value ? value.slice(0, 10) : null);
+
+const NO_OBJECTIVE = "none";
+const objectiveValue = (value?: string | null) => (value && value !== NO_OBJECTIVE ? value : null);
+
+const cycleIdForObjectives = (task?: TaskDetail) => task?.cycleId ?? null;
 
 function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boolean }) {
   const router = useRouter();
@@ -114,6 +123,8 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
       ownerType: (task as { groupId?: string | null } | undefined)?.groupId ? "group" : "employee",
       employeeId: task?.employeeId ?? assignTo ?? null,
       groupId: (task as { groupId?: string | null } | undefined)?.groupId ?? null,
+      sharing: "shared",
+      objectiveId: (task as { objectiveId?: string | null } | undefined)?.objectiveId ?? NO_OBJECTIVE,
       status: task?.status === "draft" ? "draft" : "active",
       weight: task?.weight ?? null,
       isRecurring: Boolean(task?.isRecurring),
@@ -133,6 +144,7 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
     enabled: optionsEnabled,
     queryFn: async () => (await axios.get("/api/employee-groups")).data.data,
   });
+  const objectives = useObjectives(cycleIdForObjectives(task));
   const cyclesById = useMemo(
     () => new Map((cycles.data ?? []).map((cycle) => [cycle.id, cycle])),
     [cycles.data],
@@ -174,6 +186,7 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
                   : (session?.employeeId ?? session?.user?.id),
                 status: "active",
               }),
+          objectiveId: objectiveValue(values.objectiveId),
         }
       : {
           title: values.title,
@@ -184,8 +197,10 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
           dueDate: values.cycleId ? undefined : values.dueDate || undefined,
           employeeId: values.ownerType === "employee" ? values.employeeId ?? null : null,
           groupId: values.ownerType === "group" ? values.groupId ?? null : null,
+          ...(!editing && values.ownerType === "group" ? { sharing: values.sharing } : {}),
           status: values.status,
           weight: values.weight ?? null,
+          objectiveId: objectiveValue(values.objectiveId),
           isRecurring: Boolean(values.isRecurring),
           ...(editing ? {} : { keyResults: [] }),
         };
@@ -305,9 +320,67 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
                   // Managers see their own people; HR sees everyone.
                   <EmployeeSingleSelect name="employeeId" label="Employee" required scope="team" />
                 )}
+                {ownerType === "group" && !editing ? (
+                  <FormField
+                    control={form.control}
+                    name="sharing"
+                    render={({ field }) => (
+                      <FormItem className="sm:col-span-2">
+                        <FormLabel required>How the team works on it</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="shared">One shared task</SelectItem>
+                            <SelectItem value="copies">A separate copy for each person</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormDescription>
+                          {form.watch("sharing") === "shared"
+                            ? "Everyone sees the same progress and comments. Reviews rate the team’s result and each person’s part."
+                            : "Each person tracks their own progress and is rated on their own."}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : null}
               </div>
             </DashboardCard>
           )}
+
+          {objectives.data?.objectives.length ? (
+            <DashboardCard title="Contributes to" description="Progress on this task rolls up to the objective.">
+              <FormField
+                control={form.control}
+                name="objectiveId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Objective</FormLabel>
+                    <Select value={field.value ?? NO_OBJECTIVE} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value={NO_OBJECTIVE}>None</SelectItem>
+                        {objectives.data.objectives.map((objective) => (
+                          <SelectItem key={objective.id} value={objective.id}>
+                            {objective.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </DashboardCard>
+          ) : null}
 
           <DashboardCard title="Timing">
             <div className="flex flex-col gap-4">
