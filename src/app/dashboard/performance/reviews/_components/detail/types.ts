@@ -67,6 +67,8 @@ export type ReviewConclusion = {
   strengths: string | null;
   areasForImprovement: string | null;
   finalScore: number | null;
+  suggestedScore?: number | null;
+  scoreAdjustmentReason?: string | null;
   promotionRecommendation: string | null;
   reviewStatus: ConclusionStatus;
   changesRequestNote: string | null;

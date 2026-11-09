@@ -1,0 +1,115 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
+
+import { useToast } from "@/shared/hooks/use-toast";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { extractErrorMessage } from "@/shared/utils/errorHandler";
+
+export type Person = { id: string; name: string; avatarUrl: string | null };
+
+export type MeetingRow = {
+  id: string;
+  scheduledFor: string;
+  status: "scheduled" | "completed" | "cancelled";
+  myRole: "manager" | "report";
+  withPerson: Person;
+};
+
+export type AgendaItem = {
+  id: string;
+  body: string;
+  isDone: boolean;
+  goalId: string | null;
+  goalTitle: string | null;
+  mine: boolean;
+};
+
+export type Meeting = {
+  id: string;
+  scheduledFor: string;
+  status: MeetingRow["status"];
+  sharedNotes: string;
+  myRole: MeetingRow["myRole"];
+  manager: Person;
+  report: Person;
+  agenda: AgendaItem[];
+  privateNote: string;
+  tasks: { id: string; title: string }[];
+};
+
+export function useMeetings() {
+  const { data: session } = useSession();
+  const axios = useAxiosAuth();
+  return useQuery<MeetingRow[]>({
+    queryKey: ["one-on-ones"],
+    enabled: Boolean(session?.backendTokens?.accessToken),
+    queryFn: async () => (await axios.get("/api/one-on-ones")).data.data,
+  });
+}
+
+export function useMeeting(id: string) {
+  const { data: session } = useSession();
+  const axios = useAxiosAuth();
+  return useQuery<Meeting>({
+    queryKey: ["one-on-ones", id],
+    enabled: Boolean(session?.backendTokens?.accessToken),
+    queryFn: async () => (await axios.get(`/api/one-on-ones/${id}`)).data.data,
+  });
+}
+
+/** Every change returns the whole meeting, so the page just swaps it in. */
+export function useMeetingActions(id: string) {
+  const axios = useAxiosAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const failed = (error: unknown) => toast({ title: extractErrorMessage(error), variant: "destructive" });
+  const swap = (meeting: Meeting) => {
+    queryClient.setQueryData(["one-on-ones", id], meeting);
+    void queryClient.invalidateQueries({ queryKey: ["one-on-ones"], exact: true });
+  };
+  const base = `/api/one-on-ones/${id}`;
+
+  return {
+    update: useMutation({
+      mutationFn: async (body: Partial<Pick<Meeting, "status" | "sharedNotes" | "scheduledFor">>) =>
+        (await axios.patch(base, body)).data.data as Meeting,
+      onSuccess: swap,
+      onError: failed,
+    }),
+    addItem: useMutation({
+      mutationFn: async (body: { body: string; goalId?: string }) =>
+        (await axios.post(`${base}/agenda`, body)).data.data as Meeting,
+      onSuccess: swap,
+      onError: failed,
+    }),
+    toggleItem: useMutation({
+      mutationFn: async ({ itemId, isDone }: { itemId: string; isDone: boolean }) =>
+        (await axios.patch(`${base}/agenda/${itemId}`, { isDone })).data.data as Meeting,
+      onSuccess: swap,
+      onError: failed,
+    }),
+    removeItem: useMutation({
+      mutationFn: async (itemId: string) => (await axios.delete(`${base}/agenda/${itemId}`)).data.data as Meeting,
+      onSuccess: swap,
+      onError: failed,
+    }),
+    savePrivateNote: useMutation({
+      mutationFn: (body: string) => axios.put(`${base}/private-note`, { body }),
+      onError: failed,
+    }),
+  };
+}
+
+export function useCreateMeeting() {
+  const axios = useAxiosAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (body: { reportEmployeeId: string; scheduledFor: string }) =>
+      (await axios.post("/api/one-on-ones", body)).data.data as { id: string },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["one-on-ones"] }),
+    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+  });
+}

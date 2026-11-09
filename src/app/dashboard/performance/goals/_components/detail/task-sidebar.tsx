@@ -8,7 +8,7 @@ import { focusRing } from "@/shared/ui/focus-ring";
 import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 
 import { DetailRow, formatDay } from "../../../_components/detail-row";
-import { isTaskClosed, type TaskDetail } from "./types";
+import { isTaskClosed, type TaskDetail, type TaskTeam } from "./types";
 
 export function TaskDetailsCard({
   task,
@@ -80,6 +80,25 @@ export function TaskOwnerCard({
         <DetailRow label="Office">{task.office || "–"}</DetailRow>
         <DetailRow label="Manager">{task.manager?.trim() || "–"}</DetailRow>
       </dl>
+    </DashboardCard>
+  );
+}
+
+/** Who shares a team task. Progress and comments are the same for all of them. */
+export function TaskTeamCard({ team }: { team: TaskTeam }) {
+  return (
+    <DashboardCard title={team.name ?? "Team"} description="Everyone on this task sees the same progress and comments.">
+      <ul className="flex flex-col gap-3">
+        {team.members.map((member) => (
+          <li key={member.employeeId} className="flex items-center gap-3">
+            <Avatars name={member.name} src={member.avatarUrl ?? undefined} size="sm" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold capitalize text-ink">{member.name}</p>
+              {member.jobRole ? <p className="truncate text-[12.5px] text-ink-3">{member.jobRole}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ul>
     </DashboardCard>
   );
 }

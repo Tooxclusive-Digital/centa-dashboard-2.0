@@ -27,7 +27,7 @@ export function TaskProgressHero({ task }: { task: TaskDetail }) {
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-panel-ink">Progress</span>
+          <span className="text-sm font-medium text-panel-ink">{task.team ? "Team progress" : "Progress"}</span>
           <span className="font-display text-[44px] font-semibold leading-none tracking-[-0.03em] text-cream sm:text-[56px]">
             {progress}%
           </span>

@@ -47,6 +47,8 @@ const squareBadgeVariants = cva(
         retired: "bg-[#F1F3F5] text-ink-2",
         draft: "bg-[#F1F3F5] text-ink-2",
         not_started: "bg-[#F1F3F5] text-ink-2",
+        cancelled: "bg-[#F1F3F5] text-ink-2",
+        scheduled: "bg-primary-soft text-primary",
         not_submitted: "bg-[#F1F3F5] text-ink-2",
       },
     },
