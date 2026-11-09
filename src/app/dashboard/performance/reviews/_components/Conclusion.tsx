@@ -53,12 +53,16 @@ import {
   type QuestionGroups,
   type ReviewConclusion,
 } from "./detail/types";
+import { Textarea } from "@/shared/ui/textarea";
+import { focusRing } from "@/shared/ui/focus-ring";
+import { useTaskGrading } from "./detail/use-task-grading";
 
 type ConclusionPayload = {
   summary: string;
   strengths: string;
   areasForImprovement: string;
   finalScore: number;
+  scoreAdjustmentReason?: string | null;
   promotionRecommendation: string;
 };
 
@@ -156,12 +160,28 @@ export default function ConclusionSection({
     strengths: saved?.strengths ?? "",
     areasForImprovement: saved?.areasForImprovement ?? "",
     finalScore: toScore(saved?.finalScore),
+    scoreAdjustmentReason: saved?.scoreAdjustmentReason ?? "",
     promotionRecommendation: saved?.promotionRecommendation ?? "",
   });
   const setField = <K extends keyof ConclusionPayload>(
     field: K,
     value: ConclusionPayload[K],
   ) => setForm((prev) => ({ ...prev, [field]: value }));
+
+  const { data: grading } = useTaskGrading(assessmentId);
+  const suggested = grading?.enabled ? grading.suggestedScore : null;
+  const lastSuggested = useRef<number | null>(saved?.suggestedScore ?? null);
+
+  // The score follows the ratings until the reviewer moves it themselves.
+  useEffect(() => {
+    // A finished review never moves, even if HR changes the split later.
+    if (!editable || suggested === null || suggested === lastSuggested.current) return;
+    const untouched = saved?.finalScore == null || form.finalScore === lastSuggested.current;
+    lastSuggested.current = suggested;
+    if (untouched) setForm((prev) => ({ ...prev, finalScore: suggested }));
+    // Only a new suggestion should move the score.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggested]);
 
   const [ai, setAi] = useState<AiSuggestion | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -184,6 +204,8 @@ export default function ConclusionSection({
     hasText(form.summary) &&
     hasText(form.strengths) &&
     hasText(form.areasForImprovement);
+  const scoreDiffers = suggested !== null && form.finalScore !== suggested;
+  const reasonMissing = scoreDiffers && !form.scoreAdjustmentReason?.trim();
 
   useEffect(() => {
     const stored = localStorage.getItem(aiKey);
@@ -366,6 +388,39 @@ export default function ConclusionSection({
                 <div className="h-full rounded-full bg-primary" style={{ width: `${form.finalScore}%` }} />
               </div>
             )}
+            {suggested !== null && editable ? (
+              <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-ink-2">
+                Task ratings suggest <span className="font-semibold tabular-nums text-ink">{suggested}</span>
+                {scoreDiffers ? (
+                  <button
+                    type="button"
+                    onClick={() => setField("finalScore", suggested)}
+                    className={cn("rounded font-semibold text-primary hover:underline", focusRing)}
+                  >
+                    Use this
+                  </button>
+                ) : null}
+              </p>
+            ) : null}
+            {scoreDiffers && editable ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="score-reason" className="text-[13px] font-semibold text-ink">
+                  Why is your score different?
+                </Label>
+                <Textarea
+                  id="score-reason"
+                  rows={2}
+                  value={form.scoreAdjustmentReason ?? ""}
+                  onChange={(event) => setField("scoreAdjustmentReason", event.target.value)}
+                />
+              </div>
+            ) : null}
+            {!editable && saved?.scoreAdjustmentReason ? (
+              <p className="text-[13px] text-ink-2">
+                {saved.suggestedScore != null ? `Adjusted from ${saved.suggestedScore}. ` : ""}
+                {saved.scoreAdjustmentReason}
+              </p>
+            ) : null}
             {showAi && ai?.suggestedFinalScore !== undefined ? (
               <AiHint
                 text={`Centa AI suggests ${ai.suggestedFinalScore}`}
@@ -427,15 +482,19 @@ export default function ConclusionSection({
 
         {editable ? (
           <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#EEF1F3] pt-5">
-            {complete ? null : (
+            {!complete ? (
               <p className="mr-auto text-[13px] text-ink-3">
                 Add a summary, strengths and areas for improvement to continue.
               </p>
-            )}
+            ) : reasonMissing ? (
+              <p className="mr-auto text-[13px] text-ink-3">
+                Say why your score differs from the suggested {suggested} to complete this.
+              </p>
+            ) : null}
             <Button variant="outline" onClick={save} disabled={busy || !complete}>
               Save draft
             </Button>
-            <Button onClick={() => setConfirmingComplete(true)} disabled={busy || !complete}>
+            <Button onClick={() => setConfirmingComplete(true)} disabled={busy || !complete || reasonMissing}>
               Complete review
             </Button>
           </div>

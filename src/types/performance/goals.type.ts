@@ -13,6 +13,8 @@ export type Goal = {
   employee: string; // Full name of the employee
   employeeId: string;
   groupId: string;
+  /** Set when this is someone's copy of one shared team task. */
+  sharedTaskId?: string | null;
   parentGoalId?: string; // Optional parent goal ID for sub-goals
   isArchived?: boolean;
   children?: Goal[]; // For hierarchical goals

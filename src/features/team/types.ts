@@ -35,6 +35,16 @@ export type ComingUp = {
   date: string;
   inDays: number;
   years: number | null;
+  probationReview: { status: string; recommendation: string; decisionNote: string | null } | null;
+  canRecommend: boolean;
+};
+
+export type ManagerTask = {
+  kind: "onboarding" | "offboarding";
+  id: string;
+  title: string;
+  employeeId: string;
+  employeeName: string;
 };
 
 export type TeamOverview = {
@@ -43,4 +53,6 @@ export type TeamOverview = {
   people: TeamMember[];
   leave: TeamLeave[];
   comingUp: ComingUp[];
+  managerTasks: ManagerTask[];
+  canCalibrate: boolean;
 };

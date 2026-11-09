@@ -29,6 +29,16 @@ interface GoalTableRowProps {
   };
 }
 
+
+function TeamChip({ goal }: { goal: Goal }) {
+  if (!goal.sharedTaskId) return null;
+  return (
+    <span className="ml-2 rounded-full bg-primary-soft px-2 py-0.5 text-[11.5px] font-semibold normal-case text-primary">
+      Team
+    </span>
+  );
+}
+
 export default function GoalTable({
   goals,
   disabledAction = false,
@@ -81,9 +91,13 @@ export default function GoalTable({
             className="font-semibold capitalize text-primary"
           >
             {row.original.title}
+            <TeamChip goal={row.original} />
           </Link>
         ) : (
-          <div className="font-medium">{row.original.title}</div>
+          <div className="font-medium">
+            {row.original.title}
+            <TeamChip goal={row.original} />
+          </div>
         )
       ),
     },

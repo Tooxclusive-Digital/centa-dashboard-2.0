@@ -1,5 +1,5 @@
 /** Shapes returned by /api/approvals. */
-export type ApprovalKind = "leave" | "expense" | "asset" | "task";
+export type ApprovalKind = "leave" | "expense" | "asset" | "task" | "timesheet" | "probation";
 
 export type ApprovalItem = {
   kind: ApprovalKind;
@@ -19,6 +19,9 @@ export type ApprovalItem = {
   amount: number | null;
   urgency: string | null;
   receiptUrl: string | null;
+  clockIn: string | null;
+  clockOut: string | null;
+  recommendation: "confirm" | "extend" | "end" | null;
   submittedAt: string | null;
   ageDays: number;
   step: { label: string; number: number; total: number };

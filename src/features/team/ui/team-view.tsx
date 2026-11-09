@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
 import { ApprovalsHomeCard } from "@/features/approvals/ui/approvals-home-card";
+import { ScheduleOneOnOneDialog } from "@/features/one-on-ones/ui/schedule-dialog";
+import { Button } from "@/shared/ui/button";
 import { rememberEmployees } from "@/shared/ui/employee-combobox";
 import { DashboardCard, EmptyNote, Figure, Skeleton } from "@/shared/ui/dashboard-card";
 import { FilterPills } from "@/shared/ui/filter-pills";
-import { ChecklistIcon, EyeIcon, MessageIcon, TargetIcon } from "@/shared/ui/icons";
+import { CalendarIcon, ChecklistIcon, EyeIcon, MessageIcon, TargetIcon } from "@/shared/ui/icons";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
 import type { RowAction } from "@/shared/ui/row-actions";
 
 import { useStartReview, useTeamOverview } from "../hooks/use-team";
-import type { TeamMember } from "../types";
+import type { ComingUp, TeamMember } from "../types";
+import { ManagerTasksCard } from "./manager-tasks-card";
+import { RecommendProbationDialog } from "./recommend-probation-dialog";
 import { TeamComingUp } from "./team-coming-up";
 import { TeamLeaveCalendar } from "./team-leave-calendar";
 import { TeamRoster } from "./team-roster";
@@ -27,6 +32,8 @@ type Scope = "direct" | "all";
 export function TeamView({ selfService = false }: { selfService?: boolean }) {
   const { data, isPending, refetch } = useTeamOverview();
   const [scope, setScope] = useState<Scope>("direct");
+  const [recommending, setRecommending] = useState<ComingUp | null>(null);
+  const [meetingWith, setMeetingWith] = useState<string | null>(null);
 
   const root = selfService ? "/ess" : "/dashboard";
   const reviewPath = (id: string) =>
@@ -62,7 +69,18 @@ export function TeamView({ selfService = false }: { selfService?: boolean }) {
     <PageHeader
       title="My team"
       description={data?.people.length ? `${directCount} reporting to you${data.cycle ? ` · ${data.cycle.name}` : ""}` : "The people who report to you."}
-    />
+    >
+      {data?.people.length ? (
+        <Button variant="outline" asChild>
+          <Link href={`${root}/performance/one-on-ones`}>One-to-ones</Link>
+        </Button>
+      ) : null}
+      {data?.canCalibrate ? (
+        <Button variant="outline" asChild>
+          <Link href={`${root}/performance/calibration`}>Calibration</Link>
+        </Button>
+      ) : null}
+    </PageHeader>
   );
 
   if (isPending) {
@@ -103,6 +121,12 @@ export function TeamView({ selfService = false }: { selfService?: boolean }) {
       icon: TargetIcon,
       href: `${root}/performance/goals/new?employeeId=${member.id}&${back}`,
       skipRowClick: true,
+    },
+    {
+      label: "Schedule a one-to-one",
+      icon: CalendarIcon,
+      skipRowClick: true,
+      onSelect: () => setMeetingWith(member.id),
     },
     {
       label: "Give feedback",
@@ -155,9 +179,18 @@ export function TeamView({ selfService = false }: { selfService?: boolean }) {
         </div>
         <div className={SIDE}>
           <ApprovalsHomeCard href={`${root}/approvals`} />
-          <TeamComingUp items={data.comingUp.filter((item) => ids.has(item.employeeId))} />
+          <ManagerTasksCard tasks={data.managerTasks} />
+          <TeamComingUp items={data.comingUp.filter((item) => ids.has(item.employeeId))} onRecommend={setRecommending} />
         </div>
       </div>
+
+      <RecommendProbationDialog item={recommending} onClose={() => setRecommending(null)} />
+      <ScheduleOneOnOneDialog
+        open={meetingWith !== null}
+        onOpenChange={(open) => !open && setMeetingWith(null)}
+        employeeId={meetingWith ?? undefined}
+        basePath={`${root}/performance/one-on-ones`}
+      />
     </>
   );
 }

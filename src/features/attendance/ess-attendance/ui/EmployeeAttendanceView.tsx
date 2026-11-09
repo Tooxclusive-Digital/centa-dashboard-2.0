@@ -17,6 +17,7 @@ import { useEmployeeAttendanceMonth } from "../hooks/use-employee-attendance-mon
 import type { AttendanceRecord } from "../types/employee-attendance.types";
 import { AttendanceSummaryMobileRow } from "./AttendanceSummaryMobileRow";
 import { attendanceSummaryColumns } from "./attendanceSummaryColumns";
+import { MyCorrections, RequestCorrectionButton } from "./timesheet-correction";
 
 type StatusValue = "all" | AttendanceRecord["status"];
 
@@ -52,6 +53,7 @@ export function EmployeeAttendanceView() {
   return (
     <>
       <PageHeader title="Timesheet" description="Your clock-ins, lateness and absences.">
+        <RequestCorrectionButton />
         <div className="flex items-center gap-1.5">
           <Button
             variant="outline"
@@ -100,6 +102,7 @@ export function EmployeeAttendanceView() {
           />
         </div>
       )}
+      <MyCorrections />
     </>
   );
 }
