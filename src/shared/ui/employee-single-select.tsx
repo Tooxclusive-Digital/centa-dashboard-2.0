@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useFormContext } from "react-hook-form";
 
-import { EmployeeCombobox, type EmployeeOption } from "@/shared/ui/employee-combobox";
+import { EmployeeCombobox, type EmployeeOption, type EmployeeScope } from "@/shared/ui/employee-combobox";
 import {
   FormControl,
   FormDescription,
@@ -22,6 +22,8 @@ interface EmployeeSelectProps {
   required?: boolean;
   /** Defaults to whether the user can add employees. */
   allowAddNew?: boolean;
+  /** "team" lists only you and the people under you. */
+  scope?: EmployeeScope;
   onSelectEmployee?: (employee: EmployeeOption | undefined) => void;
 }
 
@@ -34,6 +36,7 @@ export const EmployeeSingleSelect: React.FC<EmployeeSelectProps> = ({
   className,
   required,
   allowAddNew,
+  scope,
   onSelectEmployee,
 }) => {
   const { control } = useFormContext();
@@ -53,6 +56,7 @@ export const EmployeeSingleSelect: React.FC<EmployeeSelectProps> = ({
                 onSelectEmployee={onSelectEmployee}
                 placeholder={placeholder}
                 allowAddNew={allowAddNew}
+                scope={scope}
                 aria-invalid={Boolean(fieldState.error)}
               />
             </FormControl>

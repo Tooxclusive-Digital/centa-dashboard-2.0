@@ -129,7 +129,7 @@ const performance: NavModule = {
     checklist("/dashboard/performance/checklist", "performance.reviews.read"),
     link("Overview", "/dashboard/performance", "performance.reviews.read"),
     link("Appraisals", "/dashboard/performance/reviews", "performance.reviews.read_team"),
-    link("Tasks", "/dashboard/performance/goals", "performance.reviews.manage_all"),
+    link("Tasks", "/dashboard/performance/goals", "performance.goals.read"),
     link("360° feedback", "/dashboard/performance/feedback", "performance.reviews.read"),
     divider,
     link("General settings", "/dashboard/performance/settings", "performance.reviews.manage_all"),
