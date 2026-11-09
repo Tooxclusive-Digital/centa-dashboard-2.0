@@ -9,7 +9,6 @@ import {
   type FeedbackCounts,
   type FeedbackTab,
 } from "@/app/dashboard/performance/feedback/_components/feedback-category-tabs";
-import FeedbackFormModal from "@/app/dashboard/performance/feedback/_components/FeedbackFormModal";
 import FeedbackList from "@/app/dashboard/performance/feedback/_components/FeedbackList";
 import FeedbackTypeDropdown from "@/app/dashboard/performance/feedback/_components/FeedbackTypeDropdown";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -17,12 +16,8 @@ import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
 
-type NewFeedbackType = "self" | "peer" | "manager_to_employee" | "employee_to_manager";
-
 export default function FeedbackPage() {
   const [category, setCategory] = useState<FeedbackTab>("all");
-  const [open, setOpen] = useState(false);
-  const [selectedType, setSelectedType] = useState<NewFeedbackType>("self");
   const { data: session } = useSession();
   const axios = useAxiosAuth();
 
@@ -67,10 +62,7 @@ export default function FeedbackPage() {
       <PageHeader title="Feedback" description="Give feedback and see what you’ve received.">
         {settings ? (
           <FeedbackTypeDropdown
-            onSelect={(type) => {
-              setSelectedType(type as NewFeedbackType);
-              setOpen(true);
-            }}
+            basePath="/ess/performance/feedback"
             settings={settings}
             userRole={session?.user?.role || "employee"}
           />
@@ -87,7 +79,6 @@ export default function FeedbackPage() {
         )}
       </FeedbackCategoryTabs>
 
-      <FeedbackFormModal open={open} setOpen={setOpen} type={selectedType} selfService />
     </>
   );
 }

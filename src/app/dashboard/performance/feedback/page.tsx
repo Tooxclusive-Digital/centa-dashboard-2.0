@@ -18,24 +18,14 @@ import {
 } from "@/shared/ui/select";
 import { Department } from "@/types/employees.type";
 import { TbMessageCircle } from "react-icons/tb";
-import FeedbackFormModal from "./_components/FeedbackFormModal";
 import FeedbackTypeDropdown from "./_components/FeedbackTypeDropdown";
 import FeedbackList from "./_components/FeedbackList";
 import { FeedbackCategoryTabs, type FeedbackTab } from "./_components/feedback-category-tabs";
-
-type FeedbackType =
-  | "self"
-  | "peer"
-  | "manager_to_employee"
-  | "employee_to_manager"
-  | "archived";
 
 export default function FeedbackPage() {
   const [category, setCategory] = useState<FeedbackTab>("all");
   const { data: session } = useSession();
   const axios = useAxiosAuth();
-  const [open, setOpen] = useState(false);
-  const [selectedType, setSelectedType] = useState<FeedbackType>("self");
   const [employeeFilter, setEmployeeFilter] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("all");
   const [debouncedEmployeeFilter, setDebouncedEmployeeFilter] = useState("");
@@ -115,10 +105,7 @@ export default function FeedbackPage() {
       >
         <div className="flex items-center space-x-2">
           <FeedbackTypeDropdown
-            onSelect={(type) => {
-              setSelectedType(type);
-              setOpen(true);
-            }}
+            basePath="/dashboard/performance/feedback"
             settings={settings}
             userRole={session?.user?.role || "employee"}
           />
@@ -168,17 +155,6 @@ export default function FeedbackPage() {
         </div>
       </FeedbackCategoryTabs>
 
-      <FeedbackFormModal
-        open={open}
-        setOpen={setOpen}
-        type={
-          selectedType as
-            | "self"
-            | "peer"
-            | "manager_to_employee"
-            | "employee_to_manager"
-        }
-      />
     </section>
   );
 }

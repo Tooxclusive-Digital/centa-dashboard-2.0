@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { Avatars } from "@/shared/ui/avatars";
@@ -10,7 +11,6 @@ import { ChevronRightIcon } from "@/shared/ui/icons";
 
 import { formatDay } from "../../_components/detail-row";
 import { humanize } from "../../_components/overview/types";
-import ViewFeedbackModal from "../../feedback/_components/ViewFeedbackModal";
 import CommentForm from "./CommentForm";
 import type { ReviewFeedback } from "./detail/types";
 
@@ -25,7 +25,7 @@ export default function FeedbackSection({
   comment: string;
   readOnly?: boolean;
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const pathname = usePathname();
 
   if (!feedback.length) {
     return (
@@ -41,11 +41,10 @@ export default function FeedbackSection({
         <ul className="flex flex-col">
           {feedback.map((item) => (
             <li key={item.id} className="border-t border-[#EEF1F3] first:border-t-0">
-              <button
-                type="button"
-                onClick={() => setOpenId(item.id)}
+              <Link
+                href={`/dashboard/performance/feedback/${item.id}?back=${encodeURIComponent(pathname)}`}
                 className={cn(
-                  "group flex w-full cursor-pointer items-center gap-3 rounded-lg py-3 text-left",
+                  "group flex w-full cursor-pointer items-center gap-3 rounded-lg py-3 text-left no-underline",
                   focusRing,
                 )}
               >
@@ -63,7 +62,7 @@ export default function FeedbackSection({
                   {formatDay(item.createdAt)}
                 </span>
                 <ChevronRightIcon className="size-4 shrink-0 text-ink-4" strokeWidth={2} />
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
@@ -76,9 +75,6 @@ export default function FeedbackSection({
         readOnly={readOnly}
       />
 
-      {openId ? (
-        <ViewFeedbackModal open onClose={() => setOpenId(null)} id={openId} />
-      ) : null}
     </div>
   );
 }
