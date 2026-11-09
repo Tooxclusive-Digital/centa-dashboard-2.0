@@ -284,7 +284,8 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
                     )}
                   />
                 ) : (
-                  <EmployeeSingleSelect name="employeeId" label="Employee" required />
+                  // Managers see their own people; HR sees everyone.
+                  <EmployeeSingleSelect name="employeeId" label="Employee" required scope="team" />
                 )}
               </div>
             </DashboardCard>

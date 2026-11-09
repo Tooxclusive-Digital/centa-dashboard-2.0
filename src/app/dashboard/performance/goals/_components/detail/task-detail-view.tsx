@@ -15,6 +15,7 @@ import PageHeader from "@/shared/ui/page-header";
 
 import { LoadError } from "@/shared/ui/load-error";
 import { AttachmentModal } from "../AttachmentModal";
+import GoalApprovalActions from "../GoalApprovalActions";
 import { ProgressModal } from "../ProgressModal";
 import { TaskActivity } from "./task-activity";
 import { TaskProgressHero } from "./task-progress-hero";
@@ -107,7 +108,12 @@ export function TaskDetailView({
                 </Link>
               </Button>
             )}
-            {task.status === "draft" ? (
+            {task.status === "pending_approval" ? (
+              // The owner waits; their manager or HR decides.
+              task.employeeId !== session?.employeeId ? (
+                <GoalApprovalActions goal={task} refetchKey="goal" />
+              ) : null
+            ) : task.status === "draft" ? (
               <Button onClick={start} disabled={starting}>
                 <CheckIcon />
                 Start task
