@@ -15,7 +15,7 @@ import { CertificationsCard } from "@/app/dashboard/employees/_components/person
 import { FamilyCard } from "@/app/dashboard/employees/_components/personal/FamilyCard";
 import { HistoryCard } from "@/app/dashboard/employees/_components/personal/HistoryCard";
 import { ProfileCard } from "@/app/dashboard/employees/_components/personal/ProfileCard";
-import { OrgChartEmployeeFocus } from "@/features/company/org-chart/ui/OrgChartEmployeeFocus";
+import { OrgChartView } from "@/features/company/org-chart/ui/org-chart-view";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
@@ -170,7 +170,9 @@ function MyProfile() {
         </TabsContent>
 
         <TabsContent value="org-chart">
-          <OrgChartEmployeeFocus />
+          <div className="flex flex-col gap-4">
+            <OrgChartView selfService embedded />
+          </div>
         </TabsContent>
       </Tabs>
     </>

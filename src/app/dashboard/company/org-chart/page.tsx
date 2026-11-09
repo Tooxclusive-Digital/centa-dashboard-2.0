@@ -1,9 +1,5 @@
-"use client";
+import { OrgChartView } from "@/features/company/org-chart/ui/org-chart-view";
 
-import { OrgChartFocus } from "@/features/company/org-chart/ui/OrgChartFocus";
-
-const page = () => {
-  return <OrgChartFocus />;
-};
-
-export default page;
+export default function OrgChartPage() {
+  return <OrgChartView />;
+}
