@@ -28,7 +28,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Date of Birth</FormLabel>
+                <FormLabel required>Date of Birth</FormLabel>
                 <FormControl>
                   <Input type="date" {...field} />
                 </FormControl>
@@ -42,7 +42,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Phone</FormLabel>
+                <FormLabel required>Phone</FormLabel>
                 <FormControl>
                   <Input type="tel" {...field} />
                 </FormControl>
@@ -56,7 +56,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Gender</FormLabel>
+                <FormLabel required>Gender</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
@@ -80,7 +80,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Marital Status</FormLabel>
+                <FormLabel required>Marital Status</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
@@ -104,7 +104,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>State</FormLabel>
+                <FormLabel required>State</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -120,7 +120,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Country</FormLabel>
+                <FormLabel required>Country</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -134,7 +134,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Emergency Contact Phone</FormLabel>
+                <FormLabel required>Emergency Contact Phone</FormLabel>
                 <FormControl>
                   <Input type="tel" {...field} />
                 </FormControl>
@@ -147,7 +147,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Emergency Contact Name</FormLabel>
+                <FormLabel required>Emergency Contact Name</FormLabel>
                 <FormControl>
                   <Input type="text" {...field} />
                 </FormControl>
@@ -160,7 +160,7 @@ export const PersonalInformation = ({ form }: { form: FormType }) => {
             control={form.control}
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Address</FormLabel>
+                <FormLabel required>Address</FormLabel>
                 <FormControl>
                   <Textarea {...field} className="h-48 resize-none" />
                 </FormControl>
