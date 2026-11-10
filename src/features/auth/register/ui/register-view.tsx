@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type FormEvent } from "react";
+import { Fragment, useEffect, type FormEvent } from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -82,7 +82,7 @@ function SignupProgress({ stage }: { stage: 0 | 1 }) {
 }
 
 export function RegisterView() {
-  const { form, stage, error, stageError, handleNext, handleBack, onSubmit } =
+  const { form, stage, error, stageError, handleNext, handleBack, handleInvalid, onSubmit } =
     useRegister();
 
   const { control } = form;
@@ -99,7 +99,7 @@ export function RegisterView() {
           e.preventDefault();
           handleNext();
         }
-      : form.handleSubmit(onSubmit);
+      : form.handleSubmit(onSubmit, handleInvalid);
 
   return (
     <AuthShell
@@ -117,8 +117,13 @@ export function RegisterView() {
         >
           <SignupProgress stage={stage} />
 
+          {/*
+            Keyed so step 2 gets new fields. Without a key React reuses step
+            1's fields in place, react-hook-form sees "email" renamed to
+            "companyName", and drops the email and passwords.
+          */}
           {stage === 0 ? (
-            <>
+            <Fragment key="you">
               <AuthHeading
                 size="compact"
                 title="Create your account"
@@ -227,9 +232,9 @@ export function RegisterView() {
                 Continue
                 <ArrowRightIcon strokeWidth={2} />
               </AuthButton>
-            </>
+            </Fragment>
           ) : (
-            <>
+            <Fragment key="company">
               <AuthHeading
                 size="compact"
                 title="Tell us about your company"
@@ -386,7 +391,7 @@ export function RegisterView() {
                   Start free trial
                 </AuthButton>
               </div>
-            </>
+            </Fragment>
           )}
         </form>
       </Form>

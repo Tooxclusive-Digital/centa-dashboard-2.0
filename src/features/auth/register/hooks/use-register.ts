@@ -78,6 +78,22 @@ export function useRegister() {
     setStage(1);
   }, [form, basicStageOneCheck]);
 
+  // Step 1's fields aren't on screen in step 2, so their errors would be invisible.
+  const STEP_ONE: (keyof RegisterValues)[] = [
+    "firstName",
+    "lastName",
+    "email",
+    "password",
+    "passwordConfirmation",
+  ];
+  const handleInvalid = useCallback((errors: Partial<Record<keyof RegisterValues, unknown>>) => {
+    if (STEP_ONE.some((name) => name in errors)) {
+      setStageError("Check your details on this step.");
+      setStage(0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleBack = useCallback(() => {
     setStageError(null);
     setStage(0);
@@ -127,8 +143,9 @@ export function useRegister() {
       stageError,
       handleNext,
       handleBack,
+      handleInvalid,
       onSubmit,
     }),
-    [form, stage, error, stageError, handleNext, handleBack, onSubmit],
+    [form, stage, error, stageError, handleNext, handleBack, handleInvalid, onSubmit],
   );
 }
