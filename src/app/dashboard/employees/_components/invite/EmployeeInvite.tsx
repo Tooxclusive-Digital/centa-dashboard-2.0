@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, UseFormReturn } from "react-hook-form";
+import { useForm, UseFormReturn, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/shared/ui/form";
 import { employeeProfileUpdateSchema } from "@/schema/employee";
@@ -28,9 +28,16 @@ type EmployeeModalProps = {
   employee?: EmployeeALL;
 };
 
-export type FormType = UseFormReturn<
-  z.infer<typeof employeeProfileUpdateSchema>
->;
+type EmployeeForm = z.infer<typeof employeeProfileUpdateSchema>;
+
+export type FormType = UseFormReturn<EmployeeForm>;
+
+const toPayFrequency = (value?: string): EmployeeForm["payFrequency"] => {
+  const v = (value ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  if (v === "biweekly") return "Biweekly";
+  if (v === "weekly") return "Weekly";
+  return "Monthly";
+};
 
 export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
   const [error, setError] = useState("");
@@ -56,12 +63,24 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
       bankName: employee?.finance.bankName ?? "",
       bankAccountNumber: employee?.finance.bankAccountNumber ?? "",
       bankAccountName: employee?.finance.bankAccountName ?? "",
-      currency: employee?.finance.currency ?? "",
+      // Neither has a field on the form, and both used to fail validation unseen.
+      currency: employee?.finance.currency || "NGN",
+      payFrequency: "Monthly",
       tin: employee?.finance.tin ?? "",
       pensionPin: employee?.finance.pensionPin ?? "",
       nhfNumber: employee?.finance.nhfNumber ?? "",
+      // Empty strings, so the inputs are controlled from the start.
+      dateOfBirth: "",
+      phone: "",
+      address: "",
+      state: "",
+      country: "",
+      emergencyName: "",
+      emergencyPhone: "",
     },
   });
+
+  const payGroupId = form.watch("payGroupId");
 
   useEffect(() => {
     if (employee) {
@@ -88,6 +107,14 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
     queryFn: fetchCompanyElements,
     enabled: Boolean(session?.backendTokens?.accessToken),
   });
+
+  // The pay group's schedule decides how often they're paid.
+  useEffect(() => {
+    const group = (data?.payGroups as { id: string; payFrequency?: string }[] | undefined)?.find(
+      (g) => g.id === payGroupId,
+    );
+    form.setValue("payFrequency", toPayFrequency(group?.payFrequency));
+  }, [payGroupId, data, form]);
 
   const createEmployee = useCreateMutation({
     endpoint: "/api/employees/multi",
@@ -120,6 +147,21 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
     }
   };
 
+  // A field that fails but isn't on screen would otherwise do nothing at all.
+  const onInvalid = (errors: FieldErrors<EmployeeForm>) => {
+    const names = Object.keys(errors) as (keyof EmployeeForm)[];
+    const first = names
+      .map((name) => document.querySelector<HTMLElement>(`[name="${name}"]`))
+      .find(Boolean);
+    if (first) {
+      first.scrollIntoView({ behavior: "smooth", block: "center" });
+      first.focus({ preventScroll: true });
+      setError("Fill in the highlighted fields.");
+    } else {
+      setError(`Something is missing: ${names.join(", ")}.`);
+    }
+  };
+
   // While either the session or employee data is loading, show loading state
   if (status === "loading" || isLoading) return <Loading />;
   if (isError) return <p>Error loading data</p>;
@@ -136,7 +178,7 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
       />
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
           <BasicInformation form={form} isEditing={isEditing} />
           <WorkInformation
             form={form}
@@ -154,7 +196,7 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
 
         <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-3 border-t border-line-soft bg-canvas/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <Button
-            onClick={form.handleSubmit(onSubmit)}
+            onClick={form.handleSubmit(onSubmit, onInvalid)}
             isLoading={form.formState.isSubmitting}
           >
             {employee ? "Update" : "Submit"}

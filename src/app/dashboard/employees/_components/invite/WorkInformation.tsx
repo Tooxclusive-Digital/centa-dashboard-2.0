@@ -203,7 +203,7 @@ export const WorkInformation = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Employment Status</FormLabel>
+              <FormLabel required>Employment Status</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select status" />
@@ -225,7 +225,7 @@ export const WorkInformation = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Employment Start Date</FormLabel>
+              <FormLabel required>Employment Start Date</FormLabel>
               <FormControl>
                 <Input type="date" {...field} />
               </FormControl>
@@ -274,7 +274,7 @@ export const WorkInformation = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Role</FormLabel>
+              <FormLabel required>Role</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select status" />
