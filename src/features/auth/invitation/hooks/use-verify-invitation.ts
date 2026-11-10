@@ -88,8 +88,11 @@ export function useVerifyInvitation(token: string) {
         }
       } catch (err) {
         if (isAxiosError(err) && err.response) {
-          const msg = err.response.data?.message ?? "Failed to reset password";
-          setError(getErrorMessage(msg));
+          // The API answers { status, error: { message } }.
+          const data = err.response.data;
+          const msg =
+            data?.error?.message ?? data?.message ?? "We couldn’t set your password. Try again.";
+          setError(getErrorMessage(Array.isArray(msg) ? msg[0] : msg));
           return;
         }
 
