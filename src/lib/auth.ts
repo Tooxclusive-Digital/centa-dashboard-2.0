@@ -35,6 +35,9 @@ export type CustomUser = {
   // optional account user id for manager workspace switching
   userId?: string | null;
 
+  /** Their employee record, from the API. `id` is a login ID for admins. */
+  employeeId?: string | null;
+
   backendTokens: BackendTokens;
   permissions: string[];
   checklist?: Checklist;
@@ -99,7 +102,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         const u = user as CustomUser;
 
-        const employeeId = u.id ?? null;
+        // Older APIs don't send employeeId; then `id` is the employee ID
+        // for staff (and, wrongly, the login ID for admins).
+        const employeeId = u.employeeId !== undefined ? u.employeeId : (u.id ?? null);
         const userAccountId = u.userId ?? null;
 
         token.activeWorkspace = "employee" as Workspace;
