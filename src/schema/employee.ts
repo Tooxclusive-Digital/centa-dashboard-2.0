@@ -77,27 +77,27 @@ export const employeeProfileUpdateSchema = z.object({
     "resigned",
     "terminated",
   ]),
-  employmentStartDate: z.string(),
+  employmentStartDate: z.string().min(1, "Required"),
   employmentEndDate: z.string().optional(),
   probationEndDate: z.string().optional(),
   confirmed: z.coerce.boolean(),
   role: z.string().min(1),
 
-  // // Personal
-  dateOfBirth: z.string(),
-  phone: z.string(),
+  // Personal: the API requires all of these.
+  dateOfBirth: z.string().min(1, "Required"),
+  phone: z.string().min(1, "Required"),
   gender: z.enum(["male", "female", "other"]),
   maritalStatus: z.enum(["single", "married", "divorced"]),
-  address: z.string(),
-  state: z.string(),
-  country: z.string(),
-  emergencyName: z.string(),
-  emergencyPhone: z.string(),
+  address: z.string().min(1, "Required"),
+  state: z.string().min(1, "Required"),
+  country: z.string().min(1, "Required"),
+  emergencyName: z.string().min(1, "Required"),
+  emergencyPhone: z.string().min(1, "Required"),
 
   // Financial (from employeeCompensations schema)
   grossSalary: z.coerce.number().min(0),
   currency: z.string().length(3), // ISO currency code like NGN, USD
-  payFrequency: z.string(), // You can use .enum([...]) if strict values
+  payFrequency: z.enum(["Monthly", "Biweekly", "Weekly"]),
   applyNHf: z.coerce.boolean(),
   nhfNumber: z.string().optional(),
   tin: z.string().min(1),
