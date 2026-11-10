@@ -292,7 +292,8 @@ export function TeamCard({ className }: { className?: string }) {
   });
 
   if (isLoading) return <Skeleton className={cn("h-[168px] rounded-[20px]", className)} />;
-  if (!data) return null;
+  // No team context for this ID (e.g. an admin with no employee record).
+  if (!data?.me) return null;
 
   const members = [
     data.me,
