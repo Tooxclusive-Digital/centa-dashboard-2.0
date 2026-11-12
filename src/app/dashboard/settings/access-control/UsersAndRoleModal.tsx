@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +25,25 @@ import { userSchema } from "@/schema/user.schema";
 import { User } from "@/types/user.type";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
+import { useReport } from "@/features/reports/hooks/use-report";
+
+/** Used until the company's own roles load. */
+const BUILT_IN_ROLES = [
+  "admin",
+  "hr_manager",
+  "manager",
+  "payroll_specialist",
+  "finance_officer",
+  "recruiter",
+  "employee",
+];
+
+function roleLabel(role: string) {
+  if (role === "hr_manager") return "HR manager";
+  if (role === "manager") return "Line manager";
+  const words = role.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 interface UsersAndRoleModalProps {
   isOpen: boolean;
@@ -85,10 +105,19 @@ const UsersAndRoleModal = ({
     }
   }
 
-  const roles = [
-    { name: "Admin", value: "admin" },
-    { name: "HR Manager", value: "hr_manager" },
-  ];
+  // Every role the company has. Only a super admin can make a super admin.
+  const { data: session } = useSession();
+  const companyRoles = useReport<{ name: string }[]>(
+    ["company-roles"],
+    "/api/permissions/company/roles",
+  );
+  const isSuperAdmin = session?.user?.role === "super_admin";
+  const roles = useMemo(() => {
+    const names = companyRoles.data?.map((role) => role.name) ?? BUILT_IN_ROLES;
+    return names
+      .filter((name) => name !== "super_admin" || isSuperAdmin)
+      .map((name) => ({ name: roleLabel(name), value: name }));
+  }, [companyRoles.data, isSuperAdmin]);
 
   return (
     <Modal
