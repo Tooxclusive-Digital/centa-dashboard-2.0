@@ -18,7 +18,9 @@ permissions:
 jobs:
   checks:
     name: Typecheck, lint, build and browser checks
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.58 can't install its browser on ubuntu-latest
+    # (26.04) yet. Move up when Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
