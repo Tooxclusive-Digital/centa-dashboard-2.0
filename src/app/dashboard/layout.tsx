@@ -39,13 +39,13 @@ export default function AdminChromeLayout({
   const { data: session, status } = useSession();
 
   const fallbackEmployeeRoute = useMemo(() => {
-    const user: any = session?.user;
+    const user = session?.user;
     const employmentStatus = user?.employmentStatus;
     return employmentStatus === "onboarding" ? "/onboarding" : "/ess";
   }, [session?.user]);
 
   const allowed = useMemo(() => {
-    const user: any = session?.user;
+    const user = session?.user;
     return isAdminRole(user?.role);
   }, [session?.user]);
 

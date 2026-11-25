@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { isAxiosError } from "axios";
 
 export function extractErrorMessage(error: unknown): string {
@@ -7,10 +6,10 @@ export function extractErrorMessage(error: unknown): string {
     if (
       responseData?.error?.message &&
       Array.isArray(responseData.error.message) &&
-      responseData.error.message.every((item: { error: any }) => item.error)
+      responseData.error.message.every((item: { error: string }) => item.error)
     ) {
       return responseData.error.message
-        .map((item: { error: any }) => item.error)
+        .map((item: { error: string }) => item.error)
         .join(" | ");
     }
 

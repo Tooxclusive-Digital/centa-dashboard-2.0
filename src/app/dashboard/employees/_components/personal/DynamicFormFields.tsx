@@ -1,5 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+
+import type { Control, FieldValues } from "react-hook-form";
 
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export function DynamicFormFields({
   control,
   fields,
 }: {
-  control: any;
+  control: Control<FieldValues>;
   fields: FieldConfig[];
 }) {
   // track open state for each popoverCalendar field

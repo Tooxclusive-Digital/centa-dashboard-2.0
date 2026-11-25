@@ -44,7 +44,8 @@ declare module "next-auth" {
   }
 }
 
-declare module "next-auth/jwt" {
+// next-auth v5 reads JWT from @auth/core: augmenting "next-auth/jwt" had no effect.
+declare module "@auth/core/jwt" {
   interface JWT {
     user?: {
       id: string;

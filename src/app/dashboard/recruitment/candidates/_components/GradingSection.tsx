@@ -56,9 +56,7 @@ const GradingSection = ({
     successMessage: "Feedback submitted successfully",
     refetchKey: "candidate-application",
   });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const populateFormFromFeedback = (interviewerId: string, scores: any[]) => {
+  const populateFormFromFeedback = (interviewerId: string, scores: FeedbackScore[]) => {
     const newGrades: Record<string, number> = {};
     const newComments: Record<string, string> = {};
 

@@ -45,7 +45,7 @@ export default function ReviewEmployeeSelfCreateModal({
 
   const form = useForm<SelfReviewInput>({
     resolver: zodResolver(schema),
-    defaultValues: { cycleId: undefined as any },
+    defaultValues: { cycleId: "" },
     mode: "onChange",
   });
 
@@ -75,7 +75,7 @@ export default function ReviewEmployeeSelfCreateModal({
       cycleId: values.cycleId,
       type: "self",
       revieweeId: session.employeeId,
-    } as any);
+    });
   };
 
   return (

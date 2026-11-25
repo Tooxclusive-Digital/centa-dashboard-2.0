@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -13,6 +12,10 @@ import { useToast } from "@/shared/hooks/use-toast";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useSession } from "next-auth/react";
+import { isAxiosError } from "@/lib/axios";
+
+const errorMessage = (err: unknown) =>
+  (isAxiosError<{ message?: string }>(err) && err.response?.data?.message) || "An error occurred";
 
 type RuleType = "self" | "peer" | "manager_to_employee" | "employee_to_manager";
 
@@ -91,11 +94,11 @@ export default function FeedbackSettings() {
     try {
       await axios.patch("/api/feedback/settings", { [key]: newVal });
       showSaved(key);
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: `Failed to update ${key}`,
         variant: "destructive",
-        description: err.response?.data?.message || "An error occurred",
+        description: errorMessage(err),
       });
     }
   };
@@ -139,11 +142,11 @@ export default function FeedbackSettings() {
         scope: updatedRule.scope ?? {},
       });
       showSaved(`${group}-${updatedRule.type}`);
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: `Failed to update rule: ${updatedRule.type}`,
         variant: "destructive",
-        description: err.response?.data?.message || "An error occurred",
+        description: errorMessage(err),
       });
     }
   };

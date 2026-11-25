@@ -210,8 +210,7 @@ export default function Payroll() {
 
       const newId = Array.isArray(data)
         ? data?.[0]?.payrollRunId
-        : // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (data as any)?.payrollRunId;
+        : data?.payrollRunId;
 
       if (newId && newId !== payrollRunId) {
         localStorage.setItem("payrollRunId", newId);

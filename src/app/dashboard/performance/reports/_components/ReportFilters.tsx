@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
@@ -18,9 +17,20 @@ import { ExportMenu } from "@/shared/ui/export-menu";
 
 type Option = { id: string; name: string };
 
+/** Every filter a performance report can use; each page uses some. */
+export type ReportFilterValues = {
+  cycleId?: string;
+  employeeId?: string;
+  departmentId?: string;
+  type?: string;
+  status?: string;
+  minimumScore?: number;
+  search?: string;
+};
+
 type ReportFiltersProps = {
-  filters: Record<string, any>;
-  setFilters: React.Dispatch<React.SetStateAction<Record<string, any>>>;
+  filters: ReportFilterValues;
+  setFilters: React.Dispatch<React.SetStateAction<ReportFilterValues>>;
   onApply: () => void;
   exportPath?: string;
   allowedFormats?: ("csv" | "pdf" | "excel")[];

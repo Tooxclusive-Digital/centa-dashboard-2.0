@@ -17,7 +17,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import PageHeader from "@/shared/ui/page-header";
-import { ReportFilters } from "../_components/ReportFilters";
+import { ReportFilters, type ReportFilterValues } from "../_components/ReportFilters";
 
 // --- Column definition for DataTable ---
 type Row = { competency: string; level: string; count: number };
@@ -30,7 +30,7 @@ const columns: ColumnDef<Row>[] = [
 export default function CompetencyHeatmapPage() {
   const axios = useAxiosAuth();
   const { data: session } = useSession();
-  const [filters, setFilters] = React.useState({
+  const [filters, setFilters] = React.useState<ReportFilterValues>({
     cycleId: undefined,
   });
 
@@ -95,8 +95,7 @@ export default function CompetencyHeatmapPage() {
       <div className="my-6">
         <ReportFilters
           filters={filters}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          setFilters={setFilters as any}
+          setFilters={setFilters}
           appraisal={true}
           onApply={refetch}
           exportPath="/api/performance-report/export-competency-heatmap"

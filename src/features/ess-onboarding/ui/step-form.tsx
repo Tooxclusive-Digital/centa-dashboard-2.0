@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { z } from "zod";
@@ -29,7 +28,7 @@ export default function StepForm({
   item: ChecklistItem;
   maxStep: number; // this should be the HIGHEST order value or total count (see label below)
   onPrev: () => void;
-  onNext: (answers: Record<string, any>) => void;
+  onNext: (answers: Record<string, unknown>) => void;
 }) {
   const { toast } = useToast();
   const axiosAuth = useAxiosAuth();
@@ -101,8 +100,8 @@ export default function StepForm({
   });
 
   // Watch bank fields for verification
-  const bankName = form.watch("bankName" as any);
-  const bankAccountNumber = form.watch("bankAccountNumber" as any);
+  const bankName = form.watch("bankName");
+  const bankAccountNumber = form.watch("bankAccountNumber");
 
   const verifyBankDetails = async (accountNumber: string, bankCode: string) => {
     if (!accountNumber || !bankCode) return;
@@ -113,7 +112,7 @@ export default function StepForm({
       );
 
       if (res.data?.status) {
-        form.setValue("bankAccountName" as any, res.data.data.account_name, {
+        form.setValue("bankAccountName", res.data.data.account_name, {
           shouldValidate: true,
           shouldTouch: true,
           shouldDirty: true,

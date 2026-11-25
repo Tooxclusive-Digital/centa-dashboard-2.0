@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { OAuth2Client } from "google-auth-library";
+import { isUnauthorized } from "@/lib/google/is-unauthorized";
 import { getServerAuthSession } from "@/lib/auth";
 import { axiosInstance } from "@/lib/axios";
 import { rescheduleGoogleInterviewEvent } from "@/lib/google/rescheduleGoogleInterviewEvent";
@@ -7,7 +8,7 @@ import { google } from "googleapis";
 import { NextRequest } from "next/server";
 
 // Refresh access token if expired
-const refreshAccessToken = async (oauthClient: any) => {
+const refreshAccessToken = async (oauthClient: OAuth2Client) => {
   try {
     const { credentials } = await oauthClient.refreshAccessToken();
     oauthClient.setCredentials(credentials);
@@ -63,8 +64,8 @@ export async function PUT(req: NextRequest) {
     });
 
     return Response.json(updatedEvent);
-  } catch (err: any) {
-    if (err?.code === 401 || err?.response?.status === 401) {
+  } catch (err) {
+    if (isUnauthorized(err)) {
       try {
         const refreshedAccessToken = await refreshAccessToken(oauthClient);
 
