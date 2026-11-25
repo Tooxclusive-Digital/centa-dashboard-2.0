@@ -51,7 +51,10 @@ export default function RootLayout({
             </ReactQueryProvider>
           </WorkspaceProvider>
         </NextAuthProvider>
-        <Toaster />
+        {/* Outside the page, so toasts stay usable while a dialog is open. */}
+        <div data-overlay-keep="">
+          <Toaster />
+        </div>
       </body>
     </html>
   );
