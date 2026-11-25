@@ -27,6 +27,67 @@ import { RowActions } from "@/shared/ui/row-actions";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { useEffect } from "react";
 
+function DeleteOffCycleAlert({
+  id,
+  setOffCycleEmployees,
+}: {
+  id: string;
+  setOffCycleEmployees: React.Dispatch<React.SetStateAction<OffCycleType[]>>;
+}) {
+  const deleteOffCycle = useDeleteMutation({
+    endpoint: `/api/off-cycle/${id}`,
+    successMessage: "Off cycle deleted successfully",
+    refetchKey: "off-cycle",
+    onSuccess: () => {
+      const stored = localStorage.getItem("offCycleEmployees");
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          const updated = parsed.filter(
+            (entry: { id: string }) => entry.id !== id,
+          );
+          if (updated.length > 0) {
+            localStorage.setItem(
+              "offCycleEmployees",
+              JSON.stringify(updated),
+            );
+          } else {
+            localStorage.removeItem("offCycleEmployees");
+          }
+          setOffCycleEmployees(updated);
+        } catch {
+          localStorage.removeItem("offCycleEmployees");
+          setOffCycleEmployees([]);
+        }
+      }
+    },
+  });
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="ghost" size="icon">
+          <Trash2 size={16} />
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Remove this payment?</AlertDialogTitle>
+          <AlertDialogDescription>
+            It will be taken out of this off-cycle run.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction className="bg-danger text-white hover:bg-danger-ink" onClick={() => deleteOffCycle()}>
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export function OffCyclePayrollTable({
   data,
   setOffCycleEmployees,
@@ -44,67 +105,6 @@ export function OffCyclePayrollTable({
       }
     }
   }, [setOffCycleEmployees]);
-
-  function DeleteOffCycleAlert({
-    id,
-    setOffCycleEmployees,
-  }: {
-    id: string;
-    setOffCycleEmployees: React.Dispatch<React.SetStateAction<OffCycleType[]>>;
-  }) {
-    const deleteOffCycle = useDeleteMutation({
-      endpoint: `/api/off-cycle/${id}`,
-      successMessage: "Off cycle deleted successfully",
-      refetchKey: "off-cycle",
-      onSuccess: () => {
-        const stored = localStorage.getItem("offCycleEmployees");
-        if (stored) {
-          try {
-            const parsed = JSON.parse(stored);
-            const updated = parsed.filter(
-              (entry: { id: string }) => entry.id !== id,
-            );
-            if (updated.length > 0) {
-              localStorage.setItem(
-                "offCycleEmployees",
-                JSON.stringify(updated),
-              );
-            } else {
-              localStorage.removeItem("offCycleEmployees");
-            }
-            setOffCycleEmployees(updated);
-          } catch {
-            localStorage.removeItem("offCycleEmployees");
-            setOffCycleEmployees([]);
-          }
-        }
-      },
-    });
-
-    return (
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="ghost" size="icon">
-            <Trash2 size={16} />
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove this payment?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It will be taken out of this off-cycle run.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction className="bg-danger text-white hover:bg-danger-ink" onClick={() => deleteOffCycle()}>
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    );
-  }
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">

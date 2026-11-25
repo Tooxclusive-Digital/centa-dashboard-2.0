@@ -14,7 +14,39 @@ import { SortHeader } from "@/shared/ui/sort-header";
 import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import type { OfferLetter } from "@/types/offer.type";
 
-import SendOfferButton from "./SendOfferButton";
+import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
+
+/** The ⋯ menu for one offer. Sending is per offer, so it lives here. */
+function OfferActions({ offer }: { offer: OfferLetter }) {
+  const sendOffer = useCreateMutation({
+    endpoint: `/api/offers/${offer.id}/send`,
+    successMessage: "Offer sent",
+    refetchKey: "offers",
+  });
+  return (
+    <RowActions
+      actions={[
+        {
+          label: "Edit",
+          icon: PencilIcon,
+          href: `/dashboard/recruitment/offers/edit?offerId=${offer.id}`,
+        },
+        offer.letterUrl
+          ? { label: "View offer letter", icon: ExternalLinkIcon, href: offer.letterUrl, external: true }
+          : null,
+        offer.signedLetterUrl
+          ? { label: "View signed letter", icon: ExternalLinkIcon, href: offer.signedLetterUrl, external: true }
+          : null,
+        offer.status === "pending" && {
+          label: "Send offer",
+          icon: SendIcon,
+          skipRowClick: true,
+          onSelect: () => void sendOffer({ email: offer.candidateEmail }),
+        },
+      ]}
+    />
+  );
+}
 
 const columns: ColumnDef<OfferLetter>[] = [
   {
@@ -46,32 +78,7 @@ const columns: ColumnDef<OfferLetter>[] = [
     id: "actions",
     enableHiding: false,
     header: () => <span className="sr-only">Actions</span>,
-    cell: ({ row }) => {
-      const offer = row.original;
-      return (
-        <RowActions
-          actions={[
-            {
-              label: "Edit",
-              icon: PencilIcon,
-              href: `/dashboard/recruitment/offers/edit?offerId=${offer.id}`,
-            },
-            offer.letterUrl
-              ? { label: "View offer letter", icon: ExternalLinkIcon, href: offer.letterUrl, external: true }
-              : null,
-            offer.signedLetterUrl
-              ? { label: "View signed letter", icon: ExternalLinkIcon, href: offer.signedLetterUrl, external: true }
-              : null,
-            offer.status === "pending" && {
-              label: "Send offer",
-              icon: SendIcon,
-              skipRowClick: true,
-              host: <SendOfferButton offerId={offer.id} candidateEmail={offer.candidateEmail} />,
-            },
-          ]}
-        />
-      );
-    },
+    cell: ({ row }) => <OfferActions offer={row.original} />,
   },
 ];
 
