@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { serverBackendUrl } from "@/lib/backend-url";
+
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const { email, password } = body;
 
   try {
     const loginRes = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`,
+      `${serverBackendUrl()}/api/auth/login`,
       {
         method: "POST",
         body: JSON.stringify({ email, password }),

@@ -30,9 +30,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setLoading(true);
     if (session?.backendTokens?.accessToken) {
       try {
-        const res = await axiosInstance.get(
-          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/employees/employee-active`,
-        );
+        const res = await axiosInstance.get("/api/employees/employee-active");
         if (res.status === 200) {
           setUser(res.data.data);
           localStorage.setItem("user", JSON.stringify(res.data.data));
