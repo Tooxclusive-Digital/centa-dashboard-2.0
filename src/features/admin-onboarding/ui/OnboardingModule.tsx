@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import * as React from "react";
@@ -22,6 +21,8 @@ type Props = {
   stepMeta: Record<string, StepMetaItem>;
   queryKey?: (string | number)[]; // override react-query key if needed
 };
+
+const NoStep = () => null;
 
 export default function OnboardingModule({
   title,
@@ -92,7 +93,7 @@ export default function OnboardingModule({
   const progressPct = Math.round((doneCount / Math.max(1, total)) * 100);
 
   const meta = currentKey ? stepMeta[currentKey] : undefined;
-  const Current = meta?.Component ?? (() => null);
+  const Current = meta?.Component ?? NoStep;
 
   const canNext =
     currentKey && data && data.tasks

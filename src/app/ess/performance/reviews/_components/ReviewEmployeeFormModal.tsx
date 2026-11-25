@@ -68,11 +68,12 @@ export default function ReviewEmployeeSelfCreateModal({
   });
 
   const onSubmit = (values: SelfReviewInput) => {
+    if (!session?.employeeId) return;
     // Only send cycle + type. Backend resolves employee + template.
     mutation({
       cycleId: values.cycleId,
       type: "self",
-      revieweeId: session?.employeeId!,
+      revieweeId: session.employeeId,
     } as any);
   };
 

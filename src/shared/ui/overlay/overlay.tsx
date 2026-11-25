@@ -48,14 +48,12 @@ export function OverlayRoot({ open: openProp, defaultOpen = false, onOpenChange,
   const controlled = openProp !== undefined;
   const open = controlled ? openProp : ownOpen;
 
-  const onOpenChangeRef = React.useRef(onOpenChange);
-  onOpenChangeRef.current = onOpenChange;
   const setOpen = React.useCallback(
     (next: boolean) => {
       if (!controlled) setOwnOpen(next);
-      onOpenChangeRef.current?.(next);
+      onOpenChange?.(next);
     },
-    [controlled],
+    [controlled, onOpenChange],
   );
 
   const id = React.useId();
@@ -191,8 +189,15 @@ export const OverlayContent = React.forwardRef<HTMLDivElement, OverlayContentPro
     }, [closing]);
 
     // While closing, show what it last showed: callers may have cleared it.
-    const shown = React.useRef(children);
-    if (open) shown.current = children;
+    const [lastOpenChildren, setLastOpenChildren] = React.useState(children);
+    if (open && children !== lastOpenChildren) setLastOpenChildren(children);
+
+    // The latest setOpen, without re-registering the overlay when a caller
+    // passes a new onOpenChange each render.
+    const setOpenRef = React.useRef(setOpen);
+    React.useLayoutEffect(() => {
+      setOpenRef.current = setOpen;
+    });
 
     const rootRef = React.useRef<HTMLDivElement>(null);
     const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -212,7 +217,7 @@ export const OverlayContent = React.forwardRef<HTMLDivElement, OverlayContentPro
       const entry: OverlayEntry = {
         root: rootRef.current,
         panel,
-        dismiss: () => setOpen(false),
+        dismiss: () => setOpenRef.current(false),
         closeOnEscape: true,
         returnFocus: document.activeElement instanceof HTMLElement ? document.activeElement : null,
       };
@@ -224,7 +229,7 @@ export const OverlayContent = React.forwardRef<HTMLDivElement, OverlayContentPro
         (preferred ?? panel).focus({ preventScroll: true });
       }
       return () => removeOverlay(entry);
-    }, [open, mounted, setOpen]);
+    }, [open, mounted]);
 
     // A press that starts and ends on the backdrop closes it; dragging a
     // text selection out of a field and letting go there doesn't.
@@ -264,7 +269,7 @@ export const OverlayContent = React.forwardRef<HTMLDivElement, OverlayContentPro
             onAnimationEnd?.(event);
           }}
         >
-          {open ? children : shown.current}
+          {open ? children : lastOpenChildren}
         </div>
       </div>,
       document.body,
