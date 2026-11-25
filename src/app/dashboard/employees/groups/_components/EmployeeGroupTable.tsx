@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import * as React from "react";
@@ -41,17 +42,6 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import { Badge } from "@/shared/ui/badge";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
 
 import { ChevronDown, Trash2, Users, Settings2 } from "lucide-react";
 
@@ -107,26 +97,17 @@ function DeleteAlert({ id }: { id: string }) {
   };
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
+    <ConfirmDialog
+      title="Delete group?"
+      description="This action cannot be undone and will remove the group and its memberships."
+      confirmLabel="Delete"
+      onConfirm={handleDelete}
+      trigger={
         <Button variant="ghost" size="sm">
-          <Trash2 className="h-4 w-4 text-danger" />
+        <Trash2 className="h-4 w-4 text-danger" />
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete group?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action cannot be undone and will remove the group and its
-            memberships.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 }
 

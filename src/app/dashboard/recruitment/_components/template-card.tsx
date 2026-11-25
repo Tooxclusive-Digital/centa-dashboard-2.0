@@ -1,19 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 import { cn } from "@/lib/utils";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { focusRing } from "@/shared/ui/focus-ring";
 import { RowActions, type RowAction } from "@/shared/ui/row-actions";
@@ -81,41 +71,23 @@ export function TemplateDeleteDialog({
   refetchKey: string;
   noun: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const remove = useDeleteMutation({
     endpoint,
     refetchKey,
     successMessage: `${noun.charAt(0).toUpperCase()}${noun.slice(1)} deleted`,
   });
 
-  const confirm = async () => {
-    setDeleting(true);
-    await remove();
-    setDeleting(false);
-    setOpen(false);
-  };
-
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
+    <ConfirmDialog
+      title={`Delete this ${noun}?`}
+      description="This can’t be undone."
+      onConfirm={() => remove()}
+      trigger={
         <Button variant="ghost" size="sm">
           Delete
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete this {noun}?</AlertDialogTitle>
-          <AlertDialogDescription>This can’t be undone.</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button onClick={confirm} isLoading={deleting} className="bg-danger text-white hover:bg-danger-ink">
-            Delete
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 }
 

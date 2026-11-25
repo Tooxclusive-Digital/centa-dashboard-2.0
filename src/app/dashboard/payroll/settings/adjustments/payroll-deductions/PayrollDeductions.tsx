@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RowActions } from "@/shared/ui/row-actions";
 import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
 import {
@@ -11,17 +12,6 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import { EmployeeDeduction } from "@/types/deduction.type";
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-  AlertDialogTitle,
-  AlertDialogDescription,
-} from "@/shared/ui/alert-dialog";
 import { useState } from "react";
 import { Trash } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -48,30 +38,15 @@ const DeleteDeductionDialog = ({
   });
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
+    <ConfirmDialog
+      title="Delete this deduction?"
+      description="It will no longer apply from the next pay run."
+      confirmLabel="Delete"
+      onConfirm={() => deleteDeduction()}
+      trigger={
         <Button variant="ghost">{icon}</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            Delete this deduction?
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            It will no longer apply from the next pay run.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            className="bg-danger text-white hover:bg-danger-ink"
-            onClick={() => deleteDeduction()}
-          >
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 };
 

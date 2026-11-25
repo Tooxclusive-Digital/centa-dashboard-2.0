@@ -1,9 +1,10 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -84,103 +85,107 @@ export default function ReviewFormModal({ open, setOpen }: Props) {
   if (isLoading) return <Loading />;
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title="Create Performance Review"
-      confirmText="Create"
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <form className="space-y-5">
-          {/* Employee (Reviewee) */}
-          <EmployeeSingleSelect name="revieweeId" label="Employee" />
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Create Performance Review</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form className="space-y-5">
+              {/* Employee (Reviewee) */}
+              <EmployeeSingleSelect name="revieweeId" label="Employee" />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Cycle */}
-            <FormField
-              name="cycleId"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Performance Cycle</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select cycle" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {data?.cycles.map(
-                        (cycle: { id: string; name: string }) => (
-                          <SelectItem key={cycle.id} value={cycle.id}>
-                            {cycle.name}
-                          </SelectItem>
-                        ),
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Cycle */}
+                <FormField
+                  name="cycleId"
+                  control={form.control}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Performance Cycle</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select cycle" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {data?.cycles.map(
+                            (cycle: { id: string; name: string }) => (
+                              <SelectItem key={cycle.id} value={cycle.id}>
+                                {cycle.name}
+                              </SelectItem>
+                            ),
+                          )}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* Template */}
-            <FormField
-              name="templateId"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Template</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select template" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {data?.templates.map(
-                        (t: { id: string; name: string }) => (
-                          <SelectItem key={t.id} value={t.id}>
-                            {t.name}
-                          </SelectItem>
-                        ),
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          {/* Type */}
-          <FormField
-            name="type"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Review Type</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="self">Self</SelectItem>
-                    <SelectItem value="peer">Peer</SelectItem>
-                    <SelectItem value="manager">Manager</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
-    </Modal>
+                {/* Template */}
+                <FormField
+                  name="templateId"
+                  control={form.control}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Template</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select template" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {data?.templates.map(
+                            (t: { id: string; name: string }) => (
+                              <SelectItem key={t.id} value={t.id}>
+                                {t.name}
+                              </SelectItem>
+                            ),
+                          )}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              {/* Type */}
+              <FormField
+                name="type"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Review Type</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="self">Self</SelectItem>
+                        <SelectItem value="peer">Peer</SelectItem>
+                        <SelectItem value="manager">Manager</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            Create
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

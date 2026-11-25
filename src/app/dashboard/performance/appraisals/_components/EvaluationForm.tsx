@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useState } from "react";
 import { Slider } from "@/shared/ui/slider";
 import { Label } from "@/shared/ui/label";
@@ -7,17 +8,6 @@ import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Button } from "@/shared/ui/button";
 import { RichTextEditor } from "@/shared/ui/rich-text-editor";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/shared/ui/alert-dialog";
 import { CentaAIButton } from "@/shared/ui/centa-ai";
 import FormError from "@/shared/ui/form-error";
 import { AppraisalEntry } from "@/types/performance/appraisal.type";
@@ -191,31 +181,16 @@ export default function EvaluationForm({
       </section>
 
       <div className="flex justify-end">
-        <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-          <AlertDialogTrigger asChild>
-            <Button disabled={isLoading}>Save Evaluation</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Confirm Evaluation Submission</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will update the final evaluation. Are you sure you want to
-                proceed?
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => {
-                  handleSubmit();
-                  setConfirmOpen(false);
-                }}
-              >
-                Yes, Save
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title="Save the evaluation?"
+          description="This updates the final evaluation."
+          confirmLabel="Yes, save"
+          destructive={false}
+          onConfirm={() => handleSubmit()}
+          trigger={<Button disabled={isLoading}>Save evaluation</Button>}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import Modal from "@/shared/ui/modal";
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Slider } from "@/shared/ui/slider";
 import { Textarea } from "@/shared/ui/textarea";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
@@ -77,37 +78,44 @@ export function ProgressModal({ isOpen, onClose, goalId }: ProgressModalProps) {
   const sliderDisabled = loadingLatest || fetchingLatest;
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Add Progress Update"
-      confirmText="Submit"
-      onConfirm={handleSubmit(onSubmit)}
-    >
-      <div className="space-y-4 pt-4">
-        <div>
-          <p className="text-sm mb-4">
-            Progress: {progress}%
-            {sliderDisabled && (
-              <span className="ml-2 opacity-60">(loading…)</span>
-            )}
-          </p>
-          <Slider
-            min={0}
-            max={100}
-            step={1}
-            value={[progress]}
-            onValueChange={(val) => setValue("progress", val[0])}
-            disabled={sliderDisabled}
-          />
-        </div>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add Progress Update</DialogTitle>
+        </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div>
+              <p className="text-sm mb-4">
+                Progress: {progress}%
+                {sliderDisabled && (
+                  <span className="ml-2 opacity-60">(loading…)</span>
+                )}
+              </p>
+              <Slider
+                min={0}
+                max={100}
+                step={1}
+                value={[progress]}
+                onValueChange={(val) => setValue("progress", val[0])}
+                disabled={sliderDisabled}
+              />
+            </div>
 
-        <Textarea
-          {...register("note")}
-          placeholder="Optional note..."
-          className="resize-none h-36"
-        />
-      </div>
-    </Modal>
+            <Textarea
+              {...register("note")}
+              placeholder="Optional note..."
+              className="resize-none h-36"
+            />
+          </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit(onSubmit)}>
+            Submit
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

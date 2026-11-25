@@ -1,10 +1,11 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/ui/input";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -14,7 +15,6 @@ import {
   FormMessage,
 } from "@/shared/ui/form";
 import { BonusSchema } from "@/schema/bonus.schema";
-import { PlusCircle } from "lucide-react";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useState } from "react";
 import FormError from "@/shared/ui/form-error";
@@ -59,75 +59,75 @@ const BonusModal = ({ isOpen, onClose, employee = null }: BonusModalProps) => {
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title=""
-      confirmText="Add Bonus"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <section>
-        {/* Available Deductions */}
-        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink my-2">
-          <PlusCircle className="text-danger-ink" /> Add Bonus
-        </h1>
-        <p className="text-ink-3 font-semibold">
-          Add a new bonus for an employee here.
-        </p>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add bonus</DialogTitle>
+          <DialogDescription>Add a new bonus for an employee.</DialogDescription>
+        </DialogHeader>
+          <section>
 
-        {/* Add New Deduction Form */}
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-6 my-6"
-          >
-            <FormField
-              control={form.control}
-              name="bonusType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Bonus type</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="e.g. performance" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="amount"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Amount</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {/* Add New Deduction Form */}
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6 my-6"
+              >
+                <FormField
+                  control={form.control}
+                  name="bonusType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Bonus type</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. performance" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="amount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Amount</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* Apply to Employee */}
-            {employee ? (
-              <EmployeeSingleSelect
-                name="employeeId"
-                label="Assign to"
-                placeholder="Search employee..."
-              />
-            ) : (
-              <EmployeeSingleSelect
-                name="employeeId"
-                label="Assign to"
-                placeholder="Search employee..."
-              />
-            )}
-          </form>
-          {error ? <FormError message={error} /> : ""}
-        </Form>
-      </section>
-    </Modal>
+                {/* Apply to Employee */}
+                {employee ? (
+                  <EmployeeSingleSelect
+                    name="employeeId"
+                    label="Assign to"
+                    placeholder="Search employee..."
+                  />
+                ) : (
+                  <EmployeeSingleSelect
+                    name="employeeId"
+                    label="Assign to"
+                    placeholder="Search employee..."
+                  />
+                )}
+              </form>
+              {error ? <FormError message={error} /> : ""}
+            </Form>
+          </section>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            Add Bonus
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

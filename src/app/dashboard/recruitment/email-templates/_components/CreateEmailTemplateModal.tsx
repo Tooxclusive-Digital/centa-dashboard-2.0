@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +15,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import Modal from "@/shared/ui/modal";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { RichTextEditor } from "@/shared/ui/rich-text-editor";
 import { useState } from "react";
@@ -64,92 +65,96 @@ const CreateEmailTemplateModal: React.FC<CreateEmailTemplateModalProps> = ({
   };
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title="Create email template"
-      confirmText="Create"
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <Label>Name</Label>
-                  <Input {...field} />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="subject"
-              render={({ field }) => (
-                <FormItem>
-                  <Label>Subject</Label>
-                  <Input {...field} />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Create email template</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Label>Name</Label>
+                      <Input {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="subject"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Label>Subject</Label>
+                      <Input {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-          <FormField
-            control={form.control}
-            name="body"
-            render={({ field }) => (
-              <FormItem>
-                <div className="space-y-2 flex items-center justify-between">
-                  <FormLabel>Body</FormLabel>
-                  {AiError && <FormError message={AiError} />}
-                  <CentaAIButton
-                    type="button"
-                    onClick={async () => {
-                      const name = form.getValues("name");
-                      const subject = form.getValues("subject");
-                      if (!name || !subject) {
-                        setAIError("Please fill name and subject first.");
-                        return;
-                      }
-                      setIsSubmitting(true);
-                      setAIError(null);
-                      const res = await fetch("/api/email-templates", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          name: name,
-                          jobTitle: subject,
-                        }),
-                      });
-                      const data = await res.json();
-                      setIsSubmitting(false);
-                      if (!res.ok) {
-                        setAIError(data.error || "AI generation failed.");
-                        return;
-                      }
-                      const htmlContent = await marked(data.body);
-                      form.setValue("body", htmlContent);
-                    }}
-                    isLoading={isSubmitting}
-                    label="Write with Centa AI"
-                  />
-                </div>
-                <RichTextEditor value={field.value} onChange={field.onChange} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-      </Form>
-      {error && <FormError message={error} />}
-    </Modal>
+              <FormField
+                control={form.control}
+                name="body"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="space-y-2 flex items-center justify-between">
+                      <FormLabel>Body</FormLabel>
+                      {AiError && <FormError message={AiError} />}
+                      <CentaAIButton
+                        type="button"
+                        onClick={async () => {
+                          const name = form.getValues("name");
+                          const subject = form.getValues("subject");
+                          if (!name || !subject) {
+                            setAIError("Please fill name and subject first.");
+                            return;
+                          }
+                          setIsSubmitting(true);
+                          setAIError(null);
+                          const res = await fetch("/api/email-templates", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              name: name,
+                              jobTitle: subject,
+                            }),
+                          });
+                          const data = await res.json();
+                          setIsSubmitting(false);
+                          if (!res.ok) {
+                            setAIError(data.error || "AI generation failed.");
+                            return;
+                          }
+                          const htmlContent = await marked(data.body);
+                          form.setValue("body", htmlContent);
+                        }}
+                        isLoading={isSubmitting}
+                        label="Write with Centa AI"
+                      />
+                    </div>
+                    <RichTextEditor value={field.value} onChange={field.onChange} />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </Form>
+          {error && <FormError message={error} />}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            Create
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/ui/input";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -68,41 +69,47 @@ const DepartmentModal = ({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={isEditing ? "Edit Department" : "Add Department"}
-      confirmText={isEditing ? "Update" : "Add"}
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 my-6">
-          <FormField
-            name="name"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel required>Name</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="IT Department" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{isEditing ? "Edit Department" : "Add Department"}</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 my-6">
+              <FormField
+                name="name"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="IT Department" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <EmployeeSingleSelect
-            name="headId"
-            label="Head of Department"
-            placeholder="Search employee"
-          />
-        </form>
-      </Form>
+              <EmployeeSingleSelect
+                name="headId"
+                label="Head of Department"
+                placeholder="Search employee"
+              />
+            </form>
+          </Form>
 
-      {/* Display error message if there is one */}
-      {error && <FormError message={error} />}
-    </Modal>
+          {/* Display error message if there is one */}
+          {error && <FormError message={error} />}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            {isEditing ? "Update" : "Add"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

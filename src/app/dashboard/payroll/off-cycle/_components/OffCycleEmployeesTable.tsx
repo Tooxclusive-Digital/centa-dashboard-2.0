@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
   Table,
   TableBody,
@@ -9,17 +10,6 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import { OffCycleType } from "./PayrollOffCyclePicker";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Trash2 } from "lucide-react";
 import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
@@ -64,27 +54,17 @@ function DeleteOffCycleAlert({
   });
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
+    <ConfirmDialog
+      title="Remove this payment?"
+      description="It will be taken out of this off-cycle run."
+      confirmLabel="Delete"
+      onConfirm={() => deleteOffCycle()}
+      trigger={
         <Button variant="ghost" size="icon">
-          <Trash2 size={16} />
+        <Trash2 size={16} />
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove this payment?</AlertDialogTitle>
-          <AlertDialogDescription>
-            It will be taken out of this off-cycle run.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction className="bg-danger text-white hover:bg-danger-ink" onClick={() => deleteOffCycle()}>
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 }
 

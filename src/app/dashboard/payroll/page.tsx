@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,17 +14,6 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import {
@@ -307,26 +297,19 @@ export default function Payroll() {
 
         {activeStep === 1 && payrollSummary.length > 0 ? (
           <>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
+            <ConfirmDialog
+              title="Discard this pay run?"
+              description="Its calculations will be removed and you’ll start again. This can’t be undone."
+              confirmLabel="Discard"
+              cancelLabel="Keep pay run"
+              onConfirm={() => discardPayrun()}
+              trigger={
                 <Button variant="outline">
                   <TrashIcon />
                   Discard
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Discard this pay run?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Its calculations will be removed and you’ll start again. This can’t be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep pay run</AlertDialogCancel>
-                  <AlertDialogAction className="bg-danger text-white hover:bg-danger-ink" onClick={() => discardPayrun()}>Discard</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+              }
+            />
             <Button variant="outline" onClick={handleResync} isLoading={isLoadingReSync}>
               <CheckCircleIcon />
               Sync payroll

@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/ui/input";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -87,99 +88,105 @@ export const PayGroupModal = ({ isOpen, onClose }: GroupModalProps) => {
 
   // Populate form when editing
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Add Group"
-      confirmText="Add"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 my-6">
-          {/* Group Name Input */}
-          <FormField
-            name="name"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel required>Group name</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="Enter group name" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Checkboxes */}
-          <div className="space-y-3">
-            {[
-              { name: "applyPaye", label: "Apply PAYE" },
-              { name: "applyPension", label: "Apply Pension" },
-              { name: "applyNhf", label: "Apply NHF" },
-            ].map(({ name, label }) => (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add Group</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 my-6">
+              {/* Group Name Input */}
               <FormField
-                key={name}
-                name={name as keyof GroupSchemaType}
+                name="name"
                 control={form.control}
                 render={({ field }) => (
-                  <FormItem className="flex items-center space-x-2">
+                  <FormItem>
+                    <FormLabel required>Group name</FormLabel>
                     <FormControl>
-                      <Checkbox
-                        id={name}
-                        checked={Boolean(field.value)}
-                        onCheckedChange={(checked) => {
-                          field.onChange(checked);
-                          setError(null); // Remove error when checked
-                        }}
-                        className="h-5 w-5"
-                      />
+                      <Input {...field} placeholder="Enter group name" />
                     </FormControl>
-                    <label
-                      htmlFor={name}
-                      className="text-md font-bold text-ink-2 cursor-pointer leading-relaxed"
-                    >
-                      {label}
-                    </label>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            ))}
-          </div>
 
-          <FormField
-            name="payScheduleId"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem className="space-y-2">
-                <FormLabel>Select pay schedule</FormLabel>
-                <Select
-                  onValueChange={(selectedPayGroup) => {
-                    field.onChange(selectedPayGroup);
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Pay Group"></SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {schedule?.map((payGroup) => (
-                      <SelectItem key={payGroup.id} value={payGroup.id}>
-                        {payGroup.payFrequency}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
+              {/* Checkboxes */}
+              <div className="space-y-3">
+                {[
+                  { name: "applyPaye", label: "Apply PAYE" },
+                  { name: "applyPension", label: "Apply Pension" },
+                  { name: "applyNhf", label: "Apply NHF" },
+                ].map(({ name, label }) => (
+                  <FormField
+                    key={name}
+                    name={name as keyof GroupSchemaType}
+                    control={form.control}
+                    render={({ field }) => (
+                      <FormItem className="flex items-center space-x-2">
+                        <FormControl>
+                          <Checkbox
+                            id={name}
+                            checked={Boolean(field.value)}
+                            onCheckedChange={(checked) => {
+                              field.onChange(checked);
+                              setError(null); // Remove error when checked
+                            }}
+                            className="h-5 w-5"
+                          />
+                        </FormControl>
+                        <label
+                          htmlFor={name}
+                          className="text-md font-bold text-ink-2 cursor-pointer leading-relaxed"
+                        >
+                          {label}
+                        </label>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ))}
+              </div>
 
-      {/* Display error message if there is one */}
-      {error && <FormError message={error} />}
-    </Modal>
+              <FormField
+                name="payScheduleId"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel>Select pay schedule</FormLabel>
+                    <Select
+                      onValueChange={(selectedPayGroup) => {
+                        field.onChange(selectedPayGroup);
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Pay Group"></SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {schedule?.map((payGroup) => (
+                          <SelectItem key={payGroup.id} value={payGroup.id}>
+                            {payGroup.payFrequency}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
+
+          {/* Display error message if there is one */}
+          {error && <FormError message={error} />}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            Add
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

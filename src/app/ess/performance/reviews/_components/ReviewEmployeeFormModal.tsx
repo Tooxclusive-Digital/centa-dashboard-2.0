@@ -1,9 +1,10 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -78,46 +79,50 @@ export default function ReviewEmployeeSelfCreateModal({
   };
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title="New self assessment"
-      confirmText="Create assessment"
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <form className="space-y-5">
-          <FormField
-            name="cycleId"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Performance cycle</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange} disabled={isLoading}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder={isLoading ? "Loading cycles…" : "Select a cycle"} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {data?.cycles?.map(
-                      (cycle: { id: string; name: string }) => (
-                        <SelectItem key={cycle.id} value={cycle.id}>
-                          {cycle.name}
-                        </SelectItem>
-                      ),
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
-    </Modal>
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>New self assessment</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form className="space-y-5">
+              <FormField
+                name="cycleId"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Performance cycle</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange} disabled={isLoading}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={isLoading ? "Loading cycles…" : "Select a cycle"} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {data?.cycles?.map(
+                          (cycle: { id: string; name: string }) => (
+                            <SelectItem key={cycle.id} value={cycle.id}>
+                              {cycle.name}
+                            </SelectItem>
+                          ),
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            Create assessment
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
