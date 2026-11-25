@@ -78,7 +78,18 @@ export function RowActions({
 
   if (items.length === 0) return null;
 
-  const run = (action: RowAction, index: number) => {
+  // A hosted dialog picked from the menu, opened once the menu has closed.
+  const pendingHost = React.useRef<number | null>(null);
+
+  const openHost = (action: RowAction, index: number) => {
+    // Focus comes back to ⋯ when the dialog closes.
+    triggerRef.current?.focus({ preventScroll: true });
+    const host = hostsRef.current.get(index);
+    const nodes = host?.querySelectorAll<HTMLElement>(CLICKABLE);
+    nodes?.[action.hostTrigger ?? 0]?.click();
+  };
+
+  const run = (action: RowAction, index: number, fromMenu = false) => {
     if (action.disabled) return;
     if (action.onSelect) {
       action.onSelect();
@@ -88,13 +99,12 @@ export function RowActions({
       } else {
         router.push(action.href);
       }
+    } else if (fromMenu) {
+      // The menu takes focus back as it finishes closing, so the dialog
+      // waits for that (onCloseAutoFocus below); a timer wasn't enough.
+      pendingHost.current = index;
     } else {
-      // Wait for the menu to finish closing so it can't steal the dialog's focus.
-      window.setTimeout(() => {
-        const host = hostsRef.current.get(index);
-        const nodes = host?.querySelectorAll<HTMLElement>(CLICKABLE);
-        nodes?.[action.hostTrigger ?? 0]?.click();
-      }, 0);
+      openHost(action, index);
     }
   };
 
@@ -122,7 +132,18 @@ export function RowActions({
           <MoreHorizontalIcon />
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end" sideOffset={4} className="min-w-[180px]">
+        <DropdownMenuContent
+          align="end"
+          sideOffset={4}
+          className="min-w-[180px]"
+          onCloseAutoFocus={(event) => {
+            const index = pendingHost.current;
+            if (index === null) return;
+            pendingHost.current = null;
+            event.preventDefault();
+            openHost(items[index], index);
+          }}
+        >
           {items.map((action, index) => {
             const Icon = action.icon;
             const showSeparator = index === firstDestructive && index > 0;
@@ -161,7 +182,7 @@ export function RowActions({
                   <DropdownMenuItem
                     disabled={action.disabled}
                     className={itemClass}
-                    onSelect={() => run(action, index)}
+                    onSelect={() => run(action, index, true)}
                   >
                     {content}
                   </DropdownMenuItem>

@@ -1,0 +1,148 @@
+/**
+ * The open overlays, bottom to top, and what being modal means for the page:
+ * everything outside the top overlay is `inert` (no clicks, no Tab, hidden
+ * from screen readers), the page doesn't scroll, Escape closes the top one
+ * and Tab stays inside it.
+ *
+ * Floating layers (dropdowns, selects, popovers) render straight into <body>
+ * after the overlay opens, so they stay live and work inside a dialog.
+ */
+
+export type OverlayEntry = {
+  /** The overlay's own element, a direct child of <body>. */
+  root: HTMLElement;
+  /** The focusable box the content sits in. */
+  panel: HTMLElement;
+  dismiss: () => void;
+  closeOnEscape: boolean;
+  /** Where focus goes back to when this overlay closes. */
+  returnFocus: HTMLElement | null;
+};
+
+const stack: OverlayEntry[] = [];
+const madeInert = new Set<Element>();
+let lockedScroll: { overflow: string; paddingRight: string } | null = null;
+
+/** Elements that must stay usable while an overlay is open. */
+function staysLive(element: Element) {
+  if (["SCRIPT", "STYLE", "LINK", "TEMPLATE", "NOSCRIPT"].includes(element.tagName)) return true;
+  if (element.hasAttribute("data-overlay-keep")) return true;
+  return (
+    element.hasAttribute("data-radix-popper-content-wrapper") ||
+    element.querySelector(":scope > [data-radix-popper-content-wrapper]") !== null
+  );
+}
+
+function lockScroll() {
+  if (lockedScroll) return;
+  const html = document.documentElement;
+  const scrollbar = window.innerWidth - html.clientWidth;
+  lockedScroll = { overflow: html.style.overflow, paddingRight: document.body.style.paddingRight };
+  html.style.overflow = "hidden";
+  // Stops the page shifting sideways where scrollbars take up space.
+  if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
+}
+
+function unlockScroll() {
+  if (!lockedScroll) return;
+  document.documentElement.style.overflow = lockedScroll.overflow;
+  document.body.style.paddingRight = lockedScroll.paddingRight;
+  lockedScroll = null;
+}
+
+const TABBABLE =
+  'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [contenteditable="true"], [tabindex]';
+
+export function tabbables(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>(TABBABLE)).filter(
+    (element) =>
+      element.tabIndex >= 0 &&
+      !element.closest("[inert], [hidden]") &&
+      element.getClientRects().length > 0,
+  );
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  const top = stack[stack.length - 1];
+  if (!top) return;
+
+  if (event.key === "Escape") {
+    // A dropdown or select open inside the overlay closes first.
+    if (event.defaultPrevented || !top.closeOnEscape) return;
+    event.preventDefault();
+    top.dismiss();
+    return;
+  }
+
+  if (event.key !== "Tab") return;
+  const active = document.activeElement as HTMLElement | null;
+  // Focus is in a dropdown or select that belongs to the overlay: let it be.
+  if (active && !top.root.contains(active)) return;
+  const items = tabbables(top.panel);
+  if (items.length === 0) {
+    event.preventDefault();
+    top.panel.focus();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (event.shiftKey && (active === first || active === top.panel)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+/** Re-applies inert, scroll lock and key handling for the current stack. */
+function sync() {
+  madeInert.forEach((element) => element.removeAttribute("inert"));
+  madeInert.clear();
+
+  const top = stack[stack.length - 1];
+  if (!top) {
+    unlockScroll();
+    document.removeEventListener("keydown", onKeyDown);
+    return;
+  }
+
+  lockScroll();
+  document.removeEventListener("keydown", onKeyDown);
+  document.addEventListener("keydown", onKeyDown);
+
+  for (const element of Array.from(document.body.children)) {
+    if (element === top.root || staysLive(element) || element.hasAttribute("inert")) continue;
+    element.setAttribute("inert", "");
+    madeInert.add(element);
+  }
+}
+
+export function pushOverlay(entry: OverlayEntry) {
+  stack.push(entry);
+  sync();
+}
+
+export function removeOverlay(entry: OverlayEntry) {
+  const index = stack.indexOf(entry);
+  if (index === -1) return;
+  const wasTop = index === stack.length - 1;
+  stack.splice(index, 1);
+  sync();
+
+  // Back to whatever opened it, if that can still take focus. After React
+  // finishes the current update: React puts focus back where it was before
+  // an update (the closing panel), which would undo it.
+  const target = entry.returnFocus;
+  if (!wasTop || !target) return;
+  queueMicrotask(() => {
+    const active = document.activeElement;
+    const userMovedOn = active && active !== document.body && !entry.root.contains(active);
+    if (userMovedOn || !target.isConnected || target.closest("[inert]")) return;
+    target.focus({ preventScroll: true });
+  });
+}
+
+export function isTopOverlay(entry: OverlayEntry) {
+  return stack[stack.length - 1] === entry;
+}
