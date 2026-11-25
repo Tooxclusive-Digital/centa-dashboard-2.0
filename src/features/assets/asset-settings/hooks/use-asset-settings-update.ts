@@ -2,10 +2,7 @@
 
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useToast } from "@/shared/hooks/use-toast";
-import type {
-  AssetSettingsUpdateKey,
-  AssetSettings,
-} from "../types/asset-settings.type";
+import type { AssetSettingsUpdateKey } from "../types/asset-settings.type";
 
 export function useAssetSettingsUpdate() {
   const axiosAuth = useAxiosAuth();

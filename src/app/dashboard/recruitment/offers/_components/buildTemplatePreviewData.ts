@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+type PreviewData = Record<string, unknown>;
 
-const DEFAULT_MOCKS: Record<string, any> = {
+const DEFAULT_MOCKS: Record<string, string | Record<string, string>> = {
   companyLogoUrl: "https://dummyimage.com/120x60/cccccc/000.png&text=Logo",
   companyName: "Acme Corp",
   companyAddress: "123 Business Rd, Lagos",
@@ -55,12 +55,12 @@ const DEFAULT_MOCKS: Record<string, any> = {
 
 export function buildTemplatePreviewData(
   template: string
-): Record<string, any> {
+): PreviewData {
   const regex = /{{\s*([\w.]+)\s*}}/g;
   const matches = Array.from(template.matchAll(regex)).map((m) => m[1]);
   const uniqueKeys = Array.from(new Set(matches)); // remove duplicates
 
-  const data: Record<string, any> = {};
+  const data: PreviewData = {};
 
   for (const key of uniqueKeys) {
     const parts = key.split(".");
@@ -71,7 +71,9 @@ export function buildTemplatePreviewData(
     } else {
       const [root, nested] = parts;
       if (!data[root]) data[root] = {};
-      data[root][nested] = DEFAULT_MOCKS[root]?.[nested] ?? `{{${key}}}`;
+      const mock = DEFAULT_MOCKS[root];
+      (data[root] as PreviewData)[nested] =
+        (typeof mock === "object" ? mock[nested] : undefined) ?? `{{${key}}}`;
     }
   }
 

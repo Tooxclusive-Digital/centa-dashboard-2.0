@@ -91,8 +91,7 @@ export default function GoalReportPage() {
   const columns: ColumnDef<GoalReportRow, unknown>[] = [
     {
       accessorKey: "employeeName",
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      header: ({ column }: { column: any }) => (
+      header: ({ column }) => (
         <Button
           variant="ghost"
           className="px-0 hover:bg-transparent"

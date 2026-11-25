@@ -5,6 +5,8 @@ export type Field = {
   fieldType: "text" | "date" | "select" | "file";
   required: boolean;
   tag: string;
+  /** Choices for a select the form doesn't know by fieldKey. */
+  options?: string[];
 };
 
 export type ChecklistItem = {

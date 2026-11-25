@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { format } from "date-fns";
@@ -20,11 +19,14 @@ import { nigerianBanks } from "@/features/employees/config/banks.data";
 import { useEffect, useMemo, useState } from "react";
 import { FileUploadField } from "@/features/ess-layout/ui/FileUploadField";
 
+/** Text and selects hold strings, dates an ISO string, files base64. */
+export type FieldValue = string | Date | null | undefined;
+
 // ——— simple per-type validator ———
-export function isFieldValid(field: Field, value: any): true | string {
+export function isFieldValid(field: Field, value: FieldValue): true | string {
   if (!field?.required) return true;
 
-  const nonEmpty = (v: any) =>
+  const nonEmpty = (v: FieldValue) =>
     !(
       v === undefined ||
       v === null ||
@@ -43,7 +45,7 @@ export function isFieldValid(field: Field, value: any): true | string {
     case "date": {
       if (!nonEmpty(value)) return `${field.label || "Date"} is required`;
       const d = typeof value === "string" ? new Date(value) : value;
-      if (isNaN(d?.getTime?.())) return "Please pick a valid date";
+      if (!(d instanceof Date) || isNaN(d.getTime())) return "Please pick a valid date";
       // optional bounds (same as your Calendar)
       const min = new Date("1900-01-01");
       const max = new Date();
@@ -68,8 +70,8 @@ export default function DynamicField({
   error = null,
 }: {
   field: Field;
-  value: any;
-  onChange: (v: any) => void;
+  value: FieldValue;
+  onChange: (v: FieldValue) => void;
   disabled?: boolean;
   error?: string | null;
 }) {
@@ -78,6 +80,8 @@ export default function DynamicField({
   const [localError, setLocalError] = useState<string | null>(null);
 
   const isRequired = !!field.required;
+  // What text inputs and selects show.
+  const text = typeof value === "string" ? value : "";
 
   // revalidate when value changes after touch
   useEffect(() => {
@@ -114,7 +118,7 @@ export default function DynamicField({
       <div onBlur={markTouchedAndMaybeValidate}>
         {helpRow}
         <Select
-          value={value ?? ""}
+          value={text}
           onValueChange={(v) => {
             onChange(v);
             // validate on change if already touched
@@ -154,7 +158,7 @@ export default function DynamicField({
         {helpRow}
         <Input
           type="text"
-          value={value ?? ""}
+          value={text}
           onChange={(e) => {
             onChange(e.target.value);
             if (touched) {
@@ -185,7 +189,7 @@ export default function DynamicField({
         {helpRow}
         <Input
           type="text"
-          value={value ?? ""}
+          value={text}
           onChange={(e) => {
             onChange(e.target.value);
             if (touched) {
@@ -241,7 +245,7 @@ export default function DynamicField({
             <Calendar
               mode="single"
               captionLayout="dropdown"
-              selected={selectedDate}
+              selected={selectedDate ?? undefined}
               onSelect={(date) => {
                 if (date) {
                   const iso = date.toISOString();
@@ -279,7 +283,7 @@ export default function DynamicField({
         opts = ["male", "female", "other"];
         break;
       default:
-        opts = (field as any).options ?? ["Option A", "Option B", "Option C"];
+        opts = field.options ?? ["Option A", "Option B", "Option C"];
         break;
     }
 
@@ -287,7 +291,7 @@ export default function DynamicField({
       <div onBlur={markTouchedAndMaybeValidate}>
         {helpRow}
         <Select
-          value={value ?? ""}
+          value={text}
           onValueChange={(v) => {
             onChange(v);
             if (touched) {
@@ -326,7 +330,7 @@ export default function DynamicField({
       <div onBlur={markTouchedAndMaybeValidate}>
         {helpRow}
         <FileUploadField
-          value={value}
+          value={typeof value === "string" ? value : null}
           onChange={(v) => {
             onChange(v);
             if (touched) {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Skeleton } from "@/shared/ui/dashboard-card";
@@ -177,7 +176,7 @@ const JobApplicationFormConfig = ({
       {/* Style Selector */}
       <div className="space-y-3">
         <h3 className="text-lg font-semibold">Application Method</h3>
-        <RadioGroup value={style} onValueChange={(val) => setStyle(val as any)}>
+        <RadioGroup value={style} onValueChange={(val) => setStyle(val as typeof style)}>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="resume_only" id="resume_only" />
             <label htmlFor="resume_only">Resume Only</label>

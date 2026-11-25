@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { format, isValid, parseISO } from "date-fns";
+import { isValid, parseISO } from "date-fns";
 
 import { cn } from "@/lib/utils";
 import { Avatars } from "@/shared/ui/avatars";

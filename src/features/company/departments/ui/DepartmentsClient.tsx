@@ -17,7 +17,6 @@ import BulkUploadModal from "@/shared/ui/bulk-upload-modal";
 import { DataTable } from "@/shared/ui/data-table";
 import { departmentsColumns } from "./departments-columns";
 import { Department } from "../types/department.type";
-import { TourLauncher } from "@/features/tour/TourLauncher";
 import { TakeTourButton } from "@/features/tour/TakeTourButton";
 import { HiBuildingOffice } from "react-icons/hi2";
 

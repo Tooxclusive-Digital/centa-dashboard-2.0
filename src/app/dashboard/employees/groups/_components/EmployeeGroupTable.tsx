@@ -1,5 +1,7 @@
 "use client";
 
+import type { AxiosInstance } from "axios";
+
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
@@ -68,8 +70,7 @@ export type EmployeeGroup = {
 
 // --- Data Fetch ---
 async function fetchEmployeeGroups(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  axiosInstance: any,
+  axiosInstance: AxiosInstance,
 ): Promise<EmployeeGroup[]> {
   try {
     const res = await axiosInstance.get("/api/employee-groups");

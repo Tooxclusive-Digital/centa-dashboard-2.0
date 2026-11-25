@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest } from "next/server";
 import { google } from "googleapis";
 import { getServerAuthSession } from "@/lib/auth";
@@ -59,7 +58,7 @@ ${body}
     });
 
     return Response.json({ status: "sent", id: result.data.id });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Failed to send email:", err);
     return new Response("Failed to send email", { status: 500 });
   }

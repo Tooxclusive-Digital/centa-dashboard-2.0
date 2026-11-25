@@ -1,11 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { OAuth2Client } from "google-auth-library";
+import { isUnauthorized } from "@/lib/google/is-unauthorized";
+import type { Session } from "next-auth";
 import { NextRequest } from "next/server";
 import { google } from "googleapis";
 import { getServerAuthSession } from "@/lib/auth";
 import { getGoogleOAuthClient } from "@/lib/google/oauthClient";
 import { axiosInstance } from "@/lib/axios";
 
-const refreshAccessToken = async (oauthClient: any, session: any) => {
+const refreshAccessToken = async (oauthClient: OAuth2Client, session: Session) => {
   try {
     const { credentials } = await oauthClient.refreshAccessToken();
     oauthClient.setCredentials(credentials);
@@ -114,9 +116,9 @@ export async function POST(req: NextRequest) {
       return new Response("No messages found", { status: 404 });
     }
     return Response.json(thread);
-  } catch (err: any) {
+  } catch (err) {
     // Attempt token refresh on 401
-    if (err?.code === 401 || err?.response?.status === 401) {
+    if (isUnauthorized(err)) {
       try {
         const newAccessToken = await refreshAccessToken(oauthClient, session);
         oauthClient.setCredentials({ access_token: newAccessToken });

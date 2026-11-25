@@ -1,5 +1,4 @@
 import React from "react";
-import { Badge } from "@/shared/ui/badge";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { FiCalendar, FiCheckCircle, FiXCircle, FiClock } from "react-icons/fi";

@@ -73,7 +73,7 @@ export default function ReviewsByCyclePage() {
 
   const cycleName = useMemo(() => {
     if (!data?.cycles?.length) return "Cycle";
-    return data.cycles.find((c: any) => c.id === cycleId)?.name ?? "Cycle";
+    return data.cycles.find((c: { id: string; name?: string }) => c.id === cycleId)?.name ?? "Cycle";
   }, [data?.cycles, cycleId]);
 
   // Reviews (cycle-scoped)

@@ -1,7 +1,6 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import { ChevronUpDown } from "@/shared/ui/chevron-up-down";

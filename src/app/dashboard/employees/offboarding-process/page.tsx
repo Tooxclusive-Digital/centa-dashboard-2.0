@@ -53,8 +53,7 @@ export default function TerminationConfigPage() {
     "types",
   );
   const [modalOpen, setModalOpen] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [editData, setEditData] = useState<any | null>(null);
+  const [editData, setEditData] = useState<Item | null>(null);
 
   const { data: session } = useSession();
   const axiosInstance = useAxiosAuth();
@@ -203,7 +202,7 @@ export default function TerminationConfigPage() {
           setEditData(null);
         }}
         activeTab={activeTab}
-        data={editData}
+        data={editData ?? undefined}
         isEditing={!!editData}
       />
     </section>
