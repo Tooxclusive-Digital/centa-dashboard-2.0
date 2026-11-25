@@ -158,7 +158,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
       accessorKey: "stageName",
       header: "Stage",
       cell: ({ row }) => (
-        <span className="rounded-full bg-[#F1F3F5] px-2.5 py-0.5 text-[12.5px] font-medium text-ink-2">
+        <span className="rounded-full bg-fill px-2.5 py-0.5 text-[12.5px] font-medium text-ink-2">
           {row.getValue("stageName")}
         </span>
       ),

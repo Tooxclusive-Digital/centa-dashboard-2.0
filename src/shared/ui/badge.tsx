@@ -17,13 +17,13 @@ const badgeVariants = cva(
         approved: "bg-success-soft text-success-ink",
 
         // info
-        completed: "bg-[#E3EEFF] text-[#1F4E9C]",
+        completed: "bg-blue-soft text-blue-ink",
 
         // problem
         rejected: "bg-danger-soft text-danger-ink",
 
         // neutral
-        outline: "border border-line-soft bg-[#F1F3F5] text-ink-2",
+        outline: "border border-line-soft bg-fill text-ink-2",
       },
     },
     defaultVariants: {

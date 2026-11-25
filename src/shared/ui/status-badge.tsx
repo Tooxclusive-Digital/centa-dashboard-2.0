@@ -43,13 +43,13 @@ const squareBadgeVariants = cva(
         lost: "bg-danger-soft text-danger-ink",
 
         // neutral
-        archived: "bg-[#F1F3F5] text-ink-2",
-        retired: "bg-[#F1F3F5] text-ink-2",
-        draft: "bg-[#F1F3F5] text-ink-2",
-        not_started: "bg-[#F1F3F5] text-ink-2",
-        cancelled: "bg-[#F1F3F5] text-ink-2",
+        archived: "bg-fill text-ink-2",
+        retired: "bg-fill text-ink-2",
+        draft: "bg-fill text-ink-2",
+        not_started: "bg-fill text-ink-2",
+        cancelled: "bg-fill text-ink-2",
         scheduled: "bg-primary-soft text-primary",
-        not_submitted: "bg-[#F1F3F5] text-ink-2",
+        not_submitted: "bg-fill text-ink-2",
       },
     },
     defaultVariants: {

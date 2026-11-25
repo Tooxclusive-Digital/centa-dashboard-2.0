@@ -201,7 +201,7 @@ const CreateJobPage = () => {
     <div className="flex max-w-5xl flex-col gap-6">
       <BackButton href="/dashboard/recruitment/jobs" label="Back to jobs" className="mb-0" />
       <div className="relative flex justify-between mb-10 max-w-2xl">
-        <div className="absolute top-5 left-0 w-full h-2 bg-[#E1E5E9] z-0 rounded"></div>
+        <div className="absolute top-5 left-0 w-full h-2 bg-border z-0 rounded"></div>
         <div
           className="absolute top-5 left-0 h-2 bg-primary z-10 rounded transition-all duration-500"
           style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}

@@ -7,7 +7,7 @@ type ActionBadgeProps = {
 
 const styleMap: Record<string, string> = {
   create: "bg-success text-white",
-  update: "bg-monzo-secondary text-white",
+  update: "bg-amber text-white",
   delete: "bg-destructive text-white",
   delete_failed: "bg-destructive text-white",
 };

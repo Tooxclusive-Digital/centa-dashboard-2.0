@@ -153,13 +153,13 @@ export function EssTabBar({ nav }: { nav: AdminNav }) {
                 </section>
               ))}
 
-              <div className="flex flex-col gap-3 border-t border-[#EEF1F3] pt-4">
+              <div className="flex flex-col gap-3 border-t border-line-faint pt-4">
                 <WorkspaceSwitch className="flex w-fit" />
                 <button
                   type="button"
                   onClick={() => void logOut()}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl text-sm font-semibold text-[#B32638]",
+                    "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl text-sm font-semibold text-danger",
                     focusRing,
                   )}
                 >

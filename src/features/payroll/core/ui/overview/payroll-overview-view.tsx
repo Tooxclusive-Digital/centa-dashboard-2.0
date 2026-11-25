@@ -125,7 +125,7 @@ function MonthCard({
             />
             <StatusBadge status={latestRun.paymentStatus as StatusBadgeProps["status"]} />
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[#EEF1F3] pt-5 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line-faint pt-5 md:grid-cols-4">
             <Figure value={formatCurrency(totals.gross)} label="Gross pay" size="sm" />
             <Figure value={formatCurrency(totals.net)} label="Net pay" size="sm" />
             <Figure value={formatCurrency(totals.deductions)} label="Deductions" size="sm" />

@@ -175,7 +175,7 @@ export function LeavePolicyForm({ policy }: { policy?: LeavePolicy }) {
               ))}
             </div>
             {accrues ? (
-              <div className="grid grid-cols-1 gap-4 border-t border-[#EEF1F3] pt-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 border-t border-line-faint pt-5 sm:grid-cols-2">
                 <FormField
                   name="accrualFrequency"
                   control={form.control}

@@ -56,7 +56,7 @@ export const WorkspaceSwitcher = () => {
 
   return (
     <div
-      className="inline-flex items-center rounded-lg bg-monzo-brand/40 p-1"
+      className="inline-flex items-center rounded-lg bg-primary/40 p-1"
       role="tablist"
       aria-label="Workspace"
     >
@@ -69,7 +69,7 @@ export const WorkspaceSwitcher = () => {
         className={cn(
           "px-3 py-1.5 text-sm font-medium rounded-md transition cursor-pointer",
           active === "employee"
-            ? "bg-monzo-background text-white shadow"
+            ? "bg-panel text-white shadow"
             : "text-white/80 hover:text-white",
           busy && "opacity-60",
         )}
@@ -86,7 +86,7 @@ export const WorkspaceSwitcher = () => {
         className={cn(
           "px-3 py-1.5 text-sm font-medium rounded-md transition cursor-pointer",
           active === "manager"
-            ? "bg-monzo-background text-white shadow"
+            ? "bg-panel text-white shadow"
             : "text-white/80 hover:text-white",
           busy && "opacity-60",
         )}

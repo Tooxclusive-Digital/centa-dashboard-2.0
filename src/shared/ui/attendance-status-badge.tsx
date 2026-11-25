@@ -12,10 +12,10 @@ const attendanceStatusVariants = cva(
         present: "bg-success-soft text-success-ink",
         late: "bg-warning-soft text-warning-ink",
         absent: "bg-danger-soft text-danger-ink",
-        weekend: "bg-[#F1F3F5] text-ink-2",
+        weekend: "bg-fill text-ink-2",
         holiday: "bg-primary-soft text-primary",
         on_leave: "bg-primary-soft text-primary",
-        day_off: "bg-[#F1F3F5] text-ink-2",
+        day_off: "bg-fill text-ink-2",
       },
     },
     defaultVariants: {

@@ -70,12 +70,12 @@ export default function InterviewCalendar({
 
   return (
     <DashboardCard title={format(month, "MMMM yyyy")}>
-      <div className="hidden overflow-hidden rounded-xl border-l border-t border-[#EEF1F3] sm:block">
+      <div className="hidden overflow-hidden rounded-xl border-l border-t border-line-faint sm:block">
         <div className="grid grid-cols-7">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="border-b border-r border-[#EEF1F3] bg-[#FAFBFC] py-2 text-center text-[13px] font-medium text-ink-3"
+              className="border-b border-r border-line-faint bg-subtle py-2 text-center text-[13px] font-medium text-ink-3"
             >
               {day}
             </div>
@@ -86,8 +86,8 @@ export default function InterviewCalendar({
               <div
                 key={date.toISOString()}
                 className={cn(
-                  "flex min-h-[124px] min-w-0 flex-col gap-1 border-b border-r border-[#EEF1F3] p-1.5",
-                  isWeekend(date) || !current ? "bg-[#FAFBFC]" : "bg-white",
+                  "flex min-h-[124px] min-w-0 flex-col gap-1 border-b border-r border-line-faint p-1.5",
+                  isWeekend(date) || !current ? "bg-subtle" : "bg-white",
                 )}
               >
                 <span
@@ -109,7 +109,7 @@ export default function InterviewCalendar({
         {inMonth.length ? (
           <ul className="flex flex-col">
             {inMonth.map((interview) => (
-              <li key={interview.id} className="border-t border-[#EEF1F3] first:border-t-0">
+              <li key={interview.id} className="border-t border-line-faint first:border-t-0">
                 <button
                   type="button"
                   onClick={() => openInterview(interview)}

@@ -26,7 +26,7 @@ export function CandidateCard({ candidate }: { candidate: Candidate }) {
       {skills.length ? (
         <ul className="flex flex-wrap gap-1.5">
           {skills.map((skill) => (
-            <li key={skill} className="rounded-full bg-[#F1F3F5] px-2.5 py-0.5 text-[12.5px] text-ink-2">
+            <li key={skill} className="rounded-full bg-fill px-2.5 py-0.5 text-[12.5px] text-ink-2">
               {skill}
             </li>
           ))}

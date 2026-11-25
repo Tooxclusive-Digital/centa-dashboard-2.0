@@ -239,7 +239,7 @@ function IconButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex size-8 items-center justify-center rounded-lg text-ink-2 hover:bg-[#F2F6F7] disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-4",
+        "flex size-8 items-center justify-center rounded-lg text-ink-2 hover:bg-tint disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-4",
         focusRing,
       )}
     >

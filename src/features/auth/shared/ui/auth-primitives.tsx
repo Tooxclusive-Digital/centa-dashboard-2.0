@@ -21,7 +21,7 @@ export const authFocusRing =
 
 /** Inline text link (e.g. "Forgot password?", "Log in"). */
 export const authTextLinkClass = cn(
-  "rounded-sm font-semibold text-primary no-underline transition-colors hover:text-[#00454E]",
+  "rounded-sm font-semibold text-primary no-underline transition-colors hover:text-nav",
   authFocusRing,
 );
 
@@ -70,7 +70,7 @@ export function AuthHeading({
 const TILE_TONES = {
   teal: "bg-primary-soft text-primary",
   success: "bg-success-soft text-success-ink",
-  danger: "bg-[#FFECEE] text-[#B32638]",
+  danger: "bg-coral-soft text-danger",
 } as const;
 
 export function AuthIconTile({
@@ -106,7 +106,7 @@ export function AuthAlert({
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-xl border border-[#F7C3CA] bg-danger-soft px-4 py-3.5 text-sm leading-normal text-danger-ink"
+      className="flex items-start gap-3 rounded-xl border border-danger-line bg-danger-soft px-4 py-3.5 text-sm leading-normal text-danger-ink"
     >
       <AlertCircleIcon className="mt-px" strokeWidth={2} />
       <span>
@@ -138,7 +138,7 @@ export function AuthInfoNote({
 }) {
   return (
     <div className="flex items-start gap-3 rounded-xl bg-surface px-4 py-3.5 text-sm leading-normal text-ink-2">
-      <Icon className="mt-px text-[#5B6774]" />
+      <Icon className="mt-px text-ink-2" />
       <span>{children}</span>
     </div>
   );
@@ -159,7 +159,7 @@ export const authButtonVariants = cva(
         primary:
           "bg-primary text-white shadow-[0_6px_16px_rgba(0,98,111,0.22)] hover:bg-primary-hover hover:text-white disabled:opacity-85",
         secondary:
-          "border-[1.5px] border-line bg-white px-5 text-ink hover:bg-[#F3F5F7] hover:text-ink disabled:opacity-60",
+          "border-[1.5px] border-line bg-white px-5 text-ink hover:bg-tint hover:text-ink disabled:opacity-60",
       },
       width: {
         full: "w-full",
@@ -271,7 +271,7 @@ export function AuthHeaderLink({
       <Link
         href={href}
         className={cn(
-          "inline-flex h-11 items-center gap-2 rounded-full border-[1.5px] border-line px-4 text-sm font-semibold text-ink no-underline transition-colors hover:bg-[#F3F5F7] hover:text-ink sm:px-[18px]",
+          "inline-flex h-11 items-center gap-2 rounded-full border-[1.5px] border-line px-4 text-sm font-semibold text-ink no-underline transition-colors hover:bg-tint hover:text-ink sm:px-[18px]",
           authFocusRing,
         )}
       >

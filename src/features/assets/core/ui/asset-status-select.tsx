@@ -17,7 +17,7 @@ const STATUS_TONES: Record<AssetStatus, string> = {
   available: "bg-success-soft text-success-ink",
   assigned: "bg-primary-soft text-primary",
   maintenance: "bg-warning-soft text-warning-ink",
-  retired: "bg-[#F1F3F5] text-ink-2",
+  retired: "bg-fill text-ink-2",
   lost: "bg-danger-soft text-danger-ink",
 };
 

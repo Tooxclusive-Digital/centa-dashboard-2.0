@@ -59,7 +59,7 @@ export function LinkExpiredView({
           <Link
             href="/forgot-password"
             className={cn(
-              "flex items-center gap-3.5 rounded-2xl border-[1.5px] border-line-soft bg-white p-4 text-ink no-underline transition-colors hover:border-primary hover:bg-[#F7FBFB] hover:text-ink",
+              "flex items-center gap-3.5 rounded-2xl border-[1.5px] border-line-soft bg-white p-4 text-ink no-underline transition-colors hover:border-primary hover:bg-subtle hover:text-ink",
               authFocusRing,
             )}
           >
@@ -78,7 +78,7 @@ export function LinkExpiredView({
           </Link>
 
           <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-line-soft bg-white p-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#ECE8FF] text-[#4B3AA8]">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-violet-soft text-violet-ink">
               <UserPlusIcon className="size-[22px]" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

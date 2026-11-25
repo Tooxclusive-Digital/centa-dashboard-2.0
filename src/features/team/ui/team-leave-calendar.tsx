@@ -89,7 +89,7 @@ export function TeamLeaveCalendar({ today, leave }: { today: string; leave: Team
                       ? `${request.leaveType}, ${request.status === "approved" ? "approved" : "pending"}`
                       : undefined;
                     return (
-                      <td key={key} className={cn("h-8 p-0", weekend && "bg-[#F7F9FA]")} title={description}>
+                      <td key={key} className={cn("h-8 p-0", weekend && "bg-subtle")} title={description}>
                         {request ? (
                           <span
                             className={cn(

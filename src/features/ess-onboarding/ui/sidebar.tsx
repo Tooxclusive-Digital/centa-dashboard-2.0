@@ -16,8 +16,8 @@ export default function EssOnboardingSidebar({
   completedIds: Set<string>; // completed step ids
 }) {
   return (
-    <nav className="w-72 p-4 border-r space-y-2 bg-monzo-background hidden md:block">
-      <h2 className="text-lg font-semibold mb-4 text-monzo-textPrimary">
+    <nav className="w-72 p-4 border-r space-y-2 bg-panel hidden md:block">
+      <h2 className="text-lg font-semibold mb-4 text-white">
         Your Tasks
       </h2>
 
@@ -32,18 +32,18 @@ export default function EssOnboardingSidebar({
             className={`cursor-pointer hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 transition-all
               ${
                 isActive
-                  ? "border-monzo-brand text-monzo-textPrimary"
-                  : "border-gray-200 text-monzo-textPrimary"
+                  ? "border-primary text-white"
+                  : "border-gray-200 text-white"
               }
-              has-aria-checked:border-monzo-brand has-aria-checked:bg-monzo-brand
+              has-aria-checked:border-primary has-aria-checked:bg-primary
             `}
           >
             <Checkbox
               checked={isChecked}
-              className="data-[state=checked]:border-monzo-success data-[state=checked]:bg-monzo-success data-[state=checked]:hover:bg-monzo-success/80 data-[state=checked]:focus:ring-monzo-success/50 data-[state=checked]:focus:ring-offset-2 data-[state=checked]:focus:ring-offset-white"
+              className="data-[state=checked]:border-success data-[state=checked]:bg-success data-[state=checked]:hover:bg-success/80 data-[state=checked]:focus:ring-success/50 data-[state=checked]:focus:ring-offset-2 data-[state=checked]:focus:ring-offset-white"
             />
             <div className="grid gap-1 font-normal">
-              <p className="text-sm leading-none font-medium text-monzo-textPrimary">
+              <p className="text-sm leading-none font-medium text-white">
                 {item.title}
               </p>
             </div>

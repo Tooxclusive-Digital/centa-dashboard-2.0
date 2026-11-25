@@ -130,11 +130,11 @@ export default function OnboardingModule({
             <div>
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-black">Steps</h2>
-                <p className="text-xs text-monzo-textSecondary">
+                <p className="text-xs text-ink-4">
                   {doneCount} of {total} completed
                 </p>
               </div>
-              <Progress value={progressPct} className="h-2 bg-monzo-innerBg" />
+              <Progress value={progressPct} className="h-2 bg-ink-4/40" />
             </div>
 
             {/* Steps */}
@@ -162,10 +162,10 @@ export default function OnboardingModule({
                     className={[
                       "w-full text-left rounded-xl px-4 py-3 transition flex items-center gap-3",
                       active
-                        ? "ring-2 ring-monzo-secondary bg-monzo-innerBg text-black"
+                        ? "ring-2 ring-amber bg-ink-4/40 text-black"
                         : finished
-                          ? "bg-monzo-background text-monzo-textPrimary"
-                          : "bg-monzo-primary text-monzo-textSecondary opacity-70",
+                          ? "bg-panel text-white"
+                          : "bg-ink text-ink-4 opacity-70",
                     ].join(" ")}
                   >
                     {/* Icon bubble */}
@@ -173,10 +173,10 @@ export default function OnboardingModule({
                       className={[
                         "inline-flex items-center justify-center w-10 h-10 rounded-full border",
                         active
-                          ? "border-monzo-secondary bg-monzo-secondary text-monzo-primary"
+                          ? "border-amber bg-amber text-ink"
                           : finished
-                            ? "border-monzo-success bg-monzo-success text-white"
-                            : "border-monzo-innerBg text-monzo-textSecondary",
+                            ? "border-success bg-success text-white"
+                            : "border-ink-4/40 text-ink-4",
                       ].join(" ")}
                     >
                       <StepIcon className="w-5 h-5" />
@@ -189,24 +189,24 @@ export default function OnboardingModule({
                           {metaItem?.label ?? k.replaceAll("_", " ")}
                         </span>
                         {active && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-monzo-secondary text-monzo-primary">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber text-ink">
                             Current
                           </span>
                         )}
                         {locked && !active && !finished && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-monzo-error text-white">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-coral text-white">
                             Locked
                           </span>
                         )}
                         {finished && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-monzo-success text-white">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-success text-white">
                             Done
                           </span>
                         )}
                       </div>
                       <p
                         className={`text-xs ${
-                          active ? "text-black" : "text-monzo-textSecondary"
+                          active ? "text-black" : "text-ink-4"
                         }`}
                       >
                         Step {ordered.indexOf(k) + 1} of {total}

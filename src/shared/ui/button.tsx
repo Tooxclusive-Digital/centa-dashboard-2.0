@@ -12,14 +12,14 @@ const buttonVariants = cva(
         default:
           "bg-primary text-white shadow-[0_6px_16px_rgba(0,98,111,0.18)] hover:bg-primary-hover",
         destructive:
-          "bg-danger text-white hover:bg-[#A82034]",
+          "bg-danger text-white hover:bg-danger-ink",
         outline:
-          "border-[1.5px] border-line bg-white text-ink hover:bg-[#F3F5F7]",
+          "border-[1.5px] border-line bg-white text-ink hover:bg-tint",
         secondary:
-          "border-[1.5px] border-line-soft bg-surface text-ink hover:bg-[#EDF0F3]",
-        ghost: "text-ink-2 hover:bg-[#EEF1F4] hover:text-ink",
+          "border-[1.5px] border-line-soft bg-surface text-ink hover:bg-fill",
+        ghost: "text-ink-2 hover:bg-fill hover:text-ink",
         link: "text-primary text-sm underline-offset-4 hover:text-primary-hover hover:underline",
-        clean: "border border-line-soft bg-transparent text-ink hover:bg-[#F3F5F7]",
+        clean: "border border-line-soft bg-transparent text-ink hover:bg-tint",
       },
       size: {
         default: "h-11 px-5",

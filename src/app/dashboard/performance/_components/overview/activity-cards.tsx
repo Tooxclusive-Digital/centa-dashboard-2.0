@@ -65,7 +65,7 @@ export function AssessmentsCard({
           <SegmentedBar label="Assessment status" segments={segments} />
           <SegmentLegend segments={segments} />
           {recommendations.length > 0 ? (
-            <div className="flex flex-col gap-2 border-t border-[#EEF1F3] pt-4">
+            <div className="flex flex-col gap-2 border-t border-line-faint pt-4">
               <span className="text-[13px] text-ink-3">Recommendations</span>
               <div className="flex flex-wrap gap-2">
                 {recommendations.map(([key, count]) => (
@@ -116,7 +116,7 @@ export function TasksCard({ data }: { data: TaskPerformance }) {
           <SegmentedBar label="Task status" segments={segments} />
           <SegmentLegend segments={segments} />
           {data.overdueGoals > 0 ? (
-            <p className="flex items-center gap-2 border-t border-[#EEF1F3] pt-4 text-[13px] font-medium text-danger-ink">
+            <p className="flex items-center gap-2 border-t border-line-faint pt-4 text-[13px] font-medium text-danger-ink">
               <AlertCircleIcon className="size-4 shrink-0" strokeWidth={2} />
               {data.overdueGoals} {data.overdueGoals === 1 ? "task needs" : "tasks need"} attention
             </p>
@@ -168,7 +168,7 @@ export function FeedbackCard({
                   <span className="text-ink-2">{row.label}</span>
                   <span className="font-semibold tabular-nums text-ink">{row.value}</span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[#EDF0F2]">
+                <div className="h-2 overflow-hidden rounded-full bg-fill">
                   <div
                     className="h-2 rounded-full"
                     style={{
@@ -180,7 +180,7 @@ export function FeedbackCard({
               </li>
             ))}
           </ul>
-          <p className="border-t border-[#EEF1F3] pt-4 text-[13px] text-ink-3">
+          <p className="border-t border-line-faint pt-4 text-[13px] text-ink-3">
             {Math.round((data.anonymityRate || 0) * 100)}% shared anonymously
           </p>
         </>
@@ -245,7 +245,7 @@ export function TopPerformerCard({
             ) : null}
           </div>
           {others.length > 0 ? (
-            <ol className="flex flex-col border-t border-[#EEF1F3] pt-1">
+            <ol className="flex flex-col border-t border-line-faint pt-1">
               {others.map((person, index) => (
                 <li key={person.employeeId} className="flex items-center gap-3 py-2 text-sm">
                   <span className="w-4 shrink-0 text-[13px] tabular-nums text-ink-3">

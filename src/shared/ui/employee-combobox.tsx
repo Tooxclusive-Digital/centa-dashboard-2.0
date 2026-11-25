@@ -217,7 +217,7 @@ export function EmployeeSearchPanel({
             key={employee.id}
             value={employee.id}
             onSelect={() => onPick(employee)}
-            className="flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 outline-none data-[selected=true]:bg-[#F2F6F7]"
+            className="flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 outline-none data-[selected=true]:bg-tint"
           >
             <EmployeeRow employee={employee} selected={isSelected(employee.id)} />
           </CommandPrimitive.Item>
@@ -305,7 +305,7 @@ export function EmployeeCombobox({
             aria-haspopup="listbox"
             {...aria}
             className={cn(
-              "flex h-11 w-full items-center gap-2.5 rounded-xl border-[1.5px] border-line bg-white px-3 text-left text-[15px] transition-colors hover:border-[#B8C0C9] disabled:cursor-not-allowed disabled:opacity-60",
+              "flex h-11 w-full items-center gap-2.5 rounded-xl border-[1.5px] border-line bg-white px-3 text-left text-[15px] transition-colors hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-60",
               aria["aria-invalid"] && "border-danger",
               open && "border-primary",
               focusRing,

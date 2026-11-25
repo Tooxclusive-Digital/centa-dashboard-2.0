@@ -19,7 +19,7 @@ export function SettingRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-[#EEF1F3] py-3.5 first:border-t-0 first:pt-0 last:pb-0">
+    <div className="flex items-center justify-between gap-4 border-t border-line-faint py-3.5 first:border-t-0 first:pt-0 last:pb-0">
       <div className="min-w-0">
         <Label htmlFor={htmlFor} className="text-sm font-medium text-ink">
           {label}

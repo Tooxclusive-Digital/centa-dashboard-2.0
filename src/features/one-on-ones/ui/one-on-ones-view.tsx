@@ -22,10 +22,10 @@ function MeetingList({ rows, basePath }: { rows: MeetingRow[]; basePath: string 
   return (
     <ul className="flex flex-col">
       {rows.map((row) => (
-        <li key={row.id} className="border-t border-[#EEF1F3] first:border-t-0">
+        <li key={row.id} className="border-t border-line-faint first:border-t-0">
           <Link
             href={`${basePath}/${row.id}`}
-            className={cn("flex items-center gap-3 rounded-lg py-3 no-underline hover:bg-[#F7F9FA]", focusRing)}
+            className={cn("flex items-center gap-3 rounded-lg py-3 no-underline hover:bg-subtle", focusRing)}
           >
             <Avatars name={row.withPerson.name} src={row.withPerson.avatarUrl ?? undefined} size="sm" />
             <span className="min-w-0 flex-1">

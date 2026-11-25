@@ -70,7 +70,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-pulse rounded-lg bg-[#EEF1F3]", className)}
+      className={cn("animate-pulse rounded-lg bg-fill", className)}
     />
   );
 }
@@ -95,7 +95,7 @@ export function Figure({
     <div
       className={cn(
         "flex flex-col gap-1",
-        divided && "border-l border-[#EDF0F2] pl-6",
+        divided && "border-l border-line-faint pl-6",
         className,
       )}
     >
@@ -128,7 +128,7 @@ export function ChartTooltipBox({
       <span className="font-semibold">{title}</span>
       {rows.map((r) => (
         <span key={r.label} className="flex justify-between gap-4">
-          <span className="text-[#C9D2DA]">{r.label}</span>
+          <span className="text-panel-ink">{r.label}</span>
           <span className="font-semibold">{r.value}</span>
         </span>
       ))}

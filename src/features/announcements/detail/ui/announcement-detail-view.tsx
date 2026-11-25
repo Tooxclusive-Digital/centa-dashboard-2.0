@@ -87,7 +87,7 @@ export function AnnouncementDetailView() {
           <RichTextViewer html={announcement.body} />
         </div>
 
-        <div className="border-t border-[#EEF1F3] pt-3.5">
+        <div className="border-t border-line-faint pt-3.5">
           <ReactionButton
             announcementId={announcement.id}
             reactionCounts={likeCount}

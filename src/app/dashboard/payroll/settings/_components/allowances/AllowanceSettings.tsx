@@ -179,7 +179,7 @@ export default function AllowanceSettings({
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-end gap-3 border-t border-[#EEF1F3] pt-5 sm:grid-cols-[1fr_140px_auto]">
+      <div className="grid grid-cols-1 items-end gap-3 border-t border-line-faint pt-5 sm:grid-cols-[1fr_140px_auto]">
         <div className="flex flex-col gap-2">
           <Label htmlFor="new-allowance">Add an allowance</Label>
           <Input

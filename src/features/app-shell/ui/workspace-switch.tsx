@@ -59,7 +59,7 @@ export function WorkspaceSwitch({ className }: { className?: string }) {
     <div
       role="tablist"
       aria-label="Workspace"
-      className={cn("items-center rounded-xl bg-[#E9EDF0] p-1", className)}
+      className={cn("items-center rounded-xl bg-tint-strong p-1", className)}
     >
       {OPTIONS.map(({ value, label }) => {
         const selected = workspace === value;

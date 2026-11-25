@@ -230,7 +230,7 @@ export const OrgCanvas = React.forwardRef<
         <button
           type="button"
           onClick={fit}
-          className={cn("h-8 rounded-lg px-2.5 text-[12.5px] font-semibold text-ink-2 hover:bg-[#F2F6F7]", focusRing)}
+          className={cn("h-8 rounded-lg px-2.5 text-[12.5px] font-semibold text-ink-2 hover:bg-tint", focusRing)}
         >
           Fit
         </button>
@@ -245,7 +245,7 @@ function ZoomButton({ label, onClick, children }: { label: string; onClick: () =
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={cn("flex size-8 items-center justify-center rounded-lg text-ink-2 hover:bg-[#F2F6F7]", focusRing)}
+      className={cn("flex size-8 items-center justify-center rounded-lg text-ink-2 hover:bg-tint", focusRing)}
     >
       {children}
     </button>

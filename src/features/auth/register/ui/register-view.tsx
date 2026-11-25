@@ -305,8 +305,8 @@ export function RegisterView() {
                                   "relative flex min-h-16 cursor-pointer items-center gap-3 rounded-[14px] px-3.5 py-3 transition-colors",
                                   "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary/35",
                                   selected
-                                    ? "border-2 border-primary bg-[#F2F8F8]"
-                                    : "border-[1.5px] border-line bg-white hover:border-[#B8C0C9]",
+                                    ? "border-2 border-primary bg-tint"
+                                    : "border-[1.5px] border-line bg-white hover:border-line-strong",
                                 )}
                               >
                                 <input
@@ -323,7 +323,7 @@ export function RegisterView() {
                                     "flex size-9 shrink-0 items-center justify-center rounded-[10px]",
                                     selected
                                       ? "bg-primary text-white"
-                                      : "bg-[#F1F3F5] text-ink-2",
+                                      : "bg-fill text-ink-2",
                                   )}
                                 >
                                   <Icon />

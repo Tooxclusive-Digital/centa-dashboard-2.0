@@ -49,7 +49,7 @@ export default function CompetencyList({
             className={`cursor-pointer rounded-xl border p-4 transition-colors ${
               activeId === comp.id
                 ? "border-transparent bg-primary-soft font-semibold text-primary"
-                : "border-line-soft bg-white text-ink hover:bg-[#F3F5F7]"
+                : "border-line-soft bg-white text-ink hover:bg-tint"
             }`}
           >
             <div className="flex items-center justify-between">

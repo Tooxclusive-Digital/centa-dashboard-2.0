@@ -145,7 +145,7 @@ export function CentaAIUseButton({
     <button
       type="button"
       className={cn(
-        "shrink-0 rounded-full bg-primary-soft px-3 py-1 text-[12.5px] font-semibold text-primary transition-colors hover:bg-[#D5ECEF]",
+        "shrink-0 rounded-full bg-primary-soft px-3 py-1 text-[12.5px] font-semibold text-primary transition-colors hover:bg-primary-soft",
         focusRing,
         className,
       )}

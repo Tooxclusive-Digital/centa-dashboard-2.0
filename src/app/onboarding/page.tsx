@@ -128,7 +128,7 @@ export default function OnboardingPage() {
               {/* Tiny progress bar */}
               <div className="mt-2 h-1 w-full rounded bg-muted">
                 <div
-                  className="h-1 rounded bg-monzo-brand transition-[width]"
+                  className="h-1 rounded bg-primary transition-[width]"
                   style={{
                     width: `${((currentIndex + 1) / totalSteps) * 100}%`,
                   }}

@@ -25,9 +25,9 @@ export type AuthAsideVariant =
  * ------------------------------------------------------------------------- */
 
 const AVATAR_TONES = {
-  peach: "bg-[#FFE3D3] text-[#8A3A12]",
-  lilac: "bg-[#ECE8FF] text-[#4B3AA8]",
-  mint: "bg-[#E2F4EA] text-[#166443]",
+  peach: "bg-orange-soft text-orange-ink",
+  lilac: "bg-violet-soft text-violet-ink",
+  mint: "bg-green-soft text-green-ink",
 } as const;
 
 type AvatarTone = keyof typeof AVATAR_TONES;
@@ -71,7 +71,7 @@ function AvatarStack() {
 
 const ICON_TONES = {
   teal: "bg-primary-soft text-primary",
-  coral: "bg-[#FFE8EA] text-[#C42A40]",
+  coral: "bg-coral-soft text-coral-ink",
 } as const;
 
 function IconBadge({
@@ -116,7 +116,7 @@ function CardText({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="text-[15px] font-semibold">{title}</span>
-      <span className="text-[13px] text-[#5B6774]">{subtitle}</span>
+      <span className="text-[13px] text-ink-2">{subtitle}</span>
     </div>
   );
 }
@@ -169,7 +169,7 @@ function WelcomeContent() {
         {MODULES.map((m) => (
           <li
             key={m}
-            className="rounded-full border border-white/14 bg-white/8 px-3 py-[7px] text-[13px] font-medium text-[#E4EFEE]"
+            className="rounded-full border border-white/14 bg-white/8 px-3 py-[7px] text-[13px] font-medium text-panel-ink"
           >
             {m}
           </li>
@@ -183,7 +183,7 @@ function WelcomeContent() {
         <MomentCard className="max-w-[360px] -rotate-2">
           <Avatar initials="TA" tone="peach" />
           <CardText title="Tolu Adeyemi" subtitle="Annual leave · 17–21 Nov" />
-          <span className="shrink-0 rounded-full bg-[#E2F4EA] px-2.5 py-[5px] text-xs font-semibold text-[#166443]">
+          <span className="shrink-0 rounded-full bg-green-soft px-2.5 py-[5px] text-xs font-semibold text-green-ink">
             Approved
           </span>
         </MomentCard>
@@ -205,7 +205,7 @@ function WelcomeContent() {
               subtitle="Onboarding · 4 of 6 tasks done"
             />
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-[#EDF0F2]">
+          <div className="h-1.5 overflow-hidden rounded-full bg-fill">
             <div className="h-1.5 w-[66%] rounded-full bg-primary" />
           </div>
         </MomentCard>
@@ -427,7 +427,7 @@ export function AuthAside({ variant }: { variant: AuthAsideVariant }) {
     <aside
       aria-label="About Centa"
       className={cn(
-        "relative hidden overflow-hidden rounded-[28px] bg-panel text-[#F4F1EA]",
+        "relative hidden overflow-hidden rounded-[28px] bg-panel text-cream",
         "lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:min-h-[600px] lg:min-w-0 lg:flex-[1_1_480px] lg:flex-col lg:self-start",
         variant === "welcome" && "justify-between gap-10 p-12",
         (variant === "setup" || variant === "invite") &&

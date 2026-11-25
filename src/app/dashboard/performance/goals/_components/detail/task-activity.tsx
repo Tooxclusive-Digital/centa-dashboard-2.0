@@ -350,7 +350,7 @@ export function TaskActivity({ task }: { task: TaskDetail }) {
       <CommentComposer goalId={task.id} status={task.status} />
 
       {timeline.length > 0 ? (
-        <ol className="flex flex-col border-t border-[#EEF1F3] pt-5">
+        <ol className="flex flex-col border-t border-line-faint pt-5">
           {timeline.map((item, index) => {
             const isLast = index === timeline.length - 1;
             if (item.kind === "update") {

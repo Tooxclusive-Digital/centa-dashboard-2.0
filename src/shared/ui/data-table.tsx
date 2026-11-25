@@ -356,7 +356,7 @@ export function DataTable<TData, TValue>({
                     }}
                     className={
                       onRowClick
-                        ? "cursor-pointer transition-colors hover:bg-[#F8FAFB] focus-visible:bg-primary-soft/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40"
+                        ? "cursor-pointer transition-colors hover:bg-subtle focus-visible:bg-primary-soft/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40"
                         : ""
                     }
                   >

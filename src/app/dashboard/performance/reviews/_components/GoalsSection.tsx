@@ -128,7 +128,7 @@ export default function GoalsSection({
             const progress = Math.min(Math.max(task.progress, 0), 100);
             const graded = gradedById.get(task.id);
             return (
-              <li key={task.id} className="border-t border-[#EEF1F3] first:border-t-0">
+              <li key={task.id} className="border-t border-line-faint first:border-t-0">
                 <Link
                   href={`${taskBasePath}/${task.id}`}
                   className={cn(
@@ -155,10 +155,10 @@ export default function GoalsSection({
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={progress}
-                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EDF0F2]"
+                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill"
                       >
                         <div
-                          className="h-1.5 rounded-full bg-[#1C8792]"
+                          className="h-1.5 rounded-full bg-brand-core"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
@@ -177,7 +177,7 @@ export default function GoalsSection({
           })}
         </ul>
         {gradingOn && gradingOn.suggestedScore !== null ? (
-          <p className="border-t border-[#EEF1F3] pt-4 text-sm text-ink-2">
+          <p className="border-t border-line-faint pt-4 text-sm text-ink-2">
             Suggested score{" "}
             <span className="font-semibold tabular-nums text-ink">{gradingOn.suggestedScore} / 100</span>
             , from {gradingOn.ratedCount} of {gradingOn.totalCount} tasks. It carries into the Conclusion.

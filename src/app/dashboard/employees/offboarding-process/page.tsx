@@ -174,7 +174,7 @@ export default function TerminationConfigPage() {
                   className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border p-4 text-left text-sm font-medium transition-colors ${
                     activeTab === tab.key
                       ? "border-transparent bg-primary-soft font-semibold text-primary"
-                      : "border-line-soft bg-white text-ink hover:bg-[#F3F5F7]"
+                      : "border-line-soft bg-white text-ink hover:bg-tint"
                   }`}
                 >
                   {tab.icon}
