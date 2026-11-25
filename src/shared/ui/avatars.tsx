@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 
 /** Tinted initials — same palette as PersonAvatar, so people match everywhere. */
 const avatarColors = [
-  "bg-[#FFE3D3] text-[#8A3A12]", // peach
-  "bg-[#ECE8FF] text-[#4B3AA8]", // lilac
-  "bg-[#E2F4EA] text-[#166443]", // mint
-  "bg-[#E3EEFF] text-[#1F4E9C]", // sky
-  "bg-[#FFF1D6] text-[#7A5200]", // sand
+  "bg-orange-soft text-orange-ink", // peach
+  "bg-violet-soft text-violet-ink", // lilac
+  "bg-green-soft text-green-ink", // mint
+  "bg-blue-soft text-blue-ink", // sky
+  "bg-amber-soft text-amber-ink", // sand
 ];
 
 const getColorClass = (name: string) => {

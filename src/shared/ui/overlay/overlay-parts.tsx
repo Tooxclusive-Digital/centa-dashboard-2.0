@@ -14,7 +14,7 @@ export function OverlayCloseButton({ className }: { className?: string }) {
     <OverlayClose
       aria-label="Close"
       className={cn(
-        "absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-[#F2F6F7] hover:text-ink",
+        "absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-tint hover:text-ink",
         focusRing,
         className,
       )}

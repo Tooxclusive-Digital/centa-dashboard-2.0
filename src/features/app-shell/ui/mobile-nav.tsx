@@ -29,7 +29,7 @@ export function MobileNav({ nav }: { nav: AdminNav }) {
           type="button"
           aria-label="Open menu"
           className={cn(
-            "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink transition-colors hover:bg-[#E9EDF0] lg:hidden",
+            "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink transition-colors hover:bg-tint-strong lg:hidden",
             focusRing,
           )}
         >

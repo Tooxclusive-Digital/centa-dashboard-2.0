@@ -10,7 +10,7 @@ export function DetailRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-[#EEF1F3] py-3 text-sm first:border-t-0 first:pt-0 last:pb-0">
+    <div className="flex items-center justify-between gap-4 border-t border-line-faint py-3 text-sm first:border-t-0 first:pt-0 last:pb-0">
       <dt className="shrink-0 text-ink-3">{label}</dt>
       <dd className="min-w-0 break-words text-right font-medium text-ink">{children}</dd>
     </div>

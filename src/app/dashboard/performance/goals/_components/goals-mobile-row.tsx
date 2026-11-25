@@ -25,10 +25,10 @@ export function GoalsMobileRow({ row }: DataTableMobileRowProps<Goal>) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EDF0F2]"
+          className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill"
         >
           <span
-            className="block h-1.5 rounded-full bg-[#1C8792]"
+            className="block h-1.5 rounded-full bg-brand-core"
             style={{ width: `${progress}%` }}
           />
         </span>

@@ -128,7 +128,7 @@ function ReviewForm({
             {steps.map((step) => (
               <li
                 key={step.id}
-                className="flex items-center justify-between gap-3 border-t border-[#EEF1F3] py-2.5 text-sm first:border-t-0"
+                className="flex items-center justify-between gap-3 border-t border-line-faint py-2.5 text-sm first:border-t-0"
               >
                 <span className="capitalize text-ink-2">{step.label ?? roleLabel(step.role)}</span>
                 <StatusBadge status={step.status as StatusBadgeProps["status"]} />

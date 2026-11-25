@@ -21,7 +21,7 @@ export function OrgSearch({ people, onPick }: { people: OrgNode[]; onPick: (id: 
         <button
           type="button"
           className={cn(
-            "flex h-10 w-full items-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-3 text-left text-sm text-ink-4 hover:border-[#B8C0C9] sm:w-72",
+            "flex h-10 w-full items-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-3 text-left text-sm text-ink-4 hover:border-line-strong sm:w-72",
             focusRing,
           )}
         >
@@ -51,7 +51,7 @@ export function OrgSearch({ people, onPick }: { people: OrgNode[]; onPick: (id: 
                   onPick(node.id);
                   setOpen(false);
                 }}
-                className="flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 outline-none data-[selected=true]:bg-[#F2F6F7]"
+                className="flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 outline-none data-[selected=true]:bg-tint"
               >
                 <Avatars name={node.name} src={node.avatar ?? undefined} size="sm" />
                 <span className="min-w-0 flex-1">

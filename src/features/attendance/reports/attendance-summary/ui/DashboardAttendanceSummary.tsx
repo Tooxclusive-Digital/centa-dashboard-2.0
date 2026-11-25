@@ -190,7 +190,7 @@ export function DashboardAttendanceSummary({
               {lateArrivals.map(({ name, count }) => (
                 <li
                   key={name}
-                  className="flex items-center gap-3 border-t border-[#EEF1F3] py-2.5 first:border-t-0 first:pt-0 last:pb-0"
+                  className="flex items-center gap-3 border-t border-line-faint py-2.5 first:border-t-0 first:pt-0 last:pb-0"
                 >
                   <Avatars name={name} size="sm" />
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold capitalize text-ink">

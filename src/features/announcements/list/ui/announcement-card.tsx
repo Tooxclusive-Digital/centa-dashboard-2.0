@@ -36,7 +36,7 @@ export default function AnnouncementCard({
   return (
     <article
       className={cn(
-        "relative flex min-w-0 flex-col gap-4 rounded-[20px] border border-line-soft bg-white p-5 transition-colors hover:border-[#D3DAE0] sm:p-6",
+        "relative flex min-w-0 flex-col gap-4 rounded-[20px] border border-line-soft bg-white p-5 transition-colors hover:border-line sm:p-6",
         featured && "lg:col-span-2",
       )}
     >
@@ -105,7 +105,7 @@ export default function AnnouncementCard({
         <p className="text-sm leading-relaxed text-ink-2">{preview}</p>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-[#EEF1F3] pt-3.5 text-[13px] text-ink-2">
+      <div className="flex items-center justify-between gap-3 border-t border-line-faint pt-3.5 text-[13px] text-ink-2">
         {totalCount ? (
           <span className="flex items-center gap-2.5">
             {topReactions.map((reaction) => (

@@ -224,7 +224,7 @@ export function ShiftCalendar() {
                   <tr key={employee.employeeId}>
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 border-t border-[#EEF1F3] bg-white py-2 pr-3 text-left font-normal"
+                      className="sticky left-0 z-10 border-t border-line-faint bg-white py-2 pr-3 text-left font-normal"
                     >
                       <span className="flex items-center gap-2.5">
                         <Avatars name={employee.employeeName} size="sm" />

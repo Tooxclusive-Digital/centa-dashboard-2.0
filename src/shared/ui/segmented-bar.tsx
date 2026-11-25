@@ -29,7 +29,7 @@ export function SegmentedBar({
     <div
       role="img"
       aria-label={`${label}: ${summary}`}
-      className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-[#EDF0F2]"
+      className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-fill"
     >
       {segments
         .filter((s) => s.value > 0)
@@ -58,7 +58,7 @@ export function SegmentLegend({ segments }: { segments: Segment[] }) {
       {segments.map((s) => (
         <li
           key={s.label}
-          className="flex items-center gap-2.5 border-t border-[#EEF1F3] py-2.5 text-sm first:border-t-0 first:pt-0 last:pb-0"
+          className="flex items-center gap-2.5 border-t border-line-faint py-2.5 text-sm first:border-t-0 first:pt-0 last:pb-0"
         >
           <span
             aria-hidden="true"

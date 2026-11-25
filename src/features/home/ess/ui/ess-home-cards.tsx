@@ -120,7 +120,7 @@ export function LeaveBalanceCard({
             {balance.breakdown.map((item) => (
               <li
                 key={item.type}
-                className="flex items-center justify-between gap-3 border-t border-[#EEF1F3] py-2.5 text-sm last:pb-0"
+                className="flex items-center justify-between gap-3 border-t border-line-faint py-2.5 text-sm last:pb-0"
               >
                 <span className="min-w-0 truncate text-ink-2">{item.type}</span>
                 <span className="shrink-0 font-semibold tabular-nums text-ink">

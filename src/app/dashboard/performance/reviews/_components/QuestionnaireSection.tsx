@@ -139,7 +139,7 @@ export default function QuestionnaireForm({
             <section
               key={competency}
               aria-label={competency}
-              className="flex flex-col gap-5 border-t border-[#EEF1F3] pt-5 first-of-type:border-t-0 first-of-type:pt-0"
+              className="flex flex-col gap-5 border-t border-line-faint pt-5 first-of-type:border-t-0 first-of-type:pt-0"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">

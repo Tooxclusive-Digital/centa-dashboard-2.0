@@ -80,7 +80,7 @@ export default function FeedbackQuestionManager() {
               onClick={() => setSelectedType(type)}
             >
               {type.replace(/_/g, " ")}
-              <span className="ml-auto rounded-full bg-[#EEF1F4] px-2 py-0.5 text-xs font-semibold text-ink-2">
+              <span className="ml-auto rounded-full bg-fill px-2 py-0.5 text-xs font-semibold text-ink-2">
                 {questions?.filter((q) => q.type === type).length}
               </span>
             </Button>

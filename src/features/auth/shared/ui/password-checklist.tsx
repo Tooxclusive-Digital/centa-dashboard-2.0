@@ -42,7 +42,7 @@ export function PasswordChecklist({
               <CheckIcon className="size-3" strokeWidth={3.2} />
             </span>
           ) : (
-            <span className="size-5 shrink-0 rounded-full border-2 border-[#B8C0C9]" />
+            <span className="size-5 shrink-0 rounded-full border-2 border-line-strong" />
           )}
           {label}
           <span className="sr-only">{met ? "(done)" : "(not yet)"}</span>

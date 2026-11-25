@@ -158,7 +158,7 @@ export function RankedBars({
             <span className="truncate text-ink-2">{row.label}</span>
             <span className="shrink-0 font-medium tabular-nums text-ink">{formatValue(row.value)}</span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#EDF0F2]">
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-fill">
             <div
               className="h-full rounded-full"
               style={{ width: `${Math.max((row.value / max) * 100, 1)}%`, backgroundColor: SINGLE_COLOR }}

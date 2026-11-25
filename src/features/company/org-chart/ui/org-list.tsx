@@ -53,7 +53,7 @@ export function OrgList({
             aria-expanded={reports ? open : undefined}
             aria-selected={selectedId === node.id}
             className={cn(
-              "flex items-center gap-1 border-b border-[#EEF1F3] pr-3",
+              "flex items-center gap-1 border-b border-line-faint pr-3",
               selectedId === node.id && "bg-primary-soft/60",
               dimmed(node) && "opacity-40",
             )}
@@ -64,7 +64,7 @@ export function OrgList({
                 type="button"
                 onClick={() => onToggle(node.id)}
                 aria-label={`${open ? "Hide" : "Show"} ${reports} direct reports`}
-                className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-[#F2F6F7]", focusRing)}
+                className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-tint", focusRing)}
               >
                 <ChevronRightIcon className={cn("size-4 transition-transform", open && "rotate-90")} />
               </button>

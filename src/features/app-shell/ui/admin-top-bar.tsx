@@ -16,7 +16,7 @@ import { NotificationsPopover } from "./notifications-popover";
 import { WorkspaceSwitch } from "./workspace-switch";
 
 const iconButton = cn(
-  "flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-[#E9EDF0] hover:text-ink",
+  "flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
   focusRing,
 );
 
@@ -64,13 +64,13 @@ export function AdminTopBar({
         aria-label="Search Centa"
         aria-keyshortcuts="Meta+K Control+K"
         className={cn(
-          "hidden h-11 max-w-[460px] flex-1 cursor-text items-center gap-2.5 rounded-xl border-[1.5px] border-[#E1E5E9] bg-white pl-3.5 pr-3 text-left text-[14.5px] text-ink-3 transition-colors hover:border-[#C8CED5] sm:flex",
+          "hidden h-11 max-w-[460px] flex-1 cursor-text items-center gap-2.5 rounded-xl border-[1.5px] border-border bg-white pl-3.5 pr-3 text-left text-[14.5px] text-ink-3 transition-colors hover:border-line-strong sm:flex",
           focusRing,
         )}
       >
         <SearchIcon className="size-[18px]" strokeWidth={2} />
         <span className="flex-1 truncate">Search pages and settings…</span>
-        <kbd className="hidden rounded-md border border-[#E1E5E9] bg-[#F1F3F5] px-1.5 py-0.5 font-sans text-xs font-semibold text-ink-2 md:inline">
+        <kbd className="hidden rounded-md border border-border bg-fill px-1.5 py-0.5 font-sans text-xs font-semibold text-ink-2 md:inline">
           ⌘K
         </kbd>
       </button>
@@ -112,7 +112,7 @@ export function AdminTopBar({
         ) : null}
       </div>
 
-      <span aria-hidden="true" className="hidden h-7 w-px bg-[#E1E5E9] sm:block" />
+      <span aria-hidden="true" className="hidden h-7 w-px bg-border sm:block" />
 
       <AccountMenu showAccountLinks={isFullAdmin} links={accountLinks} />
     </header>

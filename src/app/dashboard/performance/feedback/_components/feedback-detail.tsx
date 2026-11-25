@@ -51,7 +51,7 @@ function FeedbackDetail({ id, selfService }: { id: string; selfService: boolean 
                 {data.responses?.length ? (
                   <ol className="flex flex-col">
                     {data.responses.map((response, index) => (
-                      <li key={index} className="border-t border-[#EEF1F3] py-4 first:border-t-0 first:pt-0 last:pb-0">
+                      <li key={index} className="border-t border-line-faint py-4 first:border-t-0 first:pt-0 last:pb-0">
                         <p className="text-sm font-semibold text-ink">{response.questionText}</p>
                         <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink-2">
                           {response.answer || "–"}

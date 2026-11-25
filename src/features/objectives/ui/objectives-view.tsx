@@ -157,9 +157,9 @@ function Progress({ objective }: { objective: Objective }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={objective.progress}
-        className="h-1.5 w-24 overflow-hidden rounded-full bg-[#EDF0F2] sm:w-32"
+        className="h-1.5 w-24 overflow-hidden rounded-full bg-fill sm:w-32"
       >
-        <span className="block h-1.5 rounded-full bg-[#1C8792]" style={{ width: `${objective.progress}%` }} />
+        <span className="block h-1.5 rounded-full bg-brand-core" style={{ width: `${objective.progress}%` }} />
       </span>
       <span className="w-9 text-right text-[13px] font-semibold tabular-nums text-ink">{objective.progress}%</span>
     </span>

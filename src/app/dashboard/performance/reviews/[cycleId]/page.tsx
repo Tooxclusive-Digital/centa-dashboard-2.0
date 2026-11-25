@@ -185,7 +185,7 @@ export default function ReviewsByCyclePage() {
             <FaUsers className="mr-2 w-4 h-4" />
             All
             {!!counts?.all && (
-              <span className="ml-2 rounded-full bg-[#EEF1F4] px-1.5 text-xs font-semibold text-ink-2">
+              <span className="ml-2 rounded-full bg-fill px-1.5 text-xs font-semibold text-ink-2">
                 {counts.all}
               </span>
             )}
@@ -205,7 +205,7 @@ export default function ReviewsByCyclePage() {
             <FaClock className="mr-2 w-4 h-4" />
             In Progress
             {!!counts?.in_progress && (
-              <span className="ml-2 rounded-full bg-[#EEF1F4] px-1.5 text-xs font-semibold text-ink-2">
+              <span className="ml-2 rounded-full bg-fill px-1.5 text-xs font-semibold text-ink-2">
                 {counts.in_progress}
               </span>
             )}
@@ -215,7 +215,7 @@ export default function ReviewsByCyclePage() {
             <FaCheck className="mr-2 w-4 h-4" />
             Submitted
             {!!counts?.submitted && (
-              <span className="ml-2 rounded-full bg-[#EEF1F4] px-1.5 text-xs font-semibold text-ink-2">
+              <span className="ml-2 rounded-full bg-fill px-1.5 text-xs font-semibold text-ink-2">
                 {counts.submitted}
               </span>
             )}

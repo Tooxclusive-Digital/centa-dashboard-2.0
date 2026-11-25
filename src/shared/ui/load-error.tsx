@@ -13,7 +13,7 @@ export function LoadError({
   return (
     <div
       role="alert"
-      className="flex items-center justify-between gap-3 rounded-xl border border-[#F7C3CA] bg-danger-soft px-4 py-3 text-sm text-danger-ink"
+      className="flex items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-ink"
     >
       <span className="flex items-center gap-2.5">
         <AlertCircleIcon className="size-[18px] shrink-0" strokeWidth={2} />

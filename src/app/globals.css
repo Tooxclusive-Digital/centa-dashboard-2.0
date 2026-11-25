@@ -12,20 +12,7 @@
   --text-xmd: 1.03125rem; /* 16.5px */
   --text-lg: 1.15rem; /* 18.4px */
   --text-xl: 1.1875rem; /* 19px */
-  --color-monzo-error: #fe4b60;
-  --color-monzo-brand: #00626f;
-  --color-monzo-brandDark: #00626f;
-  --color-monzo-success: #047857;
-  --color-monzo-monzoGreen: #4bb78f;
-  --color-monzo-monzoOrange: #f1bd76;
-  --color-monzo-background: #0d3b41; /* legacy name → panel */
-  --color-monzo-primary: #14233c;
-  --color-monzo-secondary: #ffb54d;
-  --color-monzo-innerBg: #868e9c67;
-  --color-monzo-textPrimary: #f6f7fb;
-  --color-monzo-textSecondary: #8e8e93;
 
-  --color-custom-blue: #226db4;
   --color-sidebar: #f1f4f9;
   /* Legacy names, re-pointed at the 2026 palette so un-migrated pages
      pick up the new look. Prefer the semantic tokens below in new code. */
@@ -163,6 +150,26 @@
   --color-danger-soft: #fff1f2;
   --color-success-ink: #11573a;
   --color-success-soft: #ecf7f1;
+  /* Neutral tints: hairlines and fills inside cards, hover states */
+  --color-line-faint: #eef1f3; /* hairlines and dividers inside cards */
+  --color-line-strong: #b8c0c9; /* control borders on hover */
+  --color-fill: #eef1f3; /* neutral chips, tracks, inactive tabs */
+  --color-tint: #f3f5f7; /* hover on controls and list items */
+  --color-tint-strong: #e9edf0; /* hover on things already tinted */
+  --color-subtle: #f8fafb; /* faintest fill: table row hover, calendar weekends */
+  --color-danger-line: #f7c3ca;
+  --color-amber: #ffb54d;
+  /* Badge pairs: -soft background, -ink text */
+  --color-violet-soft: #ece8ff;
+  --color-violet-ink: #4b3aa8;
+  --color-orange-soft: #ffe3d3;
+  --color-orange-ink: #8a3a12;
+  --color-green-soft: #e2f4ea;
+  --color-green-ink: #166443;
+  --color-blue-soft: #e3eeff;
+  --color-blue-ink: #1f4e9c;
+  --color-amber-soft: #fff1d6;
+  --color-amber-ink: #7a5200;
   --color-warning-ink: #7a4b00;
   --color-warning-soft: #fff4e0;
 }
@@ -544,7 +551,7 @@ button.is_active {
 
 /* Buttons (correct driver.js classnames) */
 .driver-popover .driver-popover-next-btn {
-  @apply bg-monzo-brandDark text-primary-foreground hover:bg-monzo-brandDark/90;
+  @apply bg-primary text-primary-foreground hover:bg-primary-hover;
 }
 
 .driver-popover .driver-popover-prev-btn {

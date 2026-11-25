@@ -14,7 +14,7 @@ import {
 import { CardLink, Skeleton } from "@/shared/ui/dashboard-card";
 
 const pagerButton = cn(
-  "flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#E1E5E9] bg-white text-ink-2 transition-colors hover:bg-[#F3F5F7] hover:text-ink disabled:cursor-not-allowed disabled:opacity-40",
+  "flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-border bg-white text-ink-2 transition-colors hover:bg-tint hover:text-ink disabled:cursor-not-allowed disabled:opacity-40",
   focusRing,
 );
 

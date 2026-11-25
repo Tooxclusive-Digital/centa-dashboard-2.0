@@ -45,7 +45,7 @@ export function GreetingHeader({
             href="/dashboard/employees/invite"
             className={cn(
               buttonBase,
-              "flex-1 justify-center border-[1.5px] border-line bg-white px-4 text-ink hover:bg-[#F3F5F7] hover:text-ink sm:flex-none",
+              "flex-1 justify-center border-[1.5px] border-line bg-white px-4 text-ink hover:bg-tint hover:text-ink sm:flex-none",
             )}
           >
             <UserPlusIcon className="size-[18px]" strokeWidth={1.9} />

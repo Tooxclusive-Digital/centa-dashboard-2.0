@@ -143,7 +143,7 @@ export default function PermissionManagementPage() {
                   onClick={() => setSelectedRole(role.id)}
                   className={cn(
                     "w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors",
-                    selectedRole === role.id ? "bg-primary-soft text-primary" : "text-ink hover:bg-[#F8FAFB]",
+                    selectedRole === role.id ? "bg-primary-soft text-primary" : "text-ink hover:bg-subtle",
                     focusRing,
                   )}
                 >

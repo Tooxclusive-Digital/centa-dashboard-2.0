@@ -23,7 +23,7 @@ export function ReportsIndex({
           <DashboardCard key={category.category} title={category.category}>
             <ul className="flex flex-col">
               {category.reports.map((report) => (
-                <li key={report.title} className="border-t border-[#EEF1F3] first:border-t-0">
+                <li key={report.title} className="border-t border-line-faint first:border-t-0">
                   <Link
                     href={report.link}
                     className={cn(

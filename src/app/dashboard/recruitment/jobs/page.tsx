@@ -104,7 +104,7 @@ export default function JobListingPage() {
                       : `/dashboard/recruitment/jobs/${job.id}`
                   }
                   className={cn(
-                    "flex min-w-0 flex-col gap-3 rounded-[20px] border border-line-soft bg-white p-5 no-underline transition-colors hover:border-[#D3DAE0]",
+                    "flex min-w-0 flex-col gap-3 rounded-[20px] border border-line-soft bg-white p-5 no-underline transition-colors hover:border-line",
                     focusRing,
                   )}
                 >
@@ -115,7 +115,7 @@ export default function JobListingPage() {
                     <StatusBadge status={job.status as StatusBadgeProps["status"]} />
                   </div>
                   <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-ink-2">{job.description}</p>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF1F3] pt-3 text-[13px] text-ink-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-faint pt-3 text-[13px] text-ink-3">
                     <span className="capitalize">
                       {job.jobType}, {formatSource(job.employmentType)}
                     </span>
