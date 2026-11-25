@@ -19,7 +19,17 @@ import { pushOverlay, removeOverlay, type OverlayEntry } from "./overlay-stack";
  *   showed, so callers can clear their data as soon as it closes.
  */
 
+/**
+ * Lets something outside open the overlays mounted inside it, with no
+ * visible trigger. RowActions gives each menu item one: the dialog inside
+ * registers its opener, and its Trigger renders nothing. Openers are kept
+ * in mount order.
+ */
+export type OverlaySlot = { register: (open: () => void) => () => void };
+export const OverlaySlotContext = React.createContext<OverlaySlot | null>(null);
+
 type OverlayState = {
+  hosted: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
   titleId: string;
@@ -59,8 +69,17 @@ export function OverlayRoot({ open: openProp, defaultOpen = false, onOpenChange,
   const id = React.useId();
   const [hasDescription, setHasDescription] = React.useState(false);
 
+  // Hosted in a slot: hand it a way to open this overlay.
+  const slot = React.useContext(OverlaySlotContext);
+  const setOpenRef = React.useRef(setOpen);
+  React.useLayoutEffect(() => {
+    setOpenRef.current = setOpen;
+  });
+  React.useEffect(() => slot?.register(() => setOpenRef.current(true)), [slot]);
+
   const value = React.useMemo(
     () => ({
+      hosted: slot !== null,
       open,
       setOpen,
       titleId: `${id}-title`,
@@ -68,18 +87,27 @@ export function OverlayRoot({ open: openProp, defaultOpen = false, onOpenChange,
       hasDescription,
       setHasDescription,
     }),
-    [open, setOpen, id, hasDescription],
+    [slot, open, setOpen, id, hasDescription],
   );
 
-  return <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>;
+  // Overlays nested inside this one aren't the slot's.
+  return (
+    <OverlaySlotContext.Provider value={null}>
+      <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>
+    </OverlaySlotContext.Provider>
+  );
 }
 
 type ButtonPartProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean };
 
-/** Opens the overlay. `asChild` puts the behaviour on your own element. */
+/**
+ * Opens the overlay. `asChild` puts the behaviour on your own element.
+ * Renders nothing when the overlay is opened from a slot instead.
+ */
 export const OverlayTrigger = React.forwardRef<HTMLButtonElement, ButtonPartProps>(
   ({ asChild, onClick, ...props }, ref) => {
-    const { open, setOpen } = useOverlay("Trigger");
+    const { hosted, open, setOpen } = useOverlay("Trigger");
+    if (hosted) return null;
     const Component = asChild ? Slot : "button";
     return (
       <Component

@@ -12,7 +12,7 @@ import { ChevronsUpDown } from "lucide-react";
 import { Avatars } from "@/shared/ui/avatars";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 import { Appraisal } from "@/types/performance/appraisal.type";
-import SendReminder from "./SendReminder";
+import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 
 function getStatus(row: Appraisal): {
   label: string;
@@ -26,6 +26,24 @@ function getStatus(row: Appraisal): {
   if (submittedByEmployee || submittedByManager)
     return { label: "50% Complete", color: "in_progress" };
   return { label: "Not Started", color: "not_started" };
+}
+
+/** The ⋯ menu for one participant. Reminders are per person, so they live here. */
+function ParticipantActions({ participant }: { participant: Appraisal }) {
+  const sendReminder = useCreateMutation({
+    endpoint: `/api/appraisals/${participant.employeeId}/reminder`,
+    successMessage: "Reminder sent",
+    refetchKey: "appraisal_participants",
+  });
+  return (
+    <RowActions
+      actions={[
+        { label: "View", icon: EyeIcon, href: `/dashboard/performance/appraisals/participant/${participant.id}` },
+        { label: "Send reminder", icon: SendIcon, onSelect: () => void sendReminder() },
+        { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={participant.id} type="participant" /> },
+      ]}
+    />
+  );
 }
 
 const columns: ColumnDef<Appraisal & { progress: number }>[] = [
@@ -114,15 +132,7 @@ const columns: ColumnDef<Appraisal & { progress: number }>[] = [
   {
     id: "actions",
     header: () => <span className="sr-only">Actions</span>,
-    cell: ({ row }) => (
-      <RowActions
-        actions={[
-          { label: "View", icon: EyeIcon, href: `/dashboard/performance/appraisals/participant/${row.original.id}` },
-          { label: "Send reminder", icon: SendIcon, host: <SendReminder employeeId={row.original.employeeId} /> },
-          { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteIconDialog itemId={row.original.id} type="participant" /> },
-        ]}
-      />
-    ),
+    cell: ({ row }) => <ParticipantActions participant={row.original} />,
   },
 ];
 
