@@ -178,7 +178,15 @@ export function RowActions({
         <div
           aria-hidden="true"
           className="sr-only"
-          onFocusCapture={() => triggerRef.current?.focus()}
+          onFocusCapture={(event) => {
+            // Only the hidden triggers sit in this box. Focus inside an open
+            // dialog reaches here too, because React events travel through
+            // portals; pulling it out fought the dialog's focus trap until
+            // the page froze ("Maximum call stack size exceeded").
+            if (event.currentTarget.contains(event.target as Node)) {
+              triggerRef.current?.focus();
+            }
+          }}
         >
           {items.map((action, index) =>
             action.host !== undefined ? (
