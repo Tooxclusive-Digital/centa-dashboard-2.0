@@ -2,6 +2,7 @@ import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axio
 import { getCsrfToken, signOut } from "next-auth/react";
 
 import { logClientEvent } from "@/lib/logger/client-logger";
+import { backendUrl } from "@/lib/backend-url";
 
 /**
  * The current backend tokens, shared by every request.
@@ -63,7 +64,7 @@ async function requestNewToken() {
   if (!token) throw new Error("No refresh token");
 
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/refresh`,
+    `${backendUrl()}/api/auth/refresh`,
     { method: "POST", headers: { authorization: `Refresh ${token}` } },
   );
 
