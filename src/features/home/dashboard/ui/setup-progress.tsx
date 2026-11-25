@@ -181,7 +181,7 @@ export function SetupProgress({ incomplete }: { incomplete: boolean }) {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="right"
-          className="flex w-full flex-col gap-6 overflow-y-auto border-l border-line-soft bg-white p-6 text-ink sm:max-w-[440px]"
+          className="w-[min(440px,calc(100vw-1rem))] gap-6"
         >
           <div className="flex flex-col gap-1.5 pr-8">
             <SheetTitle className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">

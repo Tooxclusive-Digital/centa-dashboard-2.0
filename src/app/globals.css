@@ -607,3 +607,42 @@ button.is_active {
     background: none;
   }
 }
+
+/* ─── Overlays (src/shared/ui/overlay) ───────────────────────────────────
+   Short and light, like the org chart's person panel: dialogs lift 8px and
+   fade in; side sheets slide 24px; bottom sheets rise from the edge.
+   Entering ends on the element's own styles (no lingering transform), so
+   positioned dropdowns inside aren't thrown off. */
+@keyframes ov-fade-in { from { opacity: 0; } }
+@keyframes ov-fade-out { to { opacity: 0; } }
+@keyframes ov-pop-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes ov-pop-out { to { opacity: 0; transform: translateY(4px) scale(0.99); } }
+@keyframes ov-from-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes ov-to-right { to { opacity: 0; transform: translateX(16px); } }
+@keyframes ov-from-left { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes ov-to-left { to { opacity: 0; transform: translateX(-16px); } }
+@keyframes ov-from-top { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes ov-to-top { to { opacity: 0; transform: translateY(-16px); } }
+@keyframes ov-rise { from { transform: translateY(100%); } }
+@keyframes ov-sink { to { transform: translateY(100%); } }
+
+[data-overlay-backdrop][data-state="open"] { animation: ov-fade-in 160ms ease-out; }
+[data-overlay-backdrop][data-state="closed"] { animation: ov-fade-out 140ms ease-in forwards; }
+
+[data-overlay-panel="dialog"][data-state="open"] { animation: ov-pop-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-overlay-panel="dialog"][data-state="closed"] { animation: ov-pop-out 120ms ease-in forwards; }
+[data-overlay-panel="sheet-right"][data-state="open"] { animation: ov-from-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-overlay-panel="sheet-right"][data-state="closed"] { animation: ov-to-right 160ms ease-in forwards; }
+[data-overlay-panel="sheet-left"][data-state="open"] { animation: ov-from-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-overlay-panel="sheet-left"][data-state="closed"] { animation: ov-to-left 160ms ease-in forwards; }
+[data-overlay-panel="sheet-top"][data-state="open"] { animation: ov-from-top 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-overlay-panel="sheet-top"][data-state="closed"] { animation: ov-to-top 160ms ease-in forwards; }
+[data-overlay-panel="sheet-bottom"][data-state="open"] { animation: ov-rise 280ms cubic-bezier(0.32, 0.72, 0, 1); }
+[data-overlay-panel="sheet-bottom"][data-state="closed"] { animation: ov-sink 200ms ease-in forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-overlay-backdrop],
+  [data-overlay-panel] {
+    animation: none !important;
+  }
+}

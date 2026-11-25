@@ -22,17 +22,15 @@ export interface GenericSheetProps {
   children: ReactNode;
   /** Optional footer actions (buttons, etc.) */
   footer?: ReactNode;
-  /** Sheet position (e.g. "right", "left", "top", "bottom") */
+  /** Which edge it comes from. */
   position?: "top" | "right" | "bottom" | "left";
-  /** Sheet size (per shadcn defaults: "xs", "sm", "md", "lg", "xl") */
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
   open?: boolean;
   /** Callback fired when sheet open state changes */
   onOpenChange?: (open: boolean) => void;
 }
 
 /**
- * A reusable side sheet: full width on phones, 560px from 640px up.
+ * A reusable side sheet: nearly full width on phones, 560px from there up.
  */
 export default function GenericSheet({
   trigger,
@@ -40,6 +38,7 @@ export default function GenericSheet({
   description,
   children,
   footer,
+  position = "right",
   open,
   onOpenChange,
 }: GenericSheetProps) {
@@ -47,7 +46,10 @@ export default function GenericSheet({
     <ShadcnSheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
 
-      <SheetContent className="flex w-full max-w-full flex-col overflow-auto bg-white sm:w-[560px] sm:max-w-[560px]">
+      <SheetContent
+        side={position}
+        className={position === "left" || position === "right" ? "w-[min(560px,calc(100vw-1rem))]" : undefined}
+      >
         <SheetHeader className="pr-8">
           <SheetTitle>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
