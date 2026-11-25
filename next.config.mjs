@@ -1,5 +1,22 @@
+/**
+ * The API, as this app's server reaches it. In production set API_URL to the
+ * private address (http://web.railway.internal:<port>). Read at build time:
+ * redeploy after changing it.
+ */
+const apiUrl = (
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  "http://localhost:8000"
+).replace(/\/+$/, "");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Browsers call /backend/... here (src/lib/backend-url.ts); this forwards
+  // it to the API.
+  async rewrites() {
+    return [{ source: "/backend/:path*", destination: `${apiUrl}/:path*` }];
+  },
+
   images: {
     unoptimized: true,
     domains: [
@@ -16,6 +33,9 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: "10mb",
     },
+    // Forwarded API calls may take a while (bulk import, payroll); the
+    // default 30 seconds would cut them off.
+    proxyTimeout: 300_000,
   },
 
   assetPrefix:

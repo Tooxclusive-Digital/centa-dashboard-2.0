@@ -1,8 +1,10 @@
 import Axios from "axios";
 import { isAxiosError } from "axios";
 
+import { backendUrl } from "./backend-url";
+
 const axiosInstance = Axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
+  baseURL: backendUrl(),
   withCredentials: true, // Ensures cookies are sent with requests
 });
 
