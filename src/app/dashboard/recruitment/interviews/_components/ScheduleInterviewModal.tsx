@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -20,7 +22,6 @@ import {
   SelectContent,
   SelectItem,
 } from "@/shared/ui/select";
-import Modal from "@/shared/ui/modal";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -279,174 +280,180 @@ export function ScheduleInterviewModal({
   if (isError || isErrorUsers) return <p>Error loading data</p>;
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={eventId ? "Reschedule Interview" : "Schedule Interview"}
-      confirmText="Schedule"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={isLoading}
-    >
-      <Form {...form}>
-        <form className="space-y-4 py-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="scheduledFor"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Date & time</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="datetime-local"
-                      {...field}
-                      defaultValue="10:30:00"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{eventId ? "Reschedule Interview" : "Schedule Interview"}</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form className="space-y-4 py-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="scheduledFor"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date & time</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="datetime-local"
+                          {...field}
+                          defaultValue="10:30:00"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <FormField
-              control={form.control}
-              name="durationMins"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Duration (mins)</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} min={1} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <FormField
-            control={form.control}
-            name="interviewerIds" // <- still storing IDs!
-            render={({ field }) => (
-              <FormItem className="w-[400px]">
-                <FormLabel>Interviewer</FormLabel>
-                <FormControl>
-                  <MultiSelect
-                    placeholder="Select interviewers"
-                    options={
-                      users
-                        ? users.map((interviewer) => ({
-                            label: `${interviewer.first_name} ${interviewer.last_name}`,
-                            value: interviewer.id,
-                          }))
-                        : []
-                    }
-                    selectedOptions={field.value}
-                    setSelectedOptions={(selected) => {
-                      // Ensure candidate email stays in the list
-                      const selectedArray =
-                        typeof selected === "function"
-                          ? selected(field.value)
-                          : selected;
-                      const filtered = selectedArray.filter(
-                        (email) => email !== candidateEmail,
-                      );
-                      field.onChange([...filtered]);
-                    }}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="interviewerEmails"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Attendees </FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="john@example.com, jane@example.com"
-                    {...field}
-                    disabled={!!candidateEmail} // Disable if candidateEmail is provided
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="scorecardTemplateId"
-            render={({ field }) => (
-              <ScorecardTemplateSelector
-                value={field.value}
-                onChange={field.onChange}
-                scorecards={scoreCards}
+                <FormField
+                  control={form.control}
+                  name="durationMins"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Duration (mins)</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} min={1} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="interviewerIds" // <- still storing IDs!
+                render={({ field }) => (
+                  <FormItem className="w-[400px]">
+                    <FormLabel>Interviewer</FormLabel>
+                    <FormControl>
+                      <MultiSelect
+                        placeholder="Select interviewers"
+                        options={
+                          users
+                            ? users.map((interviewer) => ({
+                                label: `${interviewer.first_name} ${interviewer.last_name}`,
+                                value: interviewer.id,
+                              }))
+                            : []
+                        }
+                        selectedOptions={field.value}
+                        setSelectedOptions={(selected) => {
+                          // Ensure candidate email stays in the list
+                          const selectedArray =
+                            typeof selected === "function"
+                              ? selected(field.value)
+                              : selected;
+                          const filtered = selectedArray.filter(
+                            (email) => email !== candidateEmail,
+                          );
+                          field.onChange([...filtered]);
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="emailTemplateId"
-            render={({ field }) => (
-              <EmailTemplateSelector
-                value={field.value}
-                onChange={field.onChange}
-                templates={emailTemplates}
+              <FormField
+                control={form.control}
+                name="interviewerEmails"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Attendees </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="john@example.com, jane@example.com"
+                        {...field}
+                        disabled={!!candidateEmail} // Disable if candidateEmail is provided
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="scorecardTemplateId"
+                render={({ field }) => (
+                  <ScorecardTemplateSelector
+                    value={field.value}
+                    onChange={field.onChange}
+                    scorecards={scoreCards}
+                  />
+                )}
+              />
 
-          {googleConnected && googleConnected.id ? (
-            <p className="text-sm text-ink-3 font-medium">
-              Google Meet link will be generated automatically.
-            </p>
-          ) : (
-            <FormField
-              control={form.control}
-              name="manualLink"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Meeting link</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="https://meet.example.com/..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              <FormField
+                control={form.control}
+                name="emailTemplateId"
+                render={({ field }) => (
+                  <EmailTemplateSelector
+                    value={field.value}
+                    onChange={field.onChange}
+                    templates={emailTemplates}
+                  />
+                )}
+              />
+
+              {googleConnected && googleConnected.id ? (
+                <p className="text-sm text-ink-3 font-medium">
+                  Google Meet link will be generated automatically.
+                </p>
+              ) : (
+                <FormField
+                  control={form.control}
+                  name="manualLink"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Meeting link</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="https://meet.example.com/..."
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               )}
-            />
-          )}
-          <FormField
-            control={form.control}
-            name="mode"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Interview mode</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <span>{field.value}</span>
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="virtual">Virtual</SelectItem>
-                    <SelectItem value="onsite">Onsite</SelectItem>
-                    <SelectItem value="phone">Phone</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
-    </Modal>
+              <FormField
+                control={form.control}
+                name="mode"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Interview mode</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <span>{field.value}</span>
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="virtual">Virtual</SelectItem>
+                        <SelectItem value="onsite">Onsite</SelectItem>
+                        <SelectItem value="phone">Phone</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={isLoading}>
+            Schedule
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

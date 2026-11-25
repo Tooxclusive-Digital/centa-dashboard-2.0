@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -90,56 +91,62 @@ export default function LocationAssignModal({
   }, [isOpen, form]);
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Assign Remote Location"
-      confirmText="Assign"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 my-6">
-          <EmployeeSingleSelect
-            name="employeeId"
-            label="Employee"
-            placeholder="Search employee"
-          />
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Assign Remote Location</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 my-6">
+              <EmployeeSingleSelect
+                name="employeeId"
+                label="Employee"
+                placeholder="Search employee"
+              />
 
-          <FormField
-            control={form.control}
-            name="locationId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel required>Remote Location</FormLabel>
-                <FormControl>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger>
-                      <SelectValue
-                        placeholder={
-                          isLoading
-                            ? "Loading remote locations..."
-                            : "Select remote location"
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {locations.map((loc) => (
-                        <SelectItem key={loc.id} value={loc.id}>
-                          {loc.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
+              <FormField
+                control={form.control}
+                name="locationId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Remote Location</FormLabel>
+                    <FormControl>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <SelectTrigger>
+                          <SelectValue
+                            placeholder={
+                              isLoading
+                                ? "Loading remote locations..."
+                                : "Select remote location"
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {locations.map((loc) => (
+                            <SelectItem key={loc.id} value={loc.id}>
+                              {loc.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
 
-      {error && <FormError message={error} />}
-    </Modal>
+          {error && <FormError message={error} />}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            Assign
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

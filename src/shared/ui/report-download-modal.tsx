@@ -1,8 +1,8 @@
 "use client";
 
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useState } from "react";
 import { useToast } from "@/shared/hooks/use-toast";
-import Modal from "@/shared/ui/modal";
 import { Button } from "@/shared/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { BiExport } from "react-icons/bi";
@@ -93,30 +93,36 @@ export const ReportDownloadModal = ({
         Export Reports
       </Button>
 
-      <Modal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        title={`Download Payroll Reports for ${format(
+      <Dialog open={isOpen} onOpenChange={(open) => !open && setIsOpen(false)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{`Download Payroll Reports for ${format(
           new Date(date),
           "MMMM dd, yyyy",
-        )}`}
-        confirmText="Download"
-        onConfirm={handleDownload}
-        isLoading={loading}
-      >
-        <RadioGroup
-          defaultValue={selectedFormat}
-          onValueChange={setSelectedFormat}
-          className="space-y-2 mt-4"
-        >
-          {reportOptions.map((option) => (
-            <div key={option.value} className="flex items-center gap-3">
-              <RadioGroupItem value={option.value} id={option.value} />
-              <Label htmlFor={option.value}>{option.label}</Label>
-            </div>
-          ))}
-        </RadioGroup>
-      </Modal>
+        )}`}</DialogTitle>
+          </DialogHeader>
+            <RadioGroup
+              defaultValue={selectedFormat}
+              onValueChange={setSelectedFormat}
+              className="space-y-2 mt-4"
+            >
+              {reportOptions.map((option) => (
+                <div key={option.value} className="flex items-center gap-3">
+                  <RadioGroupItem value={option.value} id={option.value} />
+                  <Label htmlFor={option.value}>{option.label}</Label>
+                </div>
+              ))}
+            </RadioGroup>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleDownload} isLoading={loading}>
+              Download
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

@@ -1,17 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/shared/ui/alert-dialog";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import React from "react";
 import { Button } from "@/shared/ui/button";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 
@@ -26,7 +16,6 @@ export default function OptOutDialog({
   employeeId,
   planName,
 }: OptOutDialogProps) {
-  const [loading, setLoading] = useState(false);
 
   const optOutMutation = useUpdateMutation({
     endpoint: `/api/benefit-plan/enrollments/${employeeId}`,
@@ -34,51 +23,27 @@ export default function OptOutDialog({
     refetchKey: "benefit-enrollments",
   });
 
-  const handleOptOut = async () => {
-    setLoading(true);
-    try {
-      await optOutMutation({
-        benefitPlanId,
-      });
-    } catch (error) {
-      console.error("Opt-out failed:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleOptOut = () => optOutMutation({ benefitPlanId });
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive" className="w-1/5 h-8 text-xs">
-          Opt Out
+    <ConfirmDialog
+      title="Opt out of this plan?"
+      description={
+        <>
+          You’ll leave <strong>{planName}</strong>. This can’t be undone.
+          <span className="mt-2 block text-sm text-ink-3">
+            Opt out at least <strong>a week before the end of the month</strong> for it to apply to that
+            month’s payroll.
+          </span>
+        </>
+      }
+      confirmLabel="Opt out"
+      onConfirm={handleOptOut}
+      trigger={
+        <Button variant="destructive" className="h-8 w-1/5 text-xs">
+          Opt out
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Opt Out of Plan</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to opt out of <strong>{planName}</strong>?
-            This action cannot be undone.
-            <br />
-            <span className="text-sm text-ink-3 mt-2 block">
-              Note: You must opt out at least{" "}
-              <strong>one week before the end of the month</strong> for it to
-              take effect in the upcoming payroll cycle.
-            </span>
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={handleOptOut}
-            disabled={loading}
-            className="bg-destructive text-white"
-          >
-            {loading ? "Processing..." : "Confirm Opt-Out"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 }

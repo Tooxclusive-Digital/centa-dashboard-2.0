@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import React, { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -14,7 +16,6 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { Form, FormField, FormItem, FormMessage } from "@/shared/ui/form";
-import Modal from "@/shared/ui/modal";
 
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
@@ -93,56 +94,58 @@ export default function FeedbackQuestionModal({
   };
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title={
-        initialData ? "Edit Feedback Question" : "Create Feedback Question"
-      }
-      confirmText={initialData ? "Update" : "Create"}
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="question"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Question</Label>
-                <Input {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{initialData ? "Edit Feedback Question" : "Create Feedback Question"}</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="question"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Question</Label>
+                    <Input {...field} />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="inputType"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Input Type</Label>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Input Type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {inputTypeOptions.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-      </Form>
-    </Modal>
+              <FormField
+                control={form.control}
+                name="inputType"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Input Type</Label>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Input Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {inputTypeOptions.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            {initialData ? "Update" : "Create"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,17 +1,8 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useMemo, useState } from "react";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
@@ -177,24 +168,15 @@ export function ApprovalsInboxView({ selfService = false }: { selfService?: bool
         </>
       )}
 
-      <AlertDialog open={confirmingBulk} onOpenChange={setConfirmingBulk}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Approve {chosen.length} {chosen.length === 1 ? "request" : "requests"}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>Each person is told straight away.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => bulk.mutate({ items: refs, decision: "approve" }, { onSuccess: clear })}
-            >
-              Approve
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirmingBulk}
+        onOpenChange={setConfirmingBulk}
+        title={`Approve ${chosen.length} ${chosen.length === 1 ? "request" : "requests"}?`}
+        description="Each person is told straight away."
+        confirmLabel="Approve"
+        destructive={false}
+        onConfirm={() => bulk.mutateAsync({ items: refs, decision: "approve" }).then(clear)}
+      />
 
       <RejectDialog
         open={rejecting !== null}

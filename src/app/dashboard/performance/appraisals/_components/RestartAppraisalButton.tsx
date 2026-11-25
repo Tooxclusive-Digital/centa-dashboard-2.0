@@ -1,17 +1,7 @@
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useState } from "react";
 import { IoRefreshCircle } from "react-icons/io5";
 import { Button } from "@/shared/ui/button";
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/shared/ui/alert-dialog";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 
 type Props = {
@@ -20,7 +10,6 @@ type Props = {
 
 export function RestartAppraisalButton({ appraisalId }: Props) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   const restartAppraisal = useDeleteMutation({
     endpoint: `/api/appraisals/${appraisalId}/restart`,
@@ -31,38 +20,22 @@ export function RestartAppraisalButton({ appraisalId }: Props) {
     refetchKey: "appraisal-entries participants",
   });
 
-  const handleRestart = async () => {
-    setLoading(true);
-    try {
-      await restartAppraisal();
-    } catch (error) {
-      console.error("Error restarting appraisal:", error);
-    }
-  };
+  const handleRestart = () => restartAppraisal();
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive" onClick={() => setOpen(true)}>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      title="Restart this appraisal?"
+      description="All its ratings are deleted and it starts again. This can’t be undone."
+      confirmLabel="Restart"
+      onConfirm={handleRestart}
+      trigger={
+        <Button variant="destructive">
           <IoRefreshCircle className="mr-2" />
-          Restart Appraisal
+          Restart appraisal
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Restart Appraisal</AlertDialogTitle>
-          <AlertDialogDescription>
-            This will permanently delete all associated ratings and reset the
-            appraisal state. This action cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleRestart} disabled={loading}>
-            {loading ? "Restarting..." : "Confirm Restart"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 }
