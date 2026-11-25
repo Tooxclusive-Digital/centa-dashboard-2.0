@@ -7,7 +7,8 @@
     "dev:turbo": "NODE_OPTIONS='--max-old-space-size=2048' next dev --turbo",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.0",
@@ -83,6 +84,7 @@
     "@types/react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@playwright/test": "1.58.2",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/cookie": "^0.6.0",
     "@types/js-cookie": "^3.0.6",
