@@ -64,6 +64,8 @@ export function RowActions({
   const router = useRouter();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const hostsRef = React.useRef(new Map<number, HTMLDivElement>());
+  // A hosted dialog picked from the menu, opened once the menu has closed.
+  const pendingHost = React.useRef<number | null>(null);
 
   const items = actions.filter(Boolean) as RowAction[];
 
@@ -78,8 +80,6 @@ export function RowActions({
 
   if (items.length === 0) return null;
 
-  // A hosted dialog picked from the menu, opened once the menu has closed.
-  const pendingHost = React.useRef<number | null>(null);
 
   const openHost = (action: RowAction, index: number) => {
     // Focus comes back to ⋯ when the dialog closes.

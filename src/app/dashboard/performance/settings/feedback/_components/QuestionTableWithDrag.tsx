@@ -127,12 +127,15 @@ function DraggableRow({
     }),
   });
 
-  drag(drop(ref));
 
   return (
     <>
       <TableRow
-        ref={ref}
+        // Connect drag and drop as the row mounts, not during render.
+        ref={(node) => {
+          ref.current = node;
+          drag(drop(node));
+        }}
         style={{ opacity: isDragging ? 0.5 : 1 }}
         className="cursor-move text-md "
       >
