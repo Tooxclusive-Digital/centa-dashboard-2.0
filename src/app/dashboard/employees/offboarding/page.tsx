@@ -10,6 +10,9 @@ import EmptyState from "@/shared/ui/empty-state";
 import { OffboardingSession } from "@/types/offboarding/offboarding.type";
 import OffboardingEmployeesTable from "./_components/OffboardingTable";
 import { BiLogOutCircle } from "react-icons/bi";
+import Link from "next/link";
+import { Button } from "@/shared/ui/button";
+import { SettingsIcon } from "@/shared/ui/icons";
 
 export default function OffboardingPage() {
   const { data: session } = useSession();
@@ -40,16 +43,23 @@ export default function OffboardingPage() {
     <div className="flex flex-col gap-6">
       <div>
         <PageHeader
-          title="Recent Offboardings"
-          description="Manage ongoing termination processes and checklist tracking."
-        />
+          title="Offboarding"
+          description="Everyone leaving or recently gone. Open someone to work through their tasks."
+        >
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/employees/offboarding-process">
+              <SettingsIcon />
+              Offboarding settings
+            </Link>
+          </Button>
+        </PageHeader>
       </div>
 
       {data?.length === 0 ? (
         <div className="flex min-h-[70vh] items-center justify-center">
           <EmptyState
-            title="No Active Offboarding"
-            description="It looks like there are no ongoing termination processes. You can initiate a termination to begin offboarding."
+            title="No one is leaving"
+            description="Start an offboarding from the person’s profile, with Terminate."
             icon={<BiLogOutCircle />}
           />
         </div>

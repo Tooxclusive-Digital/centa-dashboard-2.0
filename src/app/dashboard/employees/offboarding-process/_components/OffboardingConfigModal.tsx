@@ -19,6 +19,14 @@ import FormError from "@/shared/ui/form-error";
 import { Switch } from "@/shared/ui/switch";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
+import { DUE_OPTIONS } from "../../offboarding/_components/offboarding-dates";
 
 type ConfigType = "types" | "reasons" | "checklist";
 
@@ -33,6 +41,7 @@ interface ConfigModalProps {
     description?: string;
     isAssetReturnStep?: boolean;
     assignee?: "hr" | "manager";
+    dueOffsetDays?: number | null;
   };
 }
 
@@ -50,8 +59,13 @@ const schemas = {
     description: z.string().optional(),
     isAssetReturnStep: z.boolean().optional(),
     assignee: z.enum(["hr", "manager"]).optional(),
+    /** "last" for the last day, else days from it. */
+    due: z.string().optional(),
   }),
 };
+
+const dueValue = (offset: number | null | undefined) =>
+  offset === null || offset === undefined ? "last" : String(offset);
 
 export default function OffboardingConfigModal({
   isOpen,
@@ -67,7 +81,9 @@ export default function OffboardingConfigModal({
     defaultValues: {
       name: "",
       description: "",
-      ...(activeTab === "checklist" ? { isAssetReturnStep: false, assignee: "hr" as const } : {}),
+      ...(activeTab === "checklist"
+        ? { isAssetReturnStep: false, assignee: "hr" as const, due: "last" }
+        : {}),
     },
   });
 
@@ -107,6 +123,7 @@ export default function OffboardingConfigModal({
         description: data.description,
         isAssetReturnStep: data.isAssetReturnStep ?? false,
         assignee: data.assignee ?? "hr",
+        due: dueValue(data.dueOffsetDays),
       });
     } else {
       // Reset form to blank when adding
@@ -115,10 +132,17 @@ export default function OffboardingConfigModal({
         description: "",
         isAssetReturnStep: false,
         assignee: "hr",
+        due: "last",
       });
     }
   }, [isEditing, data, form]);
-  const onSubmit = async (values: z.infer<(typeof schemas)[typeof activeTab]>) => {
+  const onSubmit = async (input: z.infer<(typeof schemas)[typeof activeTab]>) => {
+    // Checklist items send their due date as days from the last day.
+    const { due, ...rest } = input as { due?: string } & Record<string, unknown>;
+    const values =
+      activeTab === "checklist"
+        ? { ...rest, dueOffsetDays: !due || due === "last" ? null : Number(due) }
+        : rest;
     if (isEditing && data?.id) {
       await updateMutation(values, setError, onClose);
     } else {
@@ -202,6 +226,31 @@ export default function OffboardingConfigModal({
                           onCheckedChange={(on) => field.onChange(on ? "manager" : "hr")}
                         />
                       </FormControl>
+                    </FormItem>
+                  )}
+                />
+              )}
+              {activeTab === "checklist" && (
+                <FormField
+                  name="due"
+                  control={form.control}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>When it’s due</FormLabel>
+                      <Select value={field.value ?? "last"} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {DUE_OPTIONS.map((o) => (
+                            <SelectItem key={o.label} value={dueValue(o.value)}>
+                              {o.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </FormItem>
                   )}
                 />
