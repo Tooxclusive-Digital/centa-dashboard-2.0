@@ -3,6 +3,10 @@ export type ReviewQuestion = {
   question: string;
   type: string;
   response?: string | number | null;
+  /** The choices for a dropdown question. */
+  options?: string[] | null;
+  /** It must be answered before the review can be submitted. */
+  isMandatory?: boolean | null;
 };
 
 /** Questions keyed by competency name. */
@@ -57,7 +61,7 @@ export type ReviewDetail = {
   feedback?: ReviewFeedback[];
   attendance?: ReviewAttendance;
   /** What the signed-in person can do; worked out by the API. */
-  viewer: { isReviewer: boolean; isHr: boolean };
+  viewer: { isReviewer: boolean; isHr: boolean; isReviewee?: boolean };
 };
 
 export type ConclusionStatus = "draft" | "pending_hr" | "needs_changes" | "approved";
@@ -72,6 +76,10 @@ export type ReviewConclusion = {
   promotionRecommendation: string | null;
   reviewStatus: ConclusionStatus;
   changesRequestNote: string | null;
+  /** The template asks the employee and reviewer to sign the final report. */
+  requireSignature?: boolean;
+  employeeSignedAt?: string | null;
+  reviewerSignedAt?: string | null;
 };
 
 /** Everything that shows a review's status or a count of reviews. */

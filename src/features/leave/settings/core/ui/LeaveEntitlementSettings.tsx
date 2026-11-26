@@ -18,6 +18,8 @@ export default function LeaveEntitlementSettings() {
   const [carryoverEnabled, setCarryoverEnabled] = useState(false);
   const [carryoverLimit, setCarryoverLimit] = useState(0);
   const [allowNegative, setAllowNegative] = useState(false);
+  const [minNotice, setMinNotice] = useState(3);
+  const [maxConsecutive, setMaxConsecutive] = useState(30);
 
   useEffect(() => {
     if (!data) return;
@@ -25,6 +27,8 @@ export default function LeaveEntitlementSettings() {
     setCarryoverEnabled(data.allowCarryover ?? false);
     setCarryoverLimit(data.carryoverLimit ?? 0);
     setAllowNegative(data.allowNegativeBalance ?? false);
+    setMinNotice(data.minNoticeDays ?? 3);
+    setMaxConsecutive(data.maxConsecutiveDays ?? 30);
   }, [data]);
 
   if (isPending) return <Skeleton className="h-[240px] max-w-[840px] rounded-2xl" />;
@@ -81,6 +85,38 @@ export default function LeaveEntitlementSettings() {
           onCheckedChange={(value) => {
             setAllowNegative(value);
             saveSetting("allow_negative_balance", value);
+          }}
+        />
+      </SettingRow>
+      <SettingRow
+        label="Minimum notice"
+        hint="Days before leave starts that a request must be made"
+        htmlFor="min-notice"
+      >
+        <SavedNumberInput
+          id="min-notice"
+          value={minNotice}
+          step={1}
+          onSave={(value) => {
+            const days = Math.max(0, Math.round(value));
+            setMinNotice(days);
+            saveSetting("min_notice_days", days);
+          }}
+        />
+      </SettingRow>
+      <SettingRow
+        label="Maximum consecutive days"
+        hint="The most days one request can cover"
+        htmlFor="max-consecutive"
+      >
+        <SavedNumberInput
+          id="max-consecutive"
+          value={maxConsecutive}
+          step={1}
+          onSave={(value) => {
+            const days = Math.max(1, Math.round(value));
+            setMaxConsecutive(days);
+            saveSetting("max_consecutive_days", days);
           }}
         />
       </SettingRow>

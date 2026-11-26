@@ -143,7 +143,7 @@ export default function ConclusionSection({
   questions?: QuestionGroups;
   employeeName: string;
   role?: string;
-  viewer: { isReviewer: boolean; isHr: boolean };
+  viewer: { isReviewer: boolean; isHr: boolean; isReviewee?: boolean };
   reviewerName?: string;
 }) {
   const [form, setForm] = useState<ConclusionPayload>({
@@ -498,6 +498,16 @@ export default function ConclusionSection({
         ) : null}
       </DashboardCard>
 
+      {saved?.requireSignature && status === "approved" ? (
+        <ReviewSignatures
+          assessmentId={assessmentId}
+          saved={saved}
+          viewer={viewer}
+          employeeName={employeeName}
+          reviewerName={reviewerName}
+        />
+      ) : null}
+
       <ConfirmDialog
         open={confirmingComplete}
         onOpenChange={setConfirmingComplete}
@@ -508,6 +518,64 @@ export default function ConclusionSection({
         onConfirm={finishReview}
       />
     </div>
+  );
+}
+
+const signedOn = (at?: string | null) =>
+  at
+    ? `Signed ${new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+    : "Not signed yet";
+
+/** Who has signed the final report, and Sign for whoever still needs to. */
+function ReviewSignatures({
+  assessmentId,
+  saved,
+  viewer,
+  employeeName,
+  reviewerName,
+}: {
+  assessmentId: string;
+  saved: ReviewConclusion;
+  viewer: { isReviewer: boolean; isReviewee?: boolean };
+  employeeName: string;
+  reviewerName?: string;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const sign = useCreateMutation({
+    endpoint: `/api/assessments/${assessmentId}/conclusion/sign`,
+    successMessage: "Review signed",
+    refetchKey: REVIEW_REFETCH_KEYS,
+  });
+  const canSign =
+    (viewer.isReviewer && !saved.reviewerSignedAt) ||
+    (Boolean(viewer.isReviewee) && !saved.employeeSignedAt);
+
+  return (
+    <DashboardCard
+      title="Signatures"
+      description="The employee and the reviewer both sign the final report."
+    >
+      <dl className="flex flex-col divide-y divide-line-faint text-sm">
+        <div className="flex items-center justify-between gap-4 py-2.5">
+          <dt className="font-medium text-ink">{employeeName || "Employee"}</dt>
+          <dd className={saved.employeeSignedAt ? "text-success-ink" : "text-ink-3"}>
+            {signedOn(saved.employeeSignedAt)}
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 py-2.5">
+          <dt className="font-medium text-ink">{reviewerName?.trim() || "Reviewer"}</dt>
+          <dd className={saved.reviewerSignedAt ? "text-success-ink" : "text-ink-3"}>
+            {signedOn(saved.reviewerSignedAt)}
+          </dd>
+        </div>
+      </dl>
+      {error ? <FormError message={error} /> : null}
+      {canSign ? (
+        <div className="mt-4 flex justify-end">
+          <Button onClick={() => sign(undefined, setError)}>Sign review</Button>
+        </div>
+      ) : null}
+    </DashboardCard>
   );
 }
 

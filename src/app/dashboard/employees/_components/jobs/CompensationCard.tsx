@@ -8,6 +8,8 @@ export interface Compensation {
   grossSalary: number;
   currency: string;
   applyNhf: boolean;
+  /** Rent paid in a year, for PAYE rent relief. */
+  annualRent?: number;
 }
 
 interface CompensationCardProps {
@@ -37,6 +39,14 @@ export function CompensationCard({
       value: `${compensations.grossSalary.toLocaleString()} `,
       name: "grossSalary",
       displayValue: compensations.grossSalary,
+    },
+    {
+      label: "Annual Rent",
+      value: compensations.annualRent
+        ? `${compensations.annualRent.toLocaleString()} `
+        : "Not recorded",
+      name: "annualRent",
+      displayValue: compensations.annualRent ?? 0,
     },
     {
       label: "NHF Applied",

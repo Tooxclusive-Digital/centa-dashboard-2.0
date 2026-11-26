@@ -7,6 +7,8 @@ export interface AttendanceSummaryItem {
   status: "present" | "late" | "absent" | "weekend" | "holiday" | "on_leave" | "day_off";
   employeeNumber: string;
   totalWorkedMinutes: number | null;
+  /** A short day that counted as a half day. */
+  isHalfDay?: boolean;
 }
 
 export interface AttendanceMetrics {

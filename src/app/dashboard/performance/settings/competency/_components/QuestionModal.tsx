@@ -24,23 +24,42 @@ import Loading from "@/shared/ui/loading";
 import { useQuery } from "@tanstack/react-query";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { Competency } from "@/types/performance/question-competency.type";
+import { Textarea } from "@/shared/ui/textarea";
 
-const questionSchema = z.object({
-  question: z.string().min(1, "Question is required"),
-  type: z
-    .enum(["text", "dropdown", "rating", "yes_no", "checkbox"])
-    .default("text"),
-  competencyId: z.string().uuid().optional(),
-  isMandatory: z.boolean().optional(),
-  allowNotes: z.boolean().optional(),
-});
+/** A dropdown's choices, one per line, without blanks. */
+const choicesFrom = (text?: string) =>
+  (text ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+const questionSchema = z
+  .object({
+    question: z.string().min(1, "Question is required"),
+    type: z
+      .enum(["text", "dropdown", "rating", "yes_no", "checkbox"])
+      .default("text"),
+    competencyId: z.string().uuid().optional(),
+    isMandatory: z.boolean().optional(),
+    allowNotes: z.boolean().optional(),
+    options: z.string().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.type === "dropdown" && choicesFrom(value.options).length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["options"],
+        message: "Add at least two choices, one per line.",
+      });
+    }
+  });
 
 type QuestionInput = z.infer<typeof questionSchema>;
 
 interface QuestionModalProps {
   open: boolean;
   setOpen: (value: boolean) => void;
-  initialData?: QuestionInput & { id: string };
+  initialData?: Omit<QuestionInput, "options"> & { id: string; options?: string[] | null };
 }
 
 export default function QuestionModal({
@@ -57,6 +76,7 @@ export default function QuestionModal({
       type: "text",
       isMandatory: false,
       allowNotes: false,
+      options: "",
     },
   });
 
@@ -69,6 +89,7 @@ export default function QuestionModal({
         competencyId: initialData.competencyId || "",
         isMandatory: initialData.isMandatory || false,
         allowNotes: initialData.allowNotes || false,
+        options: (initialData.options ?? []).join("\n"),
       });
     }
   }, [initialData, form]);
@@ -86,10 +107,14 @@ export default function QuestionModal({
   });
 
   const onSubmit = async (data: QuestionInput) => {
+    const payload = {
+      ...data,
+      options: data.type === "dropdown" ? choicesFrom(data.options) : undefined,
+    };
     if (initialData) {
-      await update(data);
+      await update(payload);
     } else {
-      await create(data);
+      await create(payload);
     }
     setOpen(false);
     form.reset();
@@ -186,6 +211,26 @@ export default function QuestionModal({
                   </FormItem>
                 )}
               />
+
+              {form.watch("type") === "dropdown" ? (
+                <FormField
+                  control={form.control}
+                  name="options"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Label htmlFor="question-choices">Choices</Label>
+                      <Textarea
+                        id="question-choices"
+                        rows={4}
+                        placeholder={"Exceeds expectations\nMeets expectations\nBelow expectations"}
+                        {...field}
+                      />
+                      <p className="text-[13px] text-ink-3">One choice per line.</p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : null}
 
               <FormField
                 control={form.control}

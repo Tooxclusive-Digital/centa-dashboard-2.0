@@ -9,6 +9,10 @@ export type LeaveEntitlementSettingsResponse = {
   allowCarryover: boolean;
   carryoverLimit: number;
   allowNegativeBalance: boolean;
+  /** Days of notice a leave request needs. */
+  minNoticeDays: number;
+  /** The most days one request can cover. */
+  maxConsecutiveDays: number;
 };
 
 const EMPTY: LeaveEntitlementSettingsResponse = {
@@ -16,6 +20,8 @@ const EMPTY: LeaveEntitlementSettingsResponse = {
   allowCarryover: false,
   carryoverLimit: 0,
   allowNegativeBalance: false,
+  minNoticeDays: 3,
+  maxConsecutiveDays: 30,
 };
 
 export function useLeaveEntitlementSettings() {

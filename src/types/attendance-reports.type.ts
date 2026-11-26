@@ -9,4 +9,6 @@ export type MonthlySummary = {
   onLeave: number;
   holidays: number;
   penalties: number;
+  /** Days that counted as half days; also counted as present or late. */
+  halfDays?: number;
 };
