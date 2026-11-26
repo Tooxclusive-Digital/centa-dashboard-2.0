@@ -96,6 +96,9 @@ function FeedbackForm({
   const [error, setError] = useState<string | null>(null);
 
   const questions = useReport<Question[]>(["feedback-questions", type], `/api/feedback-questions/type/${type}`);
+  // The same settings the feedback list reads; anonymity is a company choice.
+  const settings = useReport<{ allowAnonymous?: boolean }>(["feedback-settings"], "/api/feedback/settings");
+  const allowAnonymous = settings.data?.allowAnonymous === true;
   const ordered = [...(questions.data ?? [])].sort((a, b) => a.order - b.order);
 
   const create = useCreateMutation({
@@ -167,7 +170,7 @@ function FeedbackForm({
                 )}
               />
 
-              {pickRecipient ? (
+              {pickRecipient && allowAnonymous ? (
                 <FormField
                   control={form.control}
                   name="isAnonymous"

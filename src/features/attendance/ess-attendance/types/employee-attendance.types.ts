@@ -12,4 +12,6 @@ export type AttendanceRecord = {
   checkInTime: string | null;
   checkOutTime: string | null;
   status: AttendanceStatus;
+  /** A short day that counted as a half day. */
+  isHalfDay?: boolean;
 };

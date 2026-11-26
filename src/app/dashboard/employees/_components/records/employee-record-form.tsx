@@ -39,11 +39,12 @@ function toPayload(kind: RecordKind, values: Values): Values {
   );
   if (kind === "compensation") {
     // The API calls the date effectiveDate and wants the salary as a number.
-    const { startDate, grossSalary, ...rest } = body;
+    const { startDate, grossSalary, annualRent, ...rest } = body;
     return {
       ...rest,
       effectiveDate: startDate,
       grossSalary: Number(String(grossSalary ?? "").replace(/,/g, "")),
+      annualRent: annualRent ? Number(String(annualRent).replace(/,/g, "")) : 0,
     };
   }
   return body;

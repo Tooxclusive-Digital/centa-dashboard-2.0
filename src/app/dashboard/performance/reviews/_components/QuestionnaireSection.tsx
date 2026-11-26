@@ -10,6 +10,13 @@ import { CheckIcon } from "@/shared/ui/icons";
 import { Label } from "@/shared/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Textarea } from "@/shared/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
 import CommentForm from "./CommentForm";
@@ -56,6 +63,37 @@ function YesNoInput({
         </div>
       ))}
     </RadioGroup>
+  );
+}
+
+/** A dropdown question: one answer from its choices. */
+function ChoiceInput({
+  question,
+  value,
+  disabled,
+  onChange,
+}: {
+  question: ReviewQuestion;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const choices = question.options ?? [];
+  // An older typed answer that isn't one of the choices still shows.
+  const all = value && !choices.includes(value) ? [...choices, value] : choices;
+  return (
+    <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger aria-label={question.question} className="max-w-md">
+        <SelectValue placeholder="Choose an answer" />
+      </SelectTrigger>
+      <SelectContent>
+        {all.map((choice) => (
+          <SelectItem key={choice} value={choice}>
+            {choice}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -157,6 +195,11 @@ export default function QuestionnaireForm({
                     <li key={q.questionId} className="flex flex-col gap-2.5">
                       <p className="text-[15px] font-medium leading-snug text-ink">
                         {q.question}
+                        {q.isMandatory ? (
+                          <span className="ml-2 text-[12.5px] font-semibold text-danger-ink">
+                            Required
+                          </span>
+                        ) : null}
                       </p>
                       {q.type === "rating" ? (
                         <StarRatingInput
@@ -167,6 +210,13 @@ export default function QuestionnaireForm({
                         />
                       ) : q.type === "yes_no" ? (
                         <YesNoInput
+                          question={q}
+                          value={value}
+                          disabled={readOnly}
+                          onChange={(choice) => answer(q.questionId, choice)}
+                        />
+                      ) : q.type === "dropdown" && q.options?.length ? (
+                        <ChoiceInput
                           question={q}
                           value={value}
                           disabled={readOnly}

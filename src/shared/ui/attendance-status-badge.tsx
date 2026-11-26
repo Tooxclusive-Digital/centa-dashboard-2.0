@@ -55,3 +55,22 @@ export function AttendanceStatusBadge({
     </div>
   );
 }
+
+/** The status, plus "Half day" when a short day counted as one. */
+export function AttendanceDayStatus({
+  status,
+  halfDay = false,
+}: {
+  status: AttendanceStatus;
+  halfDay?: boolean;
+}) {
+  if (!halfDay) return <AttendanceStatusBadge status={status} />;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <AttendanceStatusBadge status={status} />
+      <span className="inline-flex h-7 items-center rounded-full bg-fill px-2.5 text-[12.5px] font-semibold text-ink-2">
+        Half day
+      </span>
+    </div>
+  );
+}

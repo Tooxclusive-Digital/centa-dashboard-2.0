@@ -2,13 +2,14 @@ import React from "react";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { FiCalendar, FiCheckCircle, FiXCircle, FiClock } from "react-icons/fi";
-import { AttendanceStatusBadge } from "@/shared/ui/attendance-status-badge";
+import { AttendanceDayStatus } from "@/shared/ui/attendance-status-badge";
 
 interface AttendanceEntry {
   date: string;
   checkInTime: string | null;
   checkOutTime: string | null;
   status: "present" | "absent" | "late";
+  isHalfDay?: boolean;
 }
 
 interface AttendanceData {
@@ -47,7 +48,7 @@ const attendanceColumns: ColumnDef<AttendanceEntry>[] = [
       const status = row.getValue("status") as AttendanceEntry["status"];
       return (
         <div className="py-1">
-          <AttendanceStatusBadge status={status} />
+          <AttendanceDayStatus status={status} halfDay={row.original.isHalfDay} />
         </div>
       );
     },
