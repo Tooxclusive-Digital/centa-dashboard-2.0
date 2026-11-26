@@ -8,6 +8,7 @@ import { Upload } from "lucide-react";
 import { EmployeesCards } from "@/features/employees/core/ui/employee.card";
 import { Employee } from "@/types/employees.type";
 import AddMultipleEmployeesModal from "./AddMultipleEmployeesModal";
+import { EmployeesExportMenu } from "./EmployeesExportMenu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import Loading from "@/shared/ui/loading";
 import PageHeader from "@/shared/ui/page-header";
@@ -47,29 +48,37 @@ const Employees = () => {
     enabled: Boolean(session?.backendTokens?.accessToken),
   });
 
+  // Leavers, fetched when their tab is opened.
+  const { data: formerEmployees, isLoading: loadingFormer } = useQuery<Employee[]>({
+    queryKey: ["employees", "former"],
+    queryFn: async () => {
+      const res = await axiosInstance.get("/api/employees/all", {
+        params: { status: "former" },
+      });
+      return res.data.data;
+    },
+    enabled: Boolean(session?.backendTokens?.accessToken) && activeTab === "former",
+  });
+
   if (status === "loading" || loadingEmployees) return <Loading />;
   if (errorEmployees) return <p>Error loading data</p>;
 
   const allEmployees = Array.isArray(employees) ? employees : [];
-
-  // ✅ unique roles present in data
-  const roles = Array.from(
-    new Set(allEmployees.map((e) => e.role).filter(Boolean)),
-  ).sort();
 
   // ✅ tab keys
   const statuses = Array.from(
     new Set(allEmployees.map((e) => e.employmentStatus).filter(Boolean)),
   ).sort();
 
-  // ✅ tab keys
-  const tabs = ["all", ...statuses];
+  // Everyone still employed, by status, then the people who have left.
+  const tabs = ["all", ...statuses, "former"];
 
-  // ✅ filter by status
   const dataByTab = (tab: string) =>
     tab === "all"
       ? allEmployees
-      : allEmployees.filter((e) => e.employmentStatus === tab);
+      : tab === "former"
+        ? (formerEmployees ?? [])
+        : allEmployees.filter((e) => e.employmentStatus === tab);
 
   // ✅ human-friendly labels
   const statusLabel: Record<string, string> = {
@@ -88,12 +97,7 @@ const Employees = () => {
         title="Employees"
         description="Manage your employees and their information."
       >
-        <Button variant="outline" asChild>
-          <Link href="/dashboard/employees/onboarding/new">
-            <UserPlusIcon />
-            Send onboarding invite
-          </Link>
-        </Button>
+        <EmployeesExportMenu />
 
         <Button variant="outline" onClick={() => setIsMultipleOpen(true)}>
           <Upload size={16} />
@@ -109,7 +113,8 @@ const Employees = () => {
       </PageHeader>
 
       {/* Conditionally rendered Employee Cards above Tabs */}
-      {allEmployees.length > 0 && (
+      {/* Headcount and pay are about people still here. */}
+      {allEmployees.length > 0 && activeTab !== "former" && (
         <div className="mt-6 sm:mt-7">
           <EmployeesCards data={dataByTab(activeTab)} />
         </div>
@@ -128,14 +133,24 @@ const Employees = () => {
           <TabsList className="mt-5 flex flex-wrap">
             {tabs.map((tab) => (
               <TabsTrigger key={tab} value={tab}>
-                {tab === "all" ? "All" : (statusLabel[tab] ?? tab)}
+                {tab === "all" ? "All" : tab === "former" ? "Former" : (statusLabel[tab] ?? tab)}
               </TabsTrigger>
             ))}
           </TabsList>
 
           {tabs.map((tab) => (
             <TabsContent key={tab} value={tab} className="mt-6">
-              <EmployeesTable data={dataByTab(tab)} />
+              {tab === "former" && loadingFormer ? (
+                <Loading />
+              ) : tab === "former" && !formerEmployees?.length ? (
+                <EmptyState
+                  title="No former employees"
+                  description="People appear here the day after their last day."
+                  icon={<HiUsers />}
+                />
+              ) : (
+                <EmployeesTable data={dataByTab(tab)} />
+              )}
             </TabsContent>
           ))}
         </Tabs>
