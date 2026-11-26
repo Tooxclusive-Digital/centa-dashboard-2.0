@@ -10,7 +10,8 @@
 #     ...one --build-arg per variable below... .
 #   docker run -p 3000:3000 --env-file .env.production centa-dashboard
 #
-# Read when the app builds, so they are build args:
+# Read when the app builds, so they are build args (the build fails without
+# them: Pusher needs NEXT_PUBLIC_PUSHER_CLUSTER, for one):
 # - NEXT_PUBLIC_ variables, written into the browser bundle;
 # - API_URL, where the /backend rewrite forwards browser API calls
 #   (next.config.mjs).
