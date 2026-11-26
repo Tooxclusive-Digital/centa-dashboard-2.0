@@ -8,12 +8,12 @@ import { LoadError } from "@/shared/ui/load-error";
 import { ApprovalStepsEditor, type ChainStep } from "@/shared/ui/approval-steps-editor";
 import { Switch } from "@/shared/ui/switch";
 
-import { useleaveapprovalsettings } from "../hooks/use-leave-approval-settings";
+import { useLeaveApprovalSettings } from "../hooks/use-leave-approval-settings";
 import { SavedNumberInput, SettingRow } from "@/shared/ui/setting-controls";
 
 export default function LeaveApprovalSettings() {
   const { toast } = useToast();
-  const { data, isPending, refetch, updateSetting } = useleaveapprovalsettings();
+  const { data, isPending, refetch, updateSetting } = useLeaveApprovalSettings();
 
   const [enabled, setEnabled] = useState(false);
   const [approverChain, setApproverChain] = useState<ChainStep[]>([]);

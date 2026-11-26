@@ -298,6 +298,8 @@ export function EmployeeCombobox({
         {trigger ?? (
           <button
             type="button"
+            // PopoverTrigger adds aria-controls (its content's id) at runtime.
+            // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
             role="combobox"
             aria-expanded={open}
             aria-haspopup="listbox"

@@ -1,0 +1,472 @@
+{
+ "_note": "Recorded from a local API with demo data (backend test/fixtures/demo-employees.csv). Re-record with e2e/README.md when the API changes shape.",
+ "session": {
+  "user": {
+   "id": "434eb0a2-62f4-4b90-bc93-251f18cf5647",
+   "email": "ty@ui.test",
+   "firstName": "Ty",
+   "lastName": "Hr",
+   "companyId": "33536181-e7be-4fa0-8454-4fde901da9bd",
+   "role": "hr_manager",
+   "avatar": null,
+   "employmentStatus": "active"
+  },
+  "expires": "2099-01-01T00:00:00.000Z",
+  "backendTokens": {
+   "accessToken": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJlMmUiLCJraW5kIjoiYWNjZXNzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.e2e",
+   "refreshToken": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJlMmUiLCJraW5kIjoicmVmcmVzaCIsImV4cCI6NDEwMjQ0NDgwMH0.e2e",
+   "expiresIn": 31536000
+  },
+  "permissions": "[\"ess.login\",\"dashboard.login\",\"performance.read\",\"performance.settings\",\"performance.goals.create\",\"performance.goals.edit\",\"performance.goals.read\",\"performance.goals.approve\",\"performance.goals.manage_all\",\"performance.cycles.read\",\"performance.cycles.manage\",\"performance.reviews.submit_self\",\"performance.reviews.submit_peer\",\"performance.reviews.submit_manager\",\"performance.reviews.read\",\"performance.reviews.read_team\",\"performance.reviews.manage_all\",\"performance.calibration.view\",\"performance.calibration.export\",\"performance.reminders.configure\",\"jobs.read\",\"jobs.manage\",\"applications.read\",\"applications.manage\",\"interviews.read\",\"interviews.schedule\",\"interviews.submit_feedback\",\"interviews.manage\",\"offers.read\",\"offers.manage\",\"announcements.read\",\"announcements.comment\",\"announcements.react\",\"announcements.category.read\",\"announcements.manage\",\"assets.read\",\"assets.manage\",\"assets.request.manage\",\"assets.request.read\",\"assets.report.read\",\"assets.report.manage\",\"audit.logs.read\",\"audit.auth.read\",\"benefits.read\",\"benefits.enroll\",\"benefit_groups.read\",\"benefit_groups.manage\",\"benefit_plans.manage\",\"attendance.clockin\",\"attendance.clockout\",\"attendance.read\",\"attendance.manage\",\"attendance.settings\",\"employee_shifts.read\",\"employee_shifts.assign\",\"employee_shifts.manage\",\"shifts.read\",\"shifts.manage\",\"expenses.read\",\"expenses.manage\",\"expenses.bulk_upload\",\"expenses.settings\",\"leave.balance.read\",\"leave.balance.accrual\",\"leave.blocked_days.read\",\"leave.blocked_days.manage\",\"leave.policy.read\",\"leave.policy.manage\",\"leave.reports\",\"leave_approval.manage\",\"leave.request.create\",\"leave.request.read_all\",\"leave.request.read_employee\",\"leave.settings\",\"leave.types.read\",\"leave.types.manage\",\"holidays.read\",\"holidays.manage\",\"holidays.seed\",\"reserved_days.read\",\"reserved_days.manage\",\"company.read\",\"company.manage\",\"company.summary\",\"company.elements\",\"company_tax.manage\",\"company_tax.read\",\"locations.read\",\"locations.manage\",\"locations.managers\",\"department.read\",\"department.manage\",\"department.hierarchy\",\"org_chart.read\",\"job_roles.read\",\"job_roles.manage\",\"employees.download_template\",\"employees.bulk_create\",\"employees.generate_id\",\"employees.read_all\",\"employees.read_self\",\"employees.read_full\",\"employees.read_one\",\"employees.manage\",\"employees.assign_manager\",\"employees.fallback_managers\",\"employees.search\",\"payroll.allowances.read\",\"payroll.allowances.manage\",\"payroll.bonuses.read\",\"payroll.bonuses.manage\",\"payroll.deductions.types.read\",\"payroll.deductions.types.manage\",\"payroll.deductions.employee.read\",\"payroll.deductions.employee.manage\",\"payroll.off_cycle.read\",\"payroll.off_cycle.manage\",\"payroll.pay_groups.read\",\"payroll.pay_groups.manage\",\"payroll.pay_schedules.read\",\"payroll.pay_schedules.manage\",\"payroll.adjustments.read\",\"payroll.adjustments.manage\",\"payroll.overrides.read\",\"payroll.overrides.manage\",\"payroll.payslips.read_all\",\"payroll.payslips.read_self\",\"payroll.reports.read\",\"payroll.run.calculate\",\"payroll.run.read\",\"payroll.run.send_for_approval\",\"payroll.run.approve\",\"payroll.run.mark_in_progress\",\"payroll.run.approval_status\",\"payroll.run.update_payment_status\",\"payroll_settings.read\",\"payroll_settings.manage\",\"salary_advance.request\",\"salary_advance.read_all\",\"salary_advance.read_employee\",\"salary_advance.read_one\",\"salary_advance.manage\",\"salary_advance.repay\",\"salary_advance.history\",\"salary_advance.history_employee\",\"tax.read\",\"tax.manage\",\"tax.download\",\"permissions.read\",\"permissions.manage\",\"roles.read\",\"roles.manage\",\"plan.free\",\"trial.active\",\"trial.days_left:21\"]",
+  "checklist": {
+   "staff": false,
+   "payroll": false,
+   "performance": false,
+   "hiring": false,
+   "attendance": false,
+   "leave": false
+  },
+  "activeWorkspace": "employee",
+  "employeeId": "434eb0a2-62f4-4b90-bc93-251f18cf5647",
+  "userAccountId": "0534e095-b5c2-4e7b-be6d-482d02a68744"
+ },
+ "api": {
+  "GET /api/approvals/delegations": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": {
+     "outgoing": [],
+     "incoming": []
+    }
+   }
+  },
+  "GET /api/approvals/inbox": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": {
+     "items": [],
+     "timing": {
+      "remindAfterDays": 2,
+      "escalateAfterDays": 5
+     }
+    }
+   }
+  },
+  "GET /api/approvals/summary": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": {
+     "count": 0,
+     "escalated": 0,
+     "hasTeam": false,
+     "relevant": true
+    }
+   }
+  },
+  "GET /api/auth/company-users": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": [
+     {
+      "id": "0534e095-b5c2-4e7b-be6d-482d02a68744",
+      "email": "ty@ui.test",
+      "role": "hr_manager",
+      "first_name": "Ty",
+      "last_name": "Hr",
+      "avatar": null,
+      "lastLogin": "2026-11-25T21:39:07.879Z"
+     },
+     {
+      "id": "adfe4c1b-4528-4f31-aeb8-2e95efba689d",
+      "email": "yemi.afolabi@ui.example.com",
+      "role": "admin",
+      "first_name": "Yemi",
+      "last_name": "Afolabi",
+      "avatar": null,
+      "lastLogin": null
+     },
+     {
+      "id": "ea201a34-2557-4fb2-b732-a6bffcf49214",
+      "email": "ngozi.eze@ui.example.com",
+      "role": "manager",
+      "first_name": "Ngozi",
+      "last_name": "Eze",
+      "avatar": null,
+      "lastLogin": null
+     },
+     {
+      "id": "d6a0c47a-de0c-4e55-bac5-459706a969ab",
+      "email": "zainab.bello@ui.example.com",
+      "role": "manager",
+      "first_name": "Zainab",
+      "last_name": "Bello",
+      "avatar": null,
+      "lastLogin": null
+     },
+     {
+      "id": "525045c1-b9be-44a6-aecc-271333eee39c",
+      "email": "ifeoma.nnaji@ui.example.com",
+      "role": "hr_manager",
+      "first_name": "Ifeoma",
+      "last_name": "Nnaji",
+      "avatar": null,
+      "lastLogin": null
+     },
+     {
+      "id": "c3132786-f44f-4fe2-a7be-e8a1e63d826e",
+      "email": "ada.obi@ui.example.com",
+      "role": "manager",
+      "first_name": "Ada",
+      "last_name": "Obi",
+      "avatar": null,
+      "lastLogin": null
+     },
+     {
+      "id": "b5f46710-79d6-4478-8668-7dc97da0af48",
+      "email": "chidi.nwosu@ui.example.com",
+      "role": "manager",
+      "first_name": "Chidi",
+      "last_name": "Nwosu",
+      "avatar": null,
+      "lastLogin": null
+     },
+     {
+      "id": "97fc2ba0-0ef4-4631-b35a-6912384095d8",
+      "email": "bola.ade@ui.example.com",
+      "role": "payroll_specialist",
+      "first_name": "Bola",
+      "last_name": "Ade",
+      "avatar": null,
+      "lastLogin": null
+     },
+     {
+      "id": "34b21de2-da0f-441a-9b1e-b9b2f3e7c06b",
+      "email": "funke.ibe@ui.example.com",
+      "role": "recruiter",
+      "first_name": "Funke",
+      "last_name": "Ibe",
+      "avatar": null,
+      "lastLogin": null
+     }
+    ]
+   }
+  },
+  "GET /api/employee-groups": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": [
+     {
+      "id": "1300e72e-362d-4679-b38f-72b34e029754",
+      "name": "Sales Squad",
+      "type": "TEAM",
+      "parentGroupId": null,
+      "createdAt": "2026-11-25T21:31:47.880Z",
+      "members": 3,
+      "leadEmployeeId": null,
+      "leadEmployeeName": null
+     },
+     {
+      "id": "15379aa2-757d-4ebd-9697-a6f0aee4be2a",
+      "name": "Operations Crew",
+      "type": "TEAM",
+      "parentGroupId": null,
+      "createdAt": "2026-11-25T21:31:47.836Z",
+      "members": 3,
+      "leadEmployeeId": null,
+      "leadEmployeeName": null
+     }
+    ]
+   }
+  },
+  "GET /api/employees/all/summary": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": [
+     {
+      "id": "2459ee33-fb76-4019-b326-f8d633ebd77b",
+      "firstName": "Ada",
+      "lastName": "Obi",
+      "employeeNumber": "DEMO-005",
+      "email": "ada.obi@ui.example.com",
+      "jobRoleName": "Sales Supervisor",
+      "departmentName": "Sales",
+      "avatarUrl": null
+     },
+     {
+      "id": "9c088a31-6c98-4d24-a933-8dd5f7a2ccb8",
+      "firstName": "Amara",
+      "lastName": "Okafor",
+      "employeeNumber": "DEMO-006",
+      "email": "amara.okafor@ui.example.com",
+      "jobRoleName": "Operations Analyst",
+      "departmentName": "Operations",
+      "avatarUrl": null
+     },
+     {
+      "id": "9fa8a7a8-561e-4cd8-bc0d-c267b04ba6b6",
+      "firstName": "Bola",
+      "lastName": "Ade",
+      "employeeNumber": "DEMO-013",
+      "email": "bola.ade@ui.example.com",
+      "jobRoleName": "Payroll Specialist",
+      "departmentName": "Finance",
+      "avatarUrl": null
+     },
+     {
+      "id": "a75956b0-6b04-49c9-b6ab-74462b5f77d5",
+      "firstName": "Chidi",
+      "lastName": "Nwosu",
+      "employeeNumber": "DEMO-009",
+      "email": "chidi.nwosu@ui.example.com",
+      "jobRoleName": "Operations Supervisor",
+      "departmentName": "Operations",
+      "avatarUrl": null
+     },
+     {
+      "id": "a0b16db5-e821-4050-9256-b94238b0c3f0",
+      "firstName": "Emeka",
+      "lastName": "Udo",
+      "employeeNumber": "DEMO-015",
+      "email": "emeka.udo@ui.example.com",
+      "jobRoleName": "Sales Executive",
+      "departmentName": "Sales",
+      "avatarUrl": null
+     },
+     {
+      "id": "63e55d47-4432-43dd-a55a-40993b07ce37",
+      "firstName": "Funke",
+      "lastName": "Ibe",
+      "employeeNumber": "DEMO-014",
+      "email": "funke.ibe@ui.example.com",
+      "jobRoleName": "Recruiter",
+      "departmentName": "People",
+      "avatarUrl": null
+     },
+     {
+      "id": "b79cc871-3247-4670-9cf9-2b41bdfa601d",
+      "firstName": "Halima",
+      "lastName": "Sule",
+      "employeeNumber": "DEMO-016",
+      "email": "halima.sule@ui.example.com",
+      "jobRoleName": "Sales Executive",
+      "departmentName": "Sales",
+      "avatarUrl": null
+     },
+     {
+      "id": "60e85dc1-8753-444a-a2a7-4ca08279aa16",
+      "firstName": "Ifeoma",
+      "lastName": "Nnaji",
+      "employeeNumber": "DEMO-004",
+      "email": "ifeoma.nnaji@ui.example.com",
+      "jobRoleName": "HR Manager",
+      "departmentName": "People",
+      "avatarUrl": null
+     },
+     {
+      "id": "b05c0d4e-24e8-4b53-988f-5e1fa4c5121b",
+      "firstName": "Kemi",
+      "lastName": "Adeyemi",
+      "employeeNumber": "DEMO-012",
+      "email": "kemi.adeyemi@ui.example.com",
+      "jobRoleName": "Finance Associate",
+      "departmentName": "Finance",
+      "avatarUrl": null
+     },
+     {
+      "id": "40c27747-4af8-446e-afb6-6ed0c151e43a",
+      "firstName": "Musa",
+      "lastName": "Danjuma",
+      "employeeNumber": "DEMO-011",
+      "email": "musa.danjuma@ui.example.com",
+      "jobRoleName": "Warehouse Assistant",
+      "departmentName": "Logistics",
+      "avatarUrl": null
+     },
+     {
+      "id": "f5fa8a89-6332-46b1-ad46-aef1cc009e9f",
+      "firstName": "Ngozi",
+      "lastName": "Eze",
+      "employeeNumber": "DEMO-002",
+      "email": "ngozi.eze@ui.example.com",
+      "jobRoleName": "Operations Manager",
+      "departmentName": "Operations",
+      "avatarUrl": null
+     },
+     {
+      "id": "018faceb-46c4-4afc-860a-11aa94f5723e",
+      "firstName": "Sani",
+      "lastName": "Yusuf",
+      "employeeNumber": "DEMO-010",
+      "email": "sani.yusuf@ui.example.com",
+      "jobRoleName": "Driver",
+      "departmentName": "Logistics",
+      "avatarUrl": null
+     },
+     {
+      "id": "e26b8bb8-558a-4f6b-b7fc-8e3d38749306",
+      "firstName": "Tunde",
+      "lastName": "Bakare",
+      "employeeNumber": "DEMO-007",
+      "email": "tunde.bakare@ui.example.com",
+      "jobRoleName": "Operations Analyst",
+      "departmentName": "Operations",
+      "avatarUrl": null
+     },
+     {
+      "id": "434eb0a2-62f4-4b90-bc93-251f18cf5647",
+      "firstName": "Ty",
+      "lastName": "Hr",
+      "employeeNumber": "EMP-TEMP",
+      "email": "ty@ui.test",
+      "jobRoleName": null,
+      "departmentName": null,
+      "avatarUrl": null
+     },
+     {
+      "id": "072fab2d-90bc-4008-91e4-da2312eeaa56",
+      "firstName": "Yemi",
+      "lastName": "Afolabi",
+      "employeeNumber": "DEMO-001",
+      "email": "yemi.afolabi@ui.example.com",
+      "jobRoleName": "Managing Director",
+      "departmentName": "Executive",
+      "avatarUrl": null
+     },
+     {
+      "id": "f41665dd-1287-4f6c-893c-e3474159aff1",
+      "firstName": "Zainab",
+      "lastName": "Bello",
+      "employeeNumber": "DEMO-003",
+      "email": "zainab.bello@ui.example.com",
+      "jobRoleName": "Finance Manager",
+      "departmentName": "Finance",
+      "avatarUrl": null
+     }
+    ]
+   }
+  },
+  "GET /api/leave-balance/employee/434eb0a2-62f4-4b90-bc93-251f18cf5647": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": []
+   }
+  },
+  "GET /api/leave-request/employee/434eb0a2-62f4-4b90-bc93-251f18cf5647": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": []
+   }
+  },
+  "GET /api/my-notifications": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": []
+   }
+  },
+  "GET /api/pay-groups": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": [
+     {
+      "id": "92a677bb-23ab-43de-9e58-1123be9dae1a",
+      "name": "Monthly Staff",
+      "pay_schedule_id": "afd66064-de06-4899-abb1-37c74ef9aac2",
+      "apply_nhf": false,
+      "apply_pension": false,
+      "apply_paye": false,
+      "payFrequency": "monthly",
+      "createdAt": "2026-11-25T21:31:47.486Z"
+     }
+    ]
+   }
+  },
+  "GET /api/pay-groups/92a677bb-23ab-43de-9e58-1123be9dae1a": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": {
+     "id": "92a677bb-23ab-43de-9e58-1123be9dae1a",
+     "name": "Monthly Staff",
+     "applyPaye": false,
+     "applyPension": false,
+     "applyNhf": false,
+     "payScheduleId": "afd66064-de06-4899-abb1-37c74ef9aac2",
+     "companyId": "33536181-e7be-4fa0-8454-4fde901da9bd",
+     "createdAt": "2026-11-25T21:31:47.486Z",
+     "updatedAt": "2026-11-25T21:31:47.486Z",
+     "isDeleted": false
+    }
+   }
+  },
+  "GET /api/pay-schedules": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": [
+     {
+      "id": "afd66064-de06-4899-abb1-37c74ef9aac2",
+      "companyId": "33536181-e7be-4fa0-8454-4fde901da9bd",
+      "startDate": "2026-01-01",
+      "payFrequency": "monthly",
+      "paySchedule": null,
+      "weekendAdjustment": "none",
+      "holidayAdjustment": "none",
+      "createdAt": "2026-11-25T21:31:47.486Z",
+      "updatedAt": "2026-11-25T21:31:47.486Z",
+      "isDeleted": false
+     }
+    ]
+   }
+  },
+  "GET /api/permissions/company/roles": {
+   "status": 200,
+   "body": {
+    "status": "success",
+    "data": [
+     {
+      "id": "9b2d9b5d-43a6-4d67-9326-18383a6a2712",
+      "name": "admin"
+     },
+     {
+      "id": "4e576c95-5b20-4276-b7ae-6634204eee23",
+      "name": "employee"
+     },
+     {
+      "id": "bb6cabcd-e3ae-408c-90c2-1406abdbe055",
+      "name": "finance_officer"
+     },
+     {
+      "id": "0660fbc5-6154-45ba-b3a1-a8f3d5e360c9",
+      "name": "hr_manager"
+     },
+     {
+      "id": "7828b587-0b87-49e1-8356-cfb414379083",
+      "name": "manager"
+     },
+     {
+      "id": "08505036-f59e-4739-825b-6d1b8a79a986",
+      "name": "payroll_specialist"
+     },
+     {
+      "id": "57bbc59b-edb3-4256-95d4-8204e24619c3",
+      "name": "recruiter"
+     },
+     {
+      "id": "4df8bea0-2568-416d-8660-582b461a773c",
+      "name": "super_admin"
+     }
+    ]
+   }
+  }
+ }
+}

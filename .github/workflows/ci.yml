@@ -17,8 +17,10 @@ permissions:
 
 jobs:
   checks:
-    name: Typecheck and build
-    runs-on: ubuntu-latest
+    name: Typecheck, lint, build and browser checks
+    # Pinned: Playwright 1.58 can't install its browser on ubuntu-latest
+    # (26.04) yet. Move up when Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
@@ -36,6 +38,9 @@ jobs:
 
       - name: Typecheck
         run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Lint
+        run: npm run lint
 
       - name: Restore the Next.js build cache
         uses: actions/cache@v4
@@ -62,3 +67,19 @@ jobs:
           NEXTAUTH_URL: http://localhost:3000
           AUTH_SECRET: ci-placeholder-secret-not-used-anywhere
           NEXTAUTH_SECRET: ci-placeholder-secret-not-used-anywhere
+
+      # The built app in a real browser, every API call answered from
+      # e2e/fixtures (no backend). Catches broken dialogs, focus and layout.
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser checks
+        run: npm run test:e2e
+
+      - name: Keep traces of failed checks
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e/.results
+          retention-days: 7

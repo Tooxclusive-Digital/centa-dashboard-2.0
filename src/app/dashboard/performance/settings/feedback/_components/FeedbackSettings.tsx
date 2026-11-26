@@ -39,6 +39,16 @@ type FeedbackSettingsState = {
   };
 };
 
+/** "Saved" beside a setting right after it changes. */
+function Saved({ k, savedKey }: { k: string; savedKey: string | null }) {
+  return savedKey === k ? (
+    <div className="flex items-center gap-1 ml-2">
+      <CheckCircle size={16} className="text-success-ink" />
+      <span className="text-success-ink text-xs">Saved</span>
+    </div>
+  ) : null;
+}
+
 export default function FeedbackSettings() {
   const axios = useAxiosAuth();
   const { data: session } = useSession();
@@ -152,13 +162,6 @@ export default function FeedbackSettings() {
     manager_to_employee: "Managers provide performance feedback to employees.",
   };
 
-  const Saved = ({ k }: { k: string }) =>
-    savedKey === k ? (
-      <div className="flex items-center gap-1 ml-2">
-        <CheckCircle size={16} className="text-success-ink" />
-        <span className="text-success-ink text-xs">Saved</span>
-      </div>
-    ) : null;
 
   const renderGroupRules = (group: "employee" | "manager") => {
     const rules = settings?.rules[group] || [];
@@ -179,7 +182,7 @@ export default function FeedbackSettings() {
                         updateRule(group, { type: rule.type, enabled: checked })
                       }
                     />
-                    <Saved k={key} />
+                    <Saved savedKey={savedKey} k={key} />
                   </div>
                 </div>
                 <p className="text-md text-muted-foreground">
@@ -247,7 +250,7 @@ export default function FeedbackSettings() {
             <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
               Enable 360 Feedback for Employees
             </h3>
-            <Saved k="enableEmployeeFeedback" />
+            <Saved savedKey={savedKey} k="enableEmployeeFeedback" />
           </div>
           <Switch
             checked={settings?.enableEmployeeFeedback}
@@ -271,7 +274,7 @@ export default function FeedbackSettings() {
             <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
               Enable 360 Feedback for Managers
             </h3>
-            <Saved k="enableManagerFeedback" />
+            <Saved savedKey={savedKey} k="enableManagerFeedback" />
           </div>
           <Switch
             checked={settings?.enableManagerFeedback}
@@ -295,7 +298,7 @@ export default function FeedbackSettings() {
             <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
               Allow Anonymous 360 Feedback
             </h3>
-            <Saved k="allowAnonymous" />
+            <Saved savedKey={savedKey} k="allowAnonymous" />
           </div>
           <Switch
             checked={settings?.allowAnonymous}

@@ -38,7 +38,9 @@ export const OrgCanvas = React.forwardRef<
   const [size, setSize] = React.useState({ w: 0, h: 0 });
   const [animate, setAnimate] = React.useState(false);
   const viewRef = React.useRef(view);
-  viewRef.current = view;
+  React.useLayoutEffect(() => {
+    viewRef.current = view;
+  });
 
   const moveTo = React.useCallback((next: View, smooth = true) => {
     setAnimate(smooth);
