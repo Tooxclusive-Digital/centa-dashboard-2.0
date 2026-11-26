@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import React, { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -15,7 +17,6 @@ import {
 } from "@/shared/ui/select";
 import { Form, FormField, FormItem, FormMessage } from "@/shared/ui/form";
 import { Switch } from "@/shared/ui/switch"; // Add this import
-import Modal from "@/shared/ui/modal";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -118,112 +119,116 @@ export default function QuestionModal({
   ];
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title="Create Question"
-      confirmText="Create"
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="question"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Question</Label>
-                <Input {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Create Question</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="question"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Question</Label>
+                    <Input {...field} />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="type"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Type</Label>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {inputTypes.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Type</Label>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {inputTypes.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="competencyId"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Competency (optional)</Label>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value || ""}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a competency" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(competencies ?? []).map((comp) => (
-                      <SelectItem key={comp.id} value={comp.id}>
-                        {comp.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="competencyId"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Competency (optional)</Label>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value || ""}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a competency" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(competencies ?? []).map((comp) => (
+                          <SelectItem key={comp.id} value={comp.id}>
+                            {comp.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="isMandatory"
-            render={({ field }) => (
-              <FormItem>
-                <div className="flex items-center space-x-4">
-                  <Label className="text-lg">Is Mandatory</Label>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </div>
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="isMandatory"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex items-center space-x-4">
+                      <Label className="text-lg">Is Mandatory</Label>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </div>
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="allowNotes"
-            render={({ field }) => (
-              <FormItem>
-                <div className="flex items-center space-x-6">
-                  <Label className="text-lg">Allow Notes</Label>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </div>
-              </FormItem>
-            )}
-          />
-        </div>
-      </Form>
-    </Modal>
+              <FormField
+                control={form.control}
+                name="allowNotes"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex items-center space-x-6">
+                      <Label className="text-lg">Allow Notes</Label>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </div>
+                  </FormItem>
+                )}
+              />
+            </div>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            Create
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

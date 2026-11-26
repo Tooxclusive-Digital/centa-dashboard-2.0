@@ -1,18 +1,8 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Button } from "@/shared/ui/button";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
-import { useState } from "react";
 import { FaTrash } from "react-icons/fa";
 
 type Props = {
@@ -36,38 +26,23 @@ export function DeleteWithTwoIdsDialog({
   title = "Are you sure?",
   description = "This action cannot be undone.",
 }: Props) {
-  const [open, setOpen] = useState(false);
-
-  const deleteMutation = useDeleteMutation({
+  const remove = useDeleteMutation({
     endpoint: buildEndpoint(id1, id2),
     successMessage,
     refetchKey,
   });
 
-  const handleDelete = async () => {
-    await deleteMutation();
-    setOpen(false);
-  };
-
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
-        <Button variant="link" size="icon" className="text-monzo-error">
+    <ConfirmDialog
+      title={title}
+      description={description}
+      confirmLabel={confirmText}
+      onConfirm={() => remove()}
+      trigger={
+        <Button variant="link" size="icon" aria-label="Delete" className="text-danger">
           <FaTrash />
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button variant="destructive" onClick={handleDelete}>
-            {confirmText}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 }

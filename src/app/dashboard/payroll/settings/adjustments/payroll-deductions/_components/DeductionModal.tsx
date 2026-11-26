@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/ui/input";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -93,145 +94,151 @@ const DeductionModal = ({
   if (status === "loading" || isLoadingTypes) return <Loading />;
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Assign Deduction"
-      confirmText={isEditing ? "Update" : "Assign"}
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <section>
-        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
-          <BadgeMinus className="text-danger-ink" /> Assign Deduction
-        </h1>
-        <p className="text-ink-3 font-semibold">
-          Assign a deduction type to an employee.
-        </p>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Assign Deduction</DialogTitle>
+        </DialogHeader>
+          <section>
+            <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
+              <BadgeMinus className="text-danger-ink" /> Assign Deduction
+            </h1>
+            <p className="text-ink-3 font-semibold">
+              Assign a deduction type to an employee.
+            </p>
 
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-6 my-6"
-          >
-            {/* Deduction Type */}
-            <FormField
-              control={form.control}
-              name="deductionTypeId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Deduction type</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select deduction type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {deductionTypes?.map((type: DeductionType) => (
-                        <SelectItem key={type.id} value={type.id}>
-                          {type.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6 my-6"
+              >
+                {/* Deduction Type */}
+                <FormField
+                  control={form.control}
+                  name="deductionTypeId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Deduction type</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select deduction type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {deductionTypes?.map((type: DeductionType) => (
+                            <SelectItem key={type.id} value={type.id}>
+                              {type.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* Rate Type */}
-            <FormField
-              control={form.control}
-              name="rateType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rate type</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="fixed or percentage" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="fixed">Fixed</SelectItem>
-                      <SelectItem value="percentage">Percentage</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                {/* Rate Type */}
+                <FormField
+                  control={form.control}
+                  name="rateType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Rate type</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="fixed or percentage" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="fixed">Fixed</SelectItem>
+                          <SelectItem value="percentage">Percentage</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* Rate Value */}
-            <FormField
-              control={form.control}
-              name="rateValue"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rate value</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="e.g. 500 or 10%" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                {/* Rate Value */}
+                <FormField
+                  control={form.control}
+                  name="rateValue"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Rate value</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. 500 or 10%" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* Start Date */}
-            <FormField
-              control={form.control}
-              name="startDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Start date</FormLabel>
-                  <FormControl>
-                    <DateInput
-                      {...field}
-                      value={field.value ?? ""}
-                      onChange={(date) => field.onChange(date.toString())}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                {/* Start Date */}
+                <FormField
+                  control={form.control}
+                  name="startDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Start date</FormLabel>
+                      <FormControl>
+                        <DateInput
+                          {...field}
+                          value={field.value ?? ""}
+                          onChange={(date) => field.onChange(date.toString())}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* End Date (optional) */}
-            <FormField
-              control={form.control}
-              name="endDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>End date</FormLabel>
-                  <FormControl>
-                    <DateInput
-                      {...field}
-                      value={field.value ?? ""}
-                      onChange={(date) => field.onChange(date.toString())}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                {/* End Date (optional) */}
+                <FormField
+                  control={form.control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>End date</FormLabel>
+                      <FormControl>
+                        <DateInput
+                          {...field}
+                          value={field.value ?? ""}
+                          onChange={(date) => field.onChange(date.toString())}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* Employee Dropdown (if not passed from props) */}
-            {!employee && (
-              <EmployeeSingleSelect
-                name="employeeId"
-                label="Assign to"
-                placeholder="Search employee..."
-              />
-            )}
+                {/* Employee Dropdown (if not passed from props) */}
+                {!employee && (
+                  <EmployeeSingleSelect
+                    name="employeeId"
+                    label="Assign to"
+                    placeholder="Search employee..."
+                  />
+                )}
 
-            {error && <FormError message={error} />}
-          </form>
-        </Form>
-      </section>
-    </Modal>
+                {error && <FormError message={error} />}
+              </form>
+            </Form>
+          </section>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            {isEditing ? "Update" : "Assign"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

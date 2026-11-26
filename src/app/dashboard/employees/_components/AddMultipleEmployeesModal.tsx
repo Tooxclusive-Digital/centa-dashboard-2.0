@@ -1,10 +1,10 @@
 "use client";
 
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -85,90 +85,96 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Upload CSV File"
-      confirmText="Add"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <Card className="max-w-2xl mx-auto p-8">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <FormField
-              name="file"
-              control={form.control}
-              render={() => (
-                <FormItem>
-                  <FormLabel>{!fileName && "Select CSV File"}</FormLabel>
-                  <FormControl>
-                    {fileName ? (
-                      <div className="gap-2 border-2 border-dashed border-line rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface transition-all">
-                        <Image
-                          src="/templates/sheet.png"
-                          alt="CSV Icon"
-                          width={40}
-                          height={40}
-                          className="mr-2"
-                        />
-                        <p className="text-success-ink text-lg">{fileName}</p>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="text-error"
-                          onClick={() => {
-                            setFileName(null);
-                            form.setValue("file", null);
-                          }}
-                        >
-                          <Trash size={16} /> Remove
-                        </Button>
-                      </div>
-                    ) : (
-                      <div
-                        {...getRootProps()}
-                        className="border-2 border-dashed border-line rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface transition-all"
-                      >
-                        <input {...getInputProps()} />
-                        <UploadCloud size={50} className="text-ink-2 mb-2" />
-                        {isDragActive ? (
-                          <p className="text-ink-2">Drop the file here...</p>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Upload CSV File</DialogTitle>
+        </DialogHeader>
+          <Card className="max-w-2xl mx-auto p-8">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <FormField
+                  name="file"
+                  control={form.control}
+                  render={() => (
+                    <FormItem>
+                      <FormLabel>{!fileName && "Select CSV File"}</FormLabel>
+                      <FormControl>
+                        {fileName ? (
+                          <div className="gap-2 border-2 border-dashed border-line rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface transition-all">
+                            <Image
+                              src="/templates/sheet.png"
+                              alt="CSV Icon"
+                              width={40}
+                              height={40}
+                              className="mr-2"
+                            />
+                            <p className="text-success-ink text-lg">{fileName}</p>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="text-error"
+                              onClick={() => {
+                                setFileName(null);
+                                form.setValue("file", null);
+                              }}
+                            >
+                              <Trash size={16} /> Remove
+                            </Button>
+                          </div>
                         ) : (
-                          <p className="text-ink-2">
-                            Drag & drop or click to select
-                          </p>
+                          <div
+                            {...getRootProps()}
+                            className="border-2 border-dashed border-line rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface transition-all"
+                          >
+                            <input {...getInputProps()} />
+                            <UploadCloud size={50} className="text-ink-2 mb-2" />
+                            {isDragActive ? (
+                              <p className="text-ink-2">Drop the file here...</p>
+                            ) : (
+                              <p className="text-ink-2">
+                                Drag & drop or click to select
+                              </p>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </form>
-        </Form>
-      </Card>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
+          </Card>
 
-      <div className="flex justify-between mt-4">
-        <Link
-          href="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585673/employees_o8sif0.xlsx"
-          download
-        >
-          <Button variant="outline" className="w-full">
-            <Download className="w-4 h-4 mr-2" /> Download Example
+          <div className="flex justify-between mt-4">
+            <Link
+              href="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585673/employees_o8sif0.xlsx"
+              download
+            >
+              <Button variant="outline" className="w-full">
+                <Download className="w-4 h-4 mr-2" /> Download Example
+              </Button>
+            </Link>
+          </div>
+
+          <p className="text-sm text-ink-3 mt-2 w-2/3">
+            Please Make sure the CSV file is formatted correctly. You can download
+            an example above.
+          </p>
+
+          {/* Display error message if there is one */}
+          {error ? <FormError message={error} /> : ""}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
           </Button>
-        </Link>
-      </div>
-
-      <p className="text-sm text-ink-3 mt-2 w-2/3">
-        Please Make sure the CSV file is formatted correctly. You can download
-        an example above.
-      </p>
-
-      {/* Display error message if there is one */}
-      {error ? <FormError message={error} /> : ""}
-    </Modal>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            Add
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/ui/input";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -17,7 +18,6 @@ import {
 import FormError from "@/shared/ui/form-error";
 import { useQueryClient } from "@tanstack/react-query";
 import { loanSchema } from "@/schema/loan.schema";
-import { PlusCircle } from "lucide-react";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { EmployeeSingleSelect } from "@/shared/ui/employee-single-select";
 
@@ -72,96 +72,96 @@ const LoanModal = ({ isOpen, onClose }: LoanModalProps) => {
   }
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title=""
-      confirmText="Add"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <section>
-        {/* Loan Header */}
-        <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink my-2">
-          <PlusCircle className="text-primary" /> Add Salary Advance
-        </h1>
-        <p className="text-ink-3 font-semibold">
-          Assign a new loan to an employee.
-        </p>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add salary advance</DialogTitle>
+          <DialogDescription>Assign a new salary advance to an employee.</DialogDescription>
+        </DialogHeader>
+          <section>
 
-        {/* Loan Form */}
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-3 my-6"
-          >
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input type="text" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="amount"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Amount</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="tenureMonths"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Length (Months)</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} placeholder="e.g. 12" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {/* Loan Form */}
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-3 my-6"
+              >
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input type="text" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="amount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Amount</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="tenureMonths"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Length (Months)</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} placeholder="e.g. 12" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <FormField
-              control={form.control}
-              name="preferredMonthlyPayment"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Preferred monthly payment</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                <FormField
+                  control={form.control}
+                  name="preferredMonthlyPayment"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Preferred monthly payment</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {/* Assign Loan to Employee */}
-            <EmployeeSingleSelect
-              name="employee_id"
-              label="Assign to"
-              placeholder="Search employees..."
-            />
+                {/* Assign Loan to Employee */}
+                <EmployeeSingleSelect
+                  name="employee_id"
+                  label="Assign to"
+                  placeholder="Search employees..."
+                />
 
-            {/* Form Error */}
-            {error && <FormError message={error} />}
-          </form>
-        </Form>
-      </section>
-    </Modal>
+                {/* Form Error */}
+                {error && <FormError message={error} />}
+              </form>
+            </Form>
+          </section>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            Add
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

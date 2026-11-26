@@ -1,7 +1,8 @@
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Modal from "@/shared/ui/modal";
 import { Input } from "@/shared/ui/input";
 import {
   Form,
@@ -67,37 +68,43 @@ export const RemitReusableModal = ({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={title}
-      confirmText={confirmText}
-      onConfirm={form.handleSubmit(handleSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <Form {...form}>
-        <form className="space-y-4 my-4">
-          {fields.map((field) => (
-            <FormField
-              key={field.name}
-              name={field.name}
-              control={form.control}
-              render={({ field: formField }) => (
-                <FormItem>
-                  <FormLabel required>{field.label}</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...formField}
-                      placeholder={field.placeholder || field.label}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ))}
-        </form>
-      </Form>
-    </Modal>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form className="space-y-4 my-4">
+              {fields.map((field) => (
+                <FormField
+                  key={field.name}
+                  name={field.name}
+                  control={form.control}
+                  render={({ field: formField }) => (
+                    <FormItem>
+                      <FormLabel required>{field.label}</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...formField}
+                          placeholder={field.placeholder || field.label}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ))}
+            </form>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(handleSubmit)} isLoading={form.formState.isSubmitting}>
+            {confirmText}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

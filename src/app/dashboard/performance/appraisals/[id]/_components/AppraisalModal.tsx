@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import {
   Form,
   FormField,
@@ -7,7 +9,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import Modal from "@/shared/ui/modal";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -83,39 +84,43 @@ export default function AppraisalModal({
   };
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title={isEditing ? "Edit Appraisal" : "Create Appraisal"}
-      confirmText={isEditing ? "Update" : "Create"}
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <div className="space-y-4 min-h-[200px]">
-          <EmployeeSingleSelect
-            name="employeeId"
-            placeholder="Search employee"
-            className="z-50"
-          />
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{isEditing ? "Edit Appraisal" : "Create Appraisal"}</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <div className="space-y-4 min-h-[200px]">
+              <EmployeeSingleSelect
+                name="employeeId"
+                placeholder="Search employee"
+                className="z-50"
+              />
 
-          {!cycleId && (
-            <FormField
-              control={form.control}
-              name="cycleId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel required>Cycle</FormLabel>
-                  <Input {...field} />
-                  <FormMessage />
-                </FormItem>
+              {!cycleId && (
+                <FormField
+                  control={form.control}
+                  name="cycleId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel required>Cycle</FormLabel>
+                      <Input {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               )}
-            />
-          )}
-        </div>
-      </Form>
-    </Modal>
+            </div>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            {isEditing ? "Update" : "Create"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

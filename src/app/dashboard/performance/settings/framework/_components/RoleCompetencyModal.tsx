@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -13,7 +15,6 @@ import {
   SelectContent,
   SelectItem,
 } from "@/shared/ui/select";
-import Modal from "@/shared/ui/modal";
 import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import Loading from "@/shared/ui/loading";
@@ -106,73 +107,77 @@ export default function RoleCompetencyModal({
   if (isLoading) return <Loading />;
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title={initialData ? "Edit Expectation" : "Add Expectation"}
-      confirmText={initialData ? "Update" : "Create"}
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="competencyId"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Competency</Label>
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={!!initialData}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select competency" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {fields?.competencies?.map(
-                      (c: { id: string; name: string }) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.name}
-                        </SelectItem>
-                      ),
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{initialData ? "Edit Expectation" : "Add Expectation"}</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="competencyId"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Competency</Label>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={!!initialData}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select competency" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {fields?.competencies?.map(
+                          (c: { id: string; name: string }) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.name}
+                            </SelectItem>
+                          ),
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="expectedLevelId"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Expected Level</Label>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select level" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {fields?.levels?.map(
-                      (lvl: { id: string; name: string }) => (
-                        <SelectItem key={lvl.id} value={lvl.id}>
-                          {lvl.name}
-                        </SelectItem>
-                      ),
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-      </Form>
-    </Modal>
+              <FormField
+                control={form.control}
+                name="expectedLevelId"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Expected Level</Label>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select level" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {fields?.levels?.map(
+                          (lvl: { id: string; name: string }) => (
+                            <SelectItem key={lvl.id} value={lvl.id}>
+                              {lvl.name}
+                            </SelectItem>
+                          ),
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            {initialData ? "Update" : "Create"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
