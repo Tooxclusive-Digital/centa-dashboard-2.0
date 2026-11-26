@@ -125,7 +125,7 @@ const columns: ColumnDef<Appraisal & { progress: number }>[] = [
     header: "Status",
     cell: ({ row }) => {
       const status = getStatus(row.original);
-      return <StatusBadge status={status.color}>{status.label}</StatusBadge>;
+      return <StatusBadge status={status.color} label={status.label} />;
     },
   },
   {

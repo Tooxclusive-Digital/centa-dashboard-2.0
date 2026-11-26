@@ -60,16 +60,17 @@ const squareBadgeVariants = cva(
 
 export interface StatusBadgeProps
   extends
-    React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof squareBadgeVariants> {}
+    Omit<React.HTMLAttributes<HTMLDivElement>, "children">,
+    VariantProps<typeof squareBadgeVariants> {
+  /** Shown instead of the status name; the status still sets the colour. */
+  label?: React.ReactNode;
+}
 
-export function StatusBadge({ status, className, ...props }: StatusBadgeProps) {
-  const label = status?.replace(/[_-]/g, " ") ?? "unknown";
-
+export function StatusBadge({ status, label, className, ...props }: StatusBadgeProps) {
   return (
     <div className={cn(squareBadgeVariants({ status }), className)} {...props}>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {label}
+      {label ?? status?.replace(/[_-]/g, " ") ?? "unknown"}
     </div>
   );
 }
