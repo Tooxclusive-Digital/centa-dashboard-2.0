@@ -22,8 +22,8 @@ type ApprovableTask = { id: string; status: string | null };
 
 /**
  * Approve or reject a task someone added for themselves. The server allows
- * HR and anyone above the owner in the reporting line. Row actions open these
- * by clicking the first (approve) or second (reject) button.
+ * HR and anyone above the owner in the reporting line. In a row menu,
+ * `hostTrigger` 0 opens approve and 1 opens reject.
  */
 export default function GoalApprovalActions({
   goal,
