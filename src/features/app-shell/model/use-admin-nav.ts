@@ -21,12 +21,19 @@ export function matchesPath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-/** Drop leading/trailing/consecutive dividers left behind by filtering. */
+/**
+ * Drop leading/trailing/consecutive dividers left behind by filtering. Of
+ * two in a row, the later one heads the links that follow, so it stays.
+ */
 function tidyDividers(children: NavChild[]): NavChild[] {
   const out: NavChild[] = [];
   for (const child of children) {
     if (child.kind === "divider") {
-      if (out.length === 0 || out[out.length - 1].kind === "divider") continue;
+      if (out.length === 0) continue;
+      if (out[out.length - 1].kind === "divider") {
+        out[out.length - 1] = child;
+        continue;
+      }
     }
     out.push(child);
   }

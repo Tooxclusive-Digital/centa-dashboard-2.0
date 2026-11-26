@@ -38,7 +38,8 @@ export type NavLink = {
   isChecklist?: boolean;
 };
 
-export type NavDivider = { kind: "divider" };
+/** Starts a new group in a module's menu, optionally under a small heading. */
+export type NavDivider = { kind: "divider"; label?: string };
 
 export type NavChild = NavLink | NavDivider;
 
@@ -75,6 +76,7 @@ const checklist = (href: string, ...permissions: string[]): NavLink => ({
 });
 
 const divider: NavDivider = { kind: "divider" };
+const group = (label: string): NavDivider => ({ kind: "divider", label });
 
 const hiring: NavModule = {
   key: "hiring",
@@ -89,7 +91,7 @@ const hiring: NavModule = {
     link("Calendar", "/dashboard/recruitment/interviews", "jobs.manage"),
     link("Talent pool", "/dashboard/recruitment/candidates", "jobs.manage"),
     link("Offers", "/dashboard/recruitment/offers", "jobs.manage"),
-    divider,
+    group("Settings"),
     link("Pipeline", "/dashboard/recruitment/pipelines", "jobs.manage"),
     link("Scorecards", "/dashboard/recruitment/scorecards", "jobs.manage"),
     link("Email templates", "/dashboard/recruitment/email-templates", "jobs.manage"),
@@ -110,12 +112,12 @@ const staff: NavModule = {
     link("Employees", "/dashboard/employees", "employees.manage"),
     link("Teams", "/dashboard/employees/groups", "employees.manage"),
     link("Offboarding", "/dashboard/employees/offboarding", "employees.manage"),
-    divider,
+    group("Company"),
     link("Offices", "/dashboard/company/offices", "employees.manage"),
     link("Departments", "/dashboard/company/departments", "employees.manage"),
     link("Job roles", "/dashboard/company/job-roles", "employees.manage"),
     link("Org chart", "/dashboard/company/org-chart", "employees.manage"),
-    divider,
+    group("Settings"),
     link("Onboarding templates", "/dashboard/employees/onboarding-templates", "employees.manage"),
     link("Offboarding process", "/dashboard/employees/offboarding-process", "employees.manage"),
   ],
@@ -137,7 +139,7 @@ const performance: NavModule = {
     link("One-to-ones", "/dashboard/performance/one-on-ones", "performance.goals.read"),
     link("Calibration", "/dashboard/performance/calibration", "performance.reviews.read_team"),
     link("360° feedback", "/dashboard/performance/feedback", "performance.reviews.read"),
-    divider,
+    group("Settings"),
     link("General settings", "/dashboard/performance/settings", "performance.reviews.manage_all"),
     link("Task policies", "/dashboard/performance/settings/goals-policy", "performance.reviews.manage_all"),
     link("Feedback settings", "/dashboard/performance/settings/feedback", "performance.reviews.manage_all"),
@@ -159,10 +161,10 @@ const attendance: NavModule = {
     checklist("/dashboard/attendance/checklist", "attendance.manage"),
     link("Timesheet", "/dashboard/attendance", "attendance.manage"),
     link("Rota", "/dashboard/attendance/rota-shifts", "attendance.manage"),
-    divider,
+    group("Settings"),
     link("Attendance settings", "/dashboard/attendance/settings", "attendance.settings"),
     link("Shift management", "/dashboard/attendance/settings/shift-management", "attendance.settings"),
-    divider,
+    group("Reports"),
     link("Attendance summary", "/dashboard/attendance/reports/attendance-summary", "attendance.settings"),
     link("Shift reports", "/dashboard/attendance/reports/shift-reports", "attendance.settings"),
     link("Department summary", "/dashboard/attendance/reports/department-summary", "attendance.settings"),
@@ -180,13 +182,13 @@ const leave: NavModule = {
     checklist("/dashboard/leave/checklist", "leave.request.read_all"),
     link("Leave management", "/dashboard/leave", "leave.reports"),
     link("Calendar", "/dashboard/leave/calendar", "leave.reports"),
-    divider,
+    group("Settings"),
     link("Leave settings", "/dashboard/leave/settings"),
     link("Leave types & policies", "/dashboard/leave/settings/types-policies"),
     link("Blocked days", "/dashboard/leave/settings/blocked-days", "leave.blocked_days.manage"),
     link("Reserved days", "/dashboard/leave/settings/reserved-days", "reserved_days.manage"),
     link("Holidays", "/dashboard/leave/settings/holidays"),
-    divider,
+    group("Reports"),
     link("Leave utilization", "/dashboard/leave/reports/leave-utilization"),
     link("Leave balance", "/dashboard/leave/reports/leave-balance"),
   ],
@@ -205,7 +207,7 @@ const payroll: NavModule = {
     link("Run payroll", "/dashboard/payroll", "payroll.run.calculate"),
     link("Salary advance", "/dashboard/payroll/salary-advance", "payroll.run.calculate"),
     link("Remittances", "/dashboard/payroll/taxes", "payroll.run.calculate"),
-    divider,
+    group("Settings"),
     link("General settings", "/dashboard/payroll/settings", "payroll.run.calculate"),
     link("Pay schedules", "/dashboard/payroll/settings/pay-schedules", "payroll.run.calculate"),
     link("Pay groups", "/dashboard/payroll/settings/pay-groups", "payroll.run.calculate"),
