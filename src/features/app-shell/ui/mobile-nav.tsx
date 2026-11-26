@@ -52,7 +52,7 @@ export function MobileNav({ nav }: { nav: AdminNav }) {
         </div>
         {/* The top bar hides the switch below 768px; this is the way back to My HR there. */}
         <WorkspaceSwitch className="mx-2.5 mb-5 flex w-fit" />
-        <SidebarNav nav={nav} onNavigate={() => setOpen(false)} />
+        <SidebarNav nav={nav} variant="drawer" onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   );
