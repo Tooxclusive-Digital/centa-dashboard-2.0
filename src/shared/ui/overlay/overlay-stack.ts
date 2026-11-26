@@ -67,8 +67,11 @@ function onKeyDown(event: KeyboardEvent) {
   if (!top) return;
 
   if (event.key === "Escape") {
-    // A dropdown or select open inside the overlay closes first.
-    if (event.defaultPrevented || !top.closeOnEscape) return;
+    // A dropdown or select open inside the overlay has focus, and closes
+    // first: only act when focus is in the overlay itself.
+    const active = document.activeElement;
+    const focusHere = !active || active === document.body || top.root.contains(active);
+    if (event.defaultPrevented || !top.closeOnEscape || !focusHere) return;
     event.preventDefault();
     top.dismiss();
     return;
@@ -103,13 +106,15 @@ function sync() {
   const top = stack[stack.length - 1];
   if (!top) {
     unlockScroll();
-    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keydown", onKeyDown, true);
     return;
   }
 
   lockScroll();
-  document.removeEventListener("keydown", onKeyDown);
-  document.addEventListener("keydown", onKeyDown);
+  // Capture phase: app code that stops key events (the data table's
+  // actions cell does) mustn't stop Escape and Tab reaching the overlay.
+  document.removeEventListener("keydown", onKeyDown, true);
+  document.addEventListener("keydown", onKeyDown, true);
 
   for (const element of Array.from(document.body.children)) {
     if (element === top.root || staysLive(element) || element.hasAttribute("inert")) continue;

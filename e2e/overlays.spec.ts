@@ -63,6 +63,9 @@ test("dialogs from a table row open, take input and give focus back", async ({ p
   await page.goto("/dashboard/employees/groups");
   await expect(page.locator("tbody tr").first()).toBeVisible();
 
+  // The row menu opens its dialogs directly: no hidden trigger buttons.
+  await expect(page.locator("[data-row-actions] [hidden] button")).toHaveCount(0);
+
   // Clicking a row opens its first action. This froze the tab before.
   await page.locator("tbody tr").first().locator("td").nth(1).click();
   await settle(page);
@@ -98,6 +101,21 @@ test("dialogs from a table row open, take input and give focus back", async ({ p
   await page.mouse.click(8, 8);
   await page.waitForTimeout(300);
   expect((await overlayState(page)).count).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await overlayState(page)).count).toBe(0);
+  await expect(menu).toBeFocused();
+});
+
+test("a confirm opened from a data table row closes with Escape", async ({ page }) => {
+  // The data table stops key events in its actions cell, and this confirm
+  // opens from a plain onSelect. Escape used to be swallowed, and focus
+  // was lost when it closed.
+  await page.goto("/dashboard/payroll/settings/pay-groups");
+  const menu = page.locator("tbody tr").first().locator("[data-row-actions] button").first();
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await settle(page);
+  expect(await overlayState(page)).toMatchObject({ count: 1, role: "alertdialog", focused: "Cancel" });
   await page.keyboard.press("Escape");
   await expect.poll(async () => (await overlayState(page)).count).toBe(0);
   await expect(menu).toBeFocused();

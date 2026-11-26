@@ -33,7 +33,7 @@ const Modal: React.FC<ModalProps> = ({
   disableConfirm = false,
 }) => {
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="md:max-w-2xl w-[95%] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">{title}</DialogTitle>

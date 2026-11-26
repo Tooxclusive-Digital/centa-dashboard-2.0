@@ -41,6 +41,49 @@ export interface CostCenter {
   id: string;
 }
 
+const DeleteCostCenterDialog = ({
+  icon,
+  type,
+  id,
+}: {
+  icon: React.ReactNode;
+  type: string;
+  id: string;
+}) => {
+  const deleteBonus = useDeleteMutation({
+    endpoint: `/api/cost-centers/${id}`,
+    successMessage: "Cost center deleted",
+    refetchKey: "cost-centers onboarding payroll",
+  });
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="ghost">{icon}</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            Delete this cost center?
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            This cost center will be removed. This can’t be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            className="bg-danger text-white hover:bg-danger-ink"
+            onClick={() => deleteBonus()}
+          >
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
+
 const CostCenterSettings = () => {
   const [isCostCenterOpen, setIsCostCenterOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -50,49 +93,6 @@ const CostCenterSettings = () => {
     useState<CostCenter | null>(null);
 
   const { data, isPending, refetch } = useReport<CostCenter[]>(["cost-centers"], "/api/cost-centers");
-
-  const Alert = ({
-    icon,
-    type,
-    id,
-  }: {
-    icon: React.ReactNode;
-    type: string;
-    id: string;
-  }) => {
-    const deleteBonus = useDeleteMutation({
-      endpoint: `/api/cost-centers/${id}`,
-      successMessage: "Cost center deleted",
-      refetchKey: "cost-centers onboarding payroll",
-    });
-
-    return (
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="ghost">{icon}</Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete this cost center?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This cost center will be removed. This can’t be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-danger text-white hover:bg-danger-ink"
-              onClick={() => deleteBonus()}
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    );
-  };
 
   if (isPending) return <Skeleton className="h-[280px] rounded-2xl" />;
   if (!data) return <LoadError message="Cost centers didn’t load." onRetry={() => refetch()} />;
@@ -149,7 +149,7 @@ const CostCenterSettings = () => {
                             label: "Delete",
                             icon: TrashIcon,
                             destructive: true,
-                            host: <Alert icon={<Trash className="text-danger" />} type="bonus" id={bonus.id} />,
+                            host: <DeleteCostCenterDialog icon={<Trash className="text-danger" />} type="bonus" id={bonus.id} />,
                           },
                         ]}
                       />

@@ -31,6 +31,8 @@ const createLeaveTypeSchema = z.object({
 
 type LeaveTypeForm = z.infer<typeof createLeaveTypeSchema>;
 
+const DEFAULT_COLOUR = "#58D68D";
+
 const LeaveTypeModal = ({
   isEditing = false,
   initialData,
@@ -41,19 +43,25 @@ const LeaveTypeModal = ({
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState("");
 
+  // A leave type saved without a colour crashed the colour picker.
+  const withColour = (data?: typeof initialData) =>
+    data ? { ...data, colorTag: data.colorTag || DEFAULT_COLOUR } : undefined;
+
   const form = useForm<LeaveTypeForm>({
     resolver: zodResolver(createLeaveTypeSchema),
-    defaultValues: initialData || {
+    defaultValues: withColour(initialData) || {
       name: "",
       isPaid: true,
-      colorTag: "#58D68D",
+      colorTag: DEFAULT_COLOUR,
     },
   });
 
   useEffect(() => {
     if (isEditing && initialData) {
-      form.reset(initialData);
+      form.reset(withColour(initialData));
     }
+    // withColour is a pure helper; initialData is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditing, form, initialData]);
 
   const createLeaveType = useCreateMutation({

@@ -14,6 +14,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 import { focusRing } from "@/shared/ui/focus-ring";
 import { MoreHorizontalIcon, type IconComponent } from "@/shared/ui/icons";
+import { OverlaySlotContext, type OverlaySlot } from "@/shared/ui/overlay/overlay";
 
 type RowActionBase = {
   label: string;
@@ -31,19 +32,17 @@ export type RowAction = RowActionBase &
     | { href: string; external?: boolean; onSelect?: never; host?: never; hostTrigger?: never }
     | {
         /**
-         * A component that renders its own trigger button plus a dialog/sheet
-         * (DeleteIconDialog, HolidayModal…). It stays mounted, visually
-         * hidden; choosing this menu item clicks its trigger.
+         * A component holding a Dialog, Sheet or AlertDialog (DeleteIconDialog,
+         * HolidayModal…). Its trigger isn't drawn; choosing this item opens
+         * the dialog.
          */
         host: React.ReactNode;
-        /** Which clickable element inside `host` opens it (default first). */
+        /** Which dialog inside `host` opens, if it has several (default first). */
         hostTrigger?: number;
         onSelect?: never;
         href?: never;
       }
   );
-
-const CLICKABLE = "button, a[href], [role='button']";
 
 /**
  * The "⋯" menu for a table row: one icon + label per action.
@@ -63,48 +62,52 @@ export function RowActions({
 }) {
   const router = useRouter();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const hostsRef = React.useRef(new Map<number, HTMLDivElement>());
-  // A hosted dialog picked from the menu, opened once the menu has closed.
+  // Each hosted dialog's opener, by action label, in mount order. Filled
+  // by the dialogs' effects and read in event handlers, never in render.
+  const [openers] = React.useState(() => new Map<string, (() => void)[]>());
+  // An action picked from the menu, run once the menu has closed.
   const pendingHost = React.useRef<number | null>(null);
 
   const items = actions.filter(Boolean) as RowAction[];
-
-  // Hosted triggers are off-screen: keep them out of the tab order.
-  React.useEffect(() => {
-    hostsRef.current.forEach((el) => {
-      el.querySelectorAll<HTMLElement>(CLICKABLE).forEach((node) => {
-        node.tabIndex = -1;
+  const hostKeys = items.filter((a) => a.host !== undefined).map((a) => a.label).join("\n");
+  // One slot per hosted action, stable while the actions are the same.
+  const slots = React.useMemo(() => {
+    const byLabel = new Map<string, OverlaySlot>();
+    for (const key of hostKeys ? hostKeys.split("\n") : []) {
+      byLabel.set(key, {
+        register: (open) => {
+          openers.set(key, [...(openers.get(key) ?? []), open]);
+          return () => openers.set(key, (openers.get(key) ?? []).filter((fn) => fn !== open));
+        },
       });
-    });
-  });
+    }
+    return byLabel;
+  }, [hostKeys, openers]);
 
   if (items.length === 0) return null;
 
-
-  const openHost = (action: RowAction, index: number) => {
-    // Focus comes back to ⋯ when the dialog closes.
+  /** Runs an action, with focus on ⋯ so a dialog it opens returns there. */
+  const perform = (action: RowAction) => {
     triggerRef.current?.focus({ preventScroll: true });
-    const host = hostsRef.current.get(index);
-    const nodes = host?.querySelectorAll<HTMLElement>(CLICKABLE);
-    nodes?.[action.hostTrigger ?? 0]?.click();
+    if (action.onSelect) action.onSelect();
+    else openers.get(action.label)?.[action.hostTrigger ?? 0]?.();
   };
 
   const run = (action: RowAction, index: number, fromMenu = false) => {
     if (action.disabled) return;
-    if (action.onSelect) {
-      action.onSelect();
-    } else if (action.href) {
+    if (action.href) {
       if (action.external) {
         window.open(action.href, "_blank", "noopener,noreferrer");
       } else {
         router.push(action.href);
       }
     } else if (fromMenu) {
-      // The menu takes focus back as it finishes closing, so the dialog
-      // waits for that (onCloseAutoFocus below); a timer wasn't enough.
+      // The menu takes focus back as it finishes closing, which disturbed
+      // any dialog opened before then. So menu picks run once it has closed
+      // (onCloseAutoFocus below).
       pendingHost.current = index;
     } else {
-      openHost(action, index);
+      perform(action);
     }
   };
 
@@ -141,7 +144,7 @@ export function RowActions({
             if (index === null) return;
             pendingHost.current = null;
             event.preventDefault();
-            openHost(items[index], index);
+            perform(items[index]);
           }}
         >
           {items.map((action, index) => {
@@ -193,33 +196,15 @@ export function RowActions({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Dialog/sheet owners, off-screen. When a dialog closes it returns
-          focus to its hidden trigger; send that focus back to the ⋯ button. */}
+      {/* The dialogs themselves. Their triggers aren't drawn and the
+          dialogs render into <body>, so nothing here shows. */}
       {items.some((a) => a.host !== undefined) ? (
-        <div
-          aria-hidden="true"
-          className="sr-only"
-          onFocusCapture={(event) => {
-            // Only the hidden triggers sit in this box. Focus inside an open
-            // dialog reaches here too, because React events travel through
-            // portals; pulling it out fought the dialog's focus trap until
-            // the page froze ("Maximum call stack size exceeded").
-            if (event.currentTarget.contains(event.target as Node)) {
-              triggerRef.current?.focus();
-            }
-          }}
-        >
-          {items.map((action, index) =>
+        <div hidden>
+          {items.map((action) =>
             action.host !== undefined ? (
-              <div
-                key={action.label}
-                ref={(el) => {
-                  if (el) hostsRef.current.set(index, el);
-                  else hostsRef.current.delete(index);
-                }}
-              >
+              <OverlaySlotContext.Provider key={action.label} value={slots.get(action.label) ?? null}>
                 {action.host}
-              </div>
+              </OverlaySlotContext.Provider>
             ) : null,
           )}
         </div>
