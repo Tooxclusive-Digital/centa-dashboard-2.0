@@ -1,21 +1,12 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import {
   CentaAIButton,
@@ -507,21 +498,15 @@ export default function ConclusionSection({
         ) : null}
       </DashboardCard>
 
-      <AlertDialog open={confirmingComplete} onOpenChange={setConfirmingComplete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Complete this review?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It’s saved and locked. Nobody can edit the answers or the conclusion
-              after this.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={finishReview}>Complete review</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirmingComplete}
+        onOpenChange={setConfirmingComplete}
+        title="Complete this review?"
+        description="It’s saved and locked. Nobody can edit the answers or the conclusion after this."
+        confirmLabel="Complete review"
+        destructive={false}
+        onConfirm={finishReview}
+      />
     </div>
   );
 }

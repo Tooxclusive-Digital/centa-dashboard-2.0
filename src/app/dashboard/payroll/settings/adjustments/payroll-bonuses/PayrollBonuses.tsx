@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RowActions } from "@/shared/ui/row-actions";
 import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
 import { useState } from "react";
@@ -13,17 +14,6 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import { Trash, PlusCircle } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-  AlertDialogTitle,
-  AlertDialogDescription,
-} from "@/shared/ui/alert-dialog";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
@@ -48,30 +38,15 @@ const DeleteBonusDialog = ({
   });
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
+    <ConfirmDialog
+      title="Delete this bonus?"
+      description="It won’t be paid in the next pay run."
+      confirmLabel="Delete"
+      onConfirm={() => deleteBonus()}
+      trigger={
         <Button variant="ghost">{icon}</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            Delete this bonus?
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            It won’t be paid in the next pay run.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            className="bg-danger text-white hover:bg-danger-ink"
-            onClick={() => deleteBonus()}
-          >
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 };
 

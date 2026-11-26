@@ -1,5 +1,6 @@
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { FileUploader } from "@/shared/ui/file-uploader";
-import Modal from "@/shared/ui/modal";
 import { Textarea } from "@/shared/ui/textarea";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
@@ -63,22 +64,29 @@ export function AttachmentModal({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Upload Attachment"
-      confirmText="Upload"
-      onConfirm={handleSubmit(onSubmit)}
-    >
-      <div className="space-y-4 pt-4">
-        <FileUploader value={file} onChange={setFile} label="Upload Receipt" />
-        <Textarea
-          {...register("comment")}
-          placeholder="Add a comment..."
-          required
-          className="resize-none h-36"
-        />
-      </div>
-    </Modal>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Upload Attachment</DialogTitle>
+        </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <FileUploader value={file} onChange={setFile} label="Upload Receipt" />
+            <Textarea
+              {...register("comment")}
+              placeholder="Add a comment..."
+              required
+              className="resize-none h-36"
+            />
+          </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit(onSubmit)}>
+            Upload
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

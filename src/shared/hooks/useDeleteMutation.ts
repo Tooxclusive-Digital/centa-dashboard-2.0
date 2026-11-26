@@ -29,11 +29,12 @@ export function useDeleteMutation({
    * Executes the mutation.
    * @param setError - Function to set error state in the UI.
    * @param onClose - Optional function to close a modal.
+   * @returns Whether it was deleted (errors are shown, not thrown).
    */
   const remove = async (
     setError?: (errorMsg: string) => void,
     onClose?: () => void,
-  ) => {
+  ): Promise<boolean> => {
     try {
       const res = await axiosInstance.delete(endpoint, {
         headers: {
@@ -59,7 +60,9 @@ export function useDeleteMutation({
         }
 
         onSuccess?.();
+        return true;
       }
+      return false;
     } catch (error) {
       const errorMessage = extractErrorMessage(error);
 
@@ -74,6 +77,7 @@ export function useDeleteMutation({
       });
 
       onError?.(errorMessage);
+      return false;
     }
   };
 

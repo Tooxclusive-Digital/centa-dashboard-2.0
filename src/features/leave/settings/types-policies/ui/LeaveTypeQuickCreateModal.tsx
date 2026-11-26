@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Input } from "@/shared/ui/input";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -62,93 +63,99 @@ const LeaveTypeQuickCreateModal = ({ isOpen, onClose, onCreated }: Props) => {
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Add leave type"
-      confirmText="Add"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 my-6">
-          <FormField
-            name="name"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel required>Name</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="e.g. Compassionate Leave" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            name="isPaid"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel required>Is Paid?</FormLabel>
-                <FormControl>
-                  <RadioGroup
-                    onValueChange={(value) => field.onChange(value === "true")}
-                    defaultValue={String(field.value)}
-                    className="flex space-x-4"
-                  >
-                    <FormItem>
-                      <FormControl>
-                        <RadioGroupItem value="true" />
-                      </FormControl>
-                      <FormLabel>Yes</FormLabel>
-                    </FormItem>
-                    <FormItem>
-                      <FormControl>
-                        <RadioGroupItem value="false" />
-                      </FormControl>
-                      <FormLabel>No</FormLabel>
-                    </FormItem>
-                  </RadioGroup>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            name="colorTag"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Color tag</FormLabel>
-                <div className="flex items-center space-x-4">
-                  <div className="w-62.5">
-                    <HexColorPicker
-                      color={field.value}
-                      onChange={field.onChange}
-                      className="rounded-xl border border-line-soft"
-                    />
-                  </div>
-                  <div className="w-22.5">
-                    <Input
-                      {...field}
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  </div>
-                  <div
-                    className="w-8 h-8 rounded-full border shadow-xs"
-                    style={{ backgroundColor: field.value }}
-                  />
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
-      {error && <FormError message={error} />}
-    </Modal>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add leave type</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 my-6">
+              <FormField
+                name="name"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="e.g. Compassionate Leave" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="isPaid"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Is Paid?</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={(value) => field.onChange(value === "true")}
+                        defaultValue={String(field.value)}
+                        className="flex space-x-4"
+                      >
+                        <FormItem>
+                          <FormControl>
+                            <RadioGroupItem value="true" />
+                          </FormControl>
+                          <FormLabel>Yes</FormLabel>
+                        </FormItem>
+                        <FormItem>
+                          <FormControl>
+                            <RadioGroupItem value="false" />
+                          </FormControl>
+                          <FormLabel>No</FormLabel>
+                        </FormItem>
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="colorTag"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Color tag</FormLabel>
+                    <div className="flex items-center space-x-4">
+                      <div className="w-62.5">
+                        <HexColorPicker
+                          color={field.value}
+                          onChange={field.onChange}
+                          className="rounded-xl border border-line-soft"
+                        />
+                      </div>
+                      <div className="w-22.5">
+                        <Input
+                          {...field}
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
+                      </div>
+                      <div
+                        className="w-8 h-8 rounded-full border shadow-xs"
+                        style={{ backgroundColor: field.value }}
+                      />
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
+          {error && <FormError message={error} />}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            Add
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

@@ -1,10 +1,10 @@
 "use client";
 
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Modal from "@/shared/ui/modal";
 import {
   Form,
   FormControl,
@@ -99,84 +99,90 @@ const BulkUploadModal = ({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={title}
-      confirmText="Upload"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-    >
-      <Card className="max-w-2xl mx-auto p-8">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <FormField
-              name="file"
-              control={form.control}
-              render={() => (
-                <FormItem>
-                  <FormLabel>{!fileName && "Select CSV File"}</FormLabel>
-                  <FormControl>
-                    {fileName ? (
-                      <div className="gap-2 border-2 border-dashed border-gray-400 rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all">
-                        <Image
-                          src="/templates/sheet.png"
-                          alt="CSV Icon"
-                          width={40}
-                          height={40}
-                        />
-                        <p className="text-green-600 text-lg">{fileName}</p>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="text-error"
-                          onClick={() => {
-                            setFileName(null);
-                            form.setValue("file", null);
-                          }}
-                        >
-                          <Trash size={16} /> Remove
-                        </Button>
-                      </div>
-                    ) : (
-                      <div
-                        {...getRootProps()}
-                        className="border-2 border-dashed border-gray-400 rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all"
-                      >
-                        <input {...getInputProps()} />
-                        <UploadCloud size={50} className="text-gray-600 mb-2" />
-                        <p className="text-gray-700">
-                          {isDragActive
-                            ? "Drop the file here..."
-                            : "Drag & drop or click to select"}
-                        </p>
-                      </div>
-                    )}
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </form>
-        </Form>
-      </Card>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+          <Card className="max-w-2xl mx-auto p-8">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <FormField
+                  name="file"
+                  control={form.control}
+                  render={() => (
+                    <FormItem>
+                      <FormLabel>{!fileName && "Select CSV File"}</FormLabel>
+                      <FormControl>
+                        {fileName ? (
+                          <div className="gap-2 border-2 border-dashed border-gray-400 rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all">
+                            <Image
+                              src="/templates/sheet.png"
+                              alt="CSV Icon"
+                              width={40}
+                              height={40}
+                            />
+                            <p className="text-green-600 text-lg">{fileName}</p>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="text-error"
+                              onClick={() => {
+                                setFileName(null);
+                                form.setValue("file", null);
+                              }}
+                            >
+                              <Trash size={16} /> Remove
+                            </Button>
+                          </div>
+                        ) : (
+                          <div
+                            {...getRootProps()}
+                            className="border-2 border-dashed border-gray-400 rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all"
+                          >
+                            <input {...getInputProps()} />
+                            <UploadCloud size={50} className="text-gray-600 mb-2" />
+                            <p className="text-gray-700">
+                              {isDragActive
+                                ? "Drop the file here..."
+                                : "Drag & drop or click to select"}
+                            </p>
+                          </div>
+                        )}
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
+          </Card>
 
-      <div className="flex justify-between mt-4">
-        <Link href={exampleDownloadHref} download>
-          <Button variant="outline" className="w-full">
-            <Download className="w-4 h-4 mr-2" /> Download Example
-            {exampleDownloadLabel}
+          <div className="flex justify-between mt-4">
+            <Link href={exampleDownloadHref} download>
+              <Button variant="outline" className="w-full">
+                <Download className="w-4 h-4 mr-2" /> Download Example
+                {exampleDownloadLabel}
+              </Button>
+            </Link>
+          </div>
+
+          <p className="text-sm text-gray-500 mt-2 w-2/3">
+            Please ensure your file is formatted correctly. You can download a
+            sample above.
+          </p>
+
+          {error && <FormError message={error} />}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
           </Button>
-        </Link>
-      </div>
-
-      <p className="text-sm text-gray-500 mt-2 w-2/3">
-        Please ensure your file is formatted correctly. You can download a
-        sample above.
-      </p>
-
-      {error && <FormError message={error} />}
-    </Modal>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
+            Upload
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

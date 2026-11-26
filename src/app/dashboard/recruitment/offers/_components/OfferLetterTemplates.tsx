@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/shared/ui/button";
@@ -11,16 +12,6 @@ import { Eye } from "lucide-react";
 import { OfferTemplatePreviewModal } from "./OfferTemplatePreviewModal";
 import { OfferTemplatesResponse } from "@/types/offer.type";
 import { FaClone, FaGlobe, FaTrash } from "react-icons/fa6";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { FaBuilding } from "react-icons/fa";
 
@@ -32,7 +23,6 @@ export default function OfferLetterTemplates({
   isLoading: boolean;
 }) {
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   /* --- Clone system template → company template --- */
@@ -79,47 +69,23 @@ export default function OfferLetterTemplates({
       successMessage: "Offer letter template deleted successfully",
     });
 
-    const handleConfirm = async () => {
-      setDeleting(true);
-      try {
-        await deleteMutation();
-      } finally {
-        setDeleting(false);
-        setOpen(false);
-      }
-    };
+    const handleConfirm = () => deleteMutation();
 
     return (
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger asChild>
-          {trigger ?? (
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Delete this template?"
+        description="This can’t be undone. Everything saved with this template is deleted too."
+        onConfirm={handleConfirm}
+        trigger={
+          trigger ?? (
             <Button variant="destructive" size="sm">
               Delete
             </Button>
-          )}
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure you want to delete this template?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. All data associated with this
-              template will be permanently deleted.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={handleConfirm}
-              disabled={deleting}
-            >
-              Confirm
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+          )
+        }
+      />
     );
   }
 

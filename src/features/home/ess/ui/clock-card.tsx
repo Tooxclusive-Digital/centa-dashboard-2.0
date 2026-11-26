@@ -1,20 +1,11 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useState } from "react";
 import { differenceInSeconds, format } from "date-fns";
 
 import { HeroFigure } from "@/features/attendance/core/ui/day-hero";
 import { cn } from "@/lib/utils";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
 import { BrandRing } from "@/shared/ui/brand-ring";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/dashboard-card";
@@ -117,20 +108,15 @@ export function ClockCard({ className }: { className?: string }) {
         ) : null}
       </div>
 
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Clock out now?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This ends your work session for today, and you can only clock in once a day.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={finishWork}>Yes, clock out</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title="Clock out now?"
+        description="This ends your work session for today, and you can only clock in once a day."
+        confirmLabel="Yes, clock out"
+        destructive={false}
+        onConfirm={finishWork}
+      />
     </section>
   );
 }

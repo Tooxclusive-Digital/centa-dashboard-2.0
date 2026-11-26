@@ -1,5 +1,6 @@
 "use client";
 
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import React from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +9,6 @@ import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
 import { Form, FormField, FormItem, FormMessage } from "@/shared/ui/form";
-import Modal from "@/shared/ui/modal"; // your reusable modal
 import { Card } from "@/shared/ui/card";
 import { FaTrash, FaPlus } from "react-icons/fa";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
@@ -68,65 +68,19 @@ const CreateScorecardModal: React.FC<CreateScorecardModalProps> = ({
   };
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={() => setOpen(false)}
-      title="Create scorecard template"
-      confirmText="Create"
-      cancelText="Cancel"
-      onConfirm={form.handleSubmit(onSubmit)}
-      isLoading={form.formState.isSubmitting}
-      disableConfirm={!form.formState.isValid}
-    >
-      <Form {...form}>
-        <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Name</Label>
-                <Input {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Description</Label>
-                <Textarea {...field} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="flex justify-between items-center">
-            <h3 className="font-semibold">Criteria</h3>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                append({ label: "", description: "", maxScore: 5 })
-              }
-            >
-              <FaPlus className="mr-2" />
-              Add
-            </Button>
-          </div>
-
-          {fields.map((field, index) => (
-            <Card key={field.id} className="p-4 space-y-3">
+    <Dialog open={open} onOpenChange={(open) => !open && setOpen(false)}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Create scorecard template</DialogTitle>
+        </DialogHeader>
+          <Form {...form}>
+            <div className="space-y-4">
               <FormField
                 control={form.control}
-                name={`criteria.${index}.label`}
+                name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <Label>Label</Label>
+                    <Label>Name</Label>
                     <Input {...field} />
                     <FormMessage />
                   </FormItem>
@@ -135,7 +89,7 @@ const CreateScorecardModal: React.FC<CreateScorecardModalProps> = ({
 
               <FormField
                 control={form.control}
-                name={`criteria.${index}.description`}
+                name="description"
                 render={({ field }) => (
                   <FormItem>
                     <Label>Description</Label>
@@ -145,37 +99,87 @@ const CreateScorecardModal: React.FC<CreateScorecardModalProps> = ({
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name={`criteria.${index}.maxScore`}
-                render={({ field }) => (
-                  <FormItem>
-                    <Label>Max Score</Label>
-                    <Input
-                      type="number"
-                      {...field}
-                      value={field.value ?? ""}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="flex justify-between items-center">
+                <h3 className="font-semibold">Criteria</h3>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    append({ label: "", description: "", maxScore: 5 })
+                  }
+                >
+                  <FaPlus className="mr-2" />
+                  Add
+                </Button>
+              </div>
 
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                onClick={() => remove(index)}
-              >
-                <FaTrash className="mr-2" />
-                Remove
-              </Button>
-            </Card>
-          ))}
-        </div>
-      </Form>
-    </Modal>
+              {fields.map((field, index) => (
+                <Card key={field.id} className="p-4 space-y-3">
+                  <FormField
+                    control={form.control}
+                    name={`criteria.${index}.label`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <Label>Label</Label>
+                        <Input {...field} />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name={`criteria.${index}.description`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <Label>Description</Label>
+                        <Textarea {...field} />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name={`criteria.${index}.maxScore`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <Label>Max Score</Label>
+                        <Input
+                          type="number"
+                          {...field}
+                          value={field.value ?? ""}
+                          onChange={(e) => field.onChange(Number(e.target.value))}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => remove(index)}
+                  >
+                    <FaTrash className="mr-2" />
+                    Remove
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          </Form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting} disabled={!form.formState.isValid}>
+            Create
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

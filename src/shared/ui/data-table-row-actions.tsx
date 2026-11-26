@@ -5,16 +5,7 @@ import { EyeIcon, PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { RowActions, type RowAction } from "@/shared/ui/row-actions";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import GroupModal from "@/app/dashboard/payroll/settings/pay-groups/_components/GroupModal";
@@ -49,7 +40,6 @@ const DataTableRowActions = <TData,>({
   const description = getDescription ? getDescription(row.original) : "";
   const level = getLevel ? getLevel(row.original) : "";
 
-  const [isDeleting, setIsDeleting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isDepartmentOpen, setIsDepartmentOpen] = React.useState(false);
   const [isJobRoleOpen, setIsJobRoleOpen] = React.useState(false);
@@ -79,20 +69,13 @@ const DataTableRowActions = <TData,>({
     refetchKey: "leave-policies",
   });
 
+  /** Deletes the row; the confirm stays open if it fails. */
   const deleteItem = async () => {
-    setIsDeleting(true);
-    if (basePath === "departments") {
-      await deleteDepartment();
-    } else if (basePath === "groups") {
-      await deleteGroup();
-    } else if (basePath === "job-roles") {
-      await deleteJobRole();
-    } else if (basePath === "leave-types") {
-      await deleteLeaveType();
-    } else if (basePath === "leave-policies") {
-      await deleteLeavePolicy();
-    }
-    setIsDeleting(false);
+    if (basePath === "departments") return deleteDepartment();
+    if (basePath === "groups") return deleteGroup();
+    if (basePath === "job-roles") return deleteJobRole();
+    if (basePath === "leave-types") return deleteLeaveType();
+    if (basePath === "leave-policies") return deleteLeavePolicy();
   };
 
   const viewItem = () => {
@@ -156,27 +139,13 @@ const DataTableRowActions = <TData,>({
         />
       )}
 
-
-      <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => deleteItem()}
-              disabled={isDeleting}
-              className="bg-danger text-white hover:bg-[#A82034]"
-            >
-              {isDeleting ? "Deleting..." : "Delete"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={isConfirmOpen}
+        onOpenChange={setIsConfirmOpen}
+        title="Are you sure?"
+        description="This action cannot be undone."
+        onConfirm={deleteItem}
+      />
     </>
   );
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { useState } from "react";
@@ -13,17 +14,6 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import { Trash, PlusCircle } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-  AlertDialogTitle,
-  AlertDialogDescription,
-} from "@/shared/ui/alert-dialog";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { FaFileImport } from "react-icons/fa";
@@ -50,37 +40,22 @@ const DeleteCostCenterDialog = ({
   type: string;
   id: string;
 }) => {
-  const deleteBonus = useDeleteMutation({
+  const deleteCostCenter = useDeleteMutation({
     endpoint: `/api/cost-centers/${id}`,
     successMessage: "Cost center deleted",
     refetchKey: "cost-centers onboarding payroll",
   });
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
+    <ConfirmDialog
+      title="Delete this cost center?"
+      description="This cost center will be removed. This can’t be undone."
+      confirmLabel="Delete"
+      onConfirm={() => deleteCostCenter()}
+      trigger={
         <Button variant="ghost">{icon}</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            Delete this cost center?
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            This cost center will be removed. This can’t be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            className="bg-danger text-white hover:bg-danger-ink"
-            onClick={() => deleteBonus()}
-          >
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+    />
   );
 };
 
