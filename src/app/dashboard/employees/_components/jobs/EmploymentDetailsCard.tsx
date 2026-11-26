@@ -3,9 +3,7 @@ import React from "react";
 import { format } from "date-fns";
 import { KeyValueCard, KeyValueCardProps } from "./KeyValueCard";
 import { ManagerCard, Manager } from "./ManagerCard";
-import { MdExitToApp } from "react-icons/md";
-import { Button } from "@/shared/ui/button";
-import Link from "next/link";
+import { OffboardingAction } from "./OffboardingAction";
 
 export interface EmploymentDetails {
   employeeNumber: string;
@@ -123,17 +121,12 @@ export function EmploymentDetailsCard({
           manager={details.employeeManager}
           employeeId={employeeId}
         />
-        <div className="flex  justify-end">
-          <Link
-            href={`/dashboard/employees/offboarding/begin?employeeId=${employeeId}&employeeName=${encodeURIComponent(
-              employeeName,
-            )}`}
-          >
-            <Button variant={"destructive"}>
-              <MdExitToApp />
-              Terminate
-            </Button>
-          </Link>
+        <div className="flex justify-end">
+          <OffboardingAction
+            employeeId={employeeId}
+            employeeName={employeeName}
+            employmentStatus={details.employmentStatus}
+          />
         </div>
       </div>}
 
