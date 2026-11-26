@@ -24,7 +24,7 @@ import PageHeader from "@/shared/ui/page-header";
 import NavBackButton from "@/features/ess-layout/ui/NavBackButton";
 import { useReimbursementForm } from "../hooks/use-reimbursement-form";
 import { useCreateReimbursement } from "../hooks/use-submit-reimbursement";
-import { categories, paymentMethods } from "../schema/reimbursement.schema";
+import { categories, paymentMethods, type ReimbursementFormValues } from "../schema/reimbursement.schema";
 
 export default function NewReimbursementClient() {
   const { data: session } = useSession();
@@ -35,7 +35,7 @@ export default function NewReimbursementClient() {
   const form = useReimbursementForm();
   const create = useCreateReimbursement();
 
-  const onSubmit = async (values: any) => {
+  const onSubmit = async (values: ReimbursementFormValues) => {
     await create(
       { ...values, employeeId: session?.employeeId ?? session?.user.id },
       setError,
@@ -83,7 +83,7 @@ export default function NewReimbursementClient() {
               <label className="text-sm font-semibold text-ink">Category</label>
               <Select
                 value={form.watch("category")}
-                onValueChange={(v) => form.setValue("category", v as any)}
+                onValueChange={(v) => form.setValue("category", v as ReimbursementFormValues["category"])}
               >
                 <SelectTrigger>{form.watch("category")}</SelectTrigger>
                 <SelectContent>
@@ -110,7 +110,7 @@ export default function NewReimbursementClient() {
               <label className="text-sm font-semibold text-ink">Payment method</label>
               <Select
                 value={form.watch("paymentMethod")}
-                onValueChange={(v) => form.setValue("paymentMethod", v as any)}
+                onValueChange={(v) => form.setValue("paymentMethod", v as ReimbursementFormValues["paymentMethod"])}
               >
                 <SelectTrigger>{form.watch("paymentMethod")}</SelectTrigger>
                 <SelectContent>

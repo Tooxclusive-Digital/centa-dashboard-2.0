@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Button } from "@/shared/ui/button";
 import {
   FormControl,
@@ -18,12 +17,13 @@ import {
 } from "@/shared/ui/select";
 import { EmploymentType, JobType } from "@/types/enums";
 import React from "react";
-import { PipelineTemplateSelector } from "./pipeline-template-selector";
+import { PipelineTemplateSelector, type PipelineTemplate } from "./pipeline-template-selector";
+import type { JobFormValues } from "./job-form.schema";
 import { Textarea } from "@/shared/ui/textarea";
 import { formatSource } from "@/shared/utils/formatSource";
 import { CentaAIButton } from "@/shared/ui/centa-ai";
 import { DateInput } from "@/shared/ui/date-input";
-import { Controller } from "react-hook-form";
+import { Controller, type Control, type UseFormRegister, type UseFormReturn } from "react-hook-form";
 
 const currencies = [
   { label: "🇺🇸 USD", value: "USD" },
@@ -51,21 +51,21 @@ const JobDetailsForm = ({
   addBenefit,
   removeBenefit,
 }: {
-  form: any;
-  control: any;
+  form: UseFormReturn<JobFormValues>;
+  control: Control<JobFormValues>;
   isLoading: boolean;
   setIsLoading: (loading: boolean) => void;
   category: string;
   setCategory: (category: string) => void;
-  templates: any[];
-  resFields: any[];
+  templates: PipelineTemplate[] | undefined;
+  resFields: { id: string }[];
   addRes: (field: { value: string }) => void;
   removeRes: (index: number) => void;
   addReq: (field: { value: string }) => void;
   removeReq: (index: number) => void;
-  reqFields: any[];
-  register: any;
-  benefitsFields: any[];
+  reqFields: { id: string }[];
+  register: UseFormRegister<JobFormValues>;
+  benefitsFields: { id: string }[];
   addBenefit: (field: { value: string }) => void;
   removeBenefit: (index: number) => void;
 }) => {
@@ -482,7 +482,7 @@ const JobDetailsForm = ({
             <PipelineTemplateSelector
               value={field.value}
               onChange={field.onChange}
-              templates={templates}
+              templates={templates ?? []}
             />
           )}
         />

@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import type { EmployeeRecord } from "@/app/dashboard/employees/_components/employee-record.type";
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -89,7 +89,7 @@ function MyProfile() {
     ...personalQ.data,
     ...(jobQ.data || {}),
     ...(payrollQ.data || {}),
-  } as any;
+  } as EmployeeRecord;
 
   const fullName = [data.core?.firstName, data.core?.lastName].filter(Boolean).join(" ");
 

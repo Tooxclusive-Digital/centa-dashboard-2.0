@@ -56,7 +56,7 @@ export async function logOut() {
 }
 
 const itemClass =
-  "flex min-h-[42px] cursor-pointer items-center gap-3 rounded-[10px] px-2.5 text-sm font-medium text-ink outline-none focus:bg-[#F3F5F7] data-[highlighted]:bg-[#F3F5F7]";
+  "flex min-h-[42px] cursor-pointer items-center gap-3 rounded-[10px] px-2.5 text-sm font-medium text-ink outline-none focus:bg-tint data-[highlighted]:bg-tint";
 
 export type AccountLink = { label: string; href: string };
 
@@ -80,7 +80,7 @@ export function AccountMenu({
       <DropdownMenuTrigger
         aria-label={`Account menu for ${name}`}
         className={cn(
-          "group flex h-12 cursor-pointer items-center gap-2.5 rounded-[14px] pl-1 pr-1 text-left transition-colors hover:bg-[#E9EDF0] md:pr-2",
+          "group flex h-12 cursor-pointer items-center gap-2.5 rounded-[14px] pl-1 pr-1 text-left transition-colors hover:bg-tint-strong md:pr-2",
           focusRing,
         )}
       >
@@ -112,7 +112,7 @@ export function AccountMenu({
 
         {menuLinks.length > 0 ? (
           <>
-            <DropdownMenuSeparator className="mx-1 mb-1.5 bg-[#EEF1F3]" />
+            <DropdownMenuSeparator className="mx-1 mb-1.5 bg-fill" />
             {menuLinks.map(({ label, href }) => {
               const Icon = LINK_ICONS[label] ?? UserIcon;
               return (
@@ -127,10 +127,10 @@ export function AccountMenu({
           </>
         ) : null}
 
-        <DropdownMenuSeparator className="mx-1 my-1.5 bg-[#EEF1F3]" />
+        <DropdownMenuSeparator className="mx-1 my-1.5 bg-fill" />
         <DropdownMenuItem
           onSelect={() => void logOut()}
-          className={cn(itemClass, "font-semibold text-[#B32638]")}
+          className={cn(itemClass, "font-semibold text-danger")}
         >
           <LogOutIcon className="size-[18px]" />
           Log out

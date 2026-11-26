@@ -21,10 +21,10 @@ export function RateBars({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="h-1.5 overflow-hidden rounded-full bg-[#EDF0F2]"
+            className="h-1.5 overflow-hidden rounded-full bg-fill"
           >
             <div
-              className="h-1.5 rounded-full bg-[#1C8792]"
+              className="h-1.5 rounded-full bg-brand-core"
               style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
             />
           </div>

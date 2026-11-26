@@ -13,6 +13,12 @@ import TemplateQuestionList from "../_components/TemplateQuestionList";
 import BackButton from "@/shared/ui/back-button";
 import { Competency } from "@/types/performance/question-competency.type";
 
+/** A question as the template endpoint returns it, with its competency. */
+type TemplateQuestion = Competency["questions"][number] & {
+  competencyId: string;
+  competencyName: string;
+};
+
 export default function Template({
   params,
 }: {
@@ -40,8 +46,7 @@ export default function Template({
 
   const competencies: Competency[] = data?.questions
     ? Object.values(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        data.questions.reduce((acc: Record<string, Competency>, q: any) => {
+        data.questions.reduce((acc: Record<string, Competency>, q: TemplateQuestion) => {
           const id = q.competencyId;
           if (!acc[id]) {
             acc[id] = {

@@ -31,7 +31,7 @@ export default async function DashboardGuardLayout({
     redirect("/login");
   }
 
-  const user: any = session.user;
+  const user = session.user;
   const allowed = isAdminRole(user?.role);
 
   // Logged in, but not allowed -> send to correct employee area

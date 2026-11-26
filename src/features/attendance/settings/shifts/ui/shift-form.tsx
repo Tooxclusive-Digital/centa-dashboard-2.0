@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import type { Shift } from "@/types/shift.type";
-import { shiftDays } from "../schema/shift.schema";
+import { shiftDays, type ShiftFormValues } from "../schema/shift.schema";
 import { useOfficeLocationsQuery } from "../hooks/use-office-locations-query";
 import { useShiftMutation } from "../hooks/use-shift-mutation";
 import { useShiftForm } from "../hooks/use-shift-form";
@@ -54,7 +54,7 @@ export function ShiftFormPage({
     onError: setError,
   });
 
-  const onSubmit = async (values: any) => {
+  const onSubmit = async (values: ShiftFormValues) => {
     const payload = { ...values, workingDays: selectedWorkingDays };
 
     if (isEditing) {

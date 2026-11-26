@@ -31,7 +31,7 @@ export default function RoleList({
               className={`h-auto w-full justify-start rounded-xl border px-3 py-2.5 text-left font-medium shadow-none ${
                 activeRoleId === role.id
                   ? "border-transparent bg-primary-soft font-semibold text-primary hover:bg-primary-soft"
-                  : "border-line-soft bg-white text-ink hover:bg-[#F3F5F7]"
+                  : "border-line-soft bg-white text-ink hover:bg-tint"
               }`}
             >
               {role.title}

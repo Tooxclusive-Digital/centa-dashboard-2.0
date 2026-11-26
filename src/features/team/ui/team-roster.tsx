@@ -17,9 +17,9 @@ const TODAY: Record<TodayStatus, { label: string; className: string }> = {
   late: { label: "Late", className: "bg-warning-soft text-warning-ink" },
   absent: { label: "Not clocked in", className: "bg-danger-soft text-danger" },
   on_leave: { label: "On leave", className: "bg-primary-soft text-primary" },
-  weekend: { label: "Weekend", className: "bg-[#F1F3F5] text-ink-2" },
-  holiday: { label: "Holiday", className: "bg-[#F1F3F5] text-ink-2" },
-  not_rostered: { label: "Not rostered", className: "bg-[#F1F3F5] text-ink-2" },
+  weekend: { label: "Weekend", className: "bg-fill text-ink-2" },
+  holiday: { label: "Holiday", className: "bg-fill text-ink-2" },
+  not_rostered: { label: "Not rostered", className: "bg-fill text-ink-2" },
 };
 
 function TodayPill({ today }: { today: TeamMember["today"] }) {
@@ -47,9 +47,9 @@ function TaskSummary({ member }: { member: TeamMember }) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progress}
-            className="h-1.5 w-20 overflow-hidden rounded-full bg-[#EDF0F2]"
+            className="h-1.5 w-20 overflow-hidden rounded-full bg-fill"
           >
-            <span className="block h-1.5 rounded-full bg-[#1C8792]" style={{ width: `${progress}%` }} />
+            <span className="block h-1.5 rounded-full bg-brand-core" style={{ width: `${progress}%` }} />
           </span>
           <span className="text-[13px] font-semibold tabular-nums text-ink">{progress}%</span>
         </span>

@@ -27,10 +27,10 @@ import { useVerifyInvitation } from "../hooks/use-verify-invitation";
 function TeamMark() {
   return (
     <div aria-hidden="true" className="flex items-center">
-      <span className="flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-[#FFE3D3] text-[15px] font-bold text-[#8A3A12]">
+      <span className="flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-orange-soft text-[15px] font-bold text-orange-ink">
         TA
       </span>
-      <span className="-ml-3 flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-[#ECE8FF] text-[15px] font-bold text-[#4B3AA8]">
+      <span className="-ml-3 flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-violet-soft text-[15px] font-bold text-violet-ink">
         CE
       </span>
       <span className="-ml-3 flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-primary text-white">

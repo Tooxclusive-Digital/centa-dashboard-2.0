@@ -236,7 +236,7 @@ export function OrgChartView({ selfService = false, embedded = false }: { selfSe
 
       <div
         className={cn(
-          "relative overflow-hidden rounded-[20px] border border-line-soft bg-[#F7F9FA]",
+          "relative overflow-hidden rounded-[20px] border border-line-soft bg-subtle",
           embedded ? "h-[min(640px,calc(100dvh-220px))]" : "h-[calc(100dvh-300px)] min-h-[520px]",
         )}
       >

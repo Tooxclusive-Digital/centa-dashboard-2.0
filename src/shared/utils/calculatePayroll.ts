@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Bonus } from "@/types/bonus.type";
@@ -61,7 +60,17 @@ export function CalculatePayroll(
   groups: EmployeeGroup[] | undefined,
   customDeduction: Deduction[] | undefined,
   bonuses: Bonus[] | undefined,
-  settings: any
+  /** Company defaults, used when the employee\'s group sets nothing. */
+  settings:
+    | {
+        applyPension?: boolean;
+        applyNHF?: boolean;
+        applyPaye?: boolean;
+        basicPercent?: number;
+        housingPercent?: number;
+        transportPercent?: number;
+      }
+    | undefined
 ): EmployeePayroll[] {
   if (!employees) return [];
   return employees.map((employee) => {

@@ -49,8 +49,7 @@ function ParticipantActions({ participant }: { participant: Appraisal }) {
 const columns: ColumnDef<Appraisal & { progress: number }>[] = [
   {
     accessorKey: "employee",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    header: ({ column }: { column: any }) => (
+    header: ({ column }) => (
       <Button
         variant="ghost"
         className="px-0 hover:bg-transparent"

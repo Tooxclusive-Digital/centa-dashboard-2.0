@@ -5,7 +5,7 @@ import { use, useMemo } from "react";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { FormPageFallback } from "@/shared/ui/form-page";
 
-import { EmploymentDetailsForm } from "../../../_components/EmploymentDetailsForm";
+import { EmploymentDetailsForm, type EmploymentFormValues } from "../../../_components/EmploymentDetailsForm";
 import type { EmploymentDetails } from "../../../_components/jobs/EmploymentDetailsCard";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +21,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
       core
         ? {
             employeeNumber: core.employeeNumber,
-            employmentStatus: core.employmentStatus,
+            employmentStatus: core.employmentStatus as EmploymentFormValues["employmentStatus"],
             employmentStartDate: core.effectiveDate?.slice(0, 10) ?? "",
             confirmed: Boolean(core.confirmed),
             departmentId: core.departmentId ?? "",

@@ -141,7 +141,7 @@ export default function ChecklistCard({
   const doneCount = entries.filter((e) => e.status === "done").length;
   const total = entries.length;
   const rowLink = cn(
-    "group block transition-colors hover:bg-[#F8FAFB] focus-visible:rounded-xl",
+    "group block transition-colors hover:bg-subtle focus-visible:rounded-xl",
     focusRing,
   );
 
@@ -154,7 +154,7 @@ export default function ChecklistCard({
       {!isLoading && (
         <Card className="overflow-hidden">
           {total > 0 ? (
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#EEF1F3] px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line-faint px-5 py-4 sm:px-6">
               <span className="text-sm font-semibold text-ink">
                 {doneCount} of {total} done
               </span>
@@ -164,7 +164,7 @@ export default function ChecklistCard({
                 aria-valuemin={0}
                 aria-valuemax={total}
                 aria-valuenow={doneCount}
-                className="h-1.5 min-w-[160px] flex-1 overflow-hidden rounded-full bg-[#EDF0F2] sm:max-w-[320px]"
+                className="h-1.5 min-w-[160px] flex-1 overflow-hidden rounded-full bg-fill sm:max-w-[320px]"
               >
                 <div
                   className="h-1.5 rounded-full bg-primary transition-[width]"
@@ -174,7 +174,7 @@ export default function ChecklistCard({
             </div>
           ) : null}
           <CardContent className="p-0">
-            <ul className="divide-y divide-[#EEF1F3]">
+            <ul className="divide-y divide-line-faint">
               {sorted.map(({ key, status, meta, Icon, isRequired }) => {
                 const isExtra = meta.tags?.includes("extra") ?? false;
                 const done = status === "done";

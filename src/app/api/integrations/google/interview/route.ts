@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { OAuth2Client } from "google-auth-library";
+import { isUnauthorized } from "@/lib/google/is-unauthorized";
 import { createGoogleInterviewEvent } from "@/lib/google/createGoogleInterviewEvent";
 import { getServerAuthSession } from "@/lib/auth";
 import { NextRequest } from "next/server";
@@ -8,7 +9,7 @@ import { getGoogleOAuthClient } from "@/lib/google/oauthClient";
 import { google } from "googleapis";
 
 // Refresh access token if expired
-const refreshAccessToken = async (oauthClient: any) => {
+const refreshAccessToken = async (oauthClient: OAuth2Client) => {
   try {
     const { credentials } = await oauthClient.refreshAccessToken();
     oauthClient.setCredentials(credentials);
@@ -73,8 +74,8 @@ export async function POST(req: NextRequest) {
       attendees: body.interviewerEmails,
       timezone: "UTC",
     });
-  } catch (err: any) {
-    if (err?.code === 401 || err?.response?.status === 401) {
+  } catch (err) {
+    if (isUnauthorized(err)) {
       try {
         // Refresh token logic
         const refreshedAccessToken = await refreshAccessToken(oauthClient);

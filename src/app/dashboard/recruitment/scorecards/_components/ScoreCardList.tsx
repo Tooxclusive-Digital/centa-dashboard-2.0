@@ -78,7 +78,7 @@ export default function ScoreCardList({ scoreCards }: { scoreCards: ScoreCard[] 
           {criteria.length ? (
             <ul className="flex flex-col">
               {criteria.map((item) => (
-                <li key={item.id} className="border-t border-[#EEF1F3] py-3 first:border-t-0">
+                <li key={item.id} className="border-t border-line-faint py-3 first:border-t-0">
                   <p className="text-sm font-medium text-ink">{item.name}</p>
                   <p className="mt-0.5 text-[13px] text-ink-3">
                     {item.description} Scored out of {item.maxScore}.

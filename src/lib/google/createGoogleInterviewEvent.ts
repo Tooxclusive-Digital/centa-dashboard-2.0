@@ -1,9 +1,9 @@
 // lib/google/createGoogleInterviewEvent.ts
+import type { OAuth2Client } from "google-auth-library";
 import { google } from "googleapis";
 
 interface CreateGoogleInterviewEventParams {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  oauthClient: any; // or OAuth2Client if typed
+  oauthClient: OAuth2Client;
   summary: string;
   description?: string;
   startTime: string;

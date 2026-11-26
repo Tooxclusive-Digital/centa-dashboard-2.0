@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import {
@@ -15,7 +14,8 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 
 // Fix Leaflet marker icons
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+// Leaflet's own icon lookup breaks under bundlers; use the CDN images below.
+delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.3/images/marker-icon-2x.png",
@@ -25,14 +25,17 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.3/images/marker-shadow.png",
 });
 
-const SearchControl = ({ setCoords }: { setCoords: (coords: any) => void }) => {
+type Coords = { lat: number; lng: number };
+
+const SearchControl = ({ setCoords }: { setCoords: (coords: Coords) => void }) => {
   const map = useMap();
-  const controlRef = useRef<any>(null);
+  const controlRef = useRef<L.Control | null>(null);
 
   useEffect(() => {
     const provider = new OpenStreetMapProvider();
 
-    const searchControl = new (GeoSearchControl as any)({
+    // A factory, not a class.
+    const searchControl = GeoSearchControl({
       provider,
       style: "bar",
       autoClose: true,
@@ -44,8 +47,8 @@ const SearchControl = ({ setCoords }: { setCoords: (coords: any) => void }) => {
     controlRef.current = searchControl;
     map.addControl(searchControl);
 
-    map.on("geosearch/showlocation", (e: any) => {
-      const { x, y } = e.location;
+    map.on("geosearch/showlocation", (e) => {
+      const { x, y } = (e as L.LeafletEvent & { location: { x: number; y: number } }).location;
       setCoords({ lat: y, lng: x });
       map.setView([y, x], 15);
     });
@@ -63,7 +66,7 @@ const SearchControl = ({ setCoords }: { setCoords: (coords: any) => void }) => {
 const MapClickHandler = ({
   setCoords,
 }: {
-  setCoords: (coords: { lat: number; lng: number }) => void;
+  setCoords: (coords: Coords) => void;
 }) => {
   useMapEvents({
     click(e) {
@@ -77,8 +80,8 @@ export default function MapComponent({
   coords,
   setCoords,
 }: {
-  coords: { lat: number; lng: number };
-  setCoords: (coords: { lat: number; lng: number }) => void;
+  coords: Coords;
+  setCoords: (coords: Coords) => void;
 }) {
   return (
     <MapContainer

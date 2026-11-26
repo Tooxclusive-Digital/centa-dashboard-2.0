@@ -1,27 +1,29 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import BackButton from "@/shared/ui/back-button";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { ApplicationForm } from "../../_components/ApplicationForm";
+import {
+  ApplicationForm,
+  type ApplicationField,
+  type ApplicationQuestion,
+  type ApplicationValues,
+} from "../../_components/ApplicationForm";
 import { useSession } from "next-auth/react";
 import { isAxiosError } from "@/lib/axios";
 import { useQuery } from "@tanstack/react-query";
 import PageHeader from "@/shared/ui/page-header";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Button } from "@/shared/ui/button";
-import Link from "next/link";
+import { use, useState } from "react";
 
-interface PageProps {
-  params: {
-    id: string;
-  };
-}
+type ApplicationFormData = {
+  fields: ApplicationField[];
+  questions: ApplicationQuestion[];
+};
 
-export default function ApplyPage({ params }: PageProps) {
+export default function ApplyPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: jobId } = use(params);
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const axiosInstance = useAxiosAuth();
@@ -32,32 +34,32 @@ export default function ApplyPage({ params }: PageProps) {
     successMessage: "Application submitted successfully",
     onSuccess: () => {
       setError(null);
-      router.push(`/dashboard/recruitment/jobs/${params.id}`);
+      router.push(`/dashboard/recruitment/jobs/${jobId}`);
     },
   });
 
-  const fetchForm = async () => {
+  const fetchForm = async (): Promise<ApplicationFormData | undefined> => {
     try {
       const res = await axiosInstance.get(
-        `/api/jobs/${params.id}/application-form`,
+        `/api/jobs/${jobId}/application-form`,
       );
       return res.data.data;
     } catch (error) {
       if (isAxiosError(error) && error.response) {
-        return [];
+        return { fields: [], questions: [] };
       }
     }
   };
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["application-form", params.id],
+    queryKey: ["application-form", jobId],
     queryFn: () => fetchForm(),
     enabled: Boolean(session?.backendTokens?.accessToken),
     refetchOnMount: true,
   });
 
   if (status === "loading" || isLoading) return <Skeleton className="h-[420px] rounded-[20px]" />;
-  if (isError) return <p>Error loading data</p>;
+  if (isError || !data) return <p>Error loading data</p>;
 
   function mapFormToDto({
     values,
@@ -67,9 +69,9 @@ export default function ApplyPage({ params }: PageProps) {
     applicationSource,
     candidateSource,
   }: {
-    values: Record<string, any>;
-    fields: any[];
-    questions: any[];
+    values: ApplicationValues;
+    fields: ApplicationField[];
+    questions: ApplicationQuestion[];
     jobId: string;
     applicationSource: string;
     candidateSource: string;
@@ -79,7 +81,7 @@ export default function ApplyPage({ params }: PageProps) {
 
       const value =
         field.fieldType === "file"
-          ? (rawValue?.base64 ?? "") // ✅ send only base64
+          ? ((rawValue as { base64?: string } | null | undefined)?.base64 ?? "") // send only base64
           : String(rawValue ?? "");
 
       return {
@@ -103,12 +105,12 @@ export default function ApplyPage({ params }: PageProps) {
     };
   }
 
-  const handleApplicationSubmit = async (values: any) => {
+  const handleApplicationSubmit = async (values: ApplicationValues) => {
     const dto = mapFormToDto({
       values,
       fields: data.fields,
       questions: data.questions,
-      jobId: params.id, // pass from props/context
+      jobId,
       applicationSource: "career_page", // or dynamic
       candidateSource: "referral", // or dynamic
     });

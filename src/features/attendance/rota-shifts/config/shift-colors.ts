@@ -1,10 +1,10 @@
 /** Same tints as Avatars, so text on them stays readable. */
 const SHIFT_TINTS = [
-  "bg-[#E3EEFF] text-[#1F4E9C]",
-  "bg-[#E2F4EA] text-[#166443]",
-  "bg-[#ECE8FF] text-[#4B3AA8]",
-  "bg-[#FFF1D6] text-[#7A5200]",
-  "bg-[#FFE3D3] text-[#8A3A12]",
+  "bg-blue-soft text-blue-ink",
+  "bg-green-soft text-green-ink",
+  "bg-violet-soft text-violet-ink",
+  "bg-amber-soft text-amber-ink",
+  "bg-orange-soft text-orange-ink",
 ];
 
 /** A shift keeps its colour from week to week. Each card also names its shift. */

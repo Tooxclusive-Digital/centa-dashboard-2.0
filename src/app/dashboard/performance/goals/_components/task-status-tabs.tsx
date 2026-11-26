@@ -37,7 +37,7 @@ export function TaskStatusTabs({
               <Icon className="mr-2 h-4 w-4" />
               {label}
               {total > 0 ? (
-                <span className="ml-2 rounded-full bg-[#EEF1F4] px-1.5 text-xs font-semibold text-ink-2">
+                <span className="ml-2 rounded-full bg-fill px-1.5 text-xs font-semibold text-ink-2">
                   {total}
                 </span>
               ) : null}

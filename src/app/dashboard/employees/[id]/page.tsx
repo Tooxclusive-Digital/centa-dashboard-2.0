@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import type { EmployeeRecord } from "../_components/employee-record.type";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
@@ -104,7 +104,7 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
     ...(payrollQ.data || {}),
     ...(leaveQ.data || {}),
     ...(attendanceQ.data || {}),
-  } as any;
+  } as EmployeeRecord;
 
   const avatarUrl = data?.avatarUrl as string | undefined;
 

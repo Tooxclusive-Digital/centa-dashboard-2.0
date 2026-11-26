@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import PageHeader from "@/shared/ui/page-header";
@@ -154,7 +153,7 @@ export default function OfferCreatePage() {
     <div className="flex max-w-4xl flex-col gap-6">
       <PageHeader title="Create offer letter" />
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
         <TabsList className="mb-4">
           <TabsTrigger value="form">Fill Fields</TabsTrigger>
           <TabsTrigger value="preview">Preview</TabsTrigger>

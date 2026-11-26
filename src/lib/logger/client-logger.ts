@@ -1,9 +1,19 @@
 type ClientLogLevel = "error" | "warn" | "info";
 
+/** Anything worth logging; the fields below get scrubbed or truncated. */
+type LogMeta = {
+  url?: unknown;
+  headers?: Record<string, unknown>;
+  config?: { headers?: Record<string, unknown> };
+  responseData?: unknown;
+  data?: unknown;
+  [key: string]: unknown;
+};
+
 export function logClientEvent(
   level: ClientLogLevel,
   message: string,
-  meta?: any,
+  meta?: LogMeta,
 ) {
   // Prevent logging endpoint recursion
   if (meta?.url && String(meta.url).includes("/api/log-client-error")) return;
@@ -25,7 +35,7 @@ export function logClientEvent(
   }).catch(() => {});
 }
 
-function sanitize(meta: any) {
+function sanitize(meta: LogMeta | undefined) {
   if (!meta) return meta;
 
   // Avoid leaking tokens / cookies / passwords
@@ -37,7 +47,7 @@ function sanitize(meta: any) {
     clone.config.headers.Authorization = "[redacted]";
 
   // Truncate big bodies
-  const truncate = (v: any) => {
+  const truncate = (v: unknown) => {
     try {
       const s = typeof v === "string" ? v : JSON.stringify(v);
       return s.length > 2000 ? s.slice(0, 2000) + "…(truncated)" : s;
@@ -52,7 +62,7 @@ function sanitize(meta: any) {
   return clone;
 }
 
-function structuredCloneSafe(value: any) {
+function structuredCloneSafe<T>(value: T): T {
   try {
     return structuredClone(value);
   } catch {

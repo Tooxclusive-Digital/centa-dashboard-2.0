@@ -132,7 +132,7 @@ export function UpcomingBirthdaysCard({
                 <span
                   className={cn(
                     "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
-                    c.soon ? "bg-coral-soft text-[#A3243A]" : "bg-[#F1F3F5] text-ink-2",
+                    c.soon ? "bg-coral-soft text-danger" : "bg-fill text-ink-2",
                   )}
                 >
                   {c.text}
@@ -203,7 +203,7 @@ export function DepartmentsCard({
               <span className="truncate text-[13.5px] text-ink" title={d.name}>
                 {d.name}
               </span>
-              <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-r bg-[#EEF1F3]">
+              <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-r bg-fill">
                 <span
                   className="block h-2.5 rounded-r bg-brand-core"
                   style={{ width: `${(d.count / max) * 100}%` }}

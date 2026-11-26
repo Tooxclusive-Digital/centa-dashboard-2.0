@@ -118,9 +118,7 @@ export default function OffboardingConfigModal({
       });
     }
   }, [isEditing, data, form]);
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const onSubmit = async (values: any) => {
+  const onSubmit = async (values: z.infer<(typeof schemas)[typeof activeTab]>) => {
     if (isEditing && data?.id) {
       await updateMutation(values, setError, onClose);
     } else {

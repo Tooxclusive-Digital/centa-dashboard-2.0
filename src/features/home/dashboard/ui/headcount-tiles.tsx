@@ -58,7 +58,7 @@ export function HeadcountTiles({ data }: { data?: SummaryData | null }) {
             aria-label={label}
             className={
               "flex min-w-0 flex-col gap-1 px-3 py-4 sm:flex-[1_1_220px] sm:gap-3.5 sm:rounded-2xl sm:border sm:border-line-soft sm:bg-white sm:px-[22px] sm:py-5" +
-              (i > 0 ? " border-l border-[#EDF0F2] sm:border-l" : "")
+              (i > 0 ? " border-l border-line-faint sm:border-l" : "")
             }
           >
             <div className="flex items-center justify-between gap-3">

@@ -56,7 +56,7 @@ function FolderRow({
       <div
         className={cn(
           "flex items-center gap-1 rounded-xl pr-1 transition-colors",
-          isActive ? "bg-primary-soft" : "hover:bg-[#F8FAFB]",
+          isActive ? "bg-primary-soft" : "hover:bg-subtle",
         )}
         style={{ paddingLeft: 4 + depth * 16 }}
       >

@@ -56,7 +56,7 @@ export default function LeaveDaysAndEligibilitySettings() {
         />
       </SettingRow>
       {allowUnconfirmed ? (
-        <div className="border-t border-[#EEF1F3] py-3.5">
+        <div className="border-t border-line-faint py-3.5">
           <Label htmlFor="allowed-types" className="text-sm font-medium text-ink">
             Allowed leave types
           </Label>
@@ -82,7 +82,7 @@ export default function LeaveDaysAndEligibilitySettings() {
         />
       </SettingRow>
       {excludeWeekends ? (
-        <div className="border-t border-[#EEF1F3] py-3.5">
+        <div className="border-t border-line-faint py-3.5">
           <Label htmlFor="weekend-days" className="text-sm font-medium text-ink">
             Weekend days
           </Label>

@@ -1,5 +1,4 @@
 import React from "react";
-import Image from "next/image";
 import { FiUser, FiPhone, FiMail } from "react-icons/fi";
 import { format, parseISO, isValid as isValidDate } from "date-fns";
 import { RecordLink } from "../records/record-link";
@@ -61,8 +60,14 @@ export function KeyValueCard({ items }: KeyValueCardProps) {
 
 interface ProfileCardProps {
   profile?: Partial<Profile> | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  core: any; // expects at least { id, firstName, lastName, employeeNumber, email }
+  core?: {
+    id?: string;
+    firstName?: string;
+    lastName?: string;
+    employeeNumber?: string;
+    email?: string;
+    avatarUrl?: string;
+  } | null;
   avatarUrl?: string;
   /** Hides employment-only details for employees viewing their own record. */
   selfService?: boolean;
@@ -92,7 +97,7 @@ export function ProfileCard({ profile, core, avatarUrl, editBase }: ProfileCardP
           Personal information
         </h2>
         <RecordLink
-          href={recordPath(editBase ?? employeeBase(core?.id), "profile")}
+          href={recordPath(editBase ?? employeeBase(core?.id ?? ""), "profile")}
           label="Edit personal information"
         />
       </div>

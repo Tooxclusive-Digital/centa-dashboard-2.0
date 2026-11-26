@@ -1,8 +1,8 @@
+import type { OAuth2Client } from "google-auth-library";
 import { google } from "googleapis";
 
 type RescheduleEventParams = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  oauthClient: any;
+  oauthClient: OAuth2Client;
   eventId: string;
   startTime: string;
   endTime: string;

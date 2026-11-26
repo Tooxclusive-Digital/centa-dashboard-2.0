@@ -40,7 +40,7 @@ export default function FeedbackSection({
       <DashboardCard title="Feedback" description="Received during this cycle">
         <ul className="flex flex-col">
           {feedback.map((item) => (
-            <li key={item.id} className="border-t border-[#EEF1F3] first:border-t-0">
+            <li key={item.id} className="border-t border-line-faint first:border-t-0">
               <Link
                 href={`/dashboard/performance/feedback/${item.id}?back=${encodeURIComponent(pathname)}`}
                 className={cn(

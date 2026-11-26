@@ -52,7 +52,7 @@ export function PayslipTable({
     return data.some((e) => {
       const rs = e.reimbursements ?? [];
       return (
-        rs.reduce((sum, r) => sum + (Number((r as any).amount) || 0), 0) > 0
+        rs.reduce((sum, r) => sum + (Number(r.amount) || 0), 0) > 0
       );
     });
   }, [data]);
@@ -140,7 +140,7 @@ export function PayslipTable({
     cell: ({ row }) => {
       const reimbursements = row.original.reimbursements || [];
       const total = reimbursements.reduce(
-        (sum, r: any) => sum + (Number(r.amount) || 0),
+        (sum, r) => sum + (Number(r.amount) || 0),
         0,
       );
       return (
