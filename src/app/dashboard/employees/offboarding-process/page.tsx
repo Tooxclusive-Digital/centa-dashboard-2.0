@@ -11,6 +11,7 @@ import { FaCirclePlus } from "react-icons/fa6";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table";
 import OffboardingConfigModal from "./_components/OffboardingConfigModal";
+import { dueLabel } from "../offboarding/_components/offboarding-dates";
 import { useQuery } from "@tanstack/react-query";
 import Loading from "@/shared/ui/loading";
 import { isAxiosError } from "axios";
@@ -24,6 +25,8 @@ type Item = {
   isGlobal: boolean;
   companyId: string | null;
   isAssetReturnStep?: boolean;
+  assignee?: "hr" | "manager";
+  dueOffsetDays?: number | null;
 };
 
 const sidebarItems: {
@@ -103,7 +106,14 @@ export default function TerminationConfigPage() {
         accessorKey: "name",
         header: "Name",
         cell: ({ row }) => (
-          <div className="font-medium text-md py-2.5">{row.original.name}</div>
+          <div className="flex items-center gap-2 py-2.5">
+            <span className="font-medium text-md">{row.original.name}</span>
+            {row.original.isGlobal ? (
+              <span className="rounded-full bg-fill px-2 py-0.5 text-[11.5px] font-semibold text-ink-2">
+                Default
+              </span>
+            ) : null}
+          </div>
         ),
       },
       {
@@ -117,16 +127,34 @@ export default function TerminationConfigPage() {
       },
     ];
 
-    const checklistColumn: ColumnDef<Item> = {
-      id: "assetReturn",
-      header: "Asset Step",
-      cell: ({ row }) =>
-        row.original.isAssetReturnStep ? (
-          <span className="text-xs text-warning-ink font-semibold">Yes</span>
-        ) : (
-          "-"
+    const checklistColumns: ColumnDef<Item>[] = [
+      {
+        id: "owner",
+        header: "Done by",
+        cell: ({ row }) => (
+          <span className="text-sm">
+            {row.original.assignee === "manager" ? "Line manager" : "HR"}
+          </span>
         ),
-    };
+      },
+      {
+        id: "due",
+        header: "Due",
+        cell: ({ row }) => (
+          <span className="text-sm text-ink-2">{dueLabel(row.original.dueOffsetDays)}</span>
+        ),
+      },
+      {
+        id: "assetReturn",
+        header: "Asset Step",
+        cell: ({ row }) =>
+          row.original.isAssetReturnStep ? (
+            <span className="text-xs text-warning-ink font-semibold">Yes</span>
+          ) : (
+            "-"
+          ),
+      },
+    ];
 
     const metaColumns: ColumnDef<Item>[] = [
       {
@@ -149,7 +177,7 @@ export default function TerminationConfigPage() {
     // Combine columns conditionally
     const columns: ColumnDef<Item>[] =
       activeTab === "checklist"
-        ? [...baseColumns, checklistColumn, ...metaColumns]
+        ? [...baseColumns, ...checklistColumns, ...metaColumns]
         : [...baseColumns, ...metaColumns];
 
     return <DataTable columns={columns} data={list} />;

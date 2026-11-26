@@ -172,9 +172,7 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
               <EmploymentDetailsCard
                 details={data.core}
                 employeeId={id}
-                employeeName={`${data.core?.lastName ?? ""} ${
-                  data.core?.firstName ?? ""
-                }`}
+                employeeName={fullName}
               />
               <div className="grid gap-4 md:grid-cols-2">
                 <CompensationCard
