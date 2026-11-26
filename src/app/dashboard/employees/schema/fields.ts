@@ -256,6 +256,12 @@ export const compensationFields: FieldConfig[] = [
     type: "text",
     cols: 6 as AllowedCols,
   },
+  {
+    name: "annualRent",
+    label: "Annual rent (for rent relief)",
+    type: "text",
+    cols: 6 as AllowedCols,
+  },
 ];
 
 export const profileSchema = z.object({
@@ -345,6 +351,12 @@ export const compensationSchema = z.object({
     .string()
     .min(1, "Gross salary is required")
     .refine((v) => Number.isFinite(Number(v.replace(/,/g, ""))), { message: "Enter a number" }),
+  annualRent: z
+    .string()
+    .optional()
+    .refine((v) => !v || (Number.isFinite(Number(v.replace(/,/g, ""))) && Number(v.replace(/,/g, "")) >= 0), {
+      message: "Enter the rent as a number, or leave it blank",
+    }),
 });
 
 export type CompensationForm = z.infer<typeof compensationSchema>;

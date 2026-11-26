@@ -25,6 +25,7 @@ import { useSession } from "next-auth/react";
 import LeaveBalanceAndRequest from "../_components/LeaveBalanceAndRequest";
 import PayslipDetailsTable from "../_components/PayslipDetails";
 import AttendanceComponent from "../_components/Attendance";
+import { EmployeeDocuments } from "../_components/EmployeeDocuments";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import PageHeader from "@/shared/ui/page-header";
 import BackButton from "@/shared/ui/back-button";
@@ -216,7 +217,9 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
         </TabsContent>
 
         {/* Stubs */}
-        <TabsContent value="documents"></TabsContent>
+        <TabsContent value="documents">
+          <EmployeeDocuments employeeId={id} />
+        </TabsContent>
         <TabsContent value="lifecycle"></TabsContent>
         <TabsContent value="benefits"></TabsContent>
       </Tabs>

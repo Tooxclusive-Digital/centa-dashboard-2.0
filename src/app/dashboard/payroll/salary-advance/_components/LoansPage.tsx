@@ -85,7 +85,11 @@ export default function LoansPage({ loans }: { loans: Loan[] }) {
   const [adding, setAdding] = useState(false);
   const [editingLoan, setEditingLoan] = useState<Loan | null>(null);
 
-  const ongoing = loans.filter((loan) => loan.status !== "paid");
+  // Being repaid: approved, and not yet paid off.
+  const repaying = loans.filter((loan) => loan.status === "approved" || loan.status === "ongoing");
+  // The Ongoing tab also shows requests waiting for review. Rejected ones are
+  // in History.
+  const ongoing = loans.filter((loan) => loan.status === "pending" || repaying.includes(loan));
   const settled = loans.filter((loan) => loan.status === "paid");
 
   const columns = useMemo<ColumnDef<Loan>[]>(
@@ -180,9 +184,9 @@ export default function LoansPage({ loans }: { loans: Loan[] }) {
         <StatTile
           icon={<WalletIcon />}
           label="Outstanding"
-          value={formatCurrency(sumOf(ongoing, (loan) => loan.outstandingBalance))}
+          value={formatCurrency(sumOf(repaying, (loan) => loan.outstandingBalance))}
         />
-        <StatTile icon={<ClockIcon />} label="Ongoing advances" value={ongoing.length} />
+        <StatTile icon={<ClockIcon />} label="Ongoing advances" value={repaying.length} />
         <StatTile
           icon={<CheckCircleIcon />}
           label="Repaid to date"
