@@ -17,7 +17,7 @@ const EMPTY: LeaveApprovalSettings = {
   autoApproveAfterDays: 0,
 };
 
-export function useleaveapprovalsettings() {
+export function useLeaveApprovalSettings() {
   const { data: session } = useSession();
   const axiosInstance = useAxiosAuth();
   const token = session?.backendTokens?.accessToken;

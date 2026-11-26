@@ -7,7 +7,6 @@ export function extractErrorMessage(error: unknown): string {
     if (
       responseData?.error?.message &&
       Array.isArray(responseData.error.message) &&
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       responseData.error.message.every((item: { error: any }) => item.error)
     ) {
       return responseData.error.message

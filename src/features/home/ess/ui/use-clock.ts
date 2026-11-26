@@ -70,7 +70,7 @@ export function useClock() {
     if (status !== "authenticated" || !employeeId || !userId) return;
     let cancelled = false;
 
-    const useStored = () => {
+    const restoreStored = () => {
       const stored = loadState(userId);
       setClockIn(stored.clockIn ? new Date(stored.clockIn) : null);
       setClockOut(stored.clockOut ? new Date(stored.clockOut) : null);
@@ -85,10 +85,10 @@ export function useClock() {
           setClockIn(checkInTime ? new Date(checkInTime) : null);
           setClockOut(checkOutTime ? new Date(checkOutTime) : null);
         } else {
-          useStored();
+          restoreStored();
         }
       } catch {
-        if (!cancelled) useStored();
+        if (!cancelled) restoreStored();
       } finally {
         if (!cancelled) setReady(true);
       }
