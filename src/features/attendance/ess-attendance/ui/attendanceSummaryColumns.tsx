@@ -2,7 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { differenceInMinutes } from "date-fns";
 
 import { safeFormatTime } from "@/features/attendance/core/ui/attendance-columns";
-import { AttendanceStatusBadge } from "@/shared/ui/attendance-status-badge";
+import { AttendanceDayStatus } from "@/shared/ui/attendance-status-badge";
 import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
 
 import type { AttendanceRecord } from "../types/employee-attendance.types";
@@ -40,6 +40,8 @@ export const attendanceSummaryColumns: ColumnDef<AttendanceRecord>[] = [
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => <AttendanceStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <AttendanceDayStatus status={row.original.status} halfDay={row.original.isHalfDay} />
+    ),
   },
 ];

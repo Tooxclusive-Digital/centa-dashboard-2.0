@@ -20,6 +20,7 @@ import { useDropzone } from "react-dropzone";
 import { Button } from "@/shared/ui/button";
 import Link from "next/link";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
+import { useToast } from "@/shared/hooks/use-toast";
 import Image from "next/image";
 
 interface EmployeeModalProps {
@@ -40,15 +41,31 @@ const csvSchema = z.object({
       { message: "Only CSV and XLSX files are allowed." },
     ),
 });
+type SkippedRow = { rowIndex: number; email?: string; employeeNumber?: string; error: string };
+
+type ImportResult = { successCount?: number; failedRows?: SkippedRow[] };
+
 const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
+  const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  // Rows the last upload skipped, so HR can fix and upload just those.
+  const [skipped, setSkipped] = useState<SkippedRow[]>([]);
+  const [added, setAdded] = useState(0);
 
   const uploadMultipleEmployees = useCreateMutation({
     endpoint: "/api/employees/bulk",
-    successMessage: "Employees added successfully",
+    // The result decides the message: some rows can be skipped.
+    successMessage: "",
     refetchKey: "employees onboarding",
   });
+
+  const close = () => {
+    setSkipped([]);
+    setAdded(0);
+    setError(null);
+    onClose();
+  };
 
   const form = useForm<z.infer<typeof csvSchema>>({
     resolver: zodResolver(csvSchema),
@@ -79,13 +96,37 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
 
   const onSubmit = async (values: z.infer<typeof csvSchema>) => {
     setError(null);
+    setSkipped([]);
     const formdata = new FormData();
     formdata.append("file", values.file[0]);
-    await uploadMultipleEmployees(formdata, setError, form.reset, onClose);
+    const response = (await uploadMultipleEmployees(formdata, setError)) as
+      | { data?: ImportResult }
+      | ImportResult
+      | undefined;
+    if (!response) return;
+
+    const result: ImportResult =
+      "data" in response && response.data ? response.data : (response as ImportResult);
+    const count = result.successCount ?? 0;
+    const failed = result.failedRows ?? [];
+
+    form.reset();
+    setFileName(null);
+    if (failed.length) {
+      setAdded(count);
+      setSkipped(failed);
+      return;
+    }
+    toast({
+      title: count === 1 ? "1 employee added" : `${count} employees added`,
+      description: "Each of them gets an email inviting them to sign in.",
+      variant: "success",
+    });
+    close();
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Upload CSV File</DialogTitle>
@@ -159,15 +200,36 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
           </div>
 
           <p className="text-sm text-ink-3 mt-2 w-2/3">
-            Please Make sure the CSV file is formatted correctly. You can download
+            Please make sure the file is formatted correctly. You can download
             an example above.
           </p>
 
           {/* Display error message if there is one */}
           {error ? <FormError message={error} /> : ""}
+
+          {skipped.length ? (
+            <div role="status" className="mt-4 rounded-xl bg-warning-soft p-4 text-sm">
+              <p className="font-semibold text-ink">
+                {added ? `${added} added. ` : ""}
+                {skipped.length === 1 ? "1 row was skipped." : `${skipped.length} rows were skipped.`}
+              </p>
+              <p className="mt-1 text-ink-2">
+                Fix these rows in your file, then upload just them again. Row numbers count the
+                heading row.
+              </p>
+              <ul className="mt-3 max-h-48 space-y-1.5 overflow-y-auto">
+                {skipped.map((row) => (
+                  <li key={row.rowIndex} className="text-ink-2">
+                    <span className="font-medium text-ink">Row {row.rowIndex + 1}</span>
+                    {row.email ? ` (${row.email})` : ""}: {row.error}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Cancel
+          <Button variant="outline" onClick={close}>
+            {skipped.length ? "Close" : "Cancel"}
           </Button>
           <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
             Add

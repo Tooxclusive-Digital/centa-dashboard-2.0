@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 import type { MonthlySummary } from "@/types/attendance-reports.type";
 
 const countColumn = (
-  key: "present" | "late" | "onLeave" | "holidays" | "penalties",
+  key: "present" | "late" | "halfDays" | "onLeave" | "holidays" | "penalties",
   label: string,
 ): ColumnDef<MonthlySummary> => ({
   accessorKey: key,
   header: ({ column }) => <SortHeader column={column} label={label} />,
-  cell: ({ row }) => <span className="tabular-nums">{row.original[key]}</span>,
+  cell: ({ row }) => <span className="tabular-nums">{row.original[key] ?? 0}</span>,
 });
 
 export const MonthlySummaryColumns: ColumnDef<MonthlySummary>[] = [
@@ -32,6 +32,7 @@ export const MonthlySummaryColumns: ColumnDef<MonthlySummary>[] = [
   },
   countColumn("present", "Present"),
   countColumn("late", "Late"),
+  countColumn("halfDays", "Half days"),
   {
     accessorKey: "absent",
     header: ({ column }) => <SortHeader column={column} label="Absent" />,

@@ -4,7 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 
 import type { AttendanceSummaryItem } from "@/features/attendance/core/types/attendance.type";
-import { AttendanceStatusBadge } from "@/shared/ui/attendance-status-badge";
+import { AttendanceDayStatus } from "@/shared/ui/attendance-status-badge";
 import { Avatars } from "@/shared/ui/avatars";
 import { SortHeader } from "@/shared/ui/sort-header";
 import { UserIcon } from "@/shared/ui/icons";
@@ -107,7 +107,9 @@ export const attendanceColumns: ColumnDef<AttendanceSummaryItem>[] = [
   {
     accessorKey: "status",
     header: ({ column }) => <SortHeader column={column} label="Status" />,
-    cell: ({ row }) => <AttendanceStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <AttendanceDayStatus status={row.original.status} halfDay={row.original.isHalfDay} />
+    ),
   },
   {
     id: "actions",

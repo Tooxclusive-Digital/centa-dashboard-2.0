@@ -139,7 +139,7 @@ const EditLoanModal = ({
             Cancel
           </Button>
           <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
-            Add Loan
+            Save
           </Button>
         </DialogFooter>
       </DialogContent>

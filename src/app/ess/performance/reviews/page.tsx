@@ -28,8 +28,13 @@ type Appraisal = {
   type: "self" | "peer" | "manager";
 };
 
+// A finished review of you opens read-only, so you can read and sign it.
 const hrefFor = (a: Appraisal) =>
-  a.type === "self" ? `/ess/performance/reviews/${a.id}` : undefined;
+  a.type === "self"
+    ? `/ess/performance/reviews/${a.id}`
+    : a.status === "submitted"
+      ? `/ess/performance/reviews/team/${a.id}`
+      : undefined;
 
 const columns: ColumnDef<Appraisal>[] = [
   {
