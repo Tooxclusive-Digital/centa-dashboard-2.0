@@ -1,3 +1,6 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 /**
  * The API, as this app's server reaches it. In production set API_URL to the
  * private address (http://web.railway.internal:<port>). Read at build time:
@@ -11,19 +14,34 @@ const apiUrl = (
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The Dockerfile builds with NEXT_OUTPUT=standalone: a self-contained
+  // server.js with only the dependencies it uses, for a small image.
+  // Everywhere else (Railway, CI, local) keeps the default build that
+  // `next start` serves.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+
+  // Pin the workspace root: a stray lockfile in the home directory
+  // otherwise makes Turbopack take the whole home folder as the project,
+  // which makes `next dev` slow to compile and prone to hanging.
+  turbopack: {
+    root: path.dirname(fileURLToPath(import.meta.url)),
+  },
+
   // Browsers call /backend/... here (src/lib/backend-url.ts); this forwards
   // it to the API.
   async rewrites() {
     return [{ source: "/backend/:path*", destination: `${apiUrl}/:path*` }];
   },
 
+  // Images are shown as they are: Next's image optimizer (/_next/image) is
+  // off. `domains` is deprecated in Next 16; these hosts are the same list.
   images: {
     unoptimized: true,
-    domains: [
+    remotePatterns: [
       "centa-hr.s3.eu-west-3.amazonaws.com",
       "centa-hr.s3.amazonaws.com",
       "res.cloudinary.com",
-    ], // ✅ Add your image hostname here
+    ].map((hostname) => ({ protocol: "https", hostname })),
   },
   httpAgentOptions: {
     keepAlive: false, // ✅ don't reuse stale TCP connections
@@ -37,11 +55,6 @@ const nextConfig = {
     // default 30 seconds would cut them off.
     proxyTimeout: 300_000,
   },
-
-  assetPrefix:
-    process.env.NODE_ENV === "development"
-      ? `${process.env.NEXT_PUBLIC_CLIENT_URL}`
-      : "",
 
   async headers() {
     return [
