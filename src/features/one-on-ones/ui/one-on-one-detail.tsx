@@ -108,7 +108,7 @@ function Agenda({ meeting, actions, closed }: { meeting: Meeting; actions: Retur
       </ul>
 
       {closed ? null : (
-        <form onSubmit={add} className="flex flex-col gap-2 border-t border-[#EEF1F3] pt-4 sm:flex-row">
+        <form onSubmit={add} className="flex flex-col gap-2 border-t border-line-faint pt-4 sm:flex-row">
           <Input aria-label="New agenda item" placeholder="Add something to talk about" value={text} onChange={(event) => setText(event.target.value)} />
           {meeting.tasks.length ? (
             <Select value={goalId} onValueChange={setGoalId}>

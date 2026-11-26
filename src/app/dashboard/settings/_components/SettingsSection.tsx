@@ -22,7 +22,7 @@ export default function SettingsSection({ title, items }: { title: string; items
             key={item.link}
             href={item.link}
             className={cn(
-              "flex items-start gap-4 rounded-[20px] border border-line-soft bg-white p-5 no-underline transition-colors hover:border-[#D3DAE0]",
+              "flex items-start gap-4 rounded-[20px] border border-line-soft bg-white p-5 no-underline transition-colors hover:border-line",
               focusRing,
             )}
           >

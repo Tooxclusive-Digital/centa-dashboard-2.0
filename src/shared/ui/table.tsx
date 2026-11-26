@@ -25,7 +25,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "[&_tr]:border-b [&_tr]:border-[#EEF1F3] bg-[#F8FAFB] ",
+      "[&_tr]:border-b [&_tr]:border-line-faint bg-subtle ",
       "[&_tr:hover]:bg-transparent",
       // force header text + buttons to your color
       "[&_th]:text-ink-2",
@@ -150,7 +150,7 @@ const TableRow = React.forwardRef<
         }
       }}
       className={cn(
-        "border-b border-[#EEF1F3] transition-colors hover:bg-[#F8FAFB] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40 data-[row-clickable]:cursor-pointer data-[state=selected]:bg-primary-soft/50",
+        "border-b border-line-faint transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40 data-[row-clickable]:cursor-pointer data-[state=selected]:bg-primary-soft/50",
         className,
       )}
       {...props}

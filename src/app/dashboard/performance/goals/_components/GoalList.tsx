@@ -3,7 +3,7 @@
 import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon, ArchiveIcon, CheckCircleIcon, EyeIcon, XCircleIcon } from "@/shared/ui/icons";
 import { Goal } from "@/types/performance/goals.type";
-import { ColumnDef } from "@tanstack/react-table";
+import { ColumnDef, type Column } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table"; // assumes a reusable wrapper
 import { Button } from "@/shared/ui/button";
 import { format } from "date-fns";
@@ -48,8 +48,7 @@ export default function GoalTable({
   const columns: ColumnDef<Goal>[] = [
     !selfService && {
       accessorKey: "employee",
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      header: ({ column }: { column: any }) => (
+      header: ({ column }: { column: Column<Goal, unknown> }) => (
         <Button
           variant="ghost"
           className="px-0 hover:bg-transparent"

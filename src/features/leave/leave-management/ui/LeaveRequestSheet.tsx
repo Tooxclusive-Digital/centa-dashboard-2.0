@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -119,7 +119,7 @@ export const LeaveRequestSheet = () => {
                         key={emp.id}
                         aria-pressed={field.value === emp.id}
                         className={cn(
-                          "block w-full px-4 py-2.5 text-left text-sm capitalize text-ink transition-colors hover:bg-[#F8FAFB]",
+                          "block w-full px-4 py-2.5 text-left text-sm capitalize text-ink transition-colors hover:bg-subtle",
                           field.value === emp.id && "bg-primary-soft font-medium text-primary",
                         )}
                         onClick={() => {

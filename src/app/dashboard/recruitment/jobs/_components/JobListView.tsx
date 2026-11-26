@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Skeleton } from "@/shared/ui/dashboard-card";
@@ -61,19 +60,25 @@ type Application = {
   stageName: string;
 };
 
+type PipelineStage = {
+  stageId: string;
+  stageName: string;
+  applications: Omit<Application, "stageName">[];
+};
+
 export default function JobListView({ jobId }: { jobId: string }) {
   const axiosInstance = useAxiosAuth();
-  const [stages, setStages] = React.useState<any[]>([]);
+  const [stages, setStages] = React.useState<PipelineStage[]>([]);
 
   const { data, isLoading } = useQuery<Application[]>({
     queryKey: ["pipeline-table", jobId],
     queryFn: async () => {
       const res = await axiosInstance.get(`/api/applications/list/${jobId}`);
-      const rawStages = res.data.data;
+      const rawStages: PipelineStage[] = res.data.data;
       setStages(rawStages);
 
-      return rawStages.flatMap((stage: any) =>
-        stage.applications.map((app: any) => ({
+      return rawStages.flatMap((stage) =>
+        stage.applications.map((app) => ({
           ...app,
           stageName: stage.stageName,
         })),
@@ -158,7 +163,7 @@ export default function JobListView({ jobId }: { jobId: string }) {
       accessorKey: "stageName",
       header: "Stage",
       cell: ({ row }) => (
-        <span className="rounded-full bg-[#F1F3F5] px-2.5 py-0.5 text-[12.5px] font-medium text-ink-2">
+        <span className="rounded-full bg-fill px-2.5 py-0.5 text-[12.5px] font-medium text-ink-2">
           {row.getValue("stageName")}
         </span>
       ),

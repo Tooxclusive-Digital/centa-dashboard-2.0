@@ -38,7 +38,7 @@ export function OrgCard({
         className={cn(
           "relative flex h-full w-full items-center gap-3 overflow-hidden rounded-2xl border bg-white pl-4 pr-3 text-left",
           "shadow-[0_1px_2px_rgba(20,33,43,0.05)] transition-[border-color,box-shadow] hover:shadow-[0_8px_20px_-10px_rgba(20,33,43,0.25)]",
-          selected ? "border-primary ring-2 ring-primary/20" : "border-line-soft hover:border-[#C9D2D9]",
+          selected ? "border-primary ring-2 ring-primary/20" : "border-line-soft hover:border-line-strong",
           focusRing,
         )}
       >

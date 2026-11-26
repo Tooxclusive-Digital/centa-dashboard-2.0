@@ -12,6 +12,5 @@ export type StepMetaItem = {
   label: string;
   Icon: React.ComponentType<{ className?: string }>;
   Component:
-    | React.ComponentType<{ refresh: () => Promise<void> }>
-    | React.ComponentType<any>;
+    React.ComponentType<{ refresh: () => Promise<void> }>;
 };

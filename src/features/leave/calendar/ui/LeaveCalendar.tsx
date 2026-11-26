@@ -111,12 +111,12 @@ function MonthGrid({
 
   return (
     <TooltipProvider>
-      <div className="overflow-hidden rounded-xl border-l border-t border-[#EEF1F3]">
+      <div className="overflow-hidden rounded-xl border-l border-t border-line-faint">
         <div className="grid grid-cols-7">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="border-b border-r border-[#EEF1F3] bg-[#FAFBFC] py-2 text-center text-[13px] font-medium text-ink-3"
+              className="border-b border-r border-line-faint bg-subtle py-2 text-center text-[13px] font-medium text-ink-3"
             >
               {day}
             </div>
@@ -134,8 +134,8 @@ function MonthGrid({
               <div
                 key={key}
                 className={cn(
-                  "flex min-h-[124px] min-w-0 flex-col gap-1 border-b border-r border-[#EEF1F3] p-1.5",
-                  isWeekend(date) || !inMonth ? "bg-[#FAFBFC]" : "bg-white",
+                  "flex min-h-[124px] min-w-0 flex-col gap-1 border-b border-r border-line-faint p-1.5",
+                  isWeekend(date) || !inMonth ? "bg-subtle" : "bg-white",
                 )}
               >
                 <span
@@ -192,7 +192,7 @@ function Agenda({
   return (
     <ul className="flex flex-col">
       {entries.map((entry) => (
-        <li key={entry.id} className="flex gap-3 border-t border-[#EEF1F3] py-3 first:border-t-0 first:pt-0">
+        <li key={entry.id} className="flex gap-3 border-t border-line-faint py-3 first:border-t-0 first:pt-0">
           <span
             aria-hidden="true"
             className="mt-1.5 size-2.5 shrink-0 rounded-full"
@@ -232,7 +232,7 @@ function Timeline({
     holidayKeys.has(keyOf(date))
       ? "bg-warning-soft"
       : isWeekend(date)
-        ? "bg-[#FAFBFC]"
+        ? "bg-subtle"
         : undefined;
 
   return (
@@ -268,7 +268,7 @@ function Timeline({
                   : personLeaves.find((leave) => covers(leave, keyOf(date))),
               );
               return (
-                <tr key={name} className="border-t border-[#EEF1F3]">
+                <tr key={name} className="border-t border-line-faint">
                   <td className="sticky left-0 z-10 max-w-[220px] truncate bg-white py-2 pr-3 font-medium capitalize text-ink">
                     {employeeId ? (
                       <Link href={`/dashboard/employees/${employeeId}`} className="no-underline hover:text-primary">
@@ -289,7 +289,7 @@ function Timeline({
                                 tabIndex={0}
                                 aria-label={`${name}, ${leave.leaveType}, ${rangeLabel(leave)}`}
                                 className={cn(
-                                  "h-5 bg-[#1C8792]",
+                                  "h-5 bg-brand-core",
                                   !onDay[index - 1] && "ml-1 rounded-l-full",
                                   !onDay[index + 1] && "mr-1 rounded-r-full",
                                 )}

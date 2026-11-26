@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import Link from "next/link";
@@ -27,7 +26,7 @@ import NavBackButton from "@/features/ess-layout/ui/NavBackButton";
 import { useReimbursementForm } from "../hooks/use-reimbursement-form";
 import { useReimbursement } from "../hooks/use-reimbursement";
 import { useUpdateReimbursement } from "../hooks/use-submit-reimbursement";
-import { categories, paymentMethods } from "../schema/reimbursement.schema";
+import { categories, paymentMethods, type ReimbursementFormValues } from "../schema/reimbursement.schema";
 
 export default function EditReimbursementClient({ id }: { id: string }) {
   const router = useRouter();
@@ -39,20 +38,20 @@ export default function EditReimbursementClient({ id }: { id: string }) {
   const update = useUpdateReimbursement(id);
 
   useEffect(() => {
-    const r: any = reimbursementQuery.data;
+    const r = reimbursementQuery.data;
     if (!r) return;
 
     form.reset({
       date: new Date(r.date),
-      category: r.category,
+      category: r.category as ReimbursementFormValues["category"],
       purpose: r.purpose,
       amount: r.amount,
-      paymentMethod: r.paymentMethod,
+      paymentMethod: r.paymentMethod as ReimbursementFormValues["paymentMethod"],
       receiptUrl: r.receiptUrl,
     });
   }, [reimbursementQuery.data, form]);
 
-  const onSubmit = async (values: any) => {
+  const onSubmit = async (values: ReimbursementFormValues) => {
     await update({ ...values, employeeId: session?.employeeId ?? session?.user.id }, setError);
     router.back();
   };
@@ -95,7 +94,7 @@ export default function EditReimbursementClient({ id }: { id: string }) {
             <label className="text-sm font-semibold text-ink">Category</label>
             <Select
               value={form.watch("category")}
-              onValueChange={(v) => form.setValue("category", v as any)}
+              onValueChange={(v) => form.setValue("category", v as ReimbursementFormValues["category"])}
             >
               <SelectTrigger>{form.watch("category")}</SelectTrigger>
               <SelectContent>
@@ -122,7 +121,7 @@ export default function EditReimbursementClient({ id }: { id: string }) {
             <label className="text-sm font-semibold text-ink">Payment Method</label>
             <Select
               value={form.watch("paymentMethod")}
-              onValueChange={(v) => form.setValue("paymentMethod", v as any)}
+              onValueChange={(v) => form.setValue("paymentMethod", v as ReimbursementFormValues["paymentMethod"])}
             >
               <SelectTrigger>{form.watch("paymentMethod")}</SelectTrigger>
               <SelectContent>

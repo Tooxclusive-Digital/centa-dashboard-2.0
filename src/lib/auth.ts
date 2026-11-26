@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import NextAuth, { type DefaultSession } from "next-auth";
+import NextAuth, { type User } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 /**
@@ -52,6 +51,13 @@ const DEFAULT_CHECKLIST: Checklist = {
   leave: false,
 };
 
+/** What the client may send with `update()`: display fields, a refreshed token, a workspace. */
+type SessionUpdate = {
+  user?: { avatar?: string; firstName?: string; lastName?: string };
+  backendTokens?: Pick<BackendTokens, "accessToken" | "expiresIn">;
+  activeWorkspace?: Workspace;
+};
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
     signIn: "/login",
@@ -91,7 +97,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           backendTokens: parsedBackendTokens,
           permissions: permissions ?? [],
           checklist: parsedChecklist,
-        } as any;
+        } as User;
       },
     }),
   ],
@@ -138,24 +144,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       // ─── Workspace switch / profile change ─────────────────────────────
       if (trigger === "update") {
+        const update = session as SessionUpdate | undefined;
+
         // Name and picture after the user edits their profile. Only these
         // display fields are taken from the client.
-        const profile = (session as any)?.user as
-          | { avatar?: string; firstName?: string; lastName?: string }
-          | undefined;
-        if (profile) {
+        const profile = update?.user;
+        if (profile && token.user) {
           const { avatar, firstName, lastName } = profile;
           token.user = {
-            ...(token.user as any),
+            ...token.user,
             ...(avatar ? { avatar } : {}),
             ...(firstName ? { firstName } : {}),
             ...(lastName ? { lastName } : {}),
           };
         }
 
-        const refreshed = (session as any)?.backendTokens as
-          | Pick<BackendTokens, "accessToken" | "expiresIn">
-          | undefined;
+        const refreshed = update?.backendTokens;
 
         const current = token.backendTokens as BackendTokens | undefined;
 
@@ -169,17 +173,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             Date.now() + (refreshed.expiresIn ?? 0) * 1000;
         }
 
-        const ws = (session as any)?.activeWorkspace as Workspace | undefined;
+        const ws = update?.activeWorkspace;
 
-        if (ws) {
+        if (ws && token.user) {
           token.activeWorkspace = ws;
 
           const nextId =
             ws === "manager" && token.userAccountId
               ? token.userAccountId
-              : (token.employeeId ?? (token.user as any)?.id);
+              : (token.employeeId ?? token.user.id);
 
-          token.user = { ...(token.user as any), id: nextId };
+          token.user = { ...token.user, id: nextId };
         }
       }
 
@@ -188,15 +192,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
     async session({ session, token }) {
       // user shape
-      (session as any).user = token.user;
+      if (token.user) session.user = token.user as typeof session.user;
 
       // custom fields
-      (session as any).backendTokens = token.backendTokens;
-      (session as any).permissions = token.permissions;
-      (session as any).checklist = token.checklist;
-      (session as any).activeWorkspace = token.activeWorkspace as Workspace;
-      (session as any).employeeId = token.employeeId ?? null;
-      (session as any).userAccountId = token.userAccountId ?? null;
+      session.backendTokens = token.backendTokens;
+      session.permissions = token.permissions;
+      session.checklist = token.checklist;
+      session.activeWorkspace = token.activeWorkspace;
+      session.employeeId = token.employeeId ?? null;
+      session.userAccountId = token.userAccountId ?? null;
 
       return session;
     },

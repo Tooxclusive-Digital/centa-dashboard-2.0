@@ -41,20 +41,20 @@ export function FinalPayRunTable({
 
   // ---------- show/hide column flags (mirror PayslipTable) ----------
   const showSalaryAdvance = React.useMemo(
-    () => data.some((e) => Number((e as any).salaryAdvance ?? 0) > 0),
+    () => data.some((e) => Number(e.salaryAdvance ?? 0) > 0),
     [data],
   );
 
   const showBonuses = React.useMemo(
-    () => data.some((e) => Number((e as any).bonuses ?? 0) > 0),
+    () => data.some((e) => Number(e.bonuses ?? 0) > 0),
     [data],
   );
 
   const showReimbursements = React.useMemo(() => {
     return data.some((e) => {
-      const rs = (e as any).reimbursements ?? [];
+      const rs = e.reimbursements ?? [];
       return (
-        rs.reduce((sum: number, r: any) => sum + (Number(r?.amount) || 0), 0) >
+        rs.reduce((sum: number, r) => sum + (Number(r?.amount) || 0), 0) >
         0
       );
     });
@@ -64,8 +64,8 @@ export function FinalPayRunTable({
     if (!deductionTypes?.length) return [];
     return deductionTypes.filter((type) =>
       data.some((emp) =>
-        ((emp as any).voluntaryDeductions ?? []).some(
-          (d: any) => d.typeId === type.id && Number(d.amount ?? 0) > 0,
+        (emp.voluntaryDeductions ?? []).some(
+          (d) => d.typeId === type.id && Number(d.amount ?? 0) > 0,
         ),
       ),
     );
@@ -128,11 +128,11 @@ export function FinalPayRunTable({
   ];
 
   const bonusesColumn: ColumnDef<EmployeeDetail> = {
-    accessorKey: "bonuses" as any,
+    accessorKey: "bonuses",
     header: () => <div className="text-right">Bonus</div>,
     cell: ({ row }) => (
       <div className="text-right font-medium tabular-nums whitespace-nowrap">
-        {formatCurrency(Number((row.original as any).bonuses ?? 0))}
+        {formatCurrency(Number(row.original.bonuses ?? 0))}
       </div>
     ),
   };
@@ -141,8 +141,8 @@ export function FinalPayRunTable({
     id: "reimbursements",
     header: () => <div className="text-right">Reimbursements</div>,
     cell: ({ row }) => {
-      const reimbursements = ((row.original as any).reimbursements ??
-        []) as any[];
+      const reimbursements = (row.original.reimbursements ??
+        []);
       const total = reimbursements.reduce(
         (sum, r) => sum + (Number(r?.amount) || 0),
         0,
@@ -154,11 +154,11 @@ export function FinalPayRunTable({
   };
 
   const salaryAdvanceColumn: ColumnDef<EmployeeDetail> = {
-    accessorKey: "salaryAdvance" as any,
+    accessorKey: "salaryAdvance",
     header: () => <div className="text-right">Salary advance</div>,
     cell: ({ row }) => (
       <div className="text-right font-medium tabular-nums whitespace-nowrap text-danger-ink">
-        {formatCurrency(Number((row.original as any).salaryAdvance ?? 0))}
+        {formatCurrency(Number(row.original.salaryAdvance ?? 0))}
       </div>
     ),
   };
@@ -168,7 +168,7 @@ export function FinalPayRunTable({
     header: () => <div className="text-right">Net salary</div>,
     cell: ({ row }) => (
       <div className="text-right font-semibold text-success-ink">
-        {formatCurrency((row.original as any).netSalary)}
+        {formatCurrency(row.original.netSalary)}
       </div>
     ),
   };
@@ -187,8 +187,8 @@ export function FinalPayRunTable({
       id: `voluntary-${type.id}`,
       header: () => <div className="text-right">{type.name}</div>,
       cell: ({ row }) => {
-        const deductions = ((row.original as any).voluntaryDeductions ??
-          []) as any[];
+        const deductions = (row.original.voluntaryDeductions ??
+          []);
         const deduction = deductions.find((d) => d.typeId === type.id);
         return (
           <div className="text-right font-medium tabular-nums whitespace-nowrap text-danger-ink">
@@ -223,8 +223,8 @@ export function FinalPayRunTable({
     <div className="w-full space-y-4">
       <div className="flex items-center justify-end">
         <ReportDownloadModal
-          id={(data?.[0] as any)?.payrollRunId}
-          date={(data?.[0] as any)?.payrollDate}
+          id={data?.[0]?.payrollRunId}
+          date={data?.[0]?.payrollDate}
         />
       </div>
 

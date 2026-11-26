@@ -88,9 +88,8 @@ export default function EvaluationForm({
       if (data.finalNote) {
         setFinalNote(data.finalNote); // Set the editor content
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      setAiError(error.message || "Failed to generate AI insights");
+    } catch (error) {
+      setAiError(error instanceof Error && error.message ? error.message : "Failed to generate AI insights");
     } finally {
       setIsLoading(false);
     }

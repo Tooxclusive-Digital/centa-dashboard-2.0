@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import {
@@ -19,13 +18,34 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FileUploader } from "@/shared/ui/file-uploader";
 import FormError from "@/shared/ui/form-error";
 
-function generateSchema(fields: any[], questions: any[]) {
-  const shape: Record<string, any> = {};
+export type ApplicationField = {
+  id: string;
+  label: string;
+  fieldType: string;
+  section?: string;
+  isVisible?: boolean;
+  required?: boolean;
+  accept?: Record<string, string[]>;
+  order: number;
+};
+
+export type ApplicationQuestion = {
+  id: string;
+  question: string;
+  required?: boolean;
+  order: number;
+};
+
+/** Answers keyed by field or question id. */
+export type ApplicationValues = Record<string, unknown>;
+
+function generateSchema(fields: ApplicationField[], questions: ApplicationQuestion[]) {
+  const shape: Record<string, z.ZodTypeAny> = {};
 
   fields.forEach((field) => {
     if (!field.isVisible) return;
 
-    let base;
+    let base: z.ZodTypeAny;
     if (field.fieldType === "date") {
       base = z.coerce.date();
       if (!field.required) base = base.optional();
@@ -59,10 +79,10 @@ function generateSchema(fields: any[], questions: any[]) {
 
 type Props = {
   data: {
-    fields: any[];
-    questions: any[];
+    fields: ApplicationField[];
+    questions: ApplicationQuestion[];
   };
-  onSubmit: (values: any) => void;
+  onSubmit: (values: ApplicationValues) => void;
   error?: string | null;
 };
 
@@ -84,7 +104,7 @@ export function ApplicationForm({ data, onSubmit, error }: Props) {
 
   const { handleSubmit, control } = form;
 
-  const renderField = (field: any) => {
+  const renderField = (field: ApplicationField) => {
     const id = field.id;
 
     return (
@@ -137,7 +157,7 @@ export function ApplicationForm({ data, onSubmit, error }: Props) {
     );
   };
 
-  const renderQuestion = (question: any) => {
+  const renderQuestion = (question: ApplicationQuestion) => {
     const id = question.id;
 
     return (

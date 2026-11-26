@@ -56,7 +56,7 @@ export default function EmployeeProfileModal({
               {data.job_role ? <p className="text-sm text-ink-2">{data.job_role}</p> : null}
               {place ? <p className="text-[13px] text-ink-3">{place}</p> : null}
             </div>
-            <div className="mt-1 flex w-full items-center justify-between gap-4 border-t border-[#EEF1F3] pt-3.5 text-sm">
+            <div className="mt-1 flex w-full items-center justify-between gap-4 border-t border-line-faint pt-3.5 text-sm">
               <span className="text-ink-3">Reports to</span>
               <span className="min-w-0 truncate font-semibold text-ink">
                 {data.employeeManager?.name ?? "–"}

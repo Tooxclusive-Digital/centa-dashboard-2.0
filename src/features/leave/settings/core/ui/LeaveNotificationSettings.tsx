@@ -64,7 +64,7 @@ export default function LeaveNotificationSettings() {
           />
         </SettingRow>
       ))}
-      <div className="border-t border-[#EEF1F3] py-3.5">
+      <div className="border-t border-line-faint py-3.5">
         <Label htmlFor="channels" className="text-sm font-medium text-ink">
           Channels
         </Label>
@@ -75,7 +75,7 @@ export default function LeaveNotificationSettings() {
           onSave={(notificationChannels) => saveChange({ notificationChannels })}
         />
       </div>
-      <div className="border-t border-[#EEF1F3] pt-3.5">
+      <div className="border-t border-line-faint pt-3.5">
         <Label htmlFor="cc-roles" className="text-sm font-medium text-ink">
           CC roles
         </Label>

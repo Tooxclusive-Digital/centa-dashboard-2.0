@@ -138,9 +138,9 @@ export default function LoansPage({ loans }: { loans: Loan[] }) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
-                className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EDF0F2]"
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill"
               >
-                <div className="h-1.5 rounded-full bg-[#1C8792]" style={{ width: `${percent}%` }} />
+                <div className="h-1.5 rounded-full bg-brand-core" style={{ width: `${percent}%` }} />
               </div>
               <span className="w-9 text-right text-[13px] font-semibold tabular-nums text-ink">
                 {percent}%

@@ -21,7 +21,7 @@ const STATUS_TONES: Record<string, string> = {
   on_leave: "bg-warning-soft text-warning-ink",
   leave: "bg-warning-soft text-warning-ink",
 };
-const NEUTRAL = "bg-[#F1F3F5] text-ink-2";
+const NEUTRAL = "bg-fill text-ink-2";
 
 function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
@@ -88,7 +88,7 @@ export function EmployeesPreviewCard({
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex h-10 items-center gap-2 rounded-[10px] border-[1.5px] border-[#E1E5E9] px-3 text-ink-3 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/14 max-sm:hidden">
+          <label className="flex h-10 items-center gap-2 rounded-[10px] border-[1.5px] border-border px-3 text-ink-3 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/14 max-sm:hidden">
             <SearchIcon className="size-4" strokeWidth={2} />
             <input
               type="search"
@@ -102,7 +102,7 @@ export function EmployeesPreviewCard({
           <Link
             href="/dashboard/employees"
             className={cn(
-              "inline-flex h-10 items-center rounded-[10px] border-[1.5px] border-line px-3.5 text-sm font-semibold text-ink no-underline transition-colors hover:bg-[#F3F5F7] hover:text-ink",
+              "inline-flex h-10 items-center rounded-[10px] border-[1.5px] border-line px-3.5 text-sm font-semibold text-ink no-underline transition-colors hover:bg-tint hover:text-ink",
               focusRing,
             )}
           >
@@ -118,7 +118,7 @@ export function EmployeesPreviewCard({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="border-t border-[#EEF1F3] px-6 py-10 text-center text-sm text-ink-3">
+        <p className="border-t border-line-faint px-6 py-10 text-center text-sm text-ink-3">
           {query ? "No one matches that search." : "No employees yet."}
         </p>
       ) : (
@@ -128,11 +128,11 @@ export function EmployeesPreviewCard({
             {rows.map((e) => {
               const name = e.name || `${e.firstName} ${e.lastName}`;
               return (
-                <li key={e.id} className="border-t border-[#EEF1F3]">
+                <li key={e.id} className="border-t border-line-faint">
                   <Link
                     href={`/dashboard/employees/${e.id}`}
                     className={cn(
-                      "flex items-center gap-3 px-[18px] py-3 text-ink no-underline hover:bg-[#F8FAFB] hover:text-ink",
+                      "flex items-center gap-3 px-[18px] py-3 text-ink no-underline hover:bg-subtle hover:text-ink",
                       focusRing,
                     )}
                   >
@@ -154,7 +154,7 @@ export function EmployeesPreviewCard({
           <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[760px] border-collapse text-sm">
               <thead>
-                <tr className="border-y border-[#EEF1F3] bg-[#F8FAFB]">
+                <tr className="border-y border-line-faint bg-subtle">
                   <th scope="col" className="px-6 py-3 text-left text-[13px] font-semibold text-ink-2">Employee</th>
                   <th scope="col" className="px-4 py-3 text-left text-[13px] font-semibold text-ink-2">Job role</th>
                   <th scope="col" className="px-4 py-3 text-left text-[13px] font-semibold text-ink-2">Department</th>
@@ -196,7 +196,7 @@ export function EmployeesPreviewCard({
                           href={`/dashboard/employees/${e.id}`}
                           aria-label={`Open ${name}’s profile`}
                           className={cn(
-                            "flex size-9 items-center justify-center rounded-[10px] text-ink-3 transition-colors hover:bg-[#E9EDF0] hover:text-ink",
+                            "flex size-9 items-center justify-center rounded-[10px] text-ink-3 transition-colors hover:bg-tint-strong hover:text-ink",
                             focusRing,
                           )}
                         >
@@ -212,7 +212,7 @@ export function EmployeesPreviewCard({
           <Link
             href="/dashboard/employees"
             className={cn(
-              "flex min-h-12 items-center justify-center border-t border-[#EEF1F3] text-sm font-semibold text-primary no-underline hover:text-primary-hover sm:hidden",
+              "flex min-h-12 items-center justify-center border-t border-line-faint text-sm font-semibold text-primary no-underline hover:text-primary-hover sm:hidden",
               focusRing,
             )}
           >

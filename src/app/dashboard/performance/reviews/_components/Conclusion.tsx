@@ -348,7 +348,7 @@ export default function ConclusionSection({
           onChange={(value) => setField("areasForImprovement", value)}
         />
 
-        <div className="grid grid-cols-1 gap-6 border-t border-[#EEF1F3] pt-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 border-t border-line-faint pt-5 sm:grid-cols-2">
           <div className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm font-semibold text-ink">Final score</span>
@@ -472,7 +472,7 @@ export default function ConclusionSection({
         </div>
 
         {editable ? (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#EEF1F3] pt-5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-line-faint pt-5">
             {!complete ? (
               <p className="mr-auto text-[13px] text-ink-3">
                 Add a summary, strengths and areas for improvement to continue.
@@ -491,7 +491,7 @@ export default function ConclusionSection({
           </div>
         ) : status !== "approved" ? (
           // Where the buttons would be, so it's seen by whoever went looking for them.
-          <div className="flex items-center gap-2.5 border-t border-[#EEF1F3] pt-5 text-[13px] text-ink-2">
+          <div className="flex items-center gap-2.5 border-t border-line-faint pt-5 text-[13px] text-ink-2">
             <LockIcon className="size-4 shrink-0 text-ink-3" />
             Only {reviewerName?.trim() || "the reviewer"} can edit and complete this review.
           </div>

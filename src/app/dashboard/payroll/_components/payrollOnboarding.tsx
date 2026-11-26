@@ -11,7 +11,6 @@ import AllowanceSettings from "../settings/_components/allowances/AllowanceSetti
 import { RemittanceSettings } from "../settings/_components/statutory-deductions/RemittanceSettings";
 import CostCenterSettings from "../settings/cost-centers/_components/CostCenterSettings";
 import OnboardingModule from "@/features/admin-onboarding/ui/OnboardingModule";
-import { JSX } from "react";
 import { StepMetaItem } from "@/features/admin-onboarding/types/onboarding.types";
 
 const payrollMeta: Record<string, StepMetaItem> = {
@@ -28,15 +27,15 @@ const payrollMeta: Record<string, StepMetaItem> = {
   salary_structure: {
     label: "Configure Salary Structure",
     Icon: Wallet,
-    Component: (p: JSX.IntrinsicAttributes & { size?: string }) => (
-      <AllowanceSettings size="md:w-full" {...p} />
+    Component: () => (
+      <AllowanceSettings size="md:w-full" />
     ),
   },
   tax_details: {
     label: "Remittance Settings",
     Icon: Banknote,
-    Component: (p: JSX.IntrinsicAttributes & { size?: string }) => (
-      <RemittanceSettings size="md:w-full" {...p} />
+    Component: () => (
+      <RemittanceSettings size="md:w-full" />
     ),
   },
   cost_center: {

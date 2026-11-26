@@ -20,7 +20,7 @@ function PersonRow({ node, color, onClick }: { node: OrgNode; color?: string; on
     <button
       type="button"
       onClick={onClick}
-      className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-[#F2F6F7]", focusRing)}
+      className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-tint", focusRing)}
     >
       <Avatars name={node.name} src={node.avatar ?? undefined} size="sm" />
       <span className="min-w-0 flex-1">
@@ -86,12 +86,12 @@ export function OrgPersonPanel({
       aria-label={`${node.name} details`}
       className="absolute bottom-3 right-3 top-3 z-20 flex w-[min(340px,calc(100%-24px))] flex-col overflow-hidden rounded-[20px] border border-line-soft bg-white shadow-[0_18px_44px_rgba(20,33,43,0.16)] animate-in fade-in-0 slide-in-from-right-4 duration-200"
     >
-      <div className="relative border-b border-[#EEF1F3] px-5 pb-4 pt-5">
+      <div className="relative border-b border-line-faint px-5 pb-4 pt-5">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className={cn("absolute right-3 top-3 flex size-8 items-center justify-center rounded-lg text-ink-3 hover:bg-[#F2F6F7]", focusRing)}
+          className={cn("absolute right-3 top-3 flex size-8 items-center justify-center rounded-lg text-ink-3 hover:bg-tint", focusRing)}
         >
           <CloseIcon className="size-4" />
         </button>
@@ -187,7 +187,7 @@ export function OrgPersonPanel({
         </section>
       </div>
 
-      <div className="flex gap-2 border-t border-[#EEF1F3] px-4 py-3">
+      <div className="flex gap-2 border-t border-line-faint px-4 py-3">
         <Button size="sm" variant="outline" onClick={() => onShowInChart(node.id)}>
           <TargetIcon />
           Show in chart

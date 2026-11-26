@@ -127,7 +127,7 @@ export function RowActions({
           ref={triggerRef}
           aria-label={label}
           className={cn(
-            "flex size-9 cursor-pointer items-center justify-center rounded-[10px] text-ink-3 transition-colors hover:bg-[#EEF1F4] hover:text-ink data-[state=open]:bg-[#EEF1F4] data-[state=open]:text-ink",
+            "flex size-9 cursor-pointer items-center justify-center rounded-[10px] text-ink-3 transition-colors hover:bg-fill hover:text-ink data-[state=open]:bg-fill data-[state=open]:text-ink",
             focusRing,
             triggerClassName,
           )}
@@ -169,7 +169,7 @@ export function RowActions({
             return (
               <React.Fragment key={action.label}>
                 {showSeparator ? (
-                  <DropdownMenuSeparator className="mx-1 my-1 bg-[#EEF1F3]" />
+                  <DropdownMenuSeparator className="mx-1 my-1 bg-fill" />
                 ) : null}
                 {action.href && !action.disabled ? (
                   <DropdownMenuItem asChild className={itemClass}>

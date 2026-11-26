@@ -53,8 +53,7 @@ export default function TerminationConfigPage() {
     "types",
   );
   const [modalOpen, setModalOpen] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [editData, setEditData] = useState<any | null>(null);
+  const [editData, setEditData] = useState<Item | null>(null);
 
   const { data: session } = useSession();
   const axiosInstance = useAxiosAuth();
@@ -174,7 +173,7 @@ export default function TerminationConfigPage() {
                   className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border p-4 text-left text-sm font-medium transition-colors ${
                     activeTab === tab.key
                       ? "border-transparent bg-primary-soft font-semibold text-primary"
-                      : "border-line-soft bg-white text-ink hover:bg-[#F3F5F7]"
+                      : "border-line-soft bg-white text-ink hover:bg-tint"
                   }`}
                 >
                   {tab.icon}
@@ -203,7 +202,7 @@ export default function TerminationConfigPage() {
           setEditData(null);
         }}
         activeTab={activeTab}
-        data={editData}
+        data={editData ?? undefined}
         isEditing={!!editData}
       />
     </section>

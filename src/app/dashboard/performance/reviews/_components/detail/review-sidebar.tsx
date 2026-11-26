@@ -74,10 +74,10 @@ export function CompetencyScoresCard({ questions }: { questions: QuestionGroups 
               aria-valuemin={0}
               aria-valuemax={5}
               aria-valuenow={score ?? 0}
-              className="h-1.5 overflow-hidden rounded-full bg-[#EDF0F2]"
+              className="h-1.5 overflow-hidden rounded-full bg-fill"
             >
               <div
-                className="h-1.5 rounded-full bg-[#1C8792]"
+                className="h-1.5 rounded-full bg-brand-core"
                 style={{ width: `${((score ?? 0) / 5) * 100}%` }}
               />
             </div>

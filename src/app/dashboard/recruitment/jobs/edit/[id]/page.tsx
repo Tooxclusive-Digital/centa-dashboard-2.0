@@ -6,7 +6,6 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { EmploymentType, JobType } from "@/types/enums";
 import { Button } from "@/shared/ui/button";
 import { Form } from "@/shared/ui/form";
@@ -17,52 +16,12 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import FormError from "@/shared/ui/form-error";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import Link from "next/link";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import JobDetailsForm from "../../_components/JobDetailsForm";
+import { jobFormSchema as formSchema, type JobFormValues as FormValues } from "../../_components/job-form.schema";
 import JobApplicationFormConfig from "../../_components/JobApplicationFormConfig";
 import JobPreview from "../../_components/JobPreview";
 
-const formSchema = z.object({
-  title: z.string().min(1),
-  pipelineTemplateId: z.string().uuid().min(1, "Pipeline template is required"),
-  country: z.string().min(1, "Country is required"),
-  state: z.string().optional(),
-  city: z.string().optional(),
-  jobType: z.nativeEnum(JobType),
-  employmentType: z.nativeEnum(EmploymentType),
-  salaryRangeFrom: z.string().min(1, "Salary range from is required"),
-  salaryRangeTo: z.string().min(1, "Salary range to is required"),
-  currency: z.string().min(1, "Currency is required"),
-  experienceLevel: z.string().optional(),
-  yearsOfExperience: z.string().optional(),
-  qualification: z.string().optional(),
-  description: z.string().min(1, "Job description is required"),
-  benefits: z.array(
-    z.object({
-      value: z.string().min(1, "Stage name is required"),
-    }),
-  ),
-  responsibilities: z
-    .array(
-      z.object({
-        value: z.string().min(1, "Stage name is required"),
-      }),
-    )
-    .min(1, "At least one stage is required")
-    .max(20, "Maximum 20 stages allowed"),
-  requirements: z
-    .array(
-      z.object({
-        value: z.string().min(1, "Stage name is required"),
-      }),
-    )
-    .min(1, "At least one stage is required")
-    .max(20, "Maximum 20 stages allowed"),
-  deadlineDate: z.string(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
 
 const EditJobPage = () => {
   const params = useParams();
@@ -230,7 +189,7 @@ const EditJobPage = () => {
     <div className="flex max-w-5xl flex-col gap-6">
       <BackButton href="/dashboard/recruitment/jobs" label="Back to jobs" className="mb-0" />
       <div className="relative flex justify-between mb-10 max-w-2xl">
-        <div className="absolute top-5 left-0 w-full h-2 bg-[#E1E5E9] z-0 rounded"></div>
+        <div className="absolute top-5 left-0 w-full h-2 bg-border z-0 rounded"></div>
         <div
           className="absolute top-5 left-0 h-2 bg-primary z-10 rounded transition-all duration-500"
           style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}

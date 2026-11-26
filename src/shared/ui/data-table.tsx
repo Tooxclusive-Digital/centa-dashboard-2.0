@@ -161,7 +161,7 @@ export function DataTable<TData, TValue>({
       ),
       enableSorting: false,
       enableHiding: false,
-      meta: { className: "w-10 text-center" } as any,
+      meta: { className: "w-10 text-center" },
     }),
     [],
   );
@@ -313,7 +313,7 @@ export function DataTable<TData, TValue>({
                     <TableHead
                       key={header.id}
                       className={`py-3 ${
-                        (header.column.columnDef.meta as any)?.className ?? ""
+                        header.column.columnDef.meta?.className ?? ""
                       }`}
                     >
                       {header.isPlaceholder
@@ -356,7 +356,7 @@ export function DataTable<TData, TValue>({
                     }}
                     className={
                       onRowClick
-                        ? "cursor-pointer transition-colors hover:bg-[#F8FAFB] focus-visible:bg-primary-soft/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40"
+                        ? "cursor-pointer transition-colors hover:bg-subtle focus-visible:bg-primary-soft/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40"
                         : ""
                     }
                   >
@@ -367,7 +367,7 @@ export function DataTable<TData, TValue>({
                           // status renders its own badge, so keep px at 0 but
                           // match the row height of every other cell
                           cell.column.id === "status" ? "px-0 py-3" : "py-3"
-                        } ${(cell.column.columnDef.meta as any)?.className ?? ""}`}
+                        } ${cell.column.columnDef.meta?.className ?? ""}`}
                       >
                         {cell.column.id === "actions" ? (
                           <div

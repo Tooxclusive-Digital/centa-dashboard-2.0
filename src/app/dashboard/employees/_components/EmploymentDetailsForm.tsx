@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import type { CompanyElements } from "@/types/company-elements";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, parse } from "date-fns";
@@ -12,17 +12,9 @@ import { DateInput } from "@/shared/ui/date-input";
 import { FormPage, FormPageFallback } from "@/shared/ui/form-page";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { Button } from "@/shared/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/shared/ui/form";
+import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
 import { LocationModal } from "@/features/company/offices/ui/LocationModal";
 import { PayGroupModal } from "@/features/payroll/settings/pay-group/ui/PayGroupModal";
-import { Input } from "@/shared/ui/input";
 import {
   Select,
   SelectContent,
@@ -54,8 +46,10 @@ export const employeeProfile = z.object({
   confirmed: z.coerce.boolean(),
 });
 
+export type EmploymentFormValues = z.infer<typeof employeeProfile>;
+
 type EmployeeModalProps = {
-  employee: any;
+  employee: Partial<EmploymentFormValues>;
   employeeId: string; // Optional employeeId for updates
 };
 
@@ -85,7 +79,7 @@ export const EmploymentDetailsForm = ({
     defaultValues: employee,
   });
 
-  const { data, isPending, refetch } = useReport<any>(
+  const { data, isPending, refetch } = useReport<CompanyElements>(
     ["company-elements"],
     "/api/company/company-elements",
   );
@@ -417,13 +411,9 @@ export const EmploymentDetailsForm = ({
                         <SelectValue placeholder="Select a role" />
                       </SelectTrigger>
                       <SelectContent>
-                        {data.roles.map(
-                          (role: {
-                            id: string;
-                            name: string;
-                            value: string;
-                          }) => (
-                            <SelectItem key={role.value} value={role.id}>
+                        {data.roles?.map(
+                          (role: { id: string; name: string }) => (
+                            <SelectItem key={role.id} value={role.id}>
                               {role.name
                                 .split("_")
                                 .join(" ")

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface ApplicationDetails {
   application: Application;
   candidate: Candidate;
@@ -27,7 +26,7 @@ export interface Application {
   appliedAt: string;
   currentStage: string;
   resumeScore: ResumeScore | null;
-  metadata: any;
+  metadata: Record<string, unknown>;
 }
 
 export interface ResumeScore {
@@ -43,7 +42,7 @@ export interface Candidate {
   phone: string;
   source: string;
   resumeUrl: string;
-  profile: any;
+  profile: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
 }

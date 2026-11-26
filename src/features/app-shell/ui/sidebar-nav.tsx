@@ -16,7 +16,7 @@ const rowBase = cn(
   "flex min-h-[42px] w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14.5px] no-underline transition-colors",
   focusRingOnPanel,
 );
-const rowIdle = "font-medium text-[#C9DCDC] hover:bg-white/[0.06] hover:text-white";
+const rowIdle = "font-medium text-panel-ink hover:bg-white/[0.06] hover:text-white";
 const rowActive = "bg-white/10 font-semibold text-white hover:text-white";
 
 /**
@@ -49,7 +49,7 @@ export function SidebarNav({
             collapsed ? (
               <hr className="mx-auto my-3 w-8 border-white/10" />
             ) : (
-              <p className="mb-1.5 mt-3.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8DB0B1]">
+              <p className="mb-1.5 mt-3.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-panel-ink">
                 {section.label}
               </p>
             )
@@ -118,7 +118,7 @@ function ModuleItem({
   const listId = useId();
   const Icon = mod.icon;
   const icon = (
-    <Icon className={cn(active ? "text-coral" : "text-[#9FC0C1]")} />
+    <Icon className={cn(active ? "text-coral" : "text-panel-ink")} />
   );
 
   // Icon rail: every module is a link to its landing page, named by a tooltip.
@@ -218,7 +218,7 @@ function ModuleItem({
                     focusRingOnPanel,
                     activeHref === child.href
                       ? "bg-white/10 font-semibold text-white hover:text-white"
-                      : "font-medium text-[#A9C3C4] hover:bg-white/5 hover:text-white",
+                      : "font-medium text-panel-ink hover:bg-white/5 hover:text-white",
                   )}
                 >
                   {activeHref === child.href ? (

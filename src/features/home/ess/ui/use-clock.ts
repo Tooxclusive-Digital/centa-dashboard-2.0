@@ -40,8 +40,13 @@ function getPosition() {
   });
 }
 
-/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-function failureMessage(err: any, action: string) {
+/** Why clocking failed: geolocation errors, or the API's message. */
+function failureMessage(error: unknown, action: string) {
+  const err = error as {
+    message?: string;
+    code?: number;
+    response?: { data?: { error?: { message?: string } } };
+  } | null;
   if (err?.message === "Geolocation is not supported by this browser.") return err.message;
   if (err?.code === 1 || err?.message?.includes?.("denied")) {
     return `Location permission denied. Enable it to clock ${action}.`;

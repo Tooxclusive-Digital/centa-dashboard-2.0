@@ -59,7 +59,7 @@ export function AuthFormMessage() {
 
 export const authInputClass = cn(
   "h-[52px] w-full rounded-xl border-[1.5px] border-line bg-white px-4 font-sans text-base text-ink outline-none",
-  "transition-[border-color,box-shadow] placeholder:text-ink-4 hover:border-[#B8C0C9]",
+  "transition-[border-color,box-shadow] placeholder:text-ink-4 hover:border-line-strong",
   "focus:border-primary focus:ring-4 focus:ring-primary/14 focus:hover:border-primary",
   "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/14",
   "read-only:border-line-soft read-only:bg-surface read-only:text-ink-2 read-only:hover:border-line-soft read-only:focus:ring-0",
@@ -138,7 +138,7 @@ export const AuthPasswordInput = React.forwardRef<
             onClick={toggle}
             aria-label={isVisible ? "Hide password" : "Show password"}
             className={cn(
-              "flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-[#5B6774] transition-colors hover:bg-surface hover:text-ink",
+              "flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-ink-2 transition-colors hover:bg-surface hover:text-ink",
               authFocusRing,
             )}
           >
@@ -169,7 +169,7 @@ export const AuthSelect = React.forwardRef<
       {children}
     </select>
     <ChevronDownIcon
-      className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#5B6774]"
+      className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-2"
       strokeWidth={2}
     />
   </div>

@@ -26,8 +26,9 @@ export async function GET(req: NextRequest) {
     const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client });
     const { data: userInfo } = await oauth2.userinfo.get();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const refreshTokenExpiry = (tokens as any).refresh_token_expires_in;
+    // Google sends this, but the library's Credentials type leaves it out.
+    const refreshTokenExpiry = (tokens as { refresh_token_expires_in?: number })
+      .refresh_token_expires_in;
 
     await axiosInstance.post(
       "/api/google",

@@ -27,7 +27,7 @@ export function TemplateCard({
   actions: (RowAction | false | null | undefined)[];
 }) {
   return (
-    <article className="relative flex min-w-0 flex-col gap-3 rounded-[20px] border border-line-soft bg-white p-5 transition-colors hover:border-[#D3DAE0]">
+    <article className="relative flex min-w-0 flex-col gap-3 rounded-[20px] border border-line-soft bg-white p-5 transition-colors hover:border-line">
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 text-[15px] font-semibold text-ink">
           <button
@@ -50,7 +50,7 @@ export function TemplateCard({
         <span
           className={cn(
             "rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold",
-            isGlobal ? "bg-primary-soft text-primary" : "bg-[#F1F3F5] text-ink-2",
+            isGlobal ? "bg-primary-soft text-primary" : "bg-fill text-ink-2",
           )}
         >
           {scope}

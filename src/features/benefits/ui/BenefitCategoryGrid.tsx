@@ -2,9 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { HeartPulse, Activity, Gift, PiggyBank, Bus } from "lucide-react";
-import { FaHeart, FaWheelchair } from "react-icons/fa";
-import { FaTooth } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
 import { focusRing } from "@/shared/ui/focus-ring";
 import { BenefitPlan } from "@/types/benefits.type";

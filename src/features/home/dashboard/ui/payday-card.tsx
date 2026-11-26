@@ -30,7 +30,7 @@ export function PaydayCard({
   return (
     <section
       aria-label="Next payday"
-      className="relative flex min-h-[200px] min-w-0 flex-[1.35_1_420px] flex-col justify-between gap-6 overflow-hidden rounded-[20px] bg-panel px-7 py-[26px] text-[#F4F1EA] max-sm:min-h-0 max-sm:basis-full max-sm:p-5"
+      className="relative flex min-h-[200px] min-w-0 flex-[1.35_1_420px] flex-col justify-between gap-6 overflow-hidden rounded-[20px] bg-panel px-7 py-[26px] text-cream max-sm:min-h-0 max-sm:basis-full max-sm:p-5"
     >
       <BrandRing className="-bottom-[150px] -right-24 size-80 max-sm:-bottom-[110px] max-sm:-right-20 max-sm:size-[220px]" />
 

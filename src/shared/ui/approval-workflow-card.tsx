@@ -68,7 +68,7 @@ export function ApprovalWorkflowCard({
               }}
             />
           </div>
-          <div className="border-t border-[#EEF1F3] pt-5">
+          <div className="border-t border-line-faint pt-5">
             <p className="text-sm font-semibold text-ink">Fallback approvers</p>
             <p className="mb-3 mt-0.5 text-[13px] text-ink-3">
               They can approve at any step, and their decision clears the remaining steps.

@@ -63,7 +63,7 @@ export function AdminSidebar({
         onClick={onToggleCollapsed}
         aria-label={collapsed ? "Expand menu" : undefined}
         className={cn(
-          "flex min-h-[42px] shrink-0 cursor-pointer items-center gap-3 rounded-[10px] text-sm font-medium text-[#A9C3C4] transition-colors hover:bg-white/[0.06] hover:text-white",
+          "flex min-h-[42px] shrink-0 cursor-pointer items-center gap-3 rounded-[10px] text-sm font-medium text-panel-ink transition-colors hover:bg-white/[0.06] hover:text-white",
           focusRingOnPanel,
           collapsed ? "mx-auto size-11 justify-center" : "px-3",
         )}

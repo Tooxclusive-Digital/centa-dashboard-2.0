@@ -54,7 +54,7 @@ export function DayCell({
     <td
       ref={cellRef}
       className={cn(
-        "h-[68px] border-l border-t border-[#EEF1F3] p-1.5 align-top transition-colors",
+        "h-[68px] border-l border-t border-line-faint p-1.5 align-top transition-colors",
         isWeekend(date) && "bg-surface/60",
         isOver && canDrop && "bg-primary-soft",
         isOver && !canDrop && "cursor-not-allowed bg-danger-soft",

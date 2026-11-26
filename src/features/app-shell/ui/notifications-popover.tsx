@@ -87,7 +87,7 @@ export function NotificationsPopover() {
               : "Notifications"
           }
           className={cn(
-            "relative flex size-11 cursor-pointer items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-[#E9EDF0] hover:text-ink",
+            "relative flex size-11 cursor-pointer items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
             focusRing,
           )}
         >
@@ -127,7 +127,7 @@ export function NotificationsPopover() {
         <div
           role="tablist"
           aria-label="Filter notifications"
-          className="flex gap-1.5 border-b border-[#EEF1F3] px-5 pb-3"
+          className="flex gap-1.5 border-b border-line-faint px-5 pb-3"
         >
           {(["all", "unread"] as const).map((value) => {
             const selected = filter === value;
@@ -143,7 +143,7 @@ export function NotificationsPopover() {
                   focusRing,
                   selected
                     ? "bg-ink text-white"
-                    : "bg-[#F1F3F5] text-ink-2 hover:text-ink",
+                    : "bg-fill text-ink-2 hover:text-ink",
                 )}
               >
                 {value === "all" ? "All" : "Unread"}
@@ -172,7 +172,7 @@ export function NotificationsPopover() {
         ) : (
           <ul className="max-h-[min(480px,60vh)] overflow-y-auto">
             {shown.map((n) => (
-              <li key={n.id} className="border-b border-[#EEF1F3] last:border-0">
+              <li key={n.id} className="border-b border-line-faint last:border-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -182,9 +182,9 @@ export function NotificationsPopover() {
                     }, 100);
                   }}
                   className={cn(
-                    "flex w-full cursor-pointer gap-3 px-5 py-3.5 text-left transition-colors hover:bg-[#F3F6F8]",
+                    "flex w-full cursor-pointer gap-3 px-5 py-3.5 text-left transition-colors hover:bg-tint",
                     focusRing,
-                    !n.read && "bg-[#F7FBFB]",
+                    !n.read && "bg-subtle",
                   )}
                 >
                   <span

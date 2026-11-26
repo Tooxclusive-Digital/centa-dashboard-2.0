@@ -63,8 +63,8 @@ function BalanceRows({ balances }: { balances: LeaveBalance[] }) {
                 {Number(leave.balance)} of {entitlement} days left
               </span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EDF0F2]">
-              <div className="h-full rounded-full bg-[#1C8792]" style={{ width: `${usedPercent}%` }} />
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-fill">
+              <div className="h-full rounded-full bg-brand-core" style={{ width: `${usedPercent}%` }} />
             </div>
             <div className="mt-1.5 text-[13px] text-ink-3">{used} used</div>
           </li>

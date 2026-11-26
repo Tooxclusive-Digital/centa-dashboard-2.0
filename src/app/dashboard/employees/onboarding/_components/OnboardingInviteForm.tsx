@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import type { CompanyElements } from "@/types/company-elements";
 import { useState } from "react";
 import { useForm, UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,9 +18,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import FormError from "@/shared/ui/form-error";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
 import { LocationModal } from "@/features/company/offices/ui/LocationModal";
 import { PayGroupModal } from "@/features/payroll/settings/pay-group/ui/PayGroupModal";
 import { Input } from "@/shared/ui/input";
@@ -32,8 +29,6 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import { FaUserCheck } from "react-icons/fa6";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { CostCenterModal } from "@/app/dashboard/payroll/settings/cost-centers/_components/CostCenterModal";
 import { DateInput } from "@/shared/ui/date-input";
 import DepartmentModal from "@/features/company/departments/ui/DepartmentModal";
@@ -84,7 +79,7 @@ export const OnboardingInviteForm = () => {
     defaultValues: {},
   });
 
-  const { data, isPending, refetch } = useReport<any>(
+  const { data, isPending, refetch } = useReport<CompanyElements>(
     ["company-elements"],
     "/api/company/company-elements",
   );
@@ -305,12 +300,8 @@ export const OnboardingInviteForm = () => {
                             );
                           })
                           .map(
-                            (role: {
-                              id: string;
-                              name: string;
-                              value: string;
-                            }) => (
-                              <SelectItem key={role.value} value={role.id}>
+                            (role: { id: string; name: string }) => (
+                              <SelectItem key={role.id} value={role.id}>
                                 {role.name
                                   .split("_")
                                   .map(

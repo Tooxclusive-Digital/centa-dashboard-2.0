@@ -44,9 +44,9 @@ function BalanceTile({ entry }: { entry: BalanceEntry }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="h-1.5 overflow-hidden rounded-full bg-[#EDF0F2]"
+        className="h-1.5 overflow-hidden rounded-full bg-fill"
       >
-        <div className="h-1.5 rounded-full bg-[#1C8792]" style={{ width: `${percent}%` }} />
+        <div className="h-1.5 rounded-full bg-brand-core" style={{ width: `${percent}%` }} />
       </div>
       <p className="text-[13px] tabular-nums text-ink-3">
         {used.toLocaleString()} used of {entitlement.toLocaleString()}

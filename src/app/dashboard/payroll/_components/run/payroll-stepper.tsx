@@ -23,7 +23,7 @@ export function PayrollStepper({ current }: { current: number }) {
                   "flex size-8 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums",
                   done && "bg-primary text-white",
                   active && "bg-primary-soft text-primary ring-2 ring-primary",
-                  !done && !active && "bg-[#EDF0F2] text-ink-3",
+                  !done && !active && "bg-fill text-ink-3",
                 )}
               >
                 {done ? <CheckIcon className="size-4" strokeWidth={2.5} /> : index + 1}
@@ -40,7 +40,7 @@ export function PayrollStepper({ current }: { current: number }) {
             {index < STEPS.length - 1 ? (
               <li
                 aria-hidden="true"
-                className={cn("mx-2.5 h-0.5 flex-1 rounded-full", done ? "bg-primary" : "bg-[#EDF0F2]")}
+                className={cn("mx-2.5 h-0.5 flex-1 rounded-full", done ? "bg-primary" : "bg-fill")}
               />
             ) : null}
           </React.Fragment>

@@ -146,7 +146,7 @@ export function SetupProgress({ incomplete }: { incomplete: boolean }) {
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={done}
-          className="h-1.5 flex-[0_1_180px] overflow-hidden rounded-full bg-[#EDF0F2]"
+          className="h-1.5 flex-[0_1_180px] overflow-hidden rounded-full bg-fill"
         >
           <div
             className="h-1.5 rounded-full bg-primary"
@@ -158,7 +158,7 @@ export function SetupProgress({ incomplete }: { incomplete: boolean }) {
             type="button"
             onClick={() => setOpen(true)}
             className={cn(
-              "inline-flex h-10 cursor-pointer items-center rounded-[10px] border-[1.5px] border-line px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-[#F3F5F7]",
+              "inline-flex h-10 cursor-pointer items-center rounded-[10px] border-[1.5px] border-line px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-tint",
               focusRing,
             )}
           >
@@ -169,7 +169,7 @@ export function SetupProgress({ incomplete }: { incomplete: boolean }) {
             onClick={dismiss}
             aria-label="Dismiss setup reminder"
             className={cn(
-              "flex size-10 cursor-pointer items-center justify-center rounded-[10px] text-ink-3 transition-colors hover:bg-[#E9EDF0] hover:text-ink",
+              "flex size-10 cursor-pointer items-center justify-center rounded-[10px] text-ink-3 transition-colors hover:bg-tint-strong hover:text-ink",
               focusRing,
             )}
           >
@@ -192,7 +192,7 @@ export function SetupProgress({ incomplete }: { incomplete: boolean }) {
             </p>
             <div
               aria-hidden="true"
-              className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EDF0F2]"
+              className="mt-2 h-1.5 overflow-hidden rounded-full bg-fill"
             >
               <div
                 className="h-1.5 rounded-full bg-primary"
@@ -294,7 +294,7 @@ function TaskRow({
       href={href}
       className={cn(
         shell,
-        "no-underline transition-colors hover:border-primary hover:bg-[#F7FBFB]",
+        "no-underline transition-colors hover:border-primary hover:bg-subtle",
         focusRing,
       )}
     >
