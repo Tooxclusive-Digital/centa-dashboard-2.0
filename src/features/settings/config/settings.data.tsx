@@ -31,9 +31,9 @@ export const settingsItems = [
     icon: <FaBullhorn size={18} />,
   },
   {
-    category: "Expenses",
-    title: "Expense approvals",
-    description: "Who approves expense requests.",
+    category: "Reimbursements",
+    title: "Reimbursement approvals",
+    description: "Who approves reimbursement requests.",
     link: "/dashboard/settings/expense-configuration",
     icon: <FaRegMoneyBillAlt size={18} />,
   },

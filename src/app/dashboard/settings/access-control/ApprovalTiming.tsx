@@ -41,7 +41,7 @@ export default function ApprovalTimingSettings() {
   return (
     <DashboardCard
       title="Waiting approvals"
-      description="For leave, expenses, asset requests and tasks."
+      description="For leave, reimbursements, asset requests and tasks."
       className="max-w-[840px]"
     >
       <div>

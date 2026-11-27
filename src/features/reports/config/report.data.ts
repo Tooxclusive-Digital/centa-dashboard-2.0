@@ -131,7 +131,7 @@ export const payrollReportData: ReportCategory[] = [
     ],
   },
   {
-    category: "Expenses",
+    category: "Reimbursements",
     reports: [
       {
         title: "Reimbursements",

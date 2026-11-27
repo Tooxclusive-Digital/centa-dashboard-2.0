@@ -33,11 +33,11 @@ export default function ExpenseApprovalSettings() {
 
   return (
     <>
-      <PageHeader title="Expense approvals" />
+      <PageHeader title="Reimbursement approvals" />
       {isPending ? (
         <Skeleton className="h-[160px] max-w-[840px] rounded-[20px]" />
       ) : !data ? (
-        <LoadError message="Expense settings didn’t load." onRetry={() => refetch()} />
+        <LoadError message="Reimbursement settings didn’t load." onRetry={() => refetch()} />
       ) : (
         <ApprovalWorkflowCard settings={data} fallbackRoles={FALLBACKS} sizeUnit="amount" save={save} />
       )}

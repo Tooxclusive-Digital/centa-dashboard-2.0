@@ -29,7 +29,7 @@ const ACTIONS: {
     permissions: ["ess.login", "leave.request.create"],
   },
   {
-    label: "Claim expense",
+    label: "Claim reimbursement",
     href: "/ess/reimbursements/request",
     icon: ReceiptIcon,
     permissions: ["ess.login", "expenses.read"],
