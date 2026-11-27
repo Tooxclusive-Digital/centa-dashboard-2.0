@@ -111,10 +111,7 @@ export function BillingPlanView() {
 
   return (
     <>
-      <PageHeader
-        title="Billing and plan"
-        description="Your CentaHR plan, when it’s due, and where billing emails go."
-      />
+      <PageHeader title="Billing and plan" />
 
       {data.readOnly ? (
         <div role="alert" className="max-w-[960px] rounded-2xl bg-danger-soft px-5 py-4 text-sm text-danger-ink">

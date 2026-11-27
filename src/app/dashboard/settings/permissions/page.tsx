@@ -125,7 +125,7 @@ export default function PermissionManagementPage() {
 
   return (
     <>
-      <PageHeader title="Permissions" description="What each role is allowed to do.">
+      <PageHeader title="Permissions">
         <Button onClick={handleSave} isLoading={isSubmitting}>
           Save changes
         </Button>

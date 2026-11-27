@@ -171,10 +171,7 @@ export function PayrollOverviewView() {
 
   return (
     <ClientGuard need={["dashboard.login", "payroll.run.calculate"]} onMissing="/dashboard">
-      <PageHeader
-        title="Payroll overview"
-        description="Your payroll costs, pay dates and year-to-date totals."
-      >
+      <PageHeader title="Payroll overview">
         <Button variant="outline" asChild>
           <Link href="/dashboard/employees/invite">
             <PlusIcon />

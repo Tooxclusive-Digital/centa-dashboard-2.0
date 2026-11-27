@@ -6,6 +6,15 @@ import { focusRing } from "./focus-ring";
 
 export type FilterPill<T extends string> = { value: T; label: string; count?: number };
 
+/**
+ * The one pill look for every filter and switcher in the dashboard: these
+ * pills, and tabs (shared/ui/tabs), which draw the same way.
+ */
+export const PILL_BASE =
+  "flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors";
+export const PILL_IDLE = "border-line-soft bg-white text-ink-2 hover:border-line hover:text-ink";
+export const PILL_ACTIVE = "border-primary bg-primary text-white";
+
 /** Pill filters with counts, for the toolbar above a table. */
 export function FilterPills<T extends string>({
   value,
@@ -28,13 +37,7 @@ export function FilterPills<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={cn(
-              "flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
-              active
-                ? "border-primary bg-primary text-white"
-                : "border-line-soft bg-white text-ink-2 hover:border-line hover:text-ink",
-              focusRing,
-            )}
+            className={cn(PILL_BASE, active ? PILL_ACTIVE : PILL_IDLE, focusRing)}
           >
             {option.label}
             {option.count !== undefined ? (

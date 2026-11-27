@@ -71,7 +71,7 @@ export default function UserProfile({ user }: { user: User }) {
 
   return (
     <>
-      <PageHeader title="Your profile" description="Your name and profile picture." />
+      <PageHeader title="Your profile" />
 
       <Form {...form}>
         <form

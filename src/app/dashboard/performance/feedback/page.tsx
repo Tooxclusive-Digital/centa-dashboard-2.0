@@ -98,11 +98,7 @@ export default function FeedbackPage() {
 
   return (
     <section className="space-y-8">
-      <PageHeader
-        title="360° Feedback"
-        description="Collect and manage feedback from all perspectives."
-        icon={<TbMessageCircle />}
-      >
+      <PageHeader title="360° Feedback" icon={<TbMessageCircle />}>
         <div className="flex items-center space-x-2">
           <FeedbackTypeDropdown
             basePath="/dashboard/performance/feedback"

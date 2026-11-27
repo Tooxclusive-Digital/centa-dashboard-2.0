@@ -62,10 +62,7 @@ export default function DepartmentsClient() {
   return (
     <section className="space-y-8">
       <div data-tour="departments.page">
-        <PageHeader
-          title="Departments"
-          description="Manage your departments here."
-        >
+        <PageHeader title="Departments">
           <TakeTourButton id="staff.departments" />
           <Button
             data-tour="departments.import"

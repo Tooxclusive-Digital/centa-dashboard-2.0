@@ -159,10 +159,7 @@ export default function CompanyPolicyForm() {
 
   return (
     <>
-      <PageHeader
-        title="Task and check-in policies"
-        description="Set company-wide defaults for visibility, cadence, and scheduling of performance tasks."
-      />
+      <PageHeader title="Task and check-in policies" />
       <section className="mt-6 max-w-3xl rounded-[20px] border border-line-soft bg-white">
         <Form {...form}>
           <form

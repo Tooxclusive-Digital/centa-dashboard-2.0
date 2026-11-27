@@ -289,10 +289,7 @@ export default function TemplateEditPage() {
         </Link>
 
         {/* Page Header */}
-        <PageHeader
-          title="Edit Onboarding Template"
-          description="Modify the details and fields of this onboarding template."
-        />
+        <PageHeader title="Edit Onboarding Template" />
 
         {/* Template & Fields */}
         <section className="flex flex-col md:flex-row gap-6 mt-8">

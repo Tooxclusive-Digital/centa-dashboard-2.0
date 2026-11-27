@@ -178,7 +178,7 @@ export default function PerformanceSettingsPage() {
 
   return (
     <>
-      <PageHeader title="General settings" description="How review cycles and appraisals run." />
+      <PageHeader title="General settings" />
       {isPending ? (
         <div className="flex max-w-[840px] flex-col gap-4 sm:gap-5">
           <Skeleton className="h-[180px] rounded-[20px]" />

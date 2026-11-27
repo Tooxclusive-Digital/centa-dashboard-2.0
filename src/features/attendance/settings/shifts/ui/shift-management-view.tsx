@@ -20,10 +20,7 @@ export function ShiftManagementView() {
 
   return (
     <>
-      <PageHeader
-        title="Shift management"
-        description="Set up the shifts you roster people onto."
-      >
+      <PageHeader title="Shift management">
         <Button variant="outline" onClick={() => setIsOpen(true)}>
           <UploadIcon />
           Bulk import

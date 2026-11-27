@@ -9,6 +9,10 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useSession } from "next-auth/react";
 import CompetencyList from "./CompetencyList";
 import QuestionList from "./QuestionList";
+import CompetencyModal from "./CompetencyModal";
+import QuestionModal from "./QuestionModal";
+import { Button } from "@/shared/ui/button";
+import { PlusIcon } from "@/shared/ui/icons";
 
 export default function Competencies() {
   const { data: session } = useSession();
@@ -39,15 +43,23 @@ export default function Competencies() {
       ? competencies.find((c: { id: string }) => c.id === activeId)
       : undefined;
 
+  const [adding, setAdding] = useState<"competency" | "question" | null>(null);
+
   if (isLoading) return <Loading />;
   if (isError) return <p>Error loading competencies</p>;
 
   return (
     <section>
-      <PageHeader
-        title="Competency Questions"
-        description="Manage questions under each competency."
-      />
+      <PageHeader title="Competency Questions">
+        <Button variant="outline" onClick={() => setAdding("competency")}>
+          <PlusIcon />
+          Add competency
+        </Button>
+        <Button onClick={() => setAdding("question")}>
+          <PlusIcon />
+          Add question
+        </Button>
+      </PageHeader>
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <CompetencyList
           competencies={competencies}
@@ -60,6 +72,9 @@ export default function Competencies() {
           allCompetencies={competencies}
         />
       </div>
+
+      <CompetencyModal open={adding === "competency"} setOpen={(open) => setAdding(open ? "competency" : null)} />
+      <QuestionModal open={adding === "question"} setOpen={(open) => setAdding(open ? "question" : null)} />
     </section>
   );
 }

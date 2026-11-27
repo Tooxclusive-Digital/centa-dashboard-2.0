@@ -123,10 +123,7 @@ export default function OfferTemplateEditPage() {
   return (
     <>
       <BackButton href="/dashboard/recruitment/offer-templates" label="Back to offer templates" className="mb-0" />
-      <PageHeader
-        title="Edit offer letter template"
-        description="Update this offer letter template and preview changes."
-      />
+      <PageHeader title="Edit offer letter template" />
       <Form {...form}>
         <form id="offer-template-form" onSubmit={form.handleSubmit(onSubmit)}>
           <Tabs

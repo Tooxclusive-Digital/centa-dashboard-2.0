@@ -53,7 +53,7 @@ export default function PayrollCostReport() {
 
   return (
     <>
-      <PageHeader title="Payroll cost" description="Gross pay by department and pay group.">
+      <PageHeader title="Payroll cost">
         <ReportMonthPicker {...picker} />
       </PageHeader>
 

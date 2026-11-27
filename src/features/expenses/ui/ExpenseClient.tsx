@@ -44,7 +44,7 @@ export default function ExpenseClient() {
 
   return (
     <>
-      <PageHeader title="Expenses" description="Track and approve company spending.">
+      <PageHeader title="Expenses">
         <Button variant="outline" onClick={() => setImporting(true)}>
           <LuImport />
           Import

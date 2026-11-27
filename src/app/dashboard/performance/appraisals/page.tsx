@@ -30,10 +30,7 @@ const AppraisalPage = () => {
 
   return (
     <div>
-      <PageHeader
-        title="Appraisals"
-        description="Manage appraisal cycles and performance reviews."
-      >
+      <PageHeader title="Appraisals">
         <Button onClick={() => setOpen(true)}>
           <FaPlusCircle className="mr-2" />
           Create Appraisal Cycle

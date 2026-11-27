@@ -156,11 +156,7 @@ export default function LeaveRequestPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <NavBackButton href="/ess/leave">Back to Leave Overview</NavBackButton>
-      <PageHeader
-        title="Request Leave"
-        description="Submit a new leave request for approval."
-        icon="📝"
-      />
+      <PageHeader title="Request Leave" icon="📝" />
       {/* Leave type selector */}
       <div>
         <label className="font-medium mb-1 block">Leave Type</label>

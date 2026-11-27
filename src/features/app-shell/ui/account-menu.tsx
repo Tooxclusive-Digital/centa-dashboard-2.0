@@ -86,7 +86,7 @@ export function AccountMenu({
       <DropdownMenuTrigger
         aria-label={`Account menu for ${name}`}
         className={cn(
-          "group flex h-12 cursor-pointer items-center gap-2.5 rounded-[14px] pl-1 pr-1 text-left transition-colors hover:bg-tint-strong md:pr-2",
+          "group flex h-11 cursor-pointer items-center gap-2.5 rounded-[14px] pl-1 pr-1 text-left transition-colors hover:bg-tint-strong md:pr-2",
           focusRing,
         )}
       >

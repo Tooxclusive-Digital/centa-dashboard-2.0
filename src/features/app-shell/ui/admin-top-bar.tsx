@@ -15,7 +15,7 @@ import { MobileNav } from "./mobile-nav";
 import { NotificationsPopover } from "./notifications-popover";
 
 const iconButton = cn(
-  "flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
+  "flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
   focusRing,
 );
 
@@ -41,7 +41,7 @@ export function AdminTopBar({
   const pathname = usePathname() ?? "";
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-[72px] items-center gap-2 border-b border-line-soft bg-white/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-line-soft bg-white/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
       {showMobileMenu ? <MobileNav nav={nav} /> : null}
       <Link
         href={homeHref}
@@ -63,7 +63,7 @@ export function AdminTopBar({
         aria-label="Search Centa"
         aria-keyshortcuts="Meta+K Control+K"
         className={cn(
-          "hidden h-11 max-w-[460px] flex-1 cursor-text items-center gap-2.5 rounded-xl border-[1.5px] border-border bg-white pl-3.5 pr-3 text-left text-[14.5px] text-ink-3 transition-colors hover:border-line-strong sm:flex",
+          "hidden h-10 max-w-[460px] flex-1 cursor-text items-center gap-2.5 rounded-xl border-[1.5px] border-border bg-white pl-3.5 pr-3 text-left text-[14.5px] text-ink-3 transition-colors hover:border-line-strong sm:flex",
           focusRing,
         )}
       >

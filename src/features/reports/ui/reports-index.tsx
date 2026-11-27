@@ -8,16 +8,10 @@ import { ChevronRightIcon } from "@/shared/ui/icons";
 import PageHeader from "@/shared/ui/page-header";
 
 /** Cards of report links, shared by the Payroll and Attendance reports pages. */
-export function ReportsIndex({
-  description,
-  categories,
-}: {
-  description: string;
-  categories: ReportCategory[];
-}) {
+export function ReportsIndex({ categories }: { categories: ReportCategory[] }) {
   return (
     <>
-      <PageHeader title="Reports" description={description} />
+      <PageHeader title="Reports" />
       <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {categories.map((category) => (
           <DashboardCard key={category.category} title={category.category}>

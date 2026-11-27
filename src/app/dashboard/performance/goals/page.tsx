@@ -86,11 +86,7 @@ export default function GoalsPage() {
 
   return (
     <section className="space-y-8">
-      <PageHeader
-        title="Tasks"
-        description="Manage your performance tasks effectively."
-        icon={<TbTarget />}
-      >
+      <PageHeader title="Tasks" icon={<TbTarget />}>
         <Button asChild>
           <Link href="/dashboard/performance/goals/new">
             <FaPlusCircle className="w-4 h-4 mr-2" /> Create task

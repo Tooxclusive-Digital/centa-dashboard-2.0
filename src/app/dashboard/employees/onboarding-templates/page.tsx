@@ -56,10 +56,7 @@ export default function OnboardingTemplates() {
 
   return (
     <div>
-      <PageHeader
-        title="Onboarding Templates"
-        description="Manage your onboarding templates for new employees."
-      >
+      <PageHeader title="Onboarding Templates">
         <Link href="/dashboard/employees/onboarding-templates/create">
           <Button className="gap-2">
             <FaCirclePlus className="w-4 h-4" /> New Template

@@ -28,7 +28,7 @@ export function AnnouncementsListView() {
 
   return (
     <>
-      <PageHeader title="Announcements" description="News and updates for your company.">
+      <PageHeader title="Announcements">
         <Button asChild>
           <Link href="/dashboard/announcement/create">
             <PlusIcon />

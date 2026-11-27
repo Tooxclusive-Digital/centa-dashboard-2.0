@@ -53,7 +53,7 @@ export default function LeaveReportClient() {
 
   return (
     <>
-      <PageHeader title="Leave balance" description="Entitlement, used and remaining days for every employee.">
+      <PageHeader title="Leave balance">
         <Select value={year} onValueChange={setYear}>
           <SelectTrigger className="w-[130px]" aria-label="Year">
             <SelectValue placeholder="All years" />

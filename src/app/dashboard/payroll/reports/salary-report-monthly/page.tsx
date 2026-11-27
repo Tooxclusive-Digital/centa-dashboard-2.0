@@ -26,7 +26,7 @@ export default function SalaryReportPage() {
 
   return (
     <>
-      <PageHeader title="Salary report" description="Pay by employee, salary bands and spend by department.">
+      <PageHeader title="Salary report">
         {month ? (
           <ReportDownloadButton
             path={`/api/payroll-report/gen-cost-by-department?month=${month}`}

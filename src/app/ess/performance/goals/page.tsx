@@ -50,7 +50,7 @@ export default function GoalsPage() {
 
   return (
     <>
-      <PageHeader title="Tasks" description="Keep track of what you’re working on.">
+      <PageHeader title="Tasks">
         <Button asChild>
           <Link href="/ess/performance/goals/new">
             <PlusIcon />

@@ -2,17 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  FaClock,
   FaListUl,
-  FaCheck,
-  FaUsers,
-  FaTasks,
   FaBuilding,
   FaCommentDots,
 } from "react-icons/fa";
 import PageHeader from "@/shared/ui/page-header";
 import { Input } from "@/shared/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { FilterPills } from "@/shared/ui/filter-pills";
 import {
   Select,
   SelectTrigger,
@@ -122,11 +118,7 @@ export default function ReviewsByCyclePage() {
 
   return (
     <section className="space-y-10">
-      <PageHeader
-        title={`Appraisal — ${cycleName}`}
-        description="Track and manage manager–employee conversations"
-        icon={<FaCommentDots size={25} />}
-      >
+      <PageHeader title={`Appraisal — ${cycleName}`} icon={<FaCommentDots size={25} />}>
         <Button onClick={() => setOpen(true)}>
           <FaListUl className="mr-2 w-4 h-4" />
           New Review
@@ -178,49 +170,18 @@ export default function ReviewsByCyclePage() {
         </Select>
       </div>
 
-      {/* Tabs */}
-      <Tabs value={status} onValueChange={setStatus} className="space-y-4 mt-4">
-        <TabsList>
-          <TabsTrigger value="all">
-            <FaUsers className="mr-2 w-4 h-4" />
-            All
-            {!!counts?.all && (
-              <span className="ml-2 rounded-full bg-fill px-1.5 text-xs font-semibold text-ink-2">
-                {counts.all}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="not_started">
-            <FaTasks className="mr-2 w-4 h-4 text-muted-foreground" />
-            Not Started
-            {!!counts?.not_started && (
-              <span className="ml-2 text-md bg-muted-foreground text-white px-2 rounded">
-                {counts.not_started}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="in_progress">
-            <FaClock className="mr-2 w-4 h-4" />
-            In Progress
-            {!!counts?.in_progress && (
-              <span className="ml-2 rounded-full bg-fill px-1.5 text-xs font-semibold text-ink-2">
-                {counts.in_progress}
-              </span>
-            )}
-          </TabsTrigger>
-
-          <TabsTrigger value="submitted">
-            <FaCheck className="mr-2 w-4 h-4" />
-            Submitted
-            {!!counts?.submitted && (
-              <span className="ml-2 rounded-full bg-fill px-1.5 text-xs font-semibold text-ink-2">
-                {counts.submitted}
-              </span>
-            )}
-          </TabsTrigger>
-        </TabsList>
+      <div className="mt-4 flex flex-col gap-4">
+        <FilterPills
+          value={status}
+          onChange={setStatus}
+          label="Show"
+          options={[
+            { value: "all", label: "All", count: counts?.all ?? undefined },
+            { value: "not_started", label: "Not started", count: counts?.not_started ?? undefined },
+            { value: "in_progress", label: "In progress", count: counts?.in_progress ?? undefined },
+            { value: "submitted", label: "Submitted", count: counts?.submitted ?? undefined },
+          ]}
+        />
 
         <div>
           {isLoadingReviews ? (
@@ -233,7 +194,7 @@ export default function ReviewsByCyclePage() {
             <ReviewList filteredReviews={reviews as Review[]} />
           )}
         </div>
-      </Tabs>
+      </div>
 
       <ReviewFormModal open={open} setOpen={setOpen} />
     </section>

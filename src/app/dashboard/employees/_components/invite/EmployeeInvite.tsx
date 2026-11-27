@@ -168,14 +168,7 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title={employee ? "Edit Employee" : "Invite Employees"}
-        description={
-          employee
-            ? "Edit the employee details below."
-            : "Fill in the details below to invite employees to the system."
-        }
-      />
+      <PageHeader title={employee ? "Edit Employee" : "Invite Employees"} />
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">

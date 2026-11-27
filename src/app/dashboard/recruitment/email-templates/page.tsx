@@ -19,7 +19,7 @@ export default function EmailTemplateSettings() {
 
   return (
     <>
-      <PageHeader title="Email templates" description="Reusable messages for interview invitations.">
+      <PageHeader title="Email templates">
         <Button onClick={() => setCreating(true)}>
           <PlusIcon />
           New template

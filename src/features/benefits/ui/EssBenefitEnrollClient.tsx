@@ -58,10 +58,7 @@ export default function EssBenefitEnrollClient() {
   return (
     <>
       <NavBackButton href="/ess/benefits">Back to benefits</NavBackButton>
-      <PageHeader
-        title={`${category} plans`}
-        description={`Choose from the available ${category?.toLowerCase()} plans below.`}
-      />
+      <PageHeader title={`${category} plans`} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
         {filtered.map((plan: BenefitPlan) => (

@@ -40,7 +40,7 @@ export default function LeaveUtilizationReportClient() {
 
   return (
     <>
-      <PageHeader title="Leave utilization" description="Where leave days are going, by type and department." />
+      <PageHeader title="Leave utilization" />
 
       {isPending ? (
         <Skeleton className="h-[320px] rounded-2xl" />

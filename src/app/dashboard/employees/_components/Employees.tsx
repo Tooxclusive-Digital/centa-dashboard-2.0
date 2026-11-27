@@ -93,10 +93,7 @@ const Employees = () => {
 
   return (
     <section>
-      <PageHeader
-        title="Employees"
-        description="Manage your employees and their information."
-      >
+      <PageHeader title="Employees">
         <EmployeesExportMenu />
 
         <Button variant="outline" onClick={() => setIsMultipleOpen(true)}>

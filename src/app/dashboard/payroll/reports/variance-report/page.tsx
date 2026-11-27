@@ -21,7 +21,7 @@ export default function PayrollVariancePage() {
 
   return (
     <>
-      <PageHeader title="Payroll variance" description="How the latest pay run differs from the one before." />
+      <PageHeader title="Payroll variance" />
 
       {isPending ? (
         <Skeleton className="h-[420px] rounded-2xl" />

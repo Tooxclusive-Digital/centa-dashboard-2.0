@@ -15,7 +15,7 @@ export default function OffCycleReportPage() {
 
   return (
     <>
-      <PageHeader title="Off-cycle payroll" description="Payments made outside the regular pay run." />
+      <PageHeader title="Off-cycle payroll" />
       {isPending ? (
         <Skeleton className="h-[420px] rounded-2xl" />
       ) : !data ? (
