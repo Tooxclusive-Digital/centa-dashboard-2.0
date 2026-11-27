@@ -31,7 +31,7 @@ export function CreateAnnouncementView() {
   return (
     <>
       <BackButton href="/dashboard/announcement" label="Back to announcements" className="mb-0" />
-      <PageHeader title="New announcement" description="Staff are notified as soon as you publish." />
+      <PageHeader title="New announcement" />
 
       {elementsQuery.isPending ? (
         <Skeleton className="h-[520px] rounded-[20px]" />

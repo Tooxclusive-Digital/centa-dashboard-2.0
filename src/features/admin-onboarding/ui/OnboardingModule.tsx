@@ -118,10 +118,7 @@ export default function OnboardingModule({
 
   return (
     <div className="px-5">
-      <PageHeader
-        title={title}
-        description={`Complete the steps below to set up ${title.toLowerCase()}.`}
-      />
+      <PageHeader title={title} />
       <div className="gap-6">
         {/* Sidebar: vertical step list with icons (Monzo-themed) */}
         <aside className="mt-10 flex">

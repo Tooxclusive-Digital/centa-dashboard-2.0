@@ -15,7 +15,7 @@ export default function ReservedDaysPage() {
 
   return (
     <>
-      <PageHeader title="Reserved days" description="Days set aside for specific employees.">
+      <PageHeader title="Reserved days">
         <ReservedDaysModal />
       </PageHeader>
 

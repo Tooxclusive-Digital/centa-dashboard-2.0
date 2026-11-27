@@ -19,7 +19,7 @@ export function AssetReportsView() {
 
   return (
     <>
-      <PageHeader title="Asset health" description="Issues, damage and losses reported by employees." />
+      <PageHeader title="Asset health" />
 
       {isPending ? (
         <Skeleton className="h-[360px] rounded-2xl" />

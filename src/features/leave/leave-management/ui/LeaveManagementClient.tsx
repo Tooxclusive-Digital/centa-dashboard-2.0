@@ -21,7 +21,7 @@ export default function LeaveManagementClient() {
 
   return (
     <>
-      <PageHeader title="Leave management" description="Requests, balances and who’s off.">
+      <PageHeader title="Leave management">
         <Button variant="outline" asChild>
           <Link href="/dashboard/leave/calendar">Calendar</Link>
         </Button>

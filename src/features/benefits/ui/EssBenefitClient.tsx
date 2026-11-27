@@ -20,7 +20,7 @@ export const EssBenefitClient = () => {
 
   return (
     <>
-      <PageHeader title="Benefits" description="Explore and manage your benefit plans." />
+      <PageHeader title="Benefits" />
 
       {isLoadingBenefits || isLoadingEnrollments ? (
         <Skeleton className="h-[280px] rounded-[20px]" />

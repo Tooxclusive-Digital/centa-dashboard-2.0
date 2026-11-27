@@ -84,7 +84,7 @@ function RecordPage({ kind, employeeId: givenId, recordId }: Props) {
       recordId={recordId}
       initial={initial}
       title={titleFor(kind, editing, historyType)}
-      description={selfService ? "Your record" : name || undefined}
+      description={selfService ? undefined : name || undefined}
       backHref={backHref}
       backLabel={backLabel}
     />

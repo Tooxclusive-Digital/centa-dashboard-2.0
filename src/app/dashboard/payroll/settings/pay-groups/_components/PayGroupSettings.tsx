@@ -42,10 +42,7 @@ const PayGroupSettings = () => {
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader
-        title="Pay groups"
-        description="Manage employee groups and their settings"
-      >
+      <PageHeader title="Pay groups">
         <GroupModal />
       </PageHeader>
       <EmployeeGroupsTable data={groups} />

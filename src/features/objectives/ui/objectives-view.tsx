@@ -222,7 +222,7 @@ export function ObjectivesView() {
 
   return (
     <>
-      <PageHeader title="Objectives" description="How everyone’s tasks add up to what the company is trying to do.">
+      <PageHeader title="Objectives">
         {data?.cycles.length ? (
           <Select value={data.cycleId ?? undefined} onValueChange={setCycleId}>
             <SelectTrigger aria-label="Cycle" className="w-44">

@@ -22,7 +22,7 @@ export function EssAssetsView() {
 
   return (
     <>
-      <PageHeader title="Assets" description="What’s assigned to you and what you’ve requested.">
+      <PageHeader title="Assets">
         <Button asChild>
           <Link href="/ess/assets/request">
             <PlusIcon />

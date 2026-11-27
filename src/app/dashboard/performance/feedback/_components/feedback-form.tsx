@@ -132,7 +132,6 @@ function FeedbackForm({
       backHref={base}
       backLabel={back ? "Back" : "Back to feedback"}
       title={TITLES[type]}
-      description={`${FEEDBACK_TYPE_LABELS[type]} feedback`}
       formId={FORM_ID}
       submitLabel="Send feedback"
       isSubmitting={form.formState.isSubmitting}

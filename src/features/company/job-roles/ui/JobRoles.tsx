@@ -50,7 +50,7 @@ const JobRoles = () => {
 
   return (
     <section className="space-y-8">
-      <PageHeader title="Job Roles" description="Manage your departments here.">
+      <PageHeader title="Job Roles">
         <Button onClick={() => setIsMultipleOpen(true)}>
           <LuImport size={16} />
           Import

@@ -149,7 +149,7 @@ export function OrgChartView({ selfService = false, embedded = false }: { selfSe
       description={
         data
           ? `${headcount} ${headcount === 1 ? "person" : "people"} · ${org.departments.length} departments · ${org.levels} levels`
-          : "Who reports to whom."
+          : undefined
       }
     />
   );

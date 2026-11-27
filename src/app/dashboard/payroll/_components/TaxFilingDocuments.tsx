@@ -44,7 +44,7 @@ const TaxFilingDocuments = () => {
     <div>
       {/* Tabs for Tax Folders */}
       <Tabs className="my-10 mt-24 border-0" defaultValue="PAYE">
-        <TabsList className="flex border-0 gap-6 bg-transparent">
+        <TabsList>
           {taxFolders.map((folder) => (
             <TabsTrigger
               value={folder.name}

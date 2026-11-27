@@ -100,7 +100,7 @@ function MyProfile() {
         description={
           data.core?.employeeNumber
             ? `Employee ID ${data.core.employeeNumber}`
-            : "Your details, employment and payslips"
+            : undefined
         }
       />
 

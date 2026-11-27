@@ -87,10 +87,7 @@ export default function CompetencyHeatmapPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Competency Heatmap"
-        description="Visual representation of employee competencies across different levels."
-      />
+      <PageHeader title="Competency Heatmap" />
 
       <div className="my-6">
         <ReportFilters

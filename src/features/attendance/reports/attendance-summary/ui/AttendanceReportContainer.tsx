@@ -68,10 +68,7 @@ export function AttendanceReportContainer() {
 
   return (
     <>
-      <PageHeader
-        title="Attendance summary"
-        description="How attendance is tracking across the company."
-      >
+      <PageHeader title="Attendance summary">
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" isLoading={isExporting}>

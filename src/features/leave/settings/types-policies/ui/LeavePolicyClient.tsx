@@ -29,7 +29,7 @@ export const LeavePolicyClient = () => {
 
   return (
     <>
-      <PageHeader title="Leave types and policies" description="What leave people can take, and how it builds up.">
+      <PageHeader title="Leave types and policies">
         <Button variant="outline" onClick={() => setImporting(activeTab === "types" ? "types" : "policies")}>
           <LuImport />
           Import

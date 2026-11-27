@@ -41,3 +41,84 @@ test("scheduling a one-to-one sends the day and time chosen", async ({ page }) =
   const when = new Date(body.scheduledFor);
   expect([when.getHours(), when.getMinutes()]).toEqual([14, 30]);
 });
+
+test("someone overseeing a one-to-one can read it but not change it", async ({ page }) => {
+  const id = "00000000-0000-4000-8000-000000000002";
+  const person = (name: string, n: number) => ({ id: `00000000-0000-4000-8000-00000000001${n}`, name, avatarUrl: null });
+  const manager = person("Chidi Nwosu", 1);
+  const report = person("Sani Yusuf", 2);
+  await page.route("**/backend/api/one-on-ones", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({
+          json: {
+            status: "success",
+            data: [{ id, scheduledFor: new Date().toISOString(), status: "scheduled", myRole: "viewer", withPerson: manager, manager, report }],
+          },
+        })
+      : route.fallback(),
+  );
+  await page.route(`**/backend/api/one-on-ones/${id}`, (route) =>
+    route.fulfill({
+      json: {
+        status: "success",
+        data: {
+          id,
+          scheduledFor: new Date().toISOString(),
+          status: "scheduled",
+          sharedNotes: "Agreed the new targets.",
+          myRole: "viewer",
+          canEdit: false,
+          manager,
+          report,
+          agenda: [{ id: "a1", body: "Targets", isDone: false, goalId: null, goalTitle: null, mine: false }],
+          privateNote: "",
+          tasks: [],
+        },
+      },
+    }),
+  );
+
+  await page.goto("/dashboard/performance/one-on-ones");
+  await page.getByRole("button", { name: /Across my team/ }).click();
+  await page.getByRole("link", { name: "Chidi Nwosu with Sani Yusuf" }).first().click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "One-to-one: Chidi Nwosu and Sani Yusuf" })).toBeVisible();
+  await expect(page.getByText("Agreed the new targets.")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "New agenda item" })).toHaveCount(0);
+  await expect(page.getByText("Private notes", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mark as done" })).toHaveCount(0);
+});
+
+test("the manager can move a one-to-one to a new time", async ({ page }) => {
+  const id = "00000000-0000-4000-8000-000000000003";
+  const at = new Date(Date.now() + 2 * 86_400_000);
+  at.setHours(10, 0, 0, 0);
+  const person = (name: string, n: number) => ({ id: `00000000-0000-4000-8000-00000000002${n}`, name, avatarUrl: null });
+  const meeting = {
+    id,
+    scheduledFor: at.toISOString(),
+    status: "scheduled",
+    sharedNotes: "",
+    myRole: "manager",
+    canEdit: true,
+    manager: person("Ngozi Eze", 1),
+    report: person("Amara Okafor", 2),
+    agenda: [],
+    privateNote: "",
+    tasks: [],
+  };
+  const sent = page.waitForRequest((request) => request.method() === "PATCH" && request.url().endsWith(`/one-on-ones/${id}`));
+  await page.route(`**/backend/api/one-on-ones/${id}`, (route) =>
+    route.fulfill({ json: { status: "success", data: meeting } }),
+  );
+
+  await page.goto(`/dashboard/performance/one-on-ones/${id}`);
+  await page.getByRole("button", { name: "Change time" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Time")).toHaveValue("10:00");
+  await dialog.getByLabel("Time").fill("15:45");
+  await dialog.getByRole("button", { name: "Save time" }).click();
+
+  const moved = new Date(((await sent).postDataJSON() as { scheduledFor: string }).scheduledFor);
+  expect([moved.getHours(), moved.getMinutes()]).toEqual([15, 45]);
+});

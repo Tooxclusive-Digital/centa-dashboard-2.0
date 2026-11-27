@@ -47,10 +47,7 @@ export function AttendanceView() {
 
   return (
     <>
-      <PageHeader
-        title="Timesheet"
-        description="Clock-ins, lateness and absences across your team."
-      >
+      <PageHeader title="Timesheet">
         {isToday ? null : (
           <Button variant="ghost" onClick={goToToday}>
             Today

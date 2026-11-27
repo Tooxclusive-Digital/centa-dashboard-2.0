@@ -68,7 +68,7 @@ export function TeamView({ selfService = false }: { selfService?: boolean }) {
   const header = (
     <PageHeader
       title="My team"
-      description={data?.people.length ? `${directCount} reporting to you${data.cycle ? ` · ${data.cycle.name}` : ""}` : "The people who report to you."}
+      description={data?.people.length ? `${directCount} reporting to you${data.cycle ? ` · ${data.cycle.name}` : ""}` : undefined}
     >
       {data?.people.length ? (
         <Button variant="outline" asChild>
@@ -163,24 +163,33 @@ export function TeamView({ selfService = false }: { selfService?: boolean }) {
         />
       ) : null}
 
-      <DashboardCard title="Today">
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-          <Figure value={String(count("present", "late"))} label="In today" />
-          <Figure value={String(count("late"))} label="Late" />
-          <Figure value={String(count("on_leave"))} label="On leave" />
-          <Figure value={String(count("absent"))} label="Not clocked in" />
+      {/* Today and who's off share a row: the four figures don't need the width. */}
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 xl:grid-cols-12">
+        <DashboardCard title="Today" className="xl:col-span-4">
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 xl:grid-cols-2">
+            <Figure value={String(count("present", "late"))} label="In today" />
+            <Figure value={String(count("late"))} label="Late" />
+            <Figure value={String(count("on_leave"))} label="On leave" />
+            <Figure value={String(count("absent"))} label="Not clocked in" />
+          </div>
+        </DashboardCard>
+        <div className="flex min-w-0 xl:col-span-8 [&>*]:flex-1">
+          <TeamLeaveCalendar today={data.today} leave={data.leave.filter((row) => ids.has(row.employeeId))} />
         </div>
-      </DashboardCard>
+      </div>
 
       <div className={COLUMNS}>
         <div className={MAIN}>
           <TeamRoster people={people} cycle={data.cycle} actionsFor={actionsFor} />
-          <TeamLeaveCalendar today={data.today} leave={data.leave.filter((row) => ids.has(row.employeeId))} />
         </div>
         <div className={SIDE}>
           <ApprovalsHomeCard href={`${root}/approvals`} />
           <ManagerTasksCard tasks={data.managerTasks} />
-          <TeamComingUp items={data.comingUp.filter((item) => ids.has(item.employeeId))} onRecommend={setRecommending} />
+          <TeamComingUp
+            items={data.comingUp.filter((item) => ids.has(item.employeeId))}
+            onRecommend={setRecommending}
+            meetingHref={(meetingId) => `${root}/performance/one-on-ones/${meetingId}`}
+          />
         </div>
       </div>
 

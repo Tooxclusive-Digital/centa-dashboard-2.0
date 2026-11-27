@@ -192,10 +192,7 @@ export default function Payroll() {
       need={["dashboard.login", "payroll.run.calculate"]}
       onMissing="/dashboard"
     >
-      <PageHeader
-        title="Off-cycle pay run"
-        description="Pay individual employees outside the regular payroll."
-      >
+      <PageHeader title="Off-cycle pay run">
         {activeStep > 0 && !isStepDisabled ? (
           <Button
             variant="outline"

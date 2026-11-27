@@ -127,10 +127,7 @@ export default function LeaveRequestPage() {
     <>
       {back}
 
-      <PageHeader
-        title="Request leave"
-        description="Submit a new leave request for approval."
-      />
+      <PageHeader title="Request leave" />
 
       <SectionCard className="flex max-w-[640px] flex-col gap-5">
       <div>

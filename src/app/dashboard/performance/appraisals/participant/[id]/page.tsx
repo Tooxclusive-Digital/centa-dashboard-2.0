@@ -79,7 +79,6 @@ export default function ParticipantsPage({ params }: PageProps) {
       <PageHeader
         title={`Appraisal for ${data?.employeeName}`}
         icon={<FaUser size={30} className="text-primary" />}
-        description="Review and manage appraisal details for the selected participant."
       >
         {data && data.finalScore ? (
           role === "super_admin" || role === "admin" ? (

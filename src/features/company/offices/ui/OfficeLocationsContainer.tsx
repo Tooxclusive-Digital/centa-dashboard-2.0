@@ -28,7 +28,6 @@ export function OfficeLocationsContainer() {
     <section>
       <PageHeader
         title="Office Locations"
-        description="Manage office locations and their geo-coordinates."
         tooltip="Office locations are used to define the physical locations of your offices, including their addresses and geo-coordinates. This information is important for attendance tracking and reporting purposes."
       >
         <Button onClick={() => setOpenAssignModal(true)}>

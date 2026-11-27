@@ -33,7 +33,7 @@ export default function ExpenseApprovalSettings() {
 
   return (
     <>
-      <PageHeader title="Expense approvals" description="Who approves expense requests." />
+      <PageHeader title="Expense approvals" />
       {isPending ? (
         <Skeleton className="h-[160px] max-w-[840px] rounded-[20px]" />
       ) : !data ? (

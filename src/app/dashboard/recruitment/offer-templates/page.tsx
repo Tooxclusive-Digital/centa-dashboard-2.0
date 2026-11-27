@@ -35,7 +35,7 @@ export default function OfferLetterTemplates() {
 
   return (
     <>
-      <PageHeader title="Offer letter templates" description="The letters you send to successful candidates.">
+      <PageHeader title="Offer letter templates">
         <Button asChild>
           <Link href="/dashboard/recruitment/offer-templates/create">
             <PlusIcon />

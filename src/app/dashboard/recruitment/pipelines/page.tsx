@@ -22,7 +22,7 @@ export default function PipelinePage() {
 
   return (
     <>
-      <PageHeader title="Pipeline templates" description="The stages a candidate moves through.">
+      <PageHeader title="Pipeline templates">
         <Button onClick={() => setCreating(true)}>
           <PlusIcon />
           New template

@@ -13,8 +13,12 @@ export type MeetingRow = {
   id: string;
   scheduledFor: string;
   status: "scheduled" | "completed" | "cancelled";
-  myRole: "manager" | "report";
+  /** "viewer": one you oversee (HR, or above its lead), to read only. */
+  myRole: "manager" | "report" | "viewer";
+  /** The other person, or for one you oversee, its lead. */
   withPerson: Person;
+  manager?: Person;
+  report?: Person;
 };
 
 export type AgendaItem = {
@@ -32,6 +36,8 @@ export type Meeting = {
   status: MeetingRow["status"];
   sharedNotes: string;
   myRole: MeetingRow["myRole"];
+  /** False for one you oversee: only the two people in it change it. */
+  canEdit?: boolean;
   manager: Person;
   report: Person;
   agenda: AgendaItem[];

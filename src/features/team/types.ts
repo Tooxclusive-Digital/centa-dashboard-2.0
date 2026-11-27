@@ -28,7 +28,10 @@ export type TeamLeave = {
 };
 
 export type ComingUp = {
-  kind: "probation" | "birthday" | "anniversary";
+  kind: "probation" | "birthday" | "anniversary" | "one_on_one";
+  /** A one-to-one: which, and when exactly. */
+  meetingId?: string;
+  at?: string;
   employeeId: string;
   name: string;
   avatarUrl: string | null;

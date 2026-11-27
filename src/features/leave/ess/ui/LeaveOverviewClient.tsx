@@ -83,7 +83,7 @@ export default function LeaveOverviewClient() {
 
   return (
     <>
-      <PageHeader title="Leave" description="Your leave balances and requests.">
+      <PageHeader title="Leave">
         <Button asChild>
           <Link href="/ess/leave/request">
             <PlusIcon />

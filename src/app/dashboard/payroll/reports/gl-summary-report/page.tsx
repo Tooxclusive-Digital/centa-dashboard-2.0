@@ -30,7 +30,7 @@ export default function GLSummaryTable() {
 
   return (
     <>
-      <PageHeader title="GL summary" description="Payroll journal lines for your general ledger.">
+      <PageHeader title="GL summary">
         <ReportMonthPicker {...picker} />
         <ReportDownloadButton path={`/api/payroll-report/gen-gl-summary-from-payroll?month=${yearMonth}`} />
       </PageHeader>

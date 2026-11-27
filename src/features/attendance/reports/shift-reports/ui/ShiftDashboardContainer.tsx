@@ -96,10 +96,7 @@ export function ShiftDashboardContainer() {
 
   return (
     <>
-      <PageHeader
-        title="Shift reports"
-        description="Who was rostered each month, and who turned up."
-      >
+      <PageHeader title="Shift reports">
         <ReportYearMonthSelector
           year={year}
           month={month}

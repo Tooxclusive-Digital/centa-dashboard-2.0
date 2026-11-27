@@ -7,10 +7,7 @@ import LeaveNotificationSettings from "./LeaveNotificationSettings";
 
 export const LeaveSettingsClient = () => (
   <>
-    <PageHeader
-      title="Leave settings"
-      description="Approvals, entitlement, eligibility and notifications."
-    />
+    <PageHeader title="Leave settings" />
     <LeaveApprovalSettings />
     <LeaveEntitlementSettings />
     <LeaveDaysAndEligibilitySettings />

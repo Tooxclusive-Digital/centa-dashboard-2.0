@@ -176,7 +176,7 @@ export function CalibrationView() {
   ];
 
   const header = (
-    <PageHeader title="Calibration" description="Compare finished reviews across teams, and even out the scoring.">
+    <PageHeader title="Calibration">
       {data?.cycles.length ? (
         <Select value={data.cycleId ?? undefined} onValueChange={setCycleId}>
           <SelectTrigger aria-label="Cycle" className="w-44">

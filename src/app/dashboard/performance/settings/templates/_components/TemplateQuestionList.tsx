@@ -2,14 +2,8 @@
 
 import { RowActions } from "@/shared/ui/row-actions";
 import { TrashIcon } from "@/shared/ui/icons";
-import { useState, useMemo } from "react";
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { FaQuestionCircle } from "react-icons/fa";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
-import { FaCirclePlus } from "react-icons/fa6";
-import AssignQuestionsModal from "./AssignQuestionsModal";
 import { DeleteWithTwoIdsDialog } from "@/shared/ui/delete-with-two-Ids-dialog";
 
 type Question = {
@@ -27,14 +21,7 @@ type Props = {
 };
 
 export default function TemplateQuestionList({ templateId, questions }: Props) {
-  const [search, setSearch] = useState("");
-  const [open, setOpen] = useState(false);
 
-  const filtered = useMemo(() => {
-    return questions.filter((q) =>
-      q.question.toLowerCase().includes(search.toLowerCase()),
-    );
-  }, [search, questions]);
 
   const columns: ColumnDef<Question>[] = [
     {
@@ -90,26 +77,10 @@ export default function TemplateQuestionList({ templateId, questions }: Props) {
 
   return (
     <div className="min-w-0 space-y-4 lg:col-span-2">
-      <div className="flex justify-between items-center">
-        <Input
-          placeholder="Search questions..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          leftIcon={<FaQuestionCircle />}
-          className="w-[400px]"
-        />
-        <Button onClick={() => setOpen(true)}>
-          <FaCirclePlus className="mr-2" /> Assign Questions
-        </Button>
-      </div>
+      {/* Assigning is in the page header; search is the table's own. */}
 
-      <DataTable showSearch={false} columns={columns} data={filtered} />
+      <DataTable columns={columns} data={questions} filterPlaceholder="Search questions" />
 
-      <AssignQuestionsModal
-        open={open}
-        setOpen={setOpen}
-        templateId={templateId}
-      />
     </div>
   );
 }

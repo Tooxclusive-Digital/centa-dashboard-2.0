@@ -84,10 +84,7 @@ export default function SalaryAdvanceRequestPage() {
   return (
     <div className="flex flex-col gap-6">
       <NavBackButton href="/ess/loans">Back to salary advance</NavBackButton>
-      <PageHeader
-        title="Request a salary advance"
-        description="Apply for a salary advance by filling in the form below."
-      />
+      <PageHeader title="Request a salary advance" />
 
       <SectionCard className="max-w-[640px]">
       <Form {...form}>

@@ -18,18 +18,19 @@ const PageHeader = ({
   tooltip,
 }: PageHeaderProps) => {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    // Actions sit level with the middle of the title block, not its bottom.
+    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div className="min-w-0">
         <div className="flex items-center gap-3">
           {icon && <div className="flex items-center text-primary">{icon}</div>}
-          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink first-letter:uppercase sm:text-[30px]">
+          <h1 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.02em] text-ink first-letter:uppercase sm:text-[22px]">
             {title}
           </h1>
           {tooltip && <InfoTooltip content={tooltip} />}
         </div>
 
         {description && (
-          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-ink-2">
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-ink-2">
             {description}
           </p>
         )}

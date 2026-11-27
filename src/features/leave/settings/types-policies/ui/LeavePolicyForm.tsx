@@ -112,7 +112,6 @@ export function LeavePolicyForm({ policy }: { policy?: LeavePolicy }) {
       backHref={LIST}
       backLabel="Back to types and policies"
       title={policy ? "Edit leave policy" : "New leave policy"}
-      description="How a leave type is earned and who can take it."
       formId={FORM_ID}
       submitLabel={policy ? "Save changes" : "Add policy"}
       isSubmitting={form.formState.isSubmitting}

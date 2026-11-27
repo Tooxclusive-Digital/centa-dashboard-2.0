@@ -170,7 +170,7 @@ export default function LoansPage({ loans }: { loans: Loan[] }) {
 
   return (
     <>
-      <PageHeader title="Salary advance" description="Manage salary advances for employees.">
+      <PageHeader title="Salary advance">
         <Button onClick={() => setAdding(true)}>
           <PlusIcon />
           Add request
