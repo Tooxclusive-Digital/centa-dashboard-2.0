@@ -19,11 +19,12 @@ import {
   LogOutIcon,
   UserIcon,
   UsersIcon,
+  WalletIcon,
   type IconComponent,
 } from "@/shared/ui/icons";
 import { PersonAvatar } from "@/shared/ui/person-avatar";
 
-import { ACCOUNT_LINKS } from "../config/admin-nav";
+import { ACCOUNT_LINKS, BILLING_LINK } from "../config/admin-nav";
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: "Super admin",
@@ -40,6 +41,7 @@ const LINK_ICONS: Record<string, IconComponent> = {
   Profile: UserIcon,
   Company: BuildingIcon,
   Users: UsersIcon,
+  "Billing and plan": WalletIcon,
 };
 
 export function roleLabel(role: unknown) {
@@ -73,7 +75,11 @@ export function AccountMenu({
   const name =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Your account";
   const role = roleLabel(user?.role);
-  const menuLinks: AccountLink[] = links ?? (showAccountLinks ? [...ACCOUNT_LINKS] : []);
+  const canSeeBilling = ((session?.permissions ?? []) as string[]).includes("billing.read");
+  const menuLinks: AccountLink[] = links ?? [
+    ...(showAccountLinks ? ACCOUNT_LINKS : []),
+    ...(canSeeBilling ? [BILLING_LINK] : []),
+  ];
 
   return (
     <DropdownMenu>
