@@ -298,5 +298,8 @@ export const ACCOUNT_LINKS = [
   { label: "Users", href: "/dashboard/settings/access-control" },
 ] as const;
 
+/** Shown to managers and above: anyone who can see billing (billing.read). */
+export const BILLING_LINK = { label: "Billing and plan", href: "/dashboard/settings/billing" } as const;
+
 /** Roles that see admin-only chrome (settings, account pages, payroll on home). */
 export const FULL_ADMIN_ROLES = ["admin", "super_admin", "hr_manager"] as const;
