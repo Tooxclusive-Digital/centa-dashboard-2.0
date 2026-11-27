@@ -7,13 +7,13 @@ import { useSession } from "next-auth/react";
 import { hasPermission } from "@/shared/utils/has-permission";
 
 import {
-  ADMIN_NAV,
   type ChecklistKey,
   type NavChild,
   type NavLink,
   type NavModule,
   type NavSection,
 } from "../config/admin-nav";
+import { DASHBOARD_USER_NAV } from "../config/app-nav";
 
 /** Workspace home pages only match themselves; other links also match sub-routes. */
 export function matchesPath(pathname: string, href: string) {
@@ -132,7 +132,7 @@ export function useAdminNav(): AdminNav {
   );
 
   return useMemo(
-    () => buildNav(ADMIN_NAV, permissions, checklist, pathname),
+    () => buildNav(DASHBOARD_USER_NAV, permissions, checklist, pathname),
     [permissions, checklist, pathname],
   );
 }

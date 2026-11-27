@@ -68,9 +68,9 @@ const columns: ColumnDef<ShiftBreakdownRow>[] = [
       <RowActions
         actions={[
           {
-            label: "View profile",
+            label: "View attendance",
             icon: UserIcon,
-            href: `/dashboard/employees/${row.original.employeeId}`,
+            href: `/dashboard/employees/${row.original.employeeId}?tab=attendance`,
           },
         ]}
       />

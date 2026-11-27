@@ -42,7 +42,7 @@ export default function FeedbackSection({
           {feedback.map((item) => (
             <li key={item.id} className="border-t border-line-faint first:border-t-0">
               <Link
-                href={`/dashboard/performance/feedback/${item.id}?back=${encodeURIComponent(pathname)}`}
+                href={`${pathname.startsWith("/ess") ? "/ess" : "/dashboard"}/performance/feedback/${item.id}?back=${encodeURIComponent(pathname)}`}
                 className={cn(
                   "group flex w-full cursor-pointer items-center gap-3 rounded-lg py-3 text-left no-underline",
                   focusRing,

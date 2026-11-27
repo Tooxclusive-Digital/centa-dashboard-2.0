@@ -65,7 +65,7 @@ export default function GoalTable({
             })}
             <div className="flex flex-col">
               <Link
-                href={`/dashboard/performance/goals/${row.original.id}`}
+                href={`${selfService ? "/ess" : "/dashboard"}/performance/goals/${row.original.id}`}
                 className="text-primary"
               >
                 <div className="capitalize font-semibold">

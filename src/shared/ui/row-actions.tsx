@@ -15,6 +15,7 @@ import {
 import { focusRing } from "@/shared/ui/focus-ring";
 import { MoreHorizontalIcon, type IconComponent } from "@/shared/ui/icons";
 import { OverlaySlotContext, type OverlaySlot } from "@/shared/ui/overlay/overlay";
+import { isPersonProfileHref } from "@/shared/utils/person-href";
 
 type RowActionBase = {
   label: string;
@@ -47,7 +48,8 @@ export type RowAction = RowActionBase &
 /**
  * The "⋯" menu for a table row: one icon + label per action.
  * The first enabled, non-destructive action also becomes the row-click
- * action (see TableRow in ./table).
+ * action (see TableRow in ./table), unless it's a person's profile and
+ * there's another to choose: the row is about the record, not the person.
  */
 export function RowActions({
   actions,
@@ -111,9 +113,14 @@ export function RowActions({
     }
   };
 
-  const primaryIndex = items.findIndex(
-    (a) => !a.destructive && !a.disabled && !a.skipRowClick,
+  // The row is about the record, so "View employee" is only the row click
+  // when there's nothing else to open.
+  const canBePrimary = (a: (typeof items)[number]) =>
+    !a.destructive && !a.disabled && !a.skipRowClick;
+  const recordIndex = items.findIndex(
+    (a) => canBePrimary(a) && !isPersonProfileHref(a.href),
   );
+  const primaryIndex = recordIndex >= 0 ? recordIndex : items.findIndex(canBePrimary);
   const firstDestructive = items.findIndex((a) => a.destructive);
 
   return (

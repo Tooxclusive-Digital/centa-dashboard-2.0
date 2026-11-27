@@ -5,7 +5,6 @@ import { Badge } from "@/shared/ui/badge";
 import { format } from "date-fns";
 import { DataTable } from "@/shared/ui/data-table";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -96,7 +95,6 @@ export default function OnboardingEmployeesTable({
 }: {
   data: OnboardingEmployee[] | undefined;
 }) {
-  const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const filteredData = data?.filter((item) =>
@@ -119,11 +117,7 @@ export default function OnboardingEmployeesTable({
             </SelectContent>
           </Select>
         </div>
-        <DataTable
-          columns={columns}
-          data={filteredData ?? []}
-          onRowClick={(item) => router.push(`/dashboard/employees/${item.employeeId}`)}
-        />
+        <DataTable showSearch={false} columns={columns} data={filteredData ?? []} />
       </>
     </div>
   );

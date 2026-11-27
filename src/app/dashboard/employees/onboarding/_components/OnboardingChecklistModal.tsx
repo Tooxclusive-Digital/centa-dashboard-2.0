@@ -50,7 +50,9 @@ export default function OnboardingChecklistModal({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="cursor-pointer w-32">
+        {/* Clicking the row opens the checklist; clicks on the bar itself
+            open it directly, so the row ignores them. */}
+        <div className="cursor-pointer w-32" data-row-primary data-row-click-ignore>
           <Progress value={percent} className="h-1.5" />
           {/* Compact form: the sentence wrapped onto three lines in a table
               column and made every row tall. */}

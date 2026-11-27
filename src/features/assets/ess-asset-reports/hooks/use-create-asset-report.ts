@@ -11,7 +11,7 @@ export function useCreateAssetReport() {
     endpoint: "/api/asset-reports",
     successMessage: "Asset report submitted",
     refetchKey: "assets",
-    onSuccess: () => router.push("/dashboard/assets"),
+    onSuccess: () => router.push("/ess/assets"),
   });
 
   return { createAssetReport };

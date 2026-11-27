@@ -5,14 +5,9 @@ import { RowActions } from "@/shared/ui/row-actions";
 import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { format, isValid, parseISO } from "date-fns";
+import { DataTable } from "@/shared/ui/data-table";
 import { Trash, PlusCircle } from "lucide-react";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { Skeleton } from "@/shared/ui/dashboard-card";
@@ -50,6 +45,58 @@ const DeleteBonusDialog = ({
   );
 };
 
+/** "2026-11" or "2026-11-30" as "November 2026". */
+const payMonth = (value: string | null | undefined) => {
+  const d = value ? parseISO(value.length === 7 ? `${value}-01` : value) : null;
+  return d && isValid(d) ? format(d, "MMMM yyyy") : "–";
+};
+
+const bonusColumns: ColumnDef<Bonus>[] = [
+  {
+    accessorKey: "payroll_month",
+    header: "Pay month",
+    cell: ({ row }) => payMonth(row.original.payroll_month),
+  },
+  {
+    accessorKey: "bonus_type",
+    header: "Type",
+    cell: ({ row }) => <span className="capitalize">{row.original.bonus_type.replace(/_/g, " ")}</span>,
+  },
+  {
+    id: "employee",
+    accessorFn: (b) => `${b.first_name} ${b.last_name}`,
+    header: "Employee name",
+  },
+  {
+    accessorKey: "amount",
+    header: "Amount",
+    cell: ({ row }) => (
+      <span className="font-medium tabular-nums text-ink">{formatCurrency(row.original.amount)}</span>
+    ),
+  },
+  {
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          {
+            label: "View employee",
+            icon: EyeIcon,
+            href: `/dashboard/employees/${row.original.employee_id}`,
+          },
+          {
+            label: "Delete",
+            icon: TrashIcon,
+            destructive: true,
+            host: <DeleteBonusDialog icon={<Trash className="text-danger" />} type="bonus" id={row.original.id} />,
+          },
+        ]}
+      />
+    ),
+  },
+];
+
 const BonusSettings = () => {
   const [isBonusOpen, setIsBonusOpen] = useState(false);
   const { data: bonus, isPending, refetch } = useReport<Bonus[]>(["bonus"], "/api/bonuses");
@@ -65,62 +112,7 @@ const BonusSettings = () => {
           <PlusCircle size={16} /> Add bonus
         </Button>
       </div>
-      <div>
-        <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
-          <Table className="text-md">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Employee name</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {bonus.length > 0 ? (
-                bonus.map((bonus: Bonus) => (
-                  <TableRow key={bonus.id}>
-                    <TableCell className="capitalize">{bonus.bonus_type.replace(/_/g, " ")}</TableCell>
-                    <TableCell className="py-4">
-                      {bonus.first_name} {bonus.last_name}
-                    </TableCell>
-                    <TableCell className="font-medium tabular-nums text-ink">
-                      {formatCurrency(bonus.amount)}
-                    </TableCell>
-                    <TableCell>
-                      <RowActions
-                        actions={[
-                          {
-                            label: "View employee",
-                            icon: EyeIcon,
-                            href: `/dashboard/employees/${bonus.employee_id}`,
-                          },
-                          {
-                            label: "Delete",
-                            icon: TrashIcon,
-                            destructive: true,
-                            host: <DeleteBonusDialog icon={<Trash className="text-danger" />} type="bonus" id={bonus.id} />,
-                          },
-                        ]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                /* Show empty state row */
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="py-6 text-center text-ink-3"
-                  >
-                    No bonuses added yet.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
+      <DataTable columns={bonusColumns} data={bonus} filterPlaceholder="Search bonuses" />
 
       {isBonusOpen && (
         <BonusModal

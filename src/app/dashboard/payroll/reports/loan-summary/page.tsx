@@ -44,7 +44,7 @@ export default function LoanMonthlySummaryPage() {
               data={data.outstandingSummary}
               filterKey="employeeName"
               filterPlaceholder="Search employees"
-              onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+              onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}?tab=payroll`)}
             />
           </section>
         </>

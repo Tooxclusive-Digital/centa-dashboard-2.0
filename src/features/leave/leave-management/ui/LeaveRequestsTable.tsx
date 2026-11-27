@@ -25,7 +25,7 @@ function ReviewAction({ request }: { request: Leave }) {
         actions={[
           { label: "Review", icon: CheckCircleIcon, onSelect: () => setOpen(true) },
           request.employeeId
-            ? { label: "View employee", icon: UserIcon, href: `/dashboard/employees/${request.employeeId}` }
+            ? { label: "View their leave", icon: UserIcon, href: `/dashboard/employees/${request.employeeId}?tab=leave` }
             : null,
         ]}
       />

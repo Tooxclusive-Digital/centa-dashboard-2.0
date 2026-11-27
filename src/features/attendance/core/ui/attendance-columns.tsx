@@ -118,9 +118,9 @@ export const attendanceColumns: ColumnDef<AttendanceSummaryItem>[] = [
       <RowActions
         actions={[
           {
-            label: "View profile",
+            label: "View attendance",
             icon: UserIcon,
-            href: `/dashboard/employees/${row.original.employeeId}`,
+            href: `/dashboard/employees/${row.original.employeeId}?tab=attendance`,
           },
         ]}
       />
