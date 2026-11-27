@@ -96,10 +96,7 @@ export default function BeginOffboarding() {
         label="Back to profile"
         className="mb-0"
       />
-      <PageHeader
-        title={`Offboard ${employeeName}`}
-        description="They keep their access until their last day. The day after, their status changes and their sign-in stops working."
-      />
+      <PageHeader title={`Offboard ${employeeName}`} />
 
       {isPending ? (
         <Skeleton className="h-[480px] max-w-3xl rounded-[20px]" />

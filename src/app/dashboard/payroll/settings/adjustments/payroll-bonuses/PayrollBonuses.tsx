@@ -3,16 +3,14 @@
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RowActions } from "@/shared/ui/row-actions";
 import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
-import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import type { ColumnDef } from "@tanstack/react-table";
 import { format, isValid, parseISO } from "date-fns";
 import { DataTable } from "@/shared/ui/data-table";
-import { Trash, PlusCircle } from "lucide-react";
+import { Trash } from "lucide-react";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
-import BonusModal from "./_components/BonusModal";
 import { Bonus } from "@/types/bonus.type";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
@@ -98,7 +96,6 @@ const bonusColumns: ColumnDef<Bonus>[] = [
 ];
 
 const BonusSettings = () => {
-  const [isBonusOpen, setIsBonusOpen] = useState(false);
   const { data: bonus, isPending, refetch } = useReport<Bonus[]>(["bonus"], "/api/bonuses");
 
   if (isPending) return <Skeleton className="h-[280px] rounded-2xl" />;
@@ -106,20 +103,8 @@ const BonusSettings = () => {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Bonuses</h2>
-        <Button onClick={() => setIsBonusOpen(true)}>
-          <PlusCircle size={16} /> Add bonus
-        </Button>
-      </div>
       <DataTable columns={bonusColumns} data={bonus} filterPlaceholder="Search bonuses" />
 
-      {isBonusOpen && (
-        <BonusModal
-          isOpen={isBonusOpen}
-          onClose={() => setIsBonusOpen(false)}
-        />
-      )}
     </section>
   );
 };

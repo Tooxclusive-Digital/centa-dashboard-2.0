@@ -42,10 +42,7 @@ export default function OffboardingPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <PageHeader
-          title="Offboarding"
-          description="Everyone leaving or recently gone. Open someone to work through their tasks."
-        >
+        <PageHeader title="Offboarding">
           <Button variant="outline" asChild>
             <Link href="/dashboard/employees/offboarding-process">
               <SettingsIcon />

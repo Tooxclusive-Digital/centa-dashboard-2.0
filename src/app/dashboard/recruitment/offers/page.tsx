@@ -13,7 +13,7 @@ export default function OfferPage() {
 
   return (
     <>
-      <PageHeader title="Offers" description="Offer letters and where each one stands." />
+      <PageHeader title="Offers" />
       {isPending ? (
         <Skeleton className="h-[360px] rounded-2xl" />
       ) : !offers ? (

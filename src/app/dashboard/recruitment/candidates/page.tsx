@@ -55,70 +55,75 @@ export default function CandidateList() {
 
   return (
     <>
-      <PageHeader title="Talent pool" description="Everyone who has applied to your company.">
-        <Input
-          aria-label="Search candidates"
-          placeholder="Search candidates"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full sm:w-64"
-        />
-        <Select
-          value={sort}
-          onValueChange={(value) => {
-            setSort(value);
-            setOffset(0);
-          }}
-        >
-          <SelectTrigger className="w-[170px]" aria-label="Sort candidates">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="name:asc">Name, A to Z</SelectItem>
-            <SelectItem value="name:desc">Name, Z to A</SelectItem>
-            <SelectItem value="createdAt:desc">Newest first</SelectItem>
-            <SelectItem value="createdAt:asc">Oldest first</SelectItem>
-          </SelectContent>
-        </Select>
-      </PageHeader>
+      <PageHeader title="Talent pool" />
 
-      {isPending ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-[170px] rounded-[20px]" />
-          ))}
+      <div className="flex flex-col gap-4">
+        {/* Search and sort sit above the cards, like every table's toolbar. */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <Input
+            aria-label="Search candidates"
+            placeholder="Search candidates"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full sm:w-72"
+          />
+          <Select
+            value={sort}
+            onValueChange={(value) => {
+              setSort(value);
+              setOffset(0);
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-[170px]" aria-label="Sort candidates">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="name:asc">Name, A to Z</SelectItem>
+              <SelectItem value="name:desc">Name, Z to A</SelectItem>
+              <SelectItem value="createdAt:desc">Newest first</SelectItem>
+              <SelectItem value="createdAt:asc">Oldest first</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-      ) : !candidates ? (
-        <LoadError message="Candidates didn’t load." onRetry={() => refetch()} />
-      ) : candidates.length === 0 && offset === 0 ? (
-        <DashboardCard title={query ? "No matches" : "No candidates yet"}>
-          <EmptyNote>{query ? "No candidates match that search." : "Applicants will show up here."}</EmptyNote>
-        </DashboardCard>
-      ) : (
-        <>
+
+        {isPending ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-            {candidates.map((candidate) => (
-              <CandidateCard key={candidate.id} candidate={candidate} />
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} className="h-[170px] rounded-[20px]" />
             ))}
           </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              disabled={offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              disabled={candidates.length < PAGE_SIZE}
-              onClick={() => setOffset(offset + PAGE_SIZE)}
-            >
-              Next
-            </Button>
-          </div>
-        </>
-      )}
+        ) : !candidates ? (
+          <LoadError message="Candidates didn’t load." onRetry={() => refetch()} />
+        ) : candidates.length === 0 && offset === 0 ? (
+          <DashboardCard title={query ? "No matches" : "No candidates yet"}>
+            <EmptyNote>{query ? "No candidates match that search." : "Applicants will show up here."}</EmptyNote>
+          </DashboardCard>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+              {candidates.map((candidate) => (
+                <CandidateCard key={candidate.id} candidate={candidate} />
+              ))}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                disabled={offset === 0}
+                onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                disabled={candidates.length < PAGE_SIZE}
+                onClick={() => setOffset(offset + PAGE_SIZE)}
+              >
+                Next
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
     </>
   );
 }

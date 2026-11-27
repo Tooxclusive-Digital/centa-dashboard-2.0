@@ -65,10 +65,7 @@ export default function EditReimbursementClient({ id }: { id: string }) {
         Back to reimbursements
       </NavBackButton>
 
-      <PageHeader
-        title="Edit expense"
-        description="Update your reimbursement request details."
-      />
+      <PageHeader title="Edit expense" />
 
       <SectionCard className="max-w-[640px]">
         <form id="reimbursement-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

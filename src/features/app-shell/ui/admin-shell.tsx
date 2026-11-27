@@ -46,7 +46,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <AppFrame
       nav={nav}
       isFullAdmin={isFullAdminRole(session?.user?.role)}
-      mainClassName={isFullBleed(pathname) ? undefined : "px-2 pb-10 pt-6 sm:px-4 lg:px-6"}
+      mainClassName={isFullBleed(pathname) ? undefined : "px-2 pb-10 pt-4 sm:px-4 lg:px-6"}
     >
       {children}
     </AppFrame>

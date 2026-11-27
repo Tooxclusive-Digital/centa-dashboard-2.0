@@ -41,14 +41,6 @@ import { PayrollStepper } from "./_components/run/payroll-stepper";
 import { StartStep } from "./_components/run/start-step";
 import { SendPayrollForApproval } from "./_components/SendPayrollForApproval";
 
-const STEP_DESCRIPTIONS = [
-  "Pick the pay date and calculate this month’s payroll.",
-  "Check the figures and add any bonuses or deductions.",
-  "Send this pay run to your approvers.",
-  "Download the bank advice and finish the run.",
-  "This pay run is done. Payslips are ready below.",
-];
-
 function deductionsOf(employee: EmployeeDetail) {
   const voluntary = (employee.voluntaryDeductions ?? []).reduce(
     (sum, deduction) => sum + Number(deduction.amount || 0),
@@ -281,7 +273,6 @@ export default function Payroll() {
     >
       <PageHeader
         title={activeStep === 4 ? "Pay run complete" : "Run payroll"}
-        description={STEP_DESCRIPTIONS[activeStep]}
       >
         {activeStep === 0 ? (
           <Button

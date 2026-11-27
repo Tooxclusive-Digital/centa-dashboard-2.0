@@ -19,7 +19,7 @@ export function AssetRequestsView() {
 
   return (
     <>
-      <PageHeader title="Asset requests" description="What employees have asked for." />
+      <PageHeader title="Asset requests" />
 
       {isPending ? (
         <Skeleton className="h-[360px] rounded-2xl" />

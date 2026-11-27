@@ -5,10 +5,7 @@ import { ClientGuard } from "@/lib/guard/ClientGuard";
 export default function ReportsPage() {
   return (
     <ClientGuard need={["dashboard.login", "payroll.run.calculate"]} onMissing="/dashboard">
-      <ReportsIndex
-        description="Generate and view reports on payroll and employee pay."
-        categories={payrollReportData}
-      />
+      <ReportsIndex categories={payrollReportData} />
     </ClientGuard>
   );
 }

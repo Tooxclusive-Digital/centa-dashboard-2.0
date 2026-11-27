@@ -68,10 +68,7 @@ export function EssAssetRequestView() {
     <div className="flex flex-col gap-6">
       <NavBackButton href="/ess/assets">Back to assets</NavBackButton>
 
-      <PageHeader
-        title="Request an asset"
-        description="Request new assets for your work needs."
-      />
+      <PageHeader title="Request an asset" />
 
       <SectionCard className="max-w-[640px]">
         <Form {...form}>

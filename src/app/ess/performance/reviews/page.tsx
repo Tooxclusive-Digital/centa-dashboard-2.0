@@ -109,7 +109,7 @@ export default function EssSelfAssessmentsListPage() {
 
   return (
     <>
-      <PageHeader title="Appraisals" description="View and manage your performance appraisals.">
+      <PageHeader title="Appraisals">
         <Button onClick={() => setOpen(true)}>
           <PlusIcon />
           New appraisal

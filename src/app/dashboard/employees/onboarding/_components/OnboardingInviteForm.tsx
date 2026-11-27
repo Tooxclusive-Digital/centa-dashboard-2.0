@@ -147,7 +147,6 @@ export const OnboardingInviteForm = () => {
       backHref={LIST}
       backLabel="Back to onboarding"
       title="Send onboarding invite"
-      description="They’ll get an email to complete their details."
       formId={FORM_ID}
       submitLabel="Send invite"
       isSubmitting={form.formState.isSubmitting}

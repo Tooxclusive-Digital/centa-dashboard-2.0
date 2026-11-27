@@ -13,7 +13,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Your account, your company and who can do what." />
+      <PageHeader title="Settings" />
       {Object.entries(grouped).map(([category, items]) => (
         <SettingsSection key={category} title={category} items={items} />
       ))}

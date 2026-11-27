@@ -43,10 +43,7 @@ const OnboardingPage = () => {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <PageHeader
-          title="Recent Onboardings"
-          description="Manage your onboarding templates for new employees."
-        >
+        <PageHeader title="Recent Onboardings">
           <Button asChild>
           <Link href="/dashboard/employees/onboarding/new">
             <UserPlusIcon />

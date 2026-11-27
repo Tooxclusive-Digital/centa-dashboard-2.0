@@ -57,10 +57,7 @@ export function PerformanceOverviewView() {
 
   return (
     <>
-      <PageHeader
-        title="Performance"
-        description="Cycles, assessments, tasks and feedback at a glance."
-      >
+      <PageHeader title="Performance">
         <Button variant="outline" asChild>
           <Link href="/dashboard/performance/goals/new">
             <PlusIcon />

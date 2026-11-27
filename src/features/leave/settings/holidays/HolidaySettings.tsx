@@ -21,7 +21,7 @@ export default function HolidaySettings() {
 
   return (
     <>
-      <PageHeader title="Holidays" description="Public holidays and company days off.">
+      <PageHeader title="Holidays">
         <Button variant="outline" onClick={() => setImporting(true)}>
           <LuImport />
           Import

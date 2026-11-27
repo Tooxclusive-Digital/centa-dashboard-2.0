@@ -18,7 +18,7 @@ export default function InterviewPage() {
 
   return (
     <>
-      <PageHeader title="Interview calendar" description="Every interview scheduled across your jobs.">
+      <PageHeader title="Interview calendar">
         <div className="flex items-center gap-1.5">
           <Button
             variant="outline"

@@ -40,7 +40,7 @@ export default function LoansPage() {
 
   return (
     <>
-      <PageHeader title="Salary advance" description="Your active advances and history.">
+      <PageHeader title="Salary advance">
         <Button asChild>
           <Link href="/ess/loans/request">
             <PlusIcon />

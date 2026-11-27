@@ -19,7 +19,7 @@ export function PageContainer({
     <div className="flex min-w-0 flex-1 flex-col bg-canvas">
       <div
         className={cn(
-          "flex w-full min-w-0 max-w-[1440px] flex-1 flex-col gap-6 px-4 pb-12 pt-6 sm:px-6 sm:pt-7 lg:px-8",
+          "flex w-full min-w-0 max-w-[1440px] flex-1 flex-col gap-6 px-4 pb-12 pt-4 sm:px-6 sm:pt-5 lg:px-8",
           className,
         )}
       >

@@ -15,7 +15,7 @@ export default function BlockedDaysPage() {
 
   return (
     <>
-      <PageHeader title="Blocked days" description="Dates when nobody can take leave.">
+      <PageHeader title="Blocked days">
         <BlockedDaysModal />
       </PageHeader>
 

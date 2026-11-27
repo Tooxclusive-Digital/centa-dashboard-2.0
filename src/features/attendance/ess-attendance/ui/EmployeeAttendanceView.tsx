@@ -52,7 +52,7 @@ export function EmployeeAttendanceView() {
 
   return (
     <>
-      <PageHeader title="Timesheet" description="Your clock-ins, lateness and absences.">
+      <PageHeader title="Timesheet">
         <RequestCorrectionButton />
         <div className="flex items-center gap-1.5">
           <Button

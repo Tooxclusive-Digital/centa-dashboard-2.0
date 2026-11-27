@@ -48,7 +48,7 @@ export default function PayrollHistoryPage() {
 
   return (
     <>
-      <PageHeader title="Payroll history" description="Every pay run, with its cost and status." />
+      <PageHeader title="Payroll history" />
 
       {analytics.isPending ? (
         <Skeleton className="h-[352px] rounded-2xl" />

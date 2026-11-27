@@ -217,7 +217,7 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
       backHref={backHref}
       backLabel={editing ? "Back to task" : "Back to tasks"}
       title={editing ? "Edit task" : "New task"}
-      description={editing ? task?.title : "Set what needs doing, by whom and by when."}
+      description={editing ? task?.title : undefined}
       formId={FORM_ID}
       submitLabel={editing ? "Save changes" : "Create task"}
       isSubmitting={form.formState.isSubmitting}

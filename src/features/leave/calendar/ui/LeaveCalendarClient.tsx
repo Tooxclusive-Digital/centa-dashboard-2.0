@@ -20,7 +20,7 @@ export default function LeaveCalendarClient() {
 
   return (
     <>
-      <PageHeader title="Leave calendar" description="Approved leave and upcoming public holidays.">
+      <PageHeader title="Leave calendar">
         <FilterPills
           label="Calendar view"
           value={view}

@@ -1,11 +1,15 @@
 "use client";
 
-import { format, parseISO } from "date-fns";
+import Link from "next/link";
+import { format, isToday, isTomorrow, isValid, parseISO } from "date-fns";
+
+import { cn } from "@/lib/utils";
+import { focusRing } from "@/shared/ui/focus-ring";
 
 import { Avatars } from "@/shared/ui/avatars";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
-import { ClockIcon, GiftIcon, StarIcon, type IconComponent } from "@/shared/ui/icons";
+import { ClockIcon, GiftIcon, StarIcon, UsersIcon, type IconComponent } from "@/shared/ui/icons";
 
 import type { ComingUp } from "../types";
 
@@ -13,6 +17,7 @@ const ICONS: Record<ComingUp["kind"], IconComponent> = {
   probation: ClockIcon,
   birthday: GiftIcon,
   anniversary: StarIcon,
+  one_on_one: UsersIcon,
 };
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -27,6 +32,14 @@ function describe(item: ComingUp) {
       return item.inDays === 0 ? "Birthday today" : `Birthday on ${on}`;
     case "anniversary":
       return item.inDays === 0 ? `${plural(item.years ?? 1, "year")} today` : `${plural(item.years ?? 1, "year")} on ${on}`;
+    case "one_on_one": {
+      const at = item.at ? parseISO(item.at) : null;
+      if (!at || !isValid(at)) return `One-to-one on ${on}`;
+      const time = format(at, "HH:mm");
+      if (isToday(at)) return `One-to-one today at ${time}`;
+      if (isTomorrow(at)) return `One-to-one tomorrow at ${time}`;
+      return `One-to-one on ${format(at, "EEE d MMM")} at ${time}`;
+    }
   }
 }
 
@@ -42,8 +55,17 @@ function ProbationAction({ item, onRecommend }: { item: ComingUp; onRecommend: (
   );
 }
 
-/** Probation ends, birthdays and work anniversaries in the next 30 days. */
-export function TeamComingUp({ items, onRecommend }: { items: ComingUp[]; onRecommend: (item: ComingUp) => void }) {
+/** Probation ends, birthdays, work anniversaries and your one-to-ones in the next 30 days. */
+export function TeamComingUp({
+  items,
+  onRecommend,
+  meetingHref,
+}: {
+  items: ComingUp[];
+  onRecommend: (item: ComingUp) => void;
+  /** Where a one-to-one opens. */
+  meetingHref: (meetingId: string) => string;
+}) {
   return (
     <DashboardCard title="Coming up" description="The next 30 days">
       {items.length === 0 ? (
@@ -53,10 +75,25 @@ export function TeamComingUp({ items, onRecommend }: { items: ComingUp[]; onReco
           {items.slice(0, 10).map((item) => {
             const Icon = ICONS[item.kind];
             return (
-              <li key={`${item.kind}-${item.employeeId}`} className="flex items-center gap-3">
+              <li
+                key={`${item.kind}-${item.employeeId}-${item.meetingId ?? ""}`}
+                className="relative flex items-center gap-3"
+              >
                 <Avatars name={item.name} src={item.avatarUrl ?? undefined} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold capitalize text-ink">{item.name}</p>
+                  <p className="truncate text-sm font-semibold capitalize text-ink">
+                    {item.kind === "one_on_one" && item.meetingId ? (
+                      // The whole row opens the meeting.
+                      <Link
+                        href={meetingHref(item.meetingId)}
+                        className={cn("rounded-sm no-underline after:absolute after:inset-0 hover:text-primary", focusRing)}
+                      >
+                        {item.name}
+                      </Link>
+                    ) : (
+                      item.name
+                    )}
+                  </p>
                   <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
                     <Icon aria-hidden className="size-3.5 shrink-0" />
                     <span className="truncate">{describe(item)}</span>

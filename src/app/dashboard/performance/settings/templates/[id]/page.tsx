@@ -6,6 +6,8 @@ import { useSession } from "next-auth/react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { use, useEffect, useState } from "react";
 import PageHeader from "@/shared/ui/page-header";
+import { Button } from "@/shared/ui/button";
+import { PlusIcon } from "@/shared/ui/icons";
 import Loading from "@/shared/ui/loading";
 import CompetencyList from "../../competency/_components/CompetencyList";
 import AssignQuestionsModal from "../_components/AssignQuestionsModal";
@@ -68,6 +70,8 @@ export default function Template({
 
   const active = competencies.find((c) => c.id === activeId);
 
+  const [assigning, setAssigning] = useState(false);
+
   if (isLoading) return <Loading />;
   if (isError) return <p>Error loading template questions</p>;
 
@@ -79,8 +83,13 @@ export default function Template({
       />
       <PageHeader
         title="Template Questions"
-        description={`Manage questions for ${data?.name}`}
-      />
+        description={data?.name}
+      >
+        <Button onClick={() => setAssigning(true)}>
+          <PlusIcon />
+          Assign questions
+        </Button>
+      </PageHeader>
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <CompetencyList
           competencies={competencies}
@@ -105,7 +114,7 @@ export default function Template({
           }
         />
 
-        <AssignQuestionsModal open={false} setOpen={() => {}} templateId={id} />
+        <AssignQuestionsModal open={assigning} setOpen={setAssigning} templateId={id} />
       </div>
     </section>
   );

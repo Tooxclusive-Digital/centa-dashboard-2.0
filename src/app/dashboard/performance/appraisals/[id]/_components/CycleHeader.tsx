@@ -25,10 +25,7 @@ export default function CycleHeader({ data }: CycleHeaderProps) {
 
   return (
     <div className="mb-8">
-      <PageHeader
-        title={`Appraisal Cycle: ${data?.name}`}
-        description="View and manage appraisal cycle details"
-      >
+      <PageHeader title={`Appraisal Cycle: ${data?.name}`}>
         <Button variant={"outline"}>
           <CiExport className="mr-2" />
           Export Report

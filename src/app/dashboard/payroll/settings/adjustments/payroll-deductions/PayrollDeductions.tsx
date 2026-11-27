@@ -7,7 +7,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { format, isValid, parseISO } from "date-fns";
 import { DataTable } from "@/shared/ui/data-table";
 import { EmployeeDeduction } from "@/types/deduction.type";
-import { useState } from "react";
 import { Trash } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { useDeleteMutation } from "@/shared/hooks/useDeleteMutation";
@@ -15,7 +14,6 @@ import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
-import DeductionModal from "./_components/DeductionModal";
 
 const DeleteDeductionDialog = ({
   icon,
@@ -98,7 +96,6 @@ const deductionColumns: ColumnDef<EmployeeDeduction>[] = [
 ];
 
 const DeductionSettings = () => {
-  const [isOpen, setIsOpen] = useState(false);
   const {
     data: customDeductions,
     isPending,
@@ -114,13 +111,8 @@ const DeductionSettings = () => {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Deductions</h2>
-        <Button onClick={() => setIsOpen(true)}>Add deduction</Button>
-      </div>
 
       <DataTable columns={deductionColumns} data={customDeductions} filterPlaceholder="Search deductions" />
-      <DeductionModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </section>
   );
 };

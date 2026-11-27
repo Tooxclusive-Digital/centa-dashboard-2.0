@@ -8,10 +8,7 @@ import { Button } from "@/shared/ui/button";
 const ReportsPage = () => {
   return (
     <div>
-      <PageHeader
-        title="Reports"
-        description="View and manage various performance reports."
-      />
+      <PageHeader title="Reports" />
       {/* Categories Grid (3 Columns) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mt-10">
         {performanceReportData.map((category) => (

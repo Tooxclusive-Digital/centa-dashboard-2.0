@@ -59,7 +59,7 @@ export default function FeedbackPage() {
 
   return (
     <>
-      <PageHeader title="Feedback" description="Give feedback and see what you’ve received.">
+      <PageHeader title="Feedback">
         {settings ? (
           <FeedbackTypeDropdown
             basePath="/ess/performance/feedback"

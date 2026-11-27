@@ -70,7 +70,7 @@ export function ApprovalsInboxView({ selfService = false }: { selfService?: bool
   const header = (
     <PageHeader
       title="Approvals"
-      description={data ? describe(items.length, data.timing.escalateAfterDays) : "What’s waiting for your decision."}
+      description={data ? describe(items.length, data.timing.escalateAfterDays) : undefined}
     >
       <Button variant="outline" onClick={() => setHandingOver(true)}>
         Hand over approvals

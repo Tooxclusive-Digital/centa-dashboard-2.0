@@ -12,10 +12,7 @@ import WorkflowApprovalSettings from "./_components/workflow/WorkflowApprovalSet
 export default function PayrollSettingsPage() {
   return (
     <ClientGuard need={["dashboard.login", "payroll.run.calculate"]} onMissing="/dashboard">
-      <PageHeader
-        title="General settings"
-        description="Deductions, salary structure, approvals and extras. Changes save automatically."
-      />
+      <PageHeader title="General settings" />
       <RemittanceSettings />
       <AllowanceSettings />
       <WorkflowApprovalSettings />

@@ -121,7 +121,7 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
         description={
           data.core?.employeeNumber
             ? `Employee ID ${data.core.employeeNumber}`
-            : "Profile, employment, pay and time off"
+            : undefined
         }
       />
 

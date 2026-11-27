@@ -4,14 +4,8 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/ui/badge";
 import { format } from "date-fns";
 import { DataTable } from "@/shared/ui/data-table";
+import { FilterPills } from "@/shared/ui/filter-pills";
 import { useState } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
 import OnboardingChecklistModal from "./OnboardingChecklistModal";
 import { ChevronsUpDown } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -101,24 +95,27 @@ export default function OnboardingEmployeesTable({
     statusFilter === "all" ? true : item.status === statusFilter,
   );
 
+  const countOf = (status: string) =>
+    (data ?? []).filter((item) => status === "all" || item.status === status).length;
+
   return (
-    <div className="space-y-4">
-      <>
-        <div className="flex justify-end">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <DataTable showSearch={false} columns={columns} data={filteredData ?? []} />
-      </>
-    </div>
+    <DataTable
+      columns={columns}
+      data={filteredData ?? []}
+      filterPlaceholder="Search by name"
+      toolbarLeft={
+        <FilterPills
+          value={statusFilter}
+          onChange={setStatusFilter}
+          label="Show"
+          options={[
+            { value: "all", label: "All", count: countOf("all") },
+            { value: "pending", label: "Pending", count: countOf("pending") },
+            { value: "in_progress", label: "In progress", count: countOf("in_progress") },
+            { value: "completed", label: "Completed", count: countOf("completed") },
+          ]}
+        />
+      }
+    />
   );
 }

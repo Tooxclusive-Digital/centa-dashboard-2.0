@@ -94,7 +94,6 @@ export default function FeedbackQuestionManager() {
           title={
             selectedType ? selectedType.replace(/_/g, " ") : "Select a type"
           }
-          description="Manage feedback questions for the selected type."
         >
           <Button onClick={() => setOpen(true)} className="mb-2">
             <FaCirclePlus className="mr-2" />

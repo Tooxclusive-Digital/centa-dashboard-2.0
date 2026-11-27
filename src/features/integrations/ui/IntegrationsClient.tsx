@@ -15,10 +15,7 @@ export default function IntegrationsClient() {
 
   return (
     <section className="px-5">
-      <PageHeader
-        title="Integrations"
-        description="Connect your account with third-party services to enhance functionality."
-      />
+      <PageHeader title="Integrations" />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
         <div className="border shadow-2xs rounded-lg p-4 flex flex-col space-y-10">

@@ -3,12 +3,8 @@
 import { RowActions } from "@/shared/ui/row-actions";
 import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { useMemo, useState } from "react";
-import { Input } from "@/shared/ui/input";
-import { Button } from "@/shared/ui/button";
-import { FaQuestionCircle } from "react-icons/fa";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
-import { FaCirclePlus } from "react-icons/fa6";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
 import QuestionModal from "./QuestionModal";
 import {
@@ -25,8 +21,6 @@ export default function QuestionList({
   allCompetencies: Competency[];
   activeId: string | null;
 }) {
-  const [search, setSearch] = useState("");
-  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Question | null>(null);
 
   const filtered: Question[] = useMemo(() => {
@@ -40,10 +34,8 @@ export default function QuestionList({
             _competencyName: competency.name,
           })) ?? []);
 
-    return questions.filter((q) =>
-      q.question.toLowerCase().includes(search.toLowerCase()),
-    );
-  }, [activeId, allCompetencies, competency, search]);
+    return questions;
+  }, [activeId, allCompetencies, competency]);
 
   const columns: ColumnDef<Question & { _competencyName?: string }>[] = [
     {
@@ -92,22 +84,8 @@ export default function QuestionList({
 
   return (
     <div className="min-w-0 space-y-4 lg:col-span-2">
-      <div className="flex justify-between items-center mb-4">
-        <Input
-          placeholder="Search questions..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          leftIcon={<FaQuestionCircle />}
-          className="w-[400px]"
-        />
-        <Button onClick={() => setOpen(true)}>
-          <FaCirclePlus className="mr-2" /> Add Question
-        </Button>
-      </div>
-
-      <DataTable showSearch={false} columns={columns} data={filtered} />
-
-      <QuestionModal open={open} setOpen={setOpen} />
+      {/* Adding a question is in the page header; search is the table's own. */}
+      <DataTable columns={columns} data={filtered} filterPlaceholder="Search questions" />
 
       {editing && (
         <QuestionModal

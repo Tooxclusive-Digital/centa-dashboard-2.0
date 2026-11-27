@@ -55,7 +55,7 @@ export default function ReimbursementsClient() {
 
   return (
     <>
-      <PageHeader title="Reimbursements" description="Claim expenses and track your requests.">
+      <PageHeader title="Reimbursements">
         <Button asChild>
           <Link href="/ess/reimbursements/request">
             <PlusIcon />

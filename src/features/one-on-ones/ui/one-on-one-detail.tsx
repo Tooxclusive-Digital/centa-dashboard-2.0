@@ -9,7 +9,16 @@ import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
 import { focusRing } from "@/shared/ui/focus-ring";
-import { CheckIcon, LockIcon, PlusIcon, TargetIcon, TrashIcon } from "@/shared/ui/icons";
+import { CalendarIcon, CheckIcon, LockIcon, PlusIcon, TargetIcon, TrashIcon } from "@/shared/ui/icons";
+import { DateTimeInput } from "@/shared/ui/date-time-input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
@@ -78,7 +87,10 @@ function Agenda({ meeting, actions, closed }: { meeting: Meeting; actions: Retur
   };
 
   return (
-    <DashboardCard title="Agenda" description="Either of you can add to this.">
+    <DashboardCard
+      title="Agenda"
+      description={meeting.myRole === "viewer" ? "What they plan to talk about." : "Either of you can add to this."}
+    >
       {meeting.agenda.length === 0 ? <EmptyNote>Nothing on the agenda yet.</EmptyNote> : null}
       <ul className="flex flex-col gap-2.5">
         {meeting.agenda.map((item) => (
@@ -141,13 +153,60 @@ function Agenda({ meeting, actions, closed }: { meeting: Meeting; actions: Retur
   );
 }
 
+/** For the manager: move the meeting. The other person is told, and their invite updates. */
+function ChangeTime({ meeting, actions }: { meeting: Meeting; actions: ReturnType<typeof useMeetingActions> }) {
+  const [open, setOpen] = useState(false);
+  const [when, setWhen] = useState("");
+
+  const start = () => {
+    const current = meeting.scheduledFor ? parseISO(meeting.scheduledFor) : null;
+    setWhen(current && isValid(current) ? format(current, "yyyy-MM-dd'T'HH:mm") : "");
+    setOpen(true);
+  };
+  const moved = when ? new Date(when) : null;
+  const save = () => {
+    if (!moved || !isValid(moved)) return;
+    actions.update.mutate({ scheduledFor: moved.toISOString() }, { onSuccess: () => setOpen(false) });
+  };
+
+  return (
+    <>
+      <Button variant="outline" disabled={actions.update.isPending} onClick={start}>
+        <CalendarIcon />
+        Change time
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Change the time</DialogTitle>
+            <DialogDescription>
+              We’ll tell {meeting.report?.name} and update the invite in their calendar.
+            </DialogDescription>
+          </DialogHeader>
+          <DateTimeInput value={when} onChange={setWhen} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={actions.update.isPending}>
+              Cancel
+            </Button>
+            <Button onClick={save} disabled={!moved || !isValid(moved)} isLoading={actions.update.isPending}>
+              Save time
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 export function OneOnOneDetail({ id, selfService = false }: { id: string; selfService?: boolean }) {
   const { data: meeting, isPending, refetch } = useMeeting(id);
   const actions = useMeetingActions(id);
   const back = selfService ? "/ess/performance/one-on-ones" : "/dashboard/performance/one-on-ones";
 
   const other = meeting ? (meeting.myRole === "manager" ? meeting.report : meeting.manager) : null;
-  const closed = meeting?.status !== "scheduled";
+  // Someone overseeing it (HR, or above its lead) reads it; only the two change it.
+  const viewer = meeting?.myRole === "viewer" || meeting?.canEdit === false;
+  const closed = meeting?.status !== "scheduled" || viewer;
 
   return (
     <>
@@ -159,12 +218,17 @@ export function OneOnOneDetail({ id, selfService = false }: { id: string; selfSe
       ) : (
         <>
           <PageHeader
-            title={`One-to-one with ${other?.name ?? ""}`}
+            title={
+              viewer
+                ? `One-to-one: ${meeting.manager?.name ?? ""} and ${meeting.report?.name ?? ""}`
+                : `One-to-one with ${other?.name ?? ""}`
+            }
             description={meetingTime(meeting.scheduledFor, "EEEE d MMMM yyyy, HH:mm")}
           >
             <StatusBadge status={meeting.status as StatusBadgeProps["status"]} />
             {meeting.myRole === "manager" && meeting.status === "scheduled" ? (
               <>
+                <ChangeTime meeting={meeting} actions={actions} />
                 <Button variant="outline" disabled={actions.update.isPending} onClick={() => actions.update.mutate({ status: "cancelled" })}>
                   Cancel it
                 </Button>
@@ -176,18 +240,37 @@ export function OneOnOneDetail({ id, selfService = false }: { id: string; selfSe
             ) : null}
           </PageHeader>
 
+          {viewer ? (
+            <p className="rounded-xl bg-subtle px-4 py-3 text-sm text-ink-2">
+              You can read this one-to-one. Only {meeting.manager?.name} and {meeting.report?.name} can change
+              it, and their private notes stay with them.
+            </p>
+          ) : null}
+
           <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12">
             <div className="flex min-w-0 flex-col gap-4 sm:gap-5 xl:col-span-8">
               <Agenda meeting={meeting} actions={actions} closed={closed} />
-              <DashboardCard title="Shared notes" description="You both see these.">
-                <SavedNote
-                  id="shared-notes"
-                  initial={meeting.sharedNotes}
-                  rows={6}
-                  onSave={(sharedNotes) => actions.update.mutate({ sharedNotes })}
-                />
+              <DashboardCard
+                title="Shared notes"
+                description={viewer ? "What they’ve both noted." : "You both see these. HR can read them too."}
+              >
+                {viewer ? (
+                  meeting.sharedNotes.trim() ? (
+                    <p className="whitespace-pre-wrap text-sm text-ink">{meeting.sharedNotes}</p>
+                  ) : (
+                    <EmptyNote>No shared notes yet.</EmptyNote>
+                  )
+                ) : (
+                  <SavedNote
+                    id="shared-notes"
+                    initial={meeting.sharedNotes}
+                    rows={6}
+                    onSave={(sharedNotes) => actions.update.mutate({ sharedNotes })}
+                  />
+                )}
               </DashboardCard>
             </div>
+            {viewer ? null : (
             <div className="flex min-w-0 flex-col gap-4 sm:gap-5 xl:col-span-4">
               <DashboardCard
                 title="Private notes"
@@ -202,6 +285,7 @@ export function OneOnOneDetail({ id, selfService = false }: { id: string; selfSe
                 />
               </DashboardCard>
             </div>
+            )}
           </div>
         </>
       )}

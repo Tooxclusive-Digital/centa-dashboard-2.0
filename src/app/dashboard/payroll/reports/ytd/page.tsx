@@ -19,7 +19,7 @@ export default function YtdReportPage() {
 
   return (
     <>
-      <PageHeader title="Year to date" description="Payroll totals for the current year.">
+      <PageHeader title="Year to date">
         <ExportMenu exportPath="/api/payroll-report/gen-company-ytd" query={{}} />
       </PageHeader>
 
