@@ -94,7 +94,8 @@ export default function JobListView({ jobId }: { jobId: string }) {
   const [rowSelection, setRowSelection] = React.useState({});
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+  // Newest applications first, as in every list.
+  const [sorting, setSorting] = React.useState<SortingState>([{ id: "appliedAt", desc: true }]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     [],
   );

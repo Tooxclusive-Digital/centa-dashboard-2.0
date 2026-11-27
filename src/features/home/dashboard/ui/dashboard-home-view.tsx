@@ -14,14 +14,18 @@ import { DashboardHomeSkeleton } from "@/shared/ui/page-skeletons";
 
 import type { SummaryData } from "../model/types";
 import { AnnouncementsCard } from "./announcements-card";
+import { ApprovalsHomeCard } from "@/features/approvals/ui/approvals-home-card";
+import { LeaveBalanceCard, TodoCard, UpcomingCard } from "@/features/home/ess/ui/ess-home-cards";
+
 import { AttendanceCard } from "./attendance-card";
-import { EmployeesPreviewCard } from "./employees-preview-card";
+import { ClockControl } from "./clock-control";
 import { GreetingHeader } from "./greeting-header";
 import { HeadcountTiles } from "./headcount-tiles";
 import { PaydayCard } from "./payday-card";
 import { PayrollCostCard } from "./payroll-cost-card";
-import { DepartmentsCard, UpcomingBirthdaysCard, WhosOffCard } from "./people-cards";
+import { UpcomingBirthdaysCard, WhosOffCard } from "./people-cards";
 import { SetupProgress } from "./setup-progress";
+import { useMyDay } from "./use-my-day";
 
 const ADMIN_ROLES = ["admin", "super_admin", "hr_manager"];
 
@@ -51,6 +55,8 @@ export function DashboardHomeView() {
   });
 
   const payDateQuery = useNextPayDate();
+  // Your own cards sit among the company's: one home, nothing to switch.
+  const myDay = useMyDay();
 
   // Only the session gates the page; each card shows its own loading state.
   if (status === "loading") return <DashboardHomeSkeleton />;
@@ -62,7 +68,11 @@ export function DashboardHomeView() {
   return (
     <div className="flex-1 bg-canvas">
       <div className="flex w-full max-w-[1440px] flex-col gap-4 px-4 pb-12 pt-5 sm:gap-6 sm:px-6 sm:pt-7 lg:px-8">
-        <GreetingHeader firstName={session?.user.firstName} showActions={isAdmin} />
+        <GreetingHeader
+          firstName={session?.user.firstName}
+          showActions={isAdmin}
+          trailing={myDay.canClock ? <ClockControl /> : null}
+        />
 
         {failed ? (
           <div
@@ -91,40 +101,54 @@ export function DashboardHomeView() {
           <SetupProgress incomplete={summary?.onboardingTaskCompleted === false} />
         ) : null}
 
+        <ApprovalsHomeCard href="/dashboard/approvals" />
+
         <div className="flex flex-wrap gap-4 sm:gap-5">
           <PaydayCard
             nextPayDate={payDateQuery.data}
             loading={payDateQuery.isLoading}
             canManagePayroll={isAdmin}
           />
-          <AnnouncementsCard announcements={summary?.announcements} loading={loading} />
+          {myDay.show ? (
+            <LeaveBalanceCard
+              balance={myDay.summary?.leaveBalance}
+              loading={myDay.loading}
+              className="min-w-0 flex-[1_1_280px]"
+            />
+          ) : null}
+          {/* A short announcements card, with who's off under it. */}
+          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 sm:gap-5">
+            <AnnouncementsCard announcements={summary?.announcements} loading={loading} compact />
+            <WhosOffCard leaves={summary?.recentLeaves} loading={loading} />
+          </div>
         </div>
 
         <HeadcountTiles data={summary} />
 
-        <div className="flex flex-wrap items-stretch gap-4 sm:gap-5">
-          {isAdmin ? (
+        {isAdmin ? (
+          <div className="flex flex-wrap items-stretch gap-4 sm:gap-5">
             <PayrollCostCard summary={summary?.payrollSummary} loading={loading} />
-          ) : null}
-          <div
-            className={cn(
-              "flex min-w-0 flex-col gap-4 sm:gap-5",
-              isAdmin ? "flex-[1_1_300px] max-sm:basis-full" : "w-full sm:flex-row [&>*]:flex-1",
-            )}
-          >
-            <WhosOffCard leaves={summary?.recentLeaves} loading={loading} />
-            <UpcomingBirthdaysCard birthdays={summary?.upcomingBirthdays} loading={loading} />
+            <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:basis-full sm:gap-5">
+              <UpcomingBirthdaysCard birthdays={summary?.upcomingBirthdays} loading={loading} />
+            </div>
           </div>
-        </div>
+        ) : null}
 
         <div className="flex flex-wrap items-stretch gap-4 sm:gap-5">
           <AttendanceCard summary={summary?.attendanceSummary} loading={loading} />
-          <DepartmentsCard departments={summary?.allDepartments} loading={loading} />
+          {myDay.show || !isAdmin ? (
+            <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:basis-full sm:gap-5">
+              {myDay.summary?.pendingChecklists ? (
+                <TodoCard checklist={myDay.summary.pendingChecklists} />
+              ) : null}
+              {myDay.show ? <UpcomingCard summary={myDay.summary} loading={myDay.loading} /> : null}
+              {/* Without the payroll card, birthdays sit here. */}
+              {!isAdmin ? (
+                <UpcomingBirthdaysCard birthdays={summary?.upcomingBirthdays} loading={loading} />
+              ) : null}
+            </div>
+          ) : null}
         </div>
-
-        {isAdmin ? (
-          <EmployeesPreviewCard employees={summary?.allEmployees} loading={loading} />
-        ) : null}
       </div>
     </div>
   );

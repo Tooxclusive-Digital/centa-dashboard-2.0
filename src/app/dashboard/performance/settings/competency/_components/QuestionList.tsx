@@ -105,7 +105,7 @@ export default function QuestionList({
         </Button>
       </div>
 
-      <DataTable columns={columns} data={filtered} />
+      <DataTable showSearch={false} columns={columns} data={filtered} />
 
       <QuestionModal open={open} setOpen={setOpen} />
 

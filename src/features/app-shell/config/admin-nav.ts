@@ -34,6 +34,8 @@ export type NavLink = {
   label: string;
   href: string;
   permissions: readonly string[];
+  /** Shown beside the label in the menu; else the label's icon in nav-icons. */
+  icon?: IconComponent;
   /** Marks the module's setup-checklist link. */
   isChecklist?: boolean;
 };
@@ -46,7 +48,7 @@ export type NavChild = NavLink | NavDivider;
 export type NavModule = {
   key: string;
   label: string;
-  /** Landing page (collapsed rail, command menu). */
+  /** Landing page (command menu, and the module's own link). */
   href: string;
   icon: IconComponent;
   permissions: readonly string[];

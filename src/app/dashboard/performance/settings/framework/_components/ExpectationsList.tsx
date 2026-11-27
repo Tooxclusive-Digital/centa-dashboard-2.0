@@ -84,7 +84,7 @@ export default function ExpectationsList({
         </div>
       </div>
 
-      <DataTable columns={columns} data={filtered} />
+      <DataTable showSearch={false} columns={columns} data={filtered} />
       <CompetencyModal open={competencyOpen} setOpen={setCompetencyOpen} />
       <RoleCompetencyModal open={open} setOpen={setOpen} roleId={roleId} />
       {editing && (

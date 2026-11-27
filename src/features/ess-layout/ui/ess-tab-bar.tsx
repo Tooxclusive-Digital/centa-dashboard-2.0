@@ -6,7 +6,6 @@ import Link from "next/link";
 import type { NavModule } from "@/features/app-shell/config/admin-nav";
 import { logOut } from "@/features/app-shell/ui/account-menu";
 import type { AdminNav } from "@/features/app-shell/model/use-admin-nav";
-import { WorkspaceSwitch } from "@/features/app-shell/ui/workspace-switch";
 import { cn } from "@/lib/utils";
 import { focusRing } from "@/shared/ui/focus-ring";
 import {
@@ -154,7 +153,6 @@ export function EssTabBar({ nav }: { nav: AdminNav }) {
               ))}
 
               <div className="flex flex-col gap-3 border-t border-line-faint pt-4">
-                <WorkspaceSwitch className="flex w-fit" />
                 <button
                   type="button"
                   onClick={() => void logOut()}

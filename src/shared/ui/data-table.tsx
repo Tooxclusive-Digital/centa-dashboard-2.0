@@ -88,6 +88,62 @@ interface DataTableProps<TData, TValue> {
 
   /** ✅ default sorting (applied once on mount) */
   defaultSorting?: SortingState;
+
+  /**
+   * Keep the rows in the order given. Otherwise, without `defaultSorting`,
+   * the newest come first, by the first date column.
+   */
+  preserveOrder?: boolean;
+}
+
+/** An ISO date or date-time ("2026-11-27", "2026-11", "2026-11-27T09:00…"), or a Date. */
+const ISO_DATE = /^\d{4}-\d{2}(-\d{2})?([T ]|$)/;
+function isDateLike(value: unknown) {
+  return value instanceof Date || (typeof value === "string" && ISO_DATE.test(value));
+}
+function timeOf(value: unknown) {
+  if (value instanceof Date) return value.getTime();
+  const t = typeof value === "string" ? Date.parse(value) : NaN;
+  return Number.isNaN(t) ? -Infinity : t;
+}
+
+/** The first column, left to right, whose values are dates. */
+function firstDateKey<TData, TValue>(columns: ColumnDef<TData, TValue>[], rows: TData[]) {
+  const keys: string[] = [];
+  const walk = (cols: ColumnDef<TData, TValue>[]) => {
+    for (const col of cols) {
+      const nested = (col as { columns?: ColumnDef<TData, TValue>[] }).columns;
+      if (nested) walk(nested);
+      const key = (col as { accessorKey?: unknown }).accessorKey;
+      if (typeof key === "string") keys.push(key);
+    }
+  };
+  walk(columns);
+  return keys.find((key) => {
+    const sample = rows.find((row) => (row as Record<string, unknown>)?.[key] != null);
+    return sample !== undefined && isDateLike((sample as Record<string, unknown>)[key]);
+  });
+}
+
+/** Everything in a row, as lower-case text, for the search box. */
+const searchTextCache = new WeakMap<object, string>();
+function searchTextOf(row: unknown): string {
+  if (row === null || typeof row !== "object") return String(row ?? "").toLowerCase();
+  const cached = searchTextCache.get(row);
+  if (cached !== undefined) return cached;
+  const parts: string[] = [];
+  const collect = (value: unknown, depth: number) => {
+    if (value == null || depth > 3) return;
+    if (typeof value === "string" || typeof value === "number") parts.push(String(value));
+    else if (Array.isArray(value)) value.forEach((v) => collect(v, depth + 1));
+    else if (typeof value === "object" && !(value instanceof Date)) {
+      Object.values(value as Record<string, unknown>).forEach((v) => collect(v, depth + 1));
+    }
+  };
+  collect(row, 0);
+  const text = parts.join(" ").toLowerCase();
+  searchTextCache.set(row, text);
+  return text;
 }
 
 export function DataTable<TData, TValue>({
@@ -117,6 +173,7 @@ export function DataTable<TData, TValue>({
   selectionActions = [],
 
   defaultSorting = [],
+  preserveOrder = false,
 }: DataTableProps<TData, TValue>) {
   // ✅ apply defaultSorting ONCE (no useEffect to avoid infinite loops)
   const initialSortingRef = React.useRef<SortingState>(defaultSorting);
@@ -126,6 +183,31 @@ export function DataTable<TData, TValue>({
 
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     [],
+  );
+  // The search box, for tables without a `filterKey`: every field of a row.
+  const [globalFilter, setGlobalFilter] = React.useState("");
+
+  // Newest first, unless the page set an order or asked to keep its own.
+  const rowsInOrder = React.useMemo(() => {
+    const list = data ?? [];
+    if (preserveOrder || initialSortingRef.current.length || list.length < 2) return list;
+    const key = firstDateKey(columns, list);
+    if (!key) return list;
+    return [...list].sort(
+      (a, b) =>
+        timeOf((b as Record<string, unknown>)[key]) - timeOf((a as Record<string, unknown>)[key]),
+    );
+  }, [data, columns, preserveOrder]);
+
+  // The search box narrows the rows before the table sees them, so it works
+  // whatever the columns are. Rows keep their ID, so a selection survives.
+  const searched = React.useMemo(() => {
+    const q = globalFilter.trim().toLowerCase();
+    return q ? rowsInOrder.filter((row) => searchTextOf(row).includes(q)) : rowsInOrder;
+  }, [rowsInOrder, globalFilter]);
+  const rowIds = React.useMemo(
+    () => new Map(rowsInOrder.map((row, i) => [row, String(i)] as const)),
+    [rowsInOrder],
   );
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
@@ -172,8 +254,9 @@ export function DataTable<TData, TValue>({
   }, [columns, enableSelection, disableRowSelection, selectionColumn]);
 
   const table = useReactTable({
-    data: data ?? [],
+    data: searched,
     columns: finalColumns,
+    getRowId: (row, index) => rowIds.get(row) ?? String(index),
 
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
@@ -213,7 +296,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="w-full mt-5">
-      {(filterKey && showSearch) ||
+      {showSearch ||
       toolbarLeft ||
       toolbarRight ||
       hasSelection ? (
@@ -259,7 +342,7 @@ export function DataTable<TData, TValue>({
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
-            {filterKey && showSearch && (
+            {filterKey && showSearch ? (
               <Input
                 placeholder={filterPlaceholder ?? "Filter..."}
                 value={
@@ -271,7 +354,20 @@ export function DataTable<TData, TValue>({
                 className="w-full sm:w-72"
                 leftIcon={<FaSearch size={15} />}
               />
-            )}
+            ) : showSearch ? (
+              <Input
+                type="search"
+                aria-label="Search this table"
+                placeholder={filterPlaceholder ?? "Search"}
+                value={globalFilter}
+                onChange={(event) => {
+                  setGlobalFilter(event.target.value);
+                  table.setPageIndex(0);
+                }}
+                className="w-full sm:w-72"
+                leftIcon={<FaSearch size={15} />}
+              />
+            ) : null}
             {toolbarRight}
           </div>
         </div>

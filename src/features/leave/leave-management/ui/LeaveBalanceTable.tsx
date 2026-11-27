@@ -112,7 +112,7 @@ export function LeaveBalanceTable({ data }: { data: LeaveSummary[] }) {
         footer={
           selected ? (
             <Button variant="outline" asChild>
-              <Link href={`/dashboard/employees/${selected.employeeId}`}>View profile</Link>
+              <Link href={`/dashboard/employees/${selected.employeeId}?tab=leave`}>View their leave</Link>
             </Button>
           ) : undefined
         }

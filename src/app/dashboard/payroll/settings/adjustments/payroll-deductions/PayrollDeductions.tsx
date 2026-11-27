@@ -3,14 +3,9 @@
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RowActions } from "@/shared/ui/row-actions";
 import { EyeIcon, TrashIcon } from "@/shared/ui/icons";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { format, isValid, parseISO } from "date-fns";
+import { DataTable } from "@/shared/ui/data-table";
 import { EmployeeDeduction } from "@/types/deduction.type";
 import { useState } from "react";
 import { Trash } from "lucide-react";
@@ -50,6 +45,58 @@ const DeleteDeductionDialog = ({
   );
 };
 
+const day = (value: string | null | undefined) => {
+  const d = value ? parseISO(value) : null;
+  return d && isValid(d) ? format(d, "d MMM yyyy") : "–";
+};
+
+const deductionColumns: ColumnDef<EmployeeDeduction>[] = [
+  { accessorKey: "employeeName", header: "Employee name" },
+  { accessorKey: "deductionTypeName", header: "Deduction name" },
+  {
+    accessorKey: "rateType",
+    header: "Rate type",
+    cell: ({ row }) => <span className="capitalize">{row.original.rateType}</span>,
+  },
+  {
+    accessorKey: "rateValue",
+    header: "Amount",
+    cell: ({ row }) => (
+      <span className="font-medium tabular-nums text-ink">
+        {row.original.rateType === "percentage"
+          ? `${Number(row.original.rateValue)}%`
+          : formatCurrency(Number(row.original.rateValue))}
+      </span>
+    ),
+  },
+  {
+    accessorKey: "startDate",
+    header: "Start date",
+    cell: ({ row }) => day(row.original.startDate),
+  },
+  {
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <RowActions
+        actions={[
+          {
+            label: "View employee",
+            icon: EyeIcon,
+            href: `/dashboard/employees/${row.original.employeeId}`,
+          },
+          {
+            label: "Delete",
+            icon: TrashIcon,
+            destructive: true,
+            host: <DeleteDeductionDialog icon={<Trash className="text-danger" />} type="deduction" id={row.original.id} />,
+          },
+        ]}
+      />
+    ),
+  },
+];
+
 const DeductionSettings = () => {
   const [isOpen, setIsOpen] = useState(false);
   const {
@@ -72,70 +119,7 @@ const DeductionSettings = () => {
         <Button onClick={() => setIsOpen(true)}>Add deduction</Button>
       </div>
 
-      <div>
-        <div className="overflow-hidden rounded-2xl border border-line-soft bg-white">
-          <Table className="text-md">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Employee name</TableHead>
-                <TableHead>Deduction name</TableHead>
-                <TableHead>Rate type</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Start date</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {customDeductions.length > 0 ? (
-                customDeductions.map((deduction: EmployeeDeduction) => (
-                  <TableRow key={deduction.id}>
-                    <TableCell>{deduction.employeeName}</TableCell>
-                    <TableCell className="py-4">
-                      {deduction.deductionTypeName}
-                    </TableCell>
-                    <TableCell className="py-4 capitalize">{deduction.rateType}</TableCell>
-                    <TableCell className="font-medium tabular-nums text-ink">
-                      {deduction.rateType === "percentage"
-                        ? `${Number(deduction.rateValue)}%`
-                        : formatCurrency(Number(deduction.rateValue))}
-                    </TableCell>
-                    <TableCell className="py-4">
-                      {new Date(deduction.startDate).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <RowActions
-                        actions={[
-                          {
-                            label: "View employee",
-                            icon: EyeIcon,
-                            href: `/dashboard/employees/${deduction.employeeId}`,
-                          },
-                          {
-                            label: "Delete",
-                            icon: TrashIcon,
-                            destructive: true,
-                            host: <DeleteDeductionDialog icon={<Trash className="text-danger" />} type="deduction" id={deduction.id} />,
-                          },
-                        ]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                /* Show empty state row */
-                <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="py-6 text-center text-ink-3"
-                  >
-                    No deductions added yet.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
+      <DataTable columns={deductionColumns} data={customDeductions} filterPlaceholder="Search deductions" />
       <DeductionModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </section>
   );

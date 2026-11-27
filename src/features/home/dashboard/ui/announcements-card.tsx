@@ -23,6 +23,7 @@ export function AnnouncementsCard({
   loading,
   basePath = "/dashboard/announcement",
   canManage = true,
+  compact = false,
 }: {
   announcements?: { id: string; title: string }[];
   loading: boolean;
@@ -30,6 +31,8 @@ export function AnnouncementsCard({
   basePath?: string;
   /** Shows "View all" and the post prompt, which only exist on the dashboard. */
   canManage?: boolean;
+  /** A shorter card, to share a column with another. */
+  compact?: boolean;
 }) {
   const items = announcements ?? [];
   const [index, setIndex] = useState(0);
@@ -38,7 +41,10 @@ export function AnnouncementsCard({
   return (
     <section
       aria-labelledby="home-announcements"
-      className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-[20px] border border-line-soft bg-white px-6 py-[22px] max-sm:px-[18px]"
+      className={cn(
+        "flex min-w-0 flex-col rounded-[20px] border border-line-soft bg-white max-sm:px-[18px]",
+        compact ? "gap-3 px-5 py-4" : "flex-[1_1_320px] gap-4 px-6 py-[22px]",
+      )}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="home-announcements" className="text-base font-semibold text-ink">
@@ -70,8 +76,13 @@ export function AnnouncementsCard({
       </div>
 
       <div className="flex flex-1 items-start gap-3.5">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-coral-soft text-coral-ink">
-          <MegaphoneIcon className="size-[22px]" />
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-center rounded-xl bg-coral-soft text-coral-ink",
+            compact ? "size-9" : "size-11",
+          )}
+        >
+          <MegaphoneIcon className={compact ? "size-[18px]" : "size-[22px]"} />
         </div>
         <div aria-live="polite" className="flex min-w-0 flex-col gap-1.5">
           {loading ? (
@@ -83,7 +94,10 @@ export function AnnouncementsCard({
             <Link
               href={`${basePath}/${current.id}`}
               className={cn(
-                "rounded-sm font-display text-xl font-semibold leading-[1.2] tracking-[-0.01em] text-ink no-underline hover:text-primary",
+                "rounded-sm font-semibold text-ink no-underline hover:text-primary",
+                compact
+                  ? "line-clamp-2 text-[15px] leading-snug"
+                  : "font-display text-xl leading-[1.2] tracking-[-0.01em]",
                 focusRing,
               )}
             >
@@ -91,7 +105,12 @@ export function AnnouncementsCard({
             </Link>
           ) : (
             <>
-              <span className="font-display text-xl font-semibold leading-[1.2] text-ink">
+              <span
+                className={cn(
+                  "font-semibold text-ink",
+                  compact ? "text-[15px]" : "font-display text-xl leading-[1.2]",
+                )}
+              >
                 Nothing new yet
               </span>
               <span className="text-[13px] text-ink-3">

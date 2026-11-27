@@ -13,7 +13,6 @@ import type { AdminNav } from "../model/use-admin-nav";
 import { AccountMenu, type AccountLink } from "./account-menu";
 import { MobileNav } from "./mobile-nav";
 import { NotificationsPopover } from "./notifications-popover";
-import { WorkspaceSwitch } from "./workspace-switch";
 
 const iconButton = cn(
   "flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
@@ -85,8 +84,6 @@ export function AdminTopBar({
       >
         <SearchIcon className="size-[21px]" strokeWidth={1.9} />
       </button>
-
-      <WorkspaceSwitch className="hidden md:flex" />
 
       <div className="flex items-center gap-1">
         {announcementHref ? (
