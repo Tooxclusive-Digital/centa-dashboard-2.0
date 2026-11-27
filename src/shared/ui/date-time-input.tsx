@@ -1,12 +1,21 @@
-import { Popover, PopoverTrigger, PopoverContent } from "@/shared/ui/popover";
+import { useState } from "react";
+import { format, isValid, parse } from "date-fns";
+import { CalendarIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
-import { CalendarIcon } from "lucide-react";
-import { format, parse } from "date-fns";
-import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+
 import { Input } from "./input";
 
+const DEFAULT_TIME = "09:00";
+
+/**
+ * A date and a time, as one local value: "yyyy-MM-dd'T'HH:mm", ready for
+ * `new Date(value)`. An empty or unreadable value shows "Pick a date"
+ * rather than failing.
+ */
 export function DateTimeInput({
   value,
   onChange,
@@ -16,13 +25,15 @@ export function DateTimeInput({
 }) {
   const [open, setOpen] = useState(false);
 
-  const selectedDate =
-    typeof value === "string" && value
-      ? parse(value, "yyyy-MM-dd", new Date()) // ✅ correct local date parsing
-      : null;
+  const [datePart = "", timePart = ""] = (typeof value === "string" ? value : "").split("T");
+  const parsed = datePart ? parse(datePart, "yyyy-MM-dd", new Date()) : null;
+  const selectedDate = parsed && isValid(parsed) ? parsed : null;
+  const time = /^\d{2}:\d{2}/.test(timePart) ? timePart.slice(0, 5) : DEFAULT_TIME;
+
+  const emit = (date: string, at: string) => onChange(date ? `${date}T${at}` : "");
 
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex items-center gap-2">
       <Popover open={open} onOpenChange={setOpen} modal={true}>
         <PopoverTrigger asChild>
           <Button
@@ -43,24 +54,23 @@ export function DateTimeInput({
             captionLayout="dropdown"
             onSelect={(date) => {
               if (date) {
-                const formatted = format(date, "yyyy-MM-dd"); // ✅ keep consistent local-only format
-                onChange(formatted);
+                emit(format(date, "yyyy-MM-dd"), time);
                 setOpen(false);
               }
             }}
-            disabled={(date) =>
-              date > new Date("2100-01-01") || date < new Date("1900-01-01")
-            }
+            disabled={(date) => date > new Date("2100-01-01") || date < new Date("1900-01-01")}
           />
         </PopoverContent>
-        <Input
-          type="time"
-          id="time-picker"
-          step="1"
-          defaultValue="10:30:00"
-          className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-        />
       </Popover>
+      <Input
+        type="time"
+        aria-label="Time"
+        value={time}
+        onChange={(event) =>
+          emit(selectedDate ? datePart : format(new Date(), "yyyy-MM-dd"), event.target.value || DEFAULT_TIME)
+        }
+        className="w-32 shrink-0 bg-background"
+      />
     </div>
   );
 }
