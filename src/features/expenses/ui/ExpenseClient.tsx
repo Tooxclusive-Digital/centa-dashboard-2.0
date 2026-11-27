@@ -44,7 +44,7 @@ export default function ExpenseClient() {
 
   return (
     <>
-      <PageHeader title="Expenses">
+      <PageHeader title="Reimbursements">
         <Button variant="outline" onClick={() => setImporting(true)}>
           <LuImport />
           Import
@@ -62,10 +62,10 @@ export default function ExpenseClient() {
           <Skeleton className="h-[360px] rounded-2xl" />
         </>
       ) : !data ? (
-        <LoadError message="Expenses didn’t load." onRetry={() => refetch()} />
+        <LoadError message="Reimbursements didn’t load." onRetry={() => refetch()} />
       ) : expenses.length === 0 ? (
-        <DashboardCard title="No expenses yet">
-          <EmptyNote>Add an expense or import a file to start tracking spending.</EmptyNote>
+        <DashboardCard title="No reimbursements yet">
+          <EmptyNote>Add a reimbursement or import a file to start tracking them.</EmptyNote>
         </DashboardCard>
       ) : (
         <>
@@ -108,10 +108,10 @@ export default function ExpenseClient() {
       <BulkUploadModal
         isOpen={importing}
         onClose={() => setImporting(false)}
-        title="Import expenses"
+        title="Import reimbursements"
         endpoint="/api/expenses/bulk"
         refetchKey="expenses"
-        successMessage="Expenses added"
+        successMessage="Reimbursements added"
         exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585681/expenses_gtdbzn.csv"
         exampleDownloadLabel=""
       />

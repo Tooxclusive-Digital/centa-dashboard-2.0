@@ -72,7 +72,7 @@ export default function ReimbursementsClient() {
         <SectionCard>
           <EmptyState
             title="No reimbursements yet"
-            description="Expenses you claim will show up here."
+            description="Reimbursements you claim will show up here."
             icon={<ReceiptIcon className="size-14" />}
           />
         </SectionCard>

@@ -75,8 +75,8 @@ export const ExpenseColumns: ColumnDef<Expense>[] = [
               icon: CheckCircleIcon,
               host: (
                 <ApprovalReviewSheet
-                  title="Review expense"
-                  noun="Expense"
+                  title="Review reimbursement"
+                  noun="Reimbursement"
                   statusPath={`/api/expenses/${expense.id}/approval-status`}
                   approvePath={`/api/expenses/${expense.id}/approve`}
                   refetchKey="expenses"
