@@ -99,7 +99,7 @@ export default function UsersAndRoles({ users }: { users: User[] }) {
 
   return (
     <>
-      <PageHeader title="Team and security" description="Who can use Centa and how they sign in.">
+      <PageHeader title="Team and security">
         <Button
           onClick={() => {
             setEditing(null);

@@ -11,6 +11,9 @@ import { JobRole } from "@/types/job-roles.type";
 import RoleCompetencyModal from "./_components/RoleCompetencyModal";
 import { Expectation } from "@/types/performance/framework.type";
 import ExpectationsList from "./_components/ExpectationsList";
+import CompetencyModal from "../competency/_components/CompetencyModal";
+import { Button } from "@/shared/ui/button";
+import { PlusIcon } from "@/shared/ui/icons";
 
 interface FrameworkSettings {
   roles: JobRole[];
@@ -22,6 +25,7 @@ export default function PerformanceFramework() {
   const axios = useAxiosAuth();
   const [activeRoleId, setActiveRoleId] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [competencyOpen, setCompetencyOpen] = useState(false);
 
   const {
     data: framework,
@@ -50,10 +54,16 @@ export default function PerformanceFramework() {
 
   return (
     <section>
-      <PageHeader
-        title="Performance Framework"
-        description="Define expected competency levels per job role."
-      />
+      <PageHeader title="Performance Framework">
+        <Button variant="outline" onClick={() => setCompetencyOpen(true)}>
+          <PlusIcon />
+          Add competency
+        </Button>
+        <Button onClick={() => setIsModalOpen(true)} disabled={!activeRoleId}>
+          <PlusIcon />
+          Add expectation
+        </Button>
+      </PageHeader>
 
       <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <RoleList
@@ -70,6 +80,7 @@ export default function PerformanceFramework() {
         />
       </div>
 
+      <CompetencyModal open={competencyOpen} setOpen={setCompetencyOpen} />
       <RoleCompetencyModal
         open={isModalOpen}
         setOpen={setIsModalOpen}

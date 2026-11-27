@@ -103,7 +103,7 @@ export function BenefitsContainer() {
 
   return (
     <>
-      <PageHeader title="Benefits" description="Plans and perks for your employees.">
+      <PageHeader title="Benefits">
         {activeTab === "plans" ? (
           hasGroups ? (
             <Button asChild>

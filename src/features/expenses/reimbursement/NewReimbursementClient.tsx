@@ -50,10 +50,7 @@ export default function NewReimbursementClient() {
         Back to reimbursements
       </NavBackButton>
 
-      <PageHeader
-        title="Claim an expense"
-        description="Submit a new reimbursement request for expenses incurred."
-      />
+      <PageHeader title="Claim an expense" />
 
       <SectionCard className="max-w-[640px]">
                   <form id="reimbursement-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

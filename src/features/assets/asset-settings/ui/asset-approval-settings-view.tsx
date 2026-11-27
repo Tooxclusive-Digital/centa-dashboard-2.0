@@ -15,7 +15,7 @@ export function AssetApprovalSettingsView() {
 
   return (
     <>
-      <PageHeader title="Asset settings" description="Set who approves asset requests." />
+      <PageHeader title="Asset settings" />
       {isPending ? (
         <Skeleton className="h-[160px] max-w-[840px] rounded-[20px]" />
       ) : !data ? (

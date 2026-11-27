@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/shared/ui/select";
+import { FilterPills } from "@/shared/ui/filter-pills";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Calendar } from "@/shared/ui/calendar";
 import { Button } from "@/shared/ui/button";
@@ -35,7 +29,22 @@ export const FilterSection = ({
   const [toOpen, setToOpen] = useState(false);
 
   return (
-    <section className="flex w-full flex-wrap items-center justify-end gap-2">
+    <section className="flex w-full flex-wrap items-center justify-between gap-3">
+      {/* "All" clears the filter rather than asking the server for status "all". */}
+      <FilterPills
+        value={statusFilter || "all"}
+        onChange={(value) => setStatusFilter(value === "all" ? "" : value)}
+        label="Status"
+        options={[
+          { value: "all", label: "All" },
+          { value: "requested", label: "Requested" },
+          { value: "pending", label: "Pending" },
+          { value: "approved", label: "Approved" },
+          { value: "rejected", label: "Rejected" },
+          { value: "paid", label: "Paid" },
+        ]}
+      />
+      <div className="flex flex-wrap items-center gap-2">
       {/* From Date */}
       <Popover open={fromOpen} onOpenChange={setFromOpen}>
         <PopoverTrigger asChild>
@@ -78,25 +87,11 @@ export const FilterSection = ({
         </PopoverContent>
       </Popover>
 
-      {/* Status Select */}
-      <Select value={statusFilter} onValueChange={setStatusFilter}>
-        <SelectTrigger className="w-[140px]">
-          <SelectValue placeholder="Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All</SelectItem>
-          <SelectItem value="requested">Requested</SelectItem>
-          <SelectItem value="pending">Pending</SelectItem>
-          <SelectItem value="approved">Approved</SelectItem>
-          <SelectItem value="rejected">Rejected</SelectItem>
-          <SelectItem value="paid">Paid</SelectItem>
-        </SelectContent>
-      </Select>
-
       <Button variant="ghost" onClick={resetFilters}>
         <XCircle className="h-4 w-4 mr-1" />
         Clear
       </Button>
+      </div>
     </section>
   );
 };

@@ -19,7 +19,7 @@ export default function ScoreCardSettingsPage() {
 
   return (
     <>
-      <PageHeader title="Scorecards" description="How interviewers rate candidates.">
+      <PageHeader title="Scorecards">
         <Button onClick={() => setCreating(true)}>
           <PlusIcon />
           New scorecard

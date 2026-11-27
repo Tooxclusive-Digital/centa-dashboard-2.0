@@ -189,10 +189,7 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
 
   return (
     <>
-      <PageHeader
-        title="Remittances"
-        description="PAYE, pension and other payments due to the authorities."
-      />
+      <PageHeader title="Remittances" />
 
       <section
         aria-label="Remittance totals"

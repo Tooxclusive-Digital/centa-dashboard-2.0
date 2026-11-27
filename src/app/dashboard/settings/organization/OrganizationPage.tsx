@@ -65,7 +65,7 @@ export default function OrganizationForm({ company }: { company: Company }) {
 
   return (
     <>
-      <PageHeader title="Business" description="Used on payslips, tax forms and company emails." />
+      <PageHeader title="Business" />
 
       <Form {...form}>
         <form

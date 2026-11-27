@@ -147,10 +147,7 @@ export default function ChecklistCard({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title={title}
-        description="Work through these in order to get this part of Centa ready. Required steps come first."
-      />
+      <PageHeader title={title} />
       {!isLoading && (
         <Card className="overflow-hidden">
           {total > 0 ? (

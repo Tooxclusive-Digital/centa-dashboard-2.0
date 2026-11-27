@@ -56,10 +56,7 @@ const AttendanceReportPage = () => {
 
   return (
     <>
-      <PageHeader
-        title="Department summary"
-        description="Compare attendance across departments."
-      >
+      <PageHeader title="Department summary">
         <ReportYearMonthSelector
           year={year}
           month={month}

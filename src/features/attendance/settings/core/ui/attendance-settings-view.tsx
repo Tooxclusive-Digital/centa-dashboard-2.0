@@ -140,10 +140,7 @@ export function AttendanceSettingsView() {
 
   return (
     <>
-      <PageHeader
-        title="Attendance settings"
-        description="Set how attendance works for your company. Changes save automatically."
-      />
+      <PageHeader title="Attendance settings" />
       {isPending ? (
         <Skeleton className="h-[520px] max-w-[840px] rounded-[20px]" />
       ) : !data ? (

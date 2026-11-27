@@ -21,7 +21,7 @@ export function AdminSidebar({
   return (
     <aside
       aria-label="Main navigation"
-      className="no-scrollbar sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col gap-3 overflow-y-auto overflow-x-hidden bg-nav px-3.5 pb-4 pt-5 lg:flex"
+      className="no-scrollbar sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col gap-3 overflow-y-auto overflow-x-hidden bg-nav px-3.5 pb-4 pt-2 lg:flex"
     >
       <Link
         href={homeHref}

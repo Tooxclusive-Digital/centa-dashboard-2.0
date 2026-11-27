@@ -26,7 +26,7 @@ export default function LoanMonthlySummaryPage() {
 
   return (
     <>
-      <PageHeader title="Loan monthly summary" description="Loans issued, repaid and still outstanding.">
+      <PageHeader title="Loan monthly summary">
         <ReportDownloadButton path="/api/payroll-report/gen-loan-summary" />
       </PageHeader>
 

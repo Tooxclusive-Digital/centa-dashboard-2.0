@@ -120,10 +120,7 @@ export default function ApplyPage({ params }: { params: Promise<{ id: string }> 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <BackButton href="/dashboard/recruitment/jobs" label="Back to jobs" className="mb-0" />
-      <PageHeader
-        title="Apply for Job"
-        description="Fill out the application form to apply for this job."
-      />
+      <PageHeader title="Apply for Job" />
 
       <ApplicationForm
         data={data}

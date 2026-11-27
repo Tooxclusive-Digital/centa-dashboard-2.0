@@ -45,7 +45,7 @@ export default function LoanRepaymentReport() {
 
   return (
     <>
-      <PageHeader title="Loan repayments" description="What each employee has repaid so far.">
+      <PageHeader title="Loan repayments">
         <Select value={selectedMonth} onValueChange={setSelectedMonth}>
           <SelectTrigger className="w-[180px]" aria-label="Repayment month">
             <SelectValue placeholder="All months" />

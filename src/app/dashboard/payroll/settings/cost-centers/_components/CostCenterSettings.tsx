@@ -74,10 +74,7 @@ const CostCenterSettings = () => {
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader
-        title="Cost centers"
-        description="Manage your cost centers here."
-      >
+      <PageHeader title="Cost centers">
         <div className="flex gap-2.5">
           <Button onClick={() => setIsCostCenterOpen(true)}>
             <PlusCircle size={16} /> Add cost center

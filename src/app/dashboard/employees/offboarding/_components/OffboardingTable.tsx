@@ -10,13 +10,6 @@ import { DataTable } from "@/shared/ui/data-table";
 import { Input } from "@/shared/ui/input";
 import { MobileRow } from "@/shared/ui/mobile-row";
 import { Progress } from "@/shared/ui/progress";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
 import { SortHeader } from "@/shared/ui/sort-header";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { OffboardingSession } from "@/types/offboarding/offboarding.type";
@@ -24,6 +17,7 @@ import type { DataTableMobileRowProps } from "@/shared/ui/data-table";
 
 import DownloadRecordMenu from "./DownloadRecordMenu";
 import { formatDate, lastDayNote, offboardingStage } from "./offboarding-dates";
+import { FilterPills } from "@/shared/ui/filter-pills";
 
 const pageFor = (row: OffboardingSession) => `/dashboard/employees/offboarding/${row.id}`;
 
@@ -186,20 +180,19 @@ export default function OffboardingEmployeesTable({
               className="w-[260px] pl-8"
             />
           </div>
-          <Select value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-            <SelectTrigger className="w-[160px]" aria-label="Show">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {FILTERS.map((f) => (
-                <SelectItem key={f.value} value={f.value}>
-                  {f.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </div>
       </div>
+
+      <FilterPills<Filter>
+        value={filter}
+        onChange={setFilter}
+        label="Show"
+        options={FILTERS.map((f) => ({
+          value: f.value,
+          label: f.label,
+          count: (data ?? []).filter((item) => matches(item, f.value)).length,
+        }))}
+      />
 
       <DataTable showSearch={false}
         columns={columns}

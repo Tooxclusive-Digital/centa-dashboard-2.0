@@ -110,10 +110,7 @@ export default function OnboardingPage() {
 
       <main className="flex-1 flex flex-col bg-white py-6">
         <div className="px-5 mb-2">
-          <PageHeader
-            title="Start Your Journey with Us"
-            description="Complete the steps below to onboard successfully."
-          />
+          <PageHeader title="Start Your Journey with Us" />
         </div>
         <div className="sticky top-0 z-20 border-b bg-white/80 backdrop-blur-xs supports-backdrop-filter:bg-white/60">
           <div className="flex items-center gap-3 px-4 py-3 md:hidden">

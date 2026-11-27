@@ -17,17 +17,11 @@ import {
   SettingsIcon,
   UsersIcon,
 } from "@/shared/ui/icons";
+import { FilterPills } from "@/shared/ui/filter-pills";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
 import { formatPeriod } from "@/shared/ui/panel-meter";
 import { SectionCard } from "@/shared/ui/page-container";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
 
 import { useShiftCalendarWeek } from "../hooks/use-shift-calendar-week";
 import { useShiftDrop } from "../hooks/use-shift-drop";
@@ -103,54 +97,29 @@ export function ShiftCalendar() {
       shift.id,
     );
 
+  // The week sits with the rota it changes, not in the page header.
+  const weekNav = (
+    <div className="flex items-center gap-1.5">
+      {isThisWeek ? null : (
+        <Button variant="ghost" size="sm" onClick={handleThisWeek}>
+          This week
+        </Button>
+      )}
+      <Button variant="outline" size="icon" aria-label="Previous week" onClick={handlePrevWeek}>
+        <ChevronLeftIcon />
+      </Button>
+      <span className="min-w-[148px] text-center text-sm font-semibold tabular-nums text-ink">
+        {formatPeriod(weekStart, weekEnd)}
+      </span>
+      <Button variant="outline" size="icon" aria-label="Next week" onClick={handleNextWeek}>
+        <ChevronRightIcon />
+      </Button>
+    </div>
+  );
+
   return (
     <DndProvider backend={HTML5Backend}>
-      <PageHeader
-        title="Rota"
-        description="Plan who works when. Click someone to tick the days they work, or drag a shift to another day."
-      >
-        {locationOptions.length > 1 ? (
-          <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-            <SelectTrigger aria-label="Location" className="w-48">
-              <SelectValue placeholder="Choose location" />
-            </SelectTrigger>
-            <SelectContent>
-              {locationOptions.map((location) => (
-                <SelectItem key={location} value={location}>
-                  {locationLabel(location)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : null}
-
-        {isThisWeek ? null : (
-          <Button variant="ghost" onClick={handleThisWeek}>
-            This week
-          </Button>
-        )}
-        <div className="flex items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Previous week"
-            onClick={handlePrevWeek}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <span className="min-w-[148px] text-center text-sm font-semibold tabular-nums text-ink">
-            {formatPeriod(weekStart, weekEnd)}
-          </span>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Next week"
-            onClick={handleNextWeek}
-          >
-            <ChevronRightIcon />
-          </Button>
-        </div>
-
+      <PageHeader title="Rota">
         <Button variant="outline" asChild>
           <Link href="/dashboard/attendance/settings/shift-management">
             <SettingsIcon />
@@ -163,106 +132,123 @@ export function ShiftCalendar() {
         <Skeleton className="h-[480px] rounded-[20px]" />
       ) : !data ? (
         <LoadError message="The rota didn’t load." onRetry={() => refetch()} />
-      ) : employees.length === 0 ? (
-        <SectionCard>
-          <EmptyState
-            icon={<UsersIcon className="size-14" />}
-            title="Nobody to schedule yet"
-            description="Invite your employees to start planning shifts."
-            actionLabel="Invite employees"
-            actionHref="/dashboard/employees/invite"
-          />
-        </SectionCard>
       ) : (
-        <DashboardCard
-          title={locationLabel(selectedLocation)}
-          description={`${shifts.length} ${shifts.length === 1 ? "shift" : "shifts"} · ${scheduled} of ${employees.length} ${employees.length === 1 ? "person" : "people"} scheduled`}
-        >
-          <div className={cn("overflow-x-auto transition-opacity", isPlaceholderData && "opacity-60")}>
-            <table className="w-full min-w-[1020px] table-fixed border-separate border-spacing-0 text-sm">
-              <thead>
-                <tr>
-                  <th
-                    scope="col"
-                    className="sticky left-0 z-10 w-[210px] bg-white pb-3 pr-3 text-left align-bottom text-[13px] font-medium text-ink-3"
-                  >
-                    Employee
-                  </th>
-                  {days.map((day) => {
-                    const today = isToday(day);
-                    const onShift = perDay.get(dayKey(day)) ?? 0;
-                    return (
+        <div className="flex flex-col gap-3">
+          {locationOptions.length > 1 ? (
+            <FilterPills
+              value={selectedLocation}
+              onChange={setSelectedLocation}
+              label="Location"
+              options={locationOptions.map((location) => ({
+                value: location,
+                label: locationLabel(location),
+              }))}
+            />
+          ) : null}
+
+          {employees.length === 0 ? (
+            <SectionCard>
+              <EmptyState
+                icon={<UsersIcon className="size-14" />}
+                title="Nobody to schedule yet"
+                description="Invite your employees to start planning shifts."
+                actionLabel="Invite employees"
+                actionHref="/dashboard/employees/invite"
+              />
+            </SectionCard>
+          ) : (
+            <DashboardCard
+              title={locationLabel(selectedLocation)}
+              description={`${shifts.length} ${shifts.length === 1 ? "shift" : "shifts"} · ${scheduled} of ${employees.length} ${employees.length === 1 ? "person" : "people"} scheduled`}
+              action={weekNav}
+            >
+              <div className={cn("overflow-x-auto transition-opacity", isPlaceholderData && "opacity-60")}>
+                <table className="w-full min-w-[1020px] table-fixed border-separate border-spacing-0 text-sm">
+                  <thead>
+                    <tr>
                       <th
-                        key={day.toISOString()}
                         scope="col"
-                        className={cn(
-                          "rounded-t-lg border-l border-transparent px-2 pb-3 text-left align-bottom font-normal",
-                          isWeekend(day) && "bg-surface/60",
-                        )}
+                        className="sticky left-0 z-10 w-[210px] bg-white pb-3 pr-3 text-left align-bottom text-[13px] font-medium text-ink-3"
                       >
-                        <span className="flex items-center gap-1.5 pt-1.5">
-                          <span className="text-[13px] font-medium text-ink-3">
-                            {format(day, "EEE")}
-                          </span>
-                          <span
+                        Employee
+                      </th>
+                      {days.map((day) => {
+                        const today = isToday(day);
+                        const onShift = perDay.get(dayKey(day)) ?? 0;
+                        return (
+                          <th
+                            key={day.toISOString()}
+                            scope="col"
                             className={cn(
-                              "flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
-                              today ? "bg-primary text-white" : "text-ink",
+                              "rounded-t-lg border-l border-transparent px-2 pb-3 text-left align-bottom font-normal",
+                              isWeekend(day) && "bg-surface/60",
                             )}
                           >
-                            {format(day, "d")}
-                          </span>
-                        </span>
-                        <span className="block text-xs text-ink-3">
-                          {onShift ? `${onShift} on shift` : "None yet"}
-                        </span>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map((employee) => (
-                  <tr key={employee.employeeId}>
-                    <th
-                      scope="row"
-                      className="sticky left-0 z-10 border-t border-line-faint bg-white py-2 pr-3 text-left font-normal"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSettingDaysFor(employee)}
-                        title="Set the days they work"
-                        className="-mx-1.5 flex w-[calc(100%+12px)] cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-primary/40"
-                      >
-                        <Avatars name={employee.employeeName} size="sm" />
-                        <span className="min-w-0">
-                          <span className="block truncate font-semibold capitalize text-ink">
-                            {employee.employeeName}
-                          </span>
-                          <span className="block truncate text-xs capitalize text-ink-3">
-                            {employee.jobTitle || "Set working days"}
-                          </span>
-                        </span>
-                      </button>
-                    </th>
+                            <span className="flex items-center gap-1.5 pt-1.5">
+                              <span className="text-[13px] font-medium text-ink-3">
+                                {format(day, "EEE")}
+                              </span>
+                              <span
+                                className={cn(
+                                  "flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
+                                  today ? "bg-primary text-white" : "text-ink",
+                                )}
+                              >
+                                {format(day, "d")}
+                              </span>
+                            </span>
+                            <span className="block text-xs text-ink-3">
+                              {onShift ? `${onShift} on shift` : "None yet"}
+                            </span>
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {employees.map((employee) => (
+                      <tr key={employee.employeeId}>
+                        <th
+                          scope="row"
+                          className="sticky left-0 z-10 border-t border-line-faint bg-white py-2 pr-3 text-left font-normal"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSettingDaysFor(employee)}
+                            title="Set the days they work"
+                            className="-mx-1.5 flex w-[calc(100%+12px)] cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-primary/40"
+                          >
+                            <Avatars name={employee.employeeName} size="sm" />
+                            <span className="min-w-0">
+                              <span className="block truncate font-semibold capitalize text-ink">
+                                {employee.employeeName}
+                              </span>
+                              <span className="block truncate text-xs capitalize text-ink-3">
+                                {employee.jobTitle || "Set working days"}
+                              </span>
+                            </span>
+                          </button>
+                        </th>
 
-                    {days.map((day) => (
-                      <DayCell
-                        key={day.toISOString()}
-                        date={day}
-                        employee={employee}
-                        shifts={byCell.get(cellKey(employee.employeeId, dayKey(day))) ?? []}
-                        onDropShift={handleDrop}
-                        onOpenShiftModal={openShiftModal}
-                        onChangeShift={changeShift}
-                      />
+                        {days.map((day) => (
+                          <DayCell
+                            key={day.toISOString()}
+                            date={day}
+                            employee={employee}
+                            shifts={byCell.get(cellKey(employee.employeeId, dayKey(day))) ?? []}
+                            onDropShift={handleDrop}
+                            onOpenShiftModal={openShiftModal}
+                            onChangeShift={changeShift}
+                          />
+                        ))}
+                      </tr>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </DashboardCard>
+                  </tbody>
+                </table>
+              </div>
+            </DashboardCard>
+          )}
+        </div>
       )}
 
       <WorkingDaysDialog

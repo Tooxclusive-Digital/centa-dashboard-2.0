@@ -36,11 +36,7 @@ export default function ReviewsPage() {
 
   return (
     <section className="space-y-8">
-      <PageHeader
-        title="Appraisals Cycles"
-        description="Select a performance cycle to view employee reviews"
-        icon={<FaCommentDots size={22} />}
-      >
+      <PageHeader title="Appraisals Cycles" icon={<FaCommentDots size={22} />}>
         <Button onClick={() => setOpen(true)}>
           <MdLeaderboard /> Create Appraisal Cycle
         </Button>

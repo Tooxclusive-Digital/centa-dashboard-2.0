@@ -39,10 +39,7 @@ const FrequencySettings = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Pay schedules"
-        description="Manage your company's pay schedules"
-      />
+      <PageHeader title="Pay schedules" />
       <ChangePayFrequencyForm schedules={schedule} />
     </div>
   );

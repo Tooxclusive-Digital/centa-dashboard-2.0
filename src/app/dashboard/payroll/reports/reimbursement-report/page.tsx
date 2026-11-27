@@ -35,7 +35,7 @@ export default function ReimbursementReportPage() {
 
   return (
     <>
-      <PageHeader title="Reimbursements" description="All expense reimbursement records.">
+      <PageHeader title="Reimbursements">
         <ExportMenu
           exportPath="/api/expenses/reimbursement-report/export"
           query={{ fromDate, toDate, status: statusFilter }}

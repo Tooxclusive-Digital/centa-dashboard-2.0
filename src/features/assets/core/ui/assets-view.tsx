@@ -38,7 +38,7 @@ export function AssetsView() {
 
   return (
     <>
-      <PageHeader title="Assets" description="Laptops, phones and other company equipment.">
+      <PageHeader title="Assets">
         <Button variant="outline" onClick={() => setImporting(true)}>
           <LuImport />
           Import

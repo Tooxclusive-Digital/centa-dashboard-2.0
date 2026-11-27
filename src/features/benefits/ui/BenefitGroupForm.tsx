@@ -89,7 +89,6 @@ export function BenefitGroupForm({
       backHref={LIST}
       backLabel="Back to benefits"
       title={groupId ? "Edit benefit group" : "New benefit group"}
-      description="Who a set of benefit plans applies to."
       formId={FORM_ID}
       submitLabel={groupId ? "Save changes" : "Add group"}
       isSubmitting={form.formState.isSubmitting}

@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/shared/ui/button";
-import { FaCirclePlus } from "react-icons/fa6";
 import { useState } from "react";
 import CompetencyModal from "./CompetencyModal";
 import { FaEdit } from "react-icons/fa";
@@ -21,7 +20,6 @@ export default function CompetencyList({
   setActiveId,
   isDisabled,
 }: Props) {
-  const [isOpen, setIsOpen] = useState(false);
   const [isEditingOpen, setIsEditingOpen] = useState(false);
 
   const allOption = {
@@ -35,12 +33,7 @@ export default function CompetencyList({
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">Competencies</h2>
-        <Button onClick={() => setIsOpen(true)} disabled={isDisabled}>
-          <FaCirclePlus className="mr-2" /> Add Competency
-        </Button>
-      </div>
+      <h2 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">Competencies</h2>
       <ul className="space-y-1">
         {fullList.map((comp) => (
           <li
@@ -96,7 +89,6 @@ export default function CompetencyList({
           </li>
         ))}
       </ul>
-      <CompetencyModal open={isOpen} setOpen={setIsOpen} />
 
       <CompetencyModal
         open={isEditingOpen}

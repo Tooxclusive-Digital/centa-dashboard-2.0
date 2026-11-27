@@ -39,7 +39,7 @@ export default function JobListingPage() {
 
   return (
     <>
-      <PageHeader title="Jobs" description="Open roles and the people applying for them.">
+      <PageHeader title="Jobs">
         <Button variant="outline" asChild>
           <Link href="/dashboard/integrations">
             <FaPlug />

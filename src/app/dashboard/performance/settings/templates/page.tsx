@@ -59,10 +59,7 @@ export default function PerformanceTemplates() {
 
   return (
     <section>
-      <PageHeader
-        title="Performance Templates"
-        description="Manage performance review templates for your organization."
-      >
+      <PageHeader title="Performance Templates">
         <Button onClick={() => setOpen(true)}>
           <FaCirclePlus className="mr-2" /> New Template
         </Button>

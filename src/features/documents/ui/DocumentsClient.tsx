@@ -30,7 +30,7 @@ export default function DocumentsClient() {
 
   return (
     <>
-      <PageHeader title="Documents" description="Company files, organised into folders.">
+      <PageHeader title="Documents">
         <FolderDialog mode="create" />
         <UploadDocumentDialog folderId={activeFolderId} />
       </PageHeader>

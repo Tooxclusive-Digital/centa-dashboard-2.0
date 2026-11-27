@@ -128,10 +128,7 @@ export default function OfferTemplateCreate() {
   return (
     <>
       <BackButton href="/dashboard/recruitment/offer-templates" label="Back to offer templates" className="mb-0" />
-      <PageHeader
-        title="Create offer letter template"
-        description="Design and save reusable offer letter templates for your company."
-      />
+      <PageHeader title="Create offer letter template" />
       <Form {...form}>
         <form id="offer-template-form" onSubmit={form.handleSubmit(onSubmit)}>
           <Tabs

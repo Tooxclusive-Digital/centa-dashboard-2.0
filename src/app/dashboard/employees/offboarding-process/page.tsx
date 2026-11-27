@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import PageHeader from "@/shared/ui/page-header";
 import { FaCheckSquare, FaListAlt, FaTags } from "react-icons/fa";
 import { DeleteIconDialog } from "@/shared/ui/delete-icon-dialog";
-import { FaCirclePlus } from "react-icons/fa6";
+import { PlusIcon } from "@/shared/ui/icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/shared/ui/data-table";
 import OffboardingConfigModal from "./_components/OffboardingConfigModal";
@@ -50,6 +50,12 @@ const sidebarItems: {
     icon: <FaListAlt className="mr-2" />,
   },
 ];
+
+const ADD_LABELS: Record<"types" | "reasons" | "checklist", string> = {
+  checklist: "Add checklist item",
+  types: "Add termination type",
+  reasons: "Add reason",
+};
 
 export default function TerminationConfigPage() {
   const [activeTab, setActiveTab] = useState<"types" | "reasons" | "checklist">(
@@ -185,10 +191,13 @@ export default function TerminationConfigPage() {
 
   return (
     <section>
-      <PageHeader
-        title="Termination Configuration"
-        description="Manage termination types, reasons, and checklist items for employee offboarding."
-      />
+      <PageHeader title="Termination Configuration">
+        {/* The action follows the section chosen on the left. */}
+        <Button onClick={handleAddClick}>
+          <PlusIcon />
+          {ADD_LABELS[activeTab]}
+        </Button>
+      </PageHeader>
 
       <div className="mt-8 flex flex-col gap-6 lg:flex-row">
         {/* Sidebar */}
@@ -214,12 +223,7 @@ export default function TerminationConfigPage() {
 
         {/* Right Panel */}
         <div className="flex-1">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold capitalize">{activeTab}</h2>
-            <Button onClick={handleAddClick}>
-              <FaCirclePlus className="mr-2" /> Add Item
-            </Button>
-          </div>
+          <h2 className="mb-4 text-lg font-semibold capitalize">{activeTab}</h2>
           {renderList()}
         </div>
       </div>

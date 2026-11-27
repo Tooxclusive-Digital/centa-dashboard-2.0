@@ -14,10 +14,7 @@ const DocumentAndForms = () => {
       onMissing="/dashboard"
     >
       <div>
-        <PageHeader
-          title="Documents and forms"
-          description="Manage your documents and forms"
-        />
+        <PageHeader title="Documents and forms" />
 
         <Tabs defaultValue="documents" className="w-full mt-10">
           <TabsList>

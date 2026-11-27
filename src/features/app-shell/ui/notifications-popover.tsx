@@ -11,6 +11,7 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { focusRing } from "@/shared/ui/focus-ring";
 import { BellIcon, CheckIcon } from "@/shared/ui/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { FilterPills } from "@/shared/ui/filter-pills";
 
 interface Notification {
   id: number;
@@ -87,7 +88,7 @@ export function NotificationsPopover() {
               : "Notifications"
           }
           className={cn(
-            "relative flex size-11 cursor-pointer items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
+            "relative flex size-10 cursor-pointer items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
             focusRing,
           )}
         >
@@ -124,37 +125,16 @@ export function NotificationsPopover() {
           ) : null}
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Filter notifications"
-          className="flex gap-1.5 border-b border-line-faint px-5 pb-3"
-        >
-          {(["all", "unread"] as const).map((value) => {
-            const selected = filter === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setFilter(value)}
-                className={cn(
-                  "flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors",
-                  focusRing,
-                  selected
-                    ? "bg-ink text-white"
-                    : "bg-fill text-ink-2 hover:text-ink",
-                )}
-              >
-                {value === "all" ? "All" : "Unread"}
-                {value === "unread" && unread.length ? (
-                  <span className="rounded-full bg-coral px-1.5 text-[11.5px] leading-[18px] text-white">
-                    {unread.length}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
+        <div className="border-b border-line-faint px-5 pb-3">
+          <FilterPills
+            value={filter}
+            onChange={setFilter}
+            label="Filter notifications"
+            options={[
+              { value: "all", label: "All" },
+              { value: "unread", label: "Unread", count: unread.length || undefined },
+            ]}
+          />
         </div>
 
         {shown.length === 0 ? (

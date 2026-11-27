@@ -13,7 +13,7 @@ export default function AuditPage() {
 
   return (
     <>
-      <PageHeader title="Audit logs" description="Who changed what, and when." />
+      <PageHeader title="Audit logs" />
       {isPending ? (
         <Skeleton className="h-[360px] rounded-2xl" />
       ) : !data ? (

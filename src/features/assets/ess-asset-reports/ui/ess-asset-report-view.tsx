@@ -72,10 +72,7 @@ export function EssAssetReportView() {
     <div className="flex flex-col gap-6">
       <NavBackButton href="/ess/assets">Back to assets</NavBackButton>
 
-      <PageHeader
-        title="Report an issue"
-        description="Report issues with your assets such as loss, damage, or replacement needs."
-      />
+      <PageHeader title="Report an issue" />
 
       <SectionCard className="max-w-[640px]">
         <h2 className="mb-4 text-base font-semibold text-ink">{assetName}</h2>

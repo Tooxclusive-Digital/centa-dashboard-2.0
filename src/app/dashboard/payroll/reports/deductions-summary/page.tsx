@@ -26,7 +26,7 @@ export default function DeductionSummaryPage() {
 
   return (
     <>
-      <PageHeader title="Deductions" description="What was deducted from pay, by month and by employee.">
+      <PageHeader title="Deductions">
         <ReportMonthPicker {...picker} />
         <ExportMenu
           exportPath="/api/payroll-report/gen-employee-deductions"
