@@ -161,7 +161,7 @@ export default function OffCyclePayrollReport({ data }: { data: PayrollDashboard
           data={summary}
           filterKey="name"
           filterPlaceholder="Search employees"
-          onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+          onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}?tab=payroll`)}
         />
       </section>
     </>

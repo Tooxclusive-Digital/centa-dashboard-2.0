@@ -22,17 +22,17 @@ const STATUS: Record<ClockPhase, string> = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function stopwatch(seconds: number) {
+export function stopwatch(seconds: number) {
   const s = Math.max(seconds, 0);
   return `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 }
 
-function hoursAndMinutes(seconds: number) {
+export function hoursAndMinutes(seconds: number) {
   const minutes = Math.floor(Math.max(seconds, 0) / 60);
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
-const time = (date: Date | null) => (date ? format(date, "h:mm a") : "–");
+export const clockTime = (date: Date | null) => (date ? format(date, "h:mm a") : "–");
 
 const heroButton = "h-12 w-full px-7 text-[15px] shadow-none sm:w-auto";
 
@@ -83,8 +83,8 @@ export function ClockCard({ className }: { className?: string }) {
 
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid grid-cols-2 gap-x-8 sm:flex">
-          <HeroFigure label="Clocked in" value={time(clockIn)} />
-          <HeroFigure label="Clocked out" value={time(clockOut)} />
+          <HeroFigure label="Clocked in" value={clockTime(clockIn)} />
+          <HeroFigure label="Clocked out" value={clockTime(clockOut)} />
         </div>
 
         {phase === "idle" ? (

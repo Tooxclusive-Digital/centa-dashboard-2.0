@@ -6,7 +6,6 @@ import { Metadata, Viewport } from "next";
 import "leaflet/dist/leaflet.css";
 import { NextAuthProvider } from "@/lib/provider/nextAuthProvider";
 import ReactQueryProvider from "@/lib/provider/ReactQueryProvider";
-import { WorkspaceProvider } from "@/shared/context/workspace";
 
 // UI/body text. Variable font, so every weight 300–900 is available.
 const figtree = Figtree({
@@ -37,19 +36,17 @@ export default function RootLayout({
     <html lang="en" className={`${figtree.variable} ${bricolage.variable}`}>
       <body className="antialiased">
         <NextAuthProvider>
-          <WorkspaceProvider>
-            <ReactQueryProvider>
-              <Suspense
-                fallback={
-                  <div className="flex justify-center items-center h-screen">
-                    Loading...
-                  </div>
-                }
-              >
-                {children}
-              </Suspense>
-            </ReactQueryProvider>
-          </WorkspaceProvider>
+          <ReactQueryProvider>
+            <Suspense
+              fallback={
+                <div className="flex justify-center items-center h-screen">
+                  Loading...
+                </div>
+              }
+            >
+              {children}
+            </Suspense>
+          </ReactQueryProvider>
         </NextAuthProvider>
         {/* Outside the page, so toasts stay usable while a dialog is open. */}
         <div data-overlay-keep="">

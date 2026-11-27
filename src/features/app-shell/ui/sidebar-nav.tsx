@@ -5,12 +5,12 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 import { focusRingOnPanel } from "@/shared/ui/focus-ring";
-import { ArrowLeftIcon, ChevronRightIcon } from "@/shared/ui/icons";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
+import { ArrowLeftIcon, ChevronRightIcon, type IconComponent } from "@/shared/ui/icons";
 import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
 
 import type { NavLink, NavModule } from "../config/admin-nav";
 import type { AdminNav } from "../model/use-admin-nav";
+import { NAV_CHILD_ICONS } from "../config/nav-icons";
 
 const rowBase = cn(
   "flex min-h-[42px] w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14.5px] no-underline transition-colors",
@@ -33,8 +33,8 @@ function landingHref(mod: NavModule) {
 }
 
 /**
- * Module list for the deep-teal sidebar. Used by the desktop sidebar
- * (expanded or collapsed to an icon rail) and the mobile drawer.
+ * Module list for the deep-teal sidebar. Used by the desktop sidebar and
+ * the mobile drawer.
  *
  * A module with pages of its own opens in place of the list: its pages,
  * under a link back to the dashboard. Which module shows follows the page
@@ -43,12 +43,10 @@ function landingHref(mod: NavModule) {
  */
 export function SidebarNav({
   nav,
-  collapsed = false,
   onNavigate,
   variant = "sidebar",
 }: {
   nav: AdminNav;
-  collapsed?: boolean;
   /** Called after a link is followed (closes the mobile drawer). */
   onNavigate?: () => void;
   variant?: "sidebar" | "drawer";
@@ -97,7 +95,7 @@ export function SidebarNav({
     setView((v) => ({ ...v, key: null, motion: "out" }));
   };
 
-  if (openModule && !collapsed) {
+  if (openModule) {
     return (
       <nav key={`module-${openModule.key}`} ref={navRef} aria-label="Main" className="flex flex-col">
         <ModuleView
@@ -124,19 +122,12 @@ export function SidebarNav({
     >
       {sections.map((section, i) => (
         <div key={section.label ?? `section-${i}`}>
-          {section.label ? (
-            collapsed ? (
-              <hr className="mx-auto my-3 w-8 border-white/10" />
-            ) : (
-              <p className={groupLabel}>{section.label}</p>
-            )
-          ) : null}
+          {section.label ? <p className={groupLabel}>{section.label}</p> : null}
 
           <ul className="flex flex-col gap-0.5">
             {section.modules.map((mod) => {
               const item: ModuleItemProps = {
                 mod,
-                collapsed,
                 active: activeModuleKey === mod.key,
                 variant,
                 onOpen: () => open(mod.key),
@@ -159,7 +150,6 @@ export function SidebarNav({
 
 type ModuleItemProps = {
   mod: NavModule;
-  collapsed: boolean;
   active: boolean;
   variant: "sidebar" | "drawer";
   /** Shows the module's pages in place of the list. */
@@ -182,7 +172,6 @@ function LiveModuleItem(props: ModuleItemProps) {
 
 function ModuleItem({
   mod,
-  collapsed,
   active,
   variant,
   onOpen,
@@ -193,42 +182,6 @@ function ModuleItem({
   const icon = (
     <Icon className={cn(active ? "text-coral" : "text-panel-ink")} />
   );
-
-  // Icon rail: every module is a link to its landing page, named by a tooltip.
-  if (collapsed) {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Link
-            href={landingHref(mod)}
-            aria-label={count ? `${mod.label}, ${count} waiting` : mod.label}
-            aria-current={active ? "page" : undefined}
-            onClick={onNavigate}
-            className={cn(
-              "relative mx-auto flex size-11 items-center justify-center rounded-xl transition-colors",
-              focusRingOnPanel,
-              active ? "bg-white/10" : "hover:bg-white/[0.06]",
-            )}
-          >
-            {icon}
-            {count ? (
-              <span
-                aria-hidden="true"
-                className="absolute right-2 top-2 size-2 rounded-full bg-coral"
-              />
-            ) : null}
-          </Link>
-        </TooltipTrigger>
-        <TooltipContent
-          side="right"
-          sideOffset={10}
-          className="rounded-lg bg-ink px-3 py-2 text-[13px] font-semibold text-white"
-        >
-          {mod.label}
-        </TooltipContent>
-      </Tooltip>
-    );
-  }
 
   if (!mod.children) {
     return (
@@ -296,10 +249,12 @@ function ModuleView({
   const headingId = `nav-${mod.key}`;
   const backContent = (
     <>
-      <ArrowLeftIcon className="text-panel-ink" />
+      <ArrowLeftIcon className="size-4 text-panel-ink" />
       <span className="flex-1">{back.label}</span>
     </>
   );
+  // A compact way back, so it doesn't read as one of the module's pages.
+  const backClass = cn(rowBase, rowIdle, "min-h-9 gap-2 text-[13.5px]");
 
   return (
     <div className={cn("flex flex-col", animate && `${slideIn} slide-in-from-right-2`)}>
@@ -311,7 +266,7 @@ function ModuleView({
             back.onClick();
             onNavigate?.();
           }}
-          className={cn(rowBase, rowIdle)}
+          className={backClass}
         >
           {backContent}
         </Link>
@@ -320,13 +275,13 @@ function ModuleView({
           type="button"
           data-nav-back=""
           onClick={back.onClick}
-          className={cn(rowBase, rowIdle, "cursor-pointer")}
+          className={cn(backClass, "cursor-pointer")}
         >
           {backContent}
         </button>
       )}
 
-      <div className="mb-1 mt-4 flex items-center gap-3 px-3">
+      <div className="mb-2 mt-1.5 flex items-center gap-3 border-b border-white/10 px-3 pb-3.5 pt-1">
         <Icon className="text-coral" />
         <h2 id={headingId} className="font-display text-[17px] font-semibold tracking-[-0.01em] text-white">
           {mod.label}
@@ -357,12 +312,9 @@ function ModuleView({
                     : "font-medium text-panel-ink hover:bg-white/[0.06] hover:text-white",
                 )}
               >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "size-1.5 shrink-0 rounded-full",
-                    activeHref === child.href ? "bg-coral" : "bg-transparent",
-                  )}
+                <ChildIcon
+                  icon={child.icon ?? NAV_CHILD_ICONS[child.label]}
+                  active={activeHref === child.href}
                 />
                 {child.label}
               </Link>
@@ -371,5 +323,23 @@ function ModuleView({
         )}
       </ul>
     </div>
+  );
+}
+
+/** The item's icon, coral when it's the page you're on; a dot if it has none. */
+function ChildIcon({ icon: Icon, active }: { icon?: IconComponent; active: boolean }) {
+  if (!Icon) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn("size-1.5 shrink-0 rounded-full", active ? "bg-coral" : "bg-transparent")}
+      />
+    );
+  }
+  return (
+    <Icon
+      className={cn("size-[18px]", active ? "text-coral" : "text-panel-ink/80")}
+      strokeWidth={active ? 2 : 1.8}
+    />
   );
 }

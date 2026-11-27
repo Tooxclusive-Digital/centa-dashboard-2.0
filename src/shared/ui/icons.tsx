@@ -526,3 +526,136 @@ export const FolderIcon = createIcon(
   "FolderIcon",
   <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
 );
+
+/* ── Menu icons (added with sidebar sub-item icons) ── */
+
+export const ChartIcon = createIcon(
+  "ChartIcon",
+  <>
+    <path d="M3 20h18" />
+    <path d="M6 20v-7" />
+    <path d="M11 20V6" />
+    <path d="M16 20v-10" />
+    <path d="M20 20v-4" />
+  </>,
+);
+
+export const FileTextIcon = createIcon(
+  "FileTextIcon",
+  <>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5" />
+    <path d="M9 13h6" />
+    <path d="M9 17h4" />
+  </>,
+);
+
+export const MapPinIcon = createIcon(
+  "MapPinIcon",
+  <>
+    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </>,
+);
+
+export const LayersIcon = createIcon(
+  "LayersIcon",
+  <>
+    <path d="M12 3 3 8l9 5 9-5z" />
+    <path d="m3 12.5 9 5 9-5" />
+    <path d="m3 17 9 5 9-5" />
+  </>,
+);
+
+export const SlidersIcon = createIcon(
+  "SlidersIcon",
+  <>
+    <path d="M4 6h9" />
+    <path d="M17 6h3" />
+    <circle cx="15" cy="6" r="2" />
+    <path d="M4 12h3" />
+    <path d="M11 12h9" />
+    <circle cx="9" cy="12" r="2" />
+    <path d="M4 18h11" />
+    <path d="M19 18h1" />
+    <circle cx="17" cy="18" r="2" />
+  </>,
+);
+
+export const NetworkIcon = createIcon(
+  "NetworkIcon",
+  <>
+    <rect x="9" y="3" width="6" height="5" rx="1.5" />
+    <rect x="3" y="16" width="6" height="5" rx="1.5" />
+    <rect x="15" y="16" width="6" height="5" rx="1.5" />
+    <path d="M12 8v4" />
+    <path d="M6 16v-2.5A1.5 1.5 0 0 1 7.5 12h9a1.5 1.5 0 0 1 1.5 1.5V16" />
+  </>,
+);
+
+export const RepeatIcon = createIcon(
+  "RepeatIcon",
+  <>
+    <path d="m17 2 3 3-3 3" />
+    <path d="M4 11V9a4 4 0 0 1 4-4h12" />
+    <path d="m7 22-3-3 3-3" />
+    <path d="M20 13v2a4 4 0 0 1-4 4H4" />
+  </>,
+);
+
+export const ScaleIcon = createIcon(
+  "ScaleIcon",
+  <>
+    <path d="M12 4v16" />
+    <path d="M8 20h8" />
+    <path d="M5 7h14" />
+    <path d="M5 7 2.5 13h5z" />
+    <path d="m19 7-2.5 6h5z" />
+  </>,
+);
+
+export const ActivityIcon = createIcon("ActivityIcon", <path d="M3 12h4l3-8 4 16 3-8h4" />);
+
+export const BanIcon = createIcon(
+  "BanIcon",
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m5.6 5.6 12.8 12.8" />
+  </>,
+);
+
+export const BookmarkIcon = createIcon(
+  "BookmarkIcon",
+  <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />,
+);
+
+export const FunnelIcon = createIcon("FunnelIcon", <path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" />);
+
+export const PlayIcon = createIcon(
+  "PlayIcon",
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m10 8.5 5 3.5-5 3.5z" />
+  </>,
+);
+
+export const HeartIcon = createIcon(
+  "HeartIcon",
+  <path d="M12 20s-7.5-4.6-9.2-9.4C1.7 7.4 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.5 3.4 4.4 6.6C19.5 15.4 12 20 12 20z" />,
+);
+
+export const SunIcon = createIcon(
+  "SunIcon",
+  <>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </>,
+);
+
+export const PieChartIcon = createIcon(
+  "PieChartIcon",
+  <>
+    <path d="M12 3a9 9 0 1 0 9 9h-9z" />
+    <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
+  </>,
+);

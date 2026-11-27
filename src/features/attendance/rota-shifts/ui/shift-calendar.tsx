@@ -36,6 +36,7 @@ import { useShiftLocations } from "../hooks/use-shift-locations";
 import type { CreateShiftEventPrefill, ShiftEvent } from "../types/shift-event.type";
 import { DayCell } from "./day-cell";
 import { ShiftModal } from "./shift-modal";
+import { WorkingDaysDialog } from "./working-days-dialog";
 
 /** The API sends location names camel-cased. */
 const locationLabel = (key: string) =>
@@ -60,6 +61,7 @@ export function ShiftCalendar() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalPrefill, setModalPrefill] = useState<CreateShiftEventPrefill>();
   const [editingId, setEditingId] = useState<string>();
+  const [settingDaysFor, setSettingDaysFor] = useState<ShiftEvent | null>(null);
 
   const { data, isPending, isPlaceholderData, refetch } = useShiftEventsQuery({
     startStr,
@@ -105,7 +107,7 @@ export function ShiftCalendar() {
     <DndProvider backend={HTML5Backend}>
       <PageHeader
         title="Rota"
-        description="Plan who works when. Drag a shift to move it to another day."
+        description="Plan who works when. Click someone to tick the days they work, or drag a shift to another day."
       >
         {locationOptions.length > 1 ? (
           <Select value={selectedLocation} onValueChange={setSelectedLocation}>
@@ -226,19 +228,22 @@ export function ShiftCalendar() {
                       scope="row"
                       className="sticky left-0 z-10 border-t border-line-faint bg-white py-2 pr-3 text-left font-normal"
                     >
-                      <span className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setSettingDaysFor(employee)}
+                        title="Set the days they work"
+                        className="-mx-1.5 flex w-[calc(100%+12px)] cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-primary/40"
+                      >
                         <Avatars name={employee.employeeName} size="sm" />
                         <span className="min-w-0">
                           <span className="block truncate font-semibold capitalize text-ink">
                             {employee.employeeName}
                           </span>
-                          {employee.jobTitle ? (
-                            <span className="block truncate text-xs capitalize text-ink-3">
-                              {employee.jobTitle}
-                            </span>
-                          ) : null}
+                          <span className="block truncate text-xs capitalize text-ink-3">
+                            {employee.jobTitle || "Set working days"}
+                          </span>
                         </span>
-                      </span>
+                      </button>
                     </th>
 
                     {days.map((day) => (
@@ -259,6 +264,16 @@ export function ShiftCalendar() {
           </div>
         </DashboardCard>
       )}
+
+      <WorkingDaysDialog
+        open={Boolean(settingDaysFor)}
+        onClose={() => setSettingDaysFor(null)}
+        employee={settingDaysFor}
+        weekStart={weekStart}
+        thisWeek={
+          settingDaysFor ? shifts.filter((shift) => shift.employeeId === settingDaysFor.employeeId) : []
+        }
+      />
 
       <ShiftModal
         isOpen={isModalOpen}

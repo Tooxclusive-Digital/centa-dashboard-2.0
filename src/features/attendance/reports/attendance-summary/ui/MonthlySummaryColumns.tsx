@@ -57,9 +57,9 @@ export const MonthlySummaryColumns: ColumnDef<MonthlySummary>[] = [
       <RowActions
         actions={[
           {
-            label: "View profile",
+            label: "View attendance",
             icon: UserIcon,
-            href: `/dashboard/employees/${row.original.employeeUuid}`,
+            href: `/dashboard/employees/${row.original.employeeUuid}?tab=attendance`,
           },
         ]}
       />

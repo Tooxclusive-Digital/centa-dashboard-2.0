@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 
+import { canUseDashboard } from "@/features/app-shell/config/app-nav";
 import { AdminShell } from "@/features/app-shell/ui/admin-shell";
 
 import "swiper/css";
@@ -12,23 +13,6 @@ import "swiper/css/pagination";
 
 import { TourProvider } from "@/features/tour/TourProvider";
 // import { ZendeskWidget } from "@/shared/widgets/zendesk";
-
-const ADMIN_ROLES = ["admin", "super_admin", "hr_manager", "manager"] as const;
-
-function normalizeRole(value: string) {
-  return value.trim().toLowerCase();
-}
-
-function isAdminRole(role: unknown): boolean {
-  const roles: string[] = Array.isArray(role)
-    ? role.filter((r): r is string => typeof r === "string")
-    : typeof role === "string"
-      ? [role]
-      : [];
-
-  const allowed = new Set<string>(ADMIN_ROLES);
-  return roles.some((r) => allowed.has(normalizeRole(r)));
-}
 
 export default function AdminChromeLayout({
   children,
@@ -46,7 +30,7 @@ export default function AdminChromeLayout({
 
   const allowed = useMemo(() => {
     const user = session?.user;
-    return isAdminRole(user?.role);
+    return canUseDashboard(user?.role);
   }, [session?.user]);
 
   useEffect(() => {

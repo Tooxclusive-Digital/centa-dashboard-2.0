@@ -201,7 +201,7 @@ export default function OffboardingEmployeesTable({
         </div>
       </div>
 
-      <DataTable
+      <DataTable showSearch={false}
         columns={columns}
         data={filtered}
         onRowClick={(item) => router.push(pageFor(item))}

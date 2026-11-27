@@ -18,11 +18,14 @@ export function GreetingHeader({
   firstName,
   showActions,
   avatar,
+  trailing,
 }: {
   firstName?: string;
   showActions: boolean;
   /** Shown beside the greeting, e.g. on the employee home. */
   avatar?: React.ReactNode;
+  /** Shown before the actions, e.g. your clock on the dashboard home. */
+  trailing?: React.ReactNode;
 }) {
   const now = new Date();
 
@@ -39,8 +42,11 @@ export function GreetingHeader({
         </div>
       </div>
 
-      {showActions ? (
-        <div className="flex w-full gap-2.5 sm:w-auto">
+      {trailing || showActions ? (
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+          {trailing}
+          {showActions ? (
+          <div className="flex w-full gap-2.5 sm:w-auto">
           <Link
             href="/dashboard/employees/invite"
             className={cn(
@@ -62,6 +68,8 @@ export function GreetingHeader({
             <WalletIcon className="size-[18px]" strokeWidth={1.9} />
             Run payroll
           </Link>
+          </div>
+          ) : null}
         </div>
       ) : null}
     </div>

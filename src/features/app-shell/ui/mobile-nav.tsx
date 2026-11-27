@@ -16,7 +16,6 @@ import {
 
 import type { AdminNav } from "../model/use-admin-nav";
 import { SidebarNav } from "./sidebar-nav";
-import { WorkspaceSwitch } from "./workspace-switch";
 
 /** Menu button + slide-in drawer with the same navigation and the My HR / Work switch (<1024px). */
 export function MobileNav({ nav }: { nav: AdminNav }) {
@@ -50,8 +49,6 @@ export function MobileNav({ nav }: { nav: AdminNav }) {
             className="h-[30px] w-auto"
           />
         </div>
-        {/* The top bar hides the switch below 768px; this is the way back to My HR there. */}
-        <WorkspaceSwitch className="mx-2.5 mb-5 flex w-fit" />
         <SidebarNav nav={nav} variant="drawer" onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>

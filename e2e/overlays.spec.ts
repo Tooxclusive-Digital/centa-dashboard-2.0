@@ -1,3 +1,4 @@
+import recorded from "./fixtures/api.json";
 import { expect, overlayState, settle, test } from "./support/app";
 
 /*
@@ -157,7 +158,26 @@ test("on a narrow screen the menu opens as a sheet and a link closes it", async 
   await expect.poll(async () => (await overlayState(page)).count).toBe(0);
 });
 
+/** Signed in as an employee: the portal, without the dashboard. */
+async function signInAsEmployee(page: import("@playwright/test").Page) {
+  const session = recorded.session;
+  // The recording keeps the permissions as a JSON string.
+  const raw = session.permissions as unknown;
+  const keys: string[] = typeof raw === "string" ? JSON.parse(raw) : (raw as string[]);
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({
+      json: {
+        ...session,
+        user: { ...session.user, role: "employee" },
+        permissions: keys.filter((key) => key !== "dashboard.login"),
+      },
+    }),
+  );
+}
+
 test("on a phone, More opens as a bottom sheet", async ({ page }) => {
+  // The tab bar is the portal's, for people without the dashboard.
+  await signInAsEmployee(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ess/leave");
   await page.getByRole("button", { name: /more/i }).last().click();
@@ -165,4 +185,14 @@ test("on a phone, More opens as a bottom sheet", async ({ page }) => {
   expect((await overlayState(page)).rect).toMatchObject({ left: 0, bottom: 0, width: 390 });
   await page.keyboard.press("Escape");
   await expect.poll(async () => (await overlayState(page)).count).toBe(0);
+});
+
+test("someone with the dashboard sees their own pages under My HR, in one sidebar", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/ess/leave");
+  const sidebar = page.getByRole("navigation").first();
+  await expect(sidebar.getByRole("heading", { name: "My HR" })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Leave", exact: true })).toHaveAttribute("aria-current", "page");
+  // There's nothing to switch: no My HR / Work toggle.
+  await expect(page.getByRole("radio", { name: "Work" })).toHaveCount(0);
 });

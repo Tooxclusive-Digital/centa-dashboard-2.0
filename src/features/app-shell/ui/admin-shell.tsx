@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 
-import { FULL_ADMIN_ROLES } from "../config/admin-nav";
+import { isFullAdminRole } from "../config/app-nav";
 import { useAdminNav } from "../model/use-admin-nav";
 import { AppFrame } from "./app-frame";
 
@@ -34,15 +34,6 @@ function isFullBleed(pathname: string) {
   return (
     FULL_BLEED_EXACT.has(pathname) ||
     FULL_BLEED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))
-  );
-}
-
-function isFullAdminRole(role: unknown) {
-  const roles = Array.isArray(role) ? role : [role];
-  return roles.some(
-    (r) =>
-      typeof r === "string" &&
-      (FULL_ADMIN_ROLES as readonly string[]).includes(r.toLowerCase()),
   );
 }
 

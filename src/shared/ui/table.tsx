@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { isPersonProfileHref } from "@/shared/utils/person-href";
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -71,8 +72,11 @@ export const ROW_CLICK_IGNORE =
   "a, button, input, select, textarea, label, summary, [role='checkbox'], [role='switch'], [role='combobox'], [role='menuitem'], [role='menu'], [data-row-click-ignore]";
 
 /**
- * What clicking a row should activate: an in-app link in the row, else the
- * row's primary ⋯ action, else an external link. Null means nothing to open.
+ * What clicking a row should activate: an in-app link to the record, else
+ * the row's primary ⋯ action, else a link to the person it's about, else an
+ * external link. A person's name in a review or request row links to their
+ * profile, but the row is about the review, so that comes later. Null means
+ * nothing to open.
  */
 function findRowTarget(row: HTMLElement): HTMLElement | null {
   const links = Array.from(
@@ -88,9 +92,11 @@ function findRowTarget(row: HTMLElement): HTMLElement | null {
       !href.startsWith("tel:")
     );
   });
+  const inApp = links.filter((a) => a.target !== "_blank");
   return (
-    links.find((a) => a.target !== "_blank") ??
+    inApp.find((a) => !isPersonProfileHref(a.getAttribute("href"))) ??
     row.querySelector<HTMLElement>("[data-row-primary]") ??
+    inApp[0] ??
     links[0] ??
     null
   );
