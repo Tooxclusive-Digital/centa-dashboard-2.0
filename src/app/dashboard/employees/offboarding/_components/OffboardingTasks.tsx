@@ -48,8 +48,10 @@ export function OffboardingTasks({ offboarding }: { offboarding: OffboardingDeta
   const fail = (title: string, error: unknown) =>
     toast({ title, description: extractErrorMessage(error), variant: "destructive" });
 
-  // Ticks show at once; a failed save puts the box back.
+  // Ticks show at once; a failed save puts the box back. A load already
+  // under way is cancelled first, so it can't land on top of the tick.
   const toggle = async (task: OffboardingTask, completed: boolean) => {
+    await queryClient.cancelQueries({ queryKey: key });
     queryClient.setQueryData<OffboardingDetail>(key, (old) =>
       old
         ? {
