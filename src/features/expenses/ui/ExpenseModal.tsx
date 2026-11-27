@@ -78,7 +78,7 @@ export function ExpenseModal({
 
   const create = useCreateMutation({
     endpoint: "/api/expenses",
-    successMessage: "Expense saved",
+    successMessage: "Reimbursement saved",
     refetchKey: "expenses",
     onSuccess: () => setIsOpen(false),
     onError: setError,
@@ -86,7 +86,7 @@ export function ExpenseModal({
 
   const update = useUpdateMutation({
     endpoint: `/api/expenses/${id}`,
-    successMessage: "Expense updated",
+    successMessage: "Reimbursement updated",
     refetchKey: "expenses",
     onSuccess: () => setIsOpen(false),
     onError: setError,
@@ -129,7 +129,7 @@ export function ExpenseModal({
           )}
         </span>
       }
-      title={isEditing ? "Edit expense" : "Add expense"}
+      title={isEditing ? "Edit reimbursement" : "Add reimbursement"}
       footer={
         <div className="flex justify-end gap-2 mt-6">
           {error && <FormError message={error} />}

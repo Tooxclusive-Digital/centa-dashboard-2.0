@@ -83,7 +83,7 @@ const deleteConfigMap: Record<
   },
   expenses: {
     endpoint: (id) => `/api/expenses/${id}`,
-    successMessage: "Expense deleted",
+    successMessage: "Reimbursement deleted",
     refetchKey: "expenses",
   },
   assets: {
