@@ -72,7 +72,7 @@ export function EmployeeSalaryBreakdown({
         data={rows}
         filterKey="employeeName"
         filterPlaceholder="Search employees"
-        onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+        onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}?tab=payroll`)}
         toolbarLeft={
           <Select value={month} onValueChange={onMonthChange}>
             <SelectTrigger className="w-[180px]" aria-label="Payroll month">

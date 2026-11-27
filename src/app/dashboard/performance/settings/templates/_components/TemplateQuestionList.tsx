@@ -103,7 +103,7 @@ export default function TemplateQuestionList({ templateId, questions }: Props) {
         </Button>
       </div>
 
-      <DataTable columns={columns} data={filtered} />
+      <DataTable showSearch={false} columns={columns} data={filtered} />
 
       <AssignQuestionsModal
         open={open}

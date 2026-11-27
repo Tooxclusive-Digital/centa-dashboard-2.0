@@ -42,7 +42,7 @@ export function DeductionByEmployeeTable({ data }: { data: DeductionByEmployee[]
         data={data}
         filterKey="employeeName"
         filterPlaceholder="Search employees"
-        onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}`)}
+        onRowClick={(row) => router.push(`/dashboard/employees/${row.employeeId}?tab=payroll`)}
       />
     </section>
   );

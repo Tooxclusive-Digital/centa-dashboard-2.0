@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/shared/ui/tooltip";
@@ -12,8 +12,6 @@ import { AdminSidebar } from "./admin-sidebar";
 import { AdminTopBar } from "./admin-top-bar";
 import { CommandMenu } from "./command-menu";
 import ScrollToTop from "./scroll-to-top";
-
-const COLLAPSE_KEY = "centa:sidebar-collapsed";
 
 /** Sidebar, top bar and search, shared by the dashboard and the employee portal. */
 export function AppFrame({
@@ -38,29 +36,7 @@ export function AppFrame({
   bottomBar?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-
-  // Restore the sidebar preference after mount (avoids a hydration mismatch).
-  useEffect(() => {
-    try {
-      setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1");
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
-
-  const toggleCollapsed = useCallback(() => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
-      } catch {
-        /* storage unavailable */
-      }
-      return next;
-    });
-  }, []);
 
   // ⌘K / Ctrl+K opens search from anywhere.
   useEffect(() => {
@@ -84,12 +60,7 @@ export function AppFrame({
           Skip to content
         </a>
 
-        <AdminSidebar
-          nav={nav}
-          collapsed={collapsed}
-          onToggleCollapsed={toggleCollapsed}
-          homeHref={homeHref}
-        />
+        <AdminSidebar nav={nav} homeHref={homeHref} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <AdminTopBar
