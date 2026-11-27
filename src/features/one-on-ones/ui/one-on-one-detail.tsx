@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, isValid } from "date-fns";
 
 import { cn } from "@/lib/utils";
 import BackButton from "@/shared/ui/back-button";
@@ -18,6 +18,12 @@ import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import { Textarea } from "@/shared/ui/textarea";
 
 import { useMeeting, useMeetingActions, type Meeting } from "../api";
+
+/** A meeting's time, or a dash if it can't be read, rather than failing the page. */
+const meetingTime = (value: string | null | undefined, pattern: string) => {
+  const date = value ? parseISO(value) : null;
+  return date && isValid(date) ? format(date, pattern) : "–";
+};
 
 const NO_TASK = "none";
 
@@ -154,7 +160,7 @@ export function OneOnOneDetail({ id, selfService = false }: { id: string; selfSe
         <>
           <PageHeader
             title={`One-to-one with ${other?.name ?? ""}`}
-            description={format(parseISO(meeting.scheduledFor), "EEEE d MMMM yyyy, HH:mm")}
+            description={meetingTime(meeting.scheduledFor, "EEEE d MMMM yyyy, HH:mm")}
           >
             <StatusBadge status={meeting.status as StatusBadgeProps["status"]} />
             {meeting.myRole === "manager" && meeting.status === "scheduled" ? (

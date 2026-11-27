@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, isValid } from "date-fns";
 
 import { cn } from "@/lib/utils";
 import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
@@ -18,6 +18,12 @@ import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import { useMeetings, type MeetingRow } from "../api";
 import { ScheduleOneOnOneDialog } from "./schedule-dialog";
 
+/** A meeting's time, or a dash if it can't be read, rather than failing the page. */
+const meetingTime = (value: string | null | undefined, pattern: string) => {
+  const date = value ? parseISO(value) : null;
+  return date && isValid(date) ? format(date, pattern) : "–";
+};
+
 function MeetingList({ rows, basePath }: { rows: MeetingRow[]; basePath: string }) {
   return (
     <ul className="flex flex-col">
@@ -30,7 +36,7 @@ function MeetingList({ rows, basePath }: { rows: MeetingRow[]; basePath: string 
             <Avatars name={row.withPerson.name} src={row.withPerson.avatarUrl ?? undefined} size="sm" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold capitalize text-ink">{row.withPerson.name}</span>
-              <span className="block text-[13px] text-ink-3">{format(parseISO(row.scheduledFor), "EEE d MMM yyyy, HH:mm")}</span>
+              <span className="block text-[13px] text-ink-3">{meetingTime(row.scheduledFor, "EEE d MMM yyyy, HH:mm")}</span>
             </span>
             <StatusBadge status={row.status as StatusBadgeProps["status"]} />
           </Link>
