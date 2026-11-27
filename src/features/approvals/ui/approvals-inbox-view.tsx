@@ -20,7 +20,7 @@ type Filter = "all" | ApprovalKind;
 const KINDS: ApprovalKind[] = ["leave", "expense", "asset", "task", "timesheet", "probation"];
 const PLURAL: Record<ApprovalKind, string> = {
   leave: "Leave",
-  expense: "Expenses",
+  expense: "Reimbursements",
   asset: "Assets",
   task: "Tasks",
   timesheet: "Timesheets",

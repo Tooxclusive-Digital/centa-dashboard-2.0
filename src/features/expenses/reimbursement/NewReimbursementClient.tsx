@@ -50,12 +50,12 @@ export default function NewReimbursementClient() {
         Back to reimbursements
       </NavBackButton>
 
-      <PageHeader title="Claim an expense" />
+      <PageHeader title="Claim a reimbursement" />
 
       <SectionCard className="max-w-[640px]">
                   <form id="reimbursement-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-semibold text-ink">Expense date</label>
+              <label className="text-sm font-semibold text-ink">Date spent</label>
               <Popover open={openCal} onOpenChange={setOpenCal}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" type="button" className="w-full">

@@ -85,7 +85,7 @@ export default function ReimbursementReportPage() {
             </DetailRow>
             <DetailRow label="Category">{selected.category || "–"}</DetailRow>
             <DetailRow label="Purpose">{selected.purpose || "–"}</DetailRow>
-            <DetailRow label="Expense date">{formatDay(selected.date)}</DetailRow>
+            <DetailRow label="Date spent">{formatDay(selected.date)}</DetailRow>
             <DetailRow label="Submitted">{formatDay(selected.submittedAt)}</DetailRow>
             <DetailRow label="Payment method">{selected.paymentMethod || "–"}</DetailRow>
             <DetailRow label="Approved by">{selected.approvedBy || "–"}</DetailRow>

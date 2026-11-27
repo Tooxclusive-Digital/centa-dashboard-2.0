@@ -151,7 +151,7 @@ export function ApprovalReviewSheet({
   summary,
 }: {
   title: string;
-  /** Used in the toast, as in "Expense approved". */
+  /** Used in the toast, as in "Reimbursement approved". */
   noun: string;
   statusPath: string;
   approvePath: string;

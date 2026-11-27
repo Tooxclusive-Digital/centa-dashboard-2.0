@@ -222,7 +222,7 @@ const payroll: NavModule = {
 
 const expenses: NavModule = {
   key: "expenses",
-  label: "Expenses",
+  label: "Reimbursements",
   href: "/dashboard/expenses",
   icon: ReceiptIcon,
   permissions: [LOGIN, "expenses.manage"],

@@ -26,7 +26,7 @@ import type { ApprovalItem, ApprovalKind } from "../types";
 
 export const KIND_META: Record<ApprovalKind, { label: string; noun: string; icon: IconComponent }> = {
   leave: { label: "Leave", noun: "leave request", icon: CalendarIcon },
-  expense: { label: "Expense", noun: "expense", icon: ReceiptIcon },
+  expense: { label: "Reimbursement", noun: "reimbursement", icon: ReceiptIcon },
   asset: { label: "Asset", noun: "asset request", icon: BoxIcon },
   task: { label: "Task", noun: "task", icon: TargetIcon },
   timesheet: { label: "Timesheet", noun: "timesheet correction", icon: ClockIcon },
