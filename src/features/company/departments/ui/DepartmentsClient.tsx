@@ -20,6 +20,7 @@ import { Department } from "../types/department.type";
 import { TakeTourButton } from "@/features/tour/TakeTourButton";
 import { HiBuildingOffice } from "react-icons/hi2";
 
+import { importExampleUrl } from "@/shared/config/templates";
 export default function DepartmentsClient() {
   const { data: session, status } = useSession();
   const axiosAuth = useAxiosAuth();
@@ -97,7 +98,7 @@ export default function DepartmentsClient() {
         endpoint="/api/department/bulk"
         refetchKey="departments onboarding"
         successMessage="Departments added successfully"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585682/department_ee9hgy.xlsx"
+        exampleDownloadHref={importExampleUrl("departments")}
         exampleDownloadLabel=""
       />
 
