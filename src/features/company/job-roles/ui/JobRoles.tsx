@@ -18,6 +18,7 @@ import { DataTable } from "@/shared/ui/data-table";
 import { jobRolesColumns } from "./job-roles-columns";
 import { HiOutlineBriefcase } from "react-icons/hi2";
 
+import { importExampleUrl } from "@/shared/config/templates";
 const JobRoles = () => {
   const { data: session, status } = useSession();
   const axiosAuth = useAxiosAuth();
@@ -68,7 +69,7 @@ const JobRoles = () => {
         endpoint="/api/job-roles/bulk"
         refetchKey="job-roles onboarding"
         successMessage="Job Roles uploaded successfully"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585678/job_roles_o8yiu8.xlsx"
+        exampleDownloadHref={importExampleUrl("job-roles")}
         exampleDownloadLabel=""
       />
 

@@ -19,6 +19,7 @@ import { LeavePoliciesColumns } from "./LeavePoliciesColumns";
 import LeaveTypeModal from "./LeaveTypeModal";
 import { LeaveTypesColumns } from "./leaveTypesColumns";
 
+import { importExampleUrl } from "@/shared/config/templates";
 export const LeavePolicyClient = () => {
   const [activeTab, setActiveTab] = useState("types");
   const [importing, setImporting] = useState<"types" | "policies" | null>(null);
@@ -78,7 +79,7 @@ export const LeavePolicyClient = () => {
         endpoint="/api/leave-types/bulk"
         refetchKey="leave-types"
         successMessage="Leave types added"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585676/leave_types_dvrkjq.xlsx"
+        exampleDownloadHref={importExampleUrl("leave-types")}
         exampleDownloadLabel=""
       />
 
@@ -89,7 +90,7 @@ export const LeavePolicyClient = () => {
         endpoint="/api/leave-policy/bulk"
         refetchKey="leave-policies"
         successMessage="Leave policies added"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585677/leave_policies_j6l6pq.xlsx"
+        exampleDownloadHref={importExampleUrl("leave-policies")}
         exampleDownloadLabel=""
       />
     </>

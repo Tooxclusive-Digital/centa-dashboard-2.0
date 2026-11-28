@@ -14,6 +14,7 @@ import PageHeader from "@/shared/ui/page-header";
 import { useShiftsQuery } from "../hooks/use-shifts-query";
 import { ShiftColumns } from "./shift-columns";
 
+import { importExampleUrl } from "@/shared/config/templates";
 export function ShiftManagementView() {
   const [isOpen, setIsOpen] = useState(false);
   const { data, isPending, refetch } = useShiftsQuery();
@@ -55,7 +56,7 @@ export function ShiftManagementView() {
         endpoint="/api/shifts/bulk"
         refetchKey="shifts"
         successMessage="Shifts added"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585674/shifts_cfjvkq.xlsx"
+        exampleDownloadHref={importExampleUrl("shifts")}
         exampleDownloadLabel=""
       />
     </>

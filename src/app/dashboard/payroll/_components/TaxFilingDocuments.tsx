@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, Folder, FolderOpen } from "lucide-react";
 import Image from "next/image";
 
 const taxFolders = [
@@ -55,19 +55,9 @@ const TaxFilingDocuments = () => {
               }`}
             >
               {selectedFolder === folder.name ? (
-                <Image
-                  src={`https://res.cloudinary.com/dw1ltt9iz/image/upload/v1757586193/folder-open_m9qvwu.png`}
-                  alt={folder.name}
-                  width={80}
-                  height={100}
-                />
+                <FolderOpen aria-hidden className="mx-auto size-16 text-primary" strokeWidth={1.25} />
               ) : (
-                <Image
-                  src={`https://res.cloudinary.com/dw1ltt9iz/image/upload/v1757586194/folder_nffbsg.png`}
-                  alt={folder.name}
-                  width={80}
-                  height={100}
-                />
+                <Folder aria-hidden className="mx-auto size-16 text-ink-3" strokeWidth={1.25} />
               )}
               <p className="font-semibold mt-2">{folder.name}</p>
             </TabsTrigger>

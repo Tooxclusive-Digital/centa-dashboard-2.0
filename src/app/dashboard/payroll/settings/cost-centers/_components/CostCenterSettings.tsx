@@ -24,6 +24,7 @@ import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { CostCenterModal } from "./CostCenterModal";
 
+import { importExampleUrl } from "@/shared/config/templates";
 export interface CostCenter {
   code: string;
   name: string;
@@ -161,7 +162,7 @@ const CostCenterSettings = () => {
           endpoint="/api/cost-centers/bulk"
           refetchKey="cost-centers"
           successMessage="Cost centers added successfully!"
-          exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585684/cost_centers_rtyrjk.xlsx"
+          exampleDownloadHref={importExampleUrl("cost-centers")}
           exampleDownloadLabel=""
         />
       )}
