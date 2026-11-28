@@ -35,6 +35,10 @@ interface PayrollApprovalStatus {
   approvalStatus: "submitted" | "approved" | "rejected" | string;
   approvalSteps: ApprovalStep[];
   payrollDate: string;
+  /** From the server: whether you can approve the waiting step. */
+  canApprove?: boolean;
+  /** Set when you can only because nobody in that role can today (HR covering). */
+  coveringFor?: string | null;
 }
 
 export default function PayrollApprovalPage({ params }: Props) {
@@ -61,6 +65,9 @@ export default function PayrollApprovalPage({ params }: Props) {
   const currentUserRole = session?.user?.role;
   const steps = data?.approvalSteps ?? [];
   const currentStep = steps.find((s) => s.status === "pending");
+  // The server decides (fallback roles, HR covering a role nobody can take
+  // today); older servers don't say, so fall back to an exact role match.
+  const canApprove = data?.canApprove ?? currentUserRole === currentStep?.role;
 
   const updateApprovalStatus = useUpdateMutation({
     endpoint: `/api/payroll/${id}/approve`,
@@ -145,8 +152,13 @@ export default function PayrollApprovalPage({ params }: Props) {
           title="Your approval"
           description={`Signed in as ${currentUserRole?.replace(/_/g, " ") ?? "–"}`}
         >
-          {currentUserRole === currentStep?.role ? (
+          {canApprove ? (
             <form onSubmit={handleApprove} className="flex flex-col gap-3">
+              {data?.coveringFor ? (
+                <p className="text-sm text-ink-2">
+                  Nobody in {data.coveringFor} can approve this today, so you can, covering for them.
+                </p>
+              ) : null}
               <Textarea
                 aria-label="Remarks"
                 placeholder="Add optional remarks"
