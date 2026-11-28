@@ -17,6 +17,7 @@ import { Expense, ExpenseColumns } from "./ExpenseColumns";
 import { ExpenseModal } from "./ExpenseModal";
 import { ExpenseSummaryCards } from "./ExpenseSummaryCards";
 
+import { importExampleUrl } from "@/shared/config/templates";
 type StatusFilter = "all" | Expense["status"];
 
 export default function ExpenseClient() {
@@ -112,7 +113,7 @@ export default function ExpenseClient() {
         endpoint="/api/expenses/bulk"
         refetchKey="expenses"
         successMessage="Reimbursements added"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585681/expenses_gtdbzn.csv"
+        exampleDownloadHref={importExampleUrl("reimbursements")}
         exampleDownloadLabel=""
       />
     </>

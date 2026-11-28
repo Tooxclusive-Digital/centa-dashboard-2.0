@@ -23,6 +23,7 @@ import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useToast } from "@/shared/hooks/use-toast";
 import Image from "next/image";
 
+import { importExampleUrl } from "@/shared/config/templates";
 interface EmployeeModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -190,7 +191,7 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
 
           <div className="flex justify-between mt-4">
             <Link
-              href="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585673/employees_o8sif0.xlsx"
+              href={importExampleUrl("employees")}
               download
             >
               <Button variant="outline" className="w-full">

@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { Calendar } from "@/shared/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, CalendarX } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
@@ -144,9 +144,7 @@ export default function LeaveRequestPage() {
           <EmptyState
             title="No Leave Balance Found"
             description="You currently have no leave balances available. Please contact HR for assistance."
-            image={
-              "https://res.cloudinary.com/dw1ltt9iz/image/upload/v1757585350/onboarding_izogcj.svg"
-            } // or "/images/empty-jobs.png" from public folder
+            icon={<CalendarX aria-hidden className="size-14" strokeWidth={1.5} />}
           />
         </div>
       </div>

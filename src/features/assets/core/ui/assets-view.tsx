@@ -18,6 +18,7 @@ import { useAssetsFilters } from "../hooks/use-assets-filters";
 import { useAssetsQuery } from "../hooks/use-assets-query";
 import { AssetColumns } from "./asset-columns";
 
+import { importExampleUrl } from "@/shared/config/templates";
 const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export function AssetsView() {
@@ -110,7 +111,7 @@ export function AssetsView() {
         endpoint="/api/assets/bulk"
         refetchKey="assets"
         successMessage="Assets added"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585685/assets_furiv2.csv"
+        exampleDownloadHref={importExampleUrl("assets")}
         exampleDownloadLabel=""
       />
     </>
