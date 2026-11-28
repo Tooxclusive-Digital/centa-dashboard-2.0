@@ -16,7 +16,9 @@ export function useTeamOverview() {
   return useQuery<TeamOverview>({
     queryKey: ["team", "overview"],
     enabled: Boolean(session?.backendTokens?.accessToken),
-    queryFn: async () => (await axios.get("/api/team/overview")).data.data,
+    // One-to-ones in Coming up are opt-in: older apps can't show them.
+    queryFn: async () =>
+      (await axios.get("/api/team/overview", { params: { include: "one_on_ones" } })).data.data,
     refetchOnWindowFocus: true,
   });
 }
