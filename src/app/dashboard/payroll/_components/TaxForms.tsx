@@ -1,6 +1,7 @@
 "use client";
 
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, FileSpreadsheet } from "lucide-react";
+import { taxFilingTemplateUrl } from "@/shared/config/templates";
 import {
   Table,
   TableBody,
@@ -11,26 +12,22 @@ import {
 } from "@/shared/ui/table";
 import { Button } from "@/shared/ui/button";
 import { useState } from "react";
-import Image from "next/image";
 
 const templates = [
   {
     name: "PAYE",
     description: "Pay As You Earn tax deduction for employees",
-    downloadLink:
-      "https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757586201/tax_template_ezvvxf.xlsx",
+    downloadLink: taxFilingTemplateUrl("paye"),
   },
   {
     name: "NHF",
     description: "National Housing Fund contribution deduction",
-    downloadLink:
-      "https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757586204/nhf_template_lynhxh.xlsx",
+    downloadLink: taxFilingTemplateUrl("nhf"),
   },
   {
     name: "Pension",
     description: "Pension contribution deduction for employees",
-    downloadLink:
-      "https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757586202/pension_template_moukac.xlsx",
+    downloadLink: taxFilingTemplateUrl("pension"),
   },
 ];
 
@@ -61,12 +58,7 @@ const TaxForms = () => {
           {templates.map((template, index) => (
             <TableRow key={index}>
               <TableCell className="text-md font-semibold">
-                <Image
-                  src={`https://res.cloudinary.com/dw1ltt9iz/image/upload/v1757586197/csv_gs0ray.png`}
-                  alt={template.name}
-                  width={50}
-                  height={50}
-                />
+                <FileSpreadsheet aria-hidden className="size-10 text-primary" strokeWidth={1.5} />
               </TableCell>
               <TableCell className="text-md font-semibold">
                 {template.name}

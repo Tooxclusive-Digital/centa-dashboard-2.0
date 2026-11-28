@@ -15,6 +15,7 @@ import type { Holiday } from "@/types/holiday.type";
 import { HolidayColumns } from "./HolidayColumns";
 import { HolidayModal } from "./HolidayModal";
 
+import { importExampleUrl } from "@/shared/config/templates";
 export default function HolidaySettings() {
   const [importing, setImporting] = useState(false);
   const { data, isPending, refetch } = useReport<Holiday[]>(["holidays"], "/api/holidays/custom-holidays");
@@ -46,7 +47,7 @@ export default function HolidaySettings() {
         endpoint="/api/holidays/bulk"
         refetchKey="holidays"
         successMessage="Holidays added"
-        exampleDownloadHref="https://res.cloudinary.com/dw1ltt9iz/raw/upload/v1757585680/holidays_psoo25.csv"
+        exampleDownloadHref={importExampleUrl("holidays")}
         exampleDownloadLabel=""
       />
     </>

@@ -40,7 +40,6 @@ const nextConfig = {
     remotePatterns: [
       "centa-hr.s3.eu-west-3.amazonaws.com",
       "centa-hr.s3.amazonaws.com",
-      "res.cloudinary.com",
     ].map((hostname) => ({ protocol: "https", hostname })),
   },
   httpAgentOptions: {
