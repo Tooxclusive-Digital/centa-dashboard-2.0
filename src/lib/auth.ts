@@ -1,12 +1,15 @@
 import NextAuth, { type User } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
+import type { SupportSession } from "@/types/next-auth";
+
 /**
  * Backend shape your API returns
  */
 export type BackendTokens = {
   accessToken: string;
-  refreshToken: string;
+  /** Null in a CentaHR support session, which is never renewed. */
+  refreshToken: string | null;
   expiresIn: number; // seconds until access token expires
 };
 
@@ -40,6 +43,7 @@ export type CustomUser = {
   backendTokens: BackendTokens;
   permissions: string[];
   checklist?: Checklist;
+  support?: SupportSession | null;
 };
 
 const DEFAULT_CHECKLIST: Checklist = {
@@ -72,11 +76,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {},
 
       async authorize(credentials) {
-        const { user, backendTokens, permissions, checklist } = credentials as {
+        const { user, backendTokens, permissions, checklist, support } = credentials as {
           user?: string;
           backendTokens?: string;
           permissions?: string[]; // may come as array already
           checklist?: string | Checklist;
+          /** Only from /support-access/enter, after the backend swapped a code. */
+          support?: string;
         };
 
         if (!user || !backendTokens) return null;
@@ -97,6 +103,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           backendTokens: parsedBackendTokens,
           permissions: permissions ?? [],
           checklist: parsedChecklist,
+          support: support ? (JSON.parse(support) as SupportSession) : null,
         } as User;
       },
     }),
@@ -131,6 +138,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.backendTokens = u.backendTokens;
         token.permissions = u.permissions ?? [];
         token.checklist = u.checklist ?? DEFAULT_CHECKLIST;
+        token.support = u.support ?? null;
 
         // store as an absolute timestamp in ms (recommended)
         token.accessTokenExpires =
@@ -201,6 +209,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       session.activeWorkspace = token.activeWorkspace;
       session.employeeId = token.employeeId ?? null;
       session.userAccountId = token.userAccountId ?? null;
+      session.support = token.support ?? null;
 
       return session;
     },
