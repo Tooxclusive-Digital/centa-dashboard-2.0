@@ -23,7 +23,7 @@ import PageHeader from "@/shared/ui/page-header";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 
-import { useMeetings, type MeetingRow } from "../api";
+import { personName, useMeetings, type MeetingRow } from "../api";
 import { ScheduleOneOnOneDialog } from "./schedule-dialog";
 
 type Show = "upcoming" | "completed" | "cancelled" | "all";
@@ -43,7 +43,9 @@ const meetingTime = (value: string, pattern: string) => {
 
 /** Who it's with, or for one you oversee, both of them. */
 const nameOf = (row: MeetingRow) =>
-  row.myRole === "viewer" ? `${row.manager?.name ?? ""} with ${row.report?.name ?? ""}` : (row.withPerson?.name ?? "");
+  row.myRole === "viewer"
+    ? `${personName(row.manager?.name)} with ${personName(row.report?.name)}`
+    : personName(row.withPerson?.name);
 
 /** The review cycles, so meetings can be narrowed to one. */
 function useCycles() {
@@ -75,7 +77,7 @@ function columns(basePath: string): ColumnDef<MeetingRow>[] {
           <Avatars name={row.original.withPerson?.name ?? ""} src={row.original.withPerson?.avatarUrl ?? undefined} size="sm" />
           <Link
             href={`${basePath}/${row.original.id}`}
-            className={cn("min-w-0 truncate rounded-sm font-semibold capitalize text-ink no-underline hover:text-primary", focusRing)}
+            className={cn("min-w-0 truncate rounded-sm font-semibold text-ink no-underline hover:text-primary", focusRing)}
           >
             {nameOf(row.original)}
           </Link>
@@ -103,7 +105,7 @@ function mobileRowFor(basePath: string) {
   return function MeetingMobileRow({ row }: DataTableMobileRowProps<MeetingRow>) {
     return (
       <MobileRow
-        title={<span className="capitalize">{nameOf(row.original)}</span>}
+        title={nameOf(row.original)}
         subtitle={meetingTime(row.original.scheduledFor, "EEE d MMM yyyy, HH:mm")}
         trailing={<StatusBadge status={row.original.status as StatusBadgeProps["status"]} />}
         href={`${basePath}/${row.original.id}`}
@@ -113,7 +115,7 @@ function mobileRowFor(basePath: string) {
 }
 
 /**
- * Your one-to-ones, and for HR and managers those across their team, to
+ * Your 1-on-1s, and for HR and managers those across their team, to
  * read. Filter by what's upcoming or done, whose, and a month or a review
  * cycle: there can be a lot of them.
  */
@@ -177,7 +179,7 @@ export function OneOnOnesView({ selfService = false }: { selfService?: boolean }
 
   return (
     <>
-      <PageHeader title="One-to-ones">
+      <PageHeader title="1-on-1s">
         {summary?.hasTeam ? (
           <Button onClick={() => setScheduling(true)}>
             <PlusIcon />
@@ -189,14 +191,14 @@ export function OneOnOnesView({ selfService = false }: { selfService?: boolean }
       {isPending ? (
         <Skeleton className="h-[260px] rounded-[20px]" />
       ) : !data ? (
-        <LoadError message="Your one-to-ones didn’t load." onRetry={() => refetch()} />
+        <LoadError message="Your 1-on-1s didn’t load." onRetry={() => refetch()} />
       ) : (
         <div className="flex flex-col gap-3">
           {hasTeam ? (
             <FilterPills<Whose>
               value={whose}
               onChange={setWhose}
-              label="Whose one-to-ones"
+              label="Whose 1-on-1s"
               options={[
                 { value: "mine", label: "Mine" },
                 { value: "team", label: "Across my team" },

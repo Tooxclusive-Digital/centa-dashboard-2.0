@@ -19,7 +19,7 @@ import { Label } from "@/shared/ui/label";
 
 import { useCreateMeeting } from "../api";
 
-/** Book a one-to-one with someone under you, then open it. */
+/** Book a 1-on-1 with someone under you, then open it. */
 export function ScheduleOneOnOneDialog({
   open,
   onOpenChange,
@@ -57,7 +57,7 @@ export function ScheduleOneOnOneDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Schedule a one-to-one</DialogTitle>
+          <DialogTitle>Schedule a 1-on-1</DialogTitle>
           <DialogDescription>Anything left open from your last one carries over.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">

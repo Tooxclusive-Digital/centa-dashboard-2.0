@@ -72,7 +72,7 @@ export function TeamView({ selfService = false }: { selfService?: boolean }) {
     >
       {data?.people.length ? (
         <Button variant="outline" asChild>
-          <Link href={`${root}/performance/one-on-ones`}>One-to-ones</Link>
+          <Link href={`${root}/performance/one-on-ones`}>1-on-1s</Link>
         </Button>
       ) : null}
       {data?.canCalibrate ? (
@@ -123,7 +123,7 @@ export function TeamView({ selfService = false }: { selfService?: boolean }) {
       skipRowClick: true,
     },
     {
-      label: "Schedule a one-to-one",
+      label: "Schedule a 1-on-1",
       icon: CalendarIcon,
       skipRowClick: true,
       onSelect: () => setMeetingWith(member.id),

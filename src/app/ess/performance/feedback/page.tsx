@@ -11,6 +11,7 @@ import {
 } from "@/app/dashboard/performance/feedback/_components/feedback-category-tabs";
 import FeedbackList from "@/app/dashboard/performance/feedback/_components/FeedbackList";
 import FeedbackTypeDropdown from "@/app/dashboard/performance/feedback/_components/FeedbackTypeDropdown";
+import { FeedbackRequestsCard } from "@/features/feedback/ui/feedback-requests-card";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
@@ -68,6 +69,8 @@ export default function FeedbackPage() {
           />
         ) : null}
       </PageHeader>
+
+      <FeedbackRequestsCard />
 
       <FeedbackCategoryTabs value={category} onChange={setCategory} counts={counts}>
         {isPending ? (
