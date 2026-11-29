@@ -4,6 +4,7 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { SupportNotices } from "@/features/support-access/ui/support-notices";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
 import type { AdminNav } from "../model/use-admin-nav";
@@ -63,6 +64,7 @@ export function AppFrame({
         <AdminSidebar nav={nav} homeHref={homeHref} />
 
         <div className="flex min-w-0 flex-1 flex-col">
+          <SupportNotices />
           <AdminTopBar
             nav={nav}
             isFullAdmin={isFullAdmin}
