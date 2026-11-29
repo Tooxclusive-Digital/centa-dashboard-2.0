@@ -22,4 +22,10 @@ export interface Feedback {
   }[];
   isAnonymous: boolean;
   submittedAt: string;
+  /** Quick feedback: praise or something to work on, and its task. */
+  kind?: "praise" | "improve" | null;
+  goalId?: string | null;
+  goalTitle?: string | null;
+  /** Quick feedback's message (detail only). */
+  body?: string | null;
 }

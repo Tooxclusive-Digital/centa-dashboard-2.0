@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
+import { kpiSummary } from "@/features/kpis/kpi";
 import type { DataTableMobileRowProps } from "@/shared/ui/data-table";
 import { MobileRow } from "@/shared/ui/mobile-row";
 import { StatusBadge } from "@/shared/ui/status-badge";
@@ -14,7 +15,9 @@ export function GoalsMobileRow({ row }: DataTableMobileRowProps<Goal>) {
   return (
     <MobileRow
       title={goal.title}
-      subtitle={`Due ${formatDay(goal.dueDate)}`}
+      subtitle={
+        goal.kpi ? `${kpiSummary(goal.kpi, true)}, due ${formatDay(goal.dueDate)}` : `Due ${formatDay(goal.dueDate)}`
+      }
       trailing={<StatusBadge status={goal.status} />}
       href={goal.status === "archived" ? undefined : `/ess/performance/goals/${goal.id}`}
     >

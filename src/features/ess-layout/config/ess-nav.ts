@@ -85,8 +85,9 @@ export const ESS_NAV: readonly NavSection[] = [
         permissions: [LOGIN, "performance.read"],
         children: [
           link("Tasks", "/ess/performance/goals", "performance.goals.read"),
+          link("My KPIs", "/ess/performance/kpis", "performance.goals.read"),
           link("Objectives", "/ess/performance/objectives", "performance.goals.read"),
-          link("One-to-ones", "/ess/performance/one-on-ones", "performance.read"),
+          link("1-on-1s", "/ess/performance/one-on-ones", "performance.read"),
           link("Feedback", "/ess/performance/feedback", "performance.reviews.submit_self"),
           link("Appraisals", "/ess/performance/reviews", "performance.reviews.read"),
         ],

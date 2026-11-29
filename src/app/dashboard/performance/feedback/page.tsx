@@ -20,6 +20,7 @@ import { Department } from "@/types/employees.type";
 import { TbMessageCircle } from "react-icons/tb";
 import FeedbackTypeDropdown from "./_components/FeedbackTypeDropdown";
 import FeedbackList from "./_components/FeedbackList";
+import { FeedbackRequestsCard } from "@/features/feedback/ui/feedback-requests-card";
 import { FeedbackCategoryTabs, type FeedbackTab } from "./_components/feedback-category-tabs";
 
 export default function FeedbackPage() {
@@ -107,6 +108,8 @@ export default function FeedbackPage() {
           />
         </div>
       </PageHeader>
+
+      <FeedbackRequestsCard />
 
       <div className="flex items-center gap-4 max-w-xl">
         <Input

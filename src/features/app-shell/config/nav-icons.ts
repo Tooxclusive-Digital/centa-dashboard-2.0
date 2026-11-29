@@ -80,8 +80,10 @@ export const NAV_CHILD_ICONS: Record<string, IconComponent> = {
   // Performance
   Appraisals: StarIcon,
   Tasks: CheckCircleIcon,
+  KPIs: ActivityIcon,
+  "My KPIs": ActivityIcon,
   Objectives: TargetIcon,
-  "One-to-ones": UsersIcon,
+  "1-on-1s": UsersIcon,
   Calibration: ScaleIcon,
   "360° feedback": MessageIcon,
   Feedback: MessageIcon,
