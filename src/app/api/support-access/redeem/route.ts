@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { serverBackendUrl } from "@/lib/backend-url";
+import { serverBackendUrl, visitorHeaders } from "@/lib/backend-url";
 
 /**
  * Swaps a CentaHR support handoff code for a session, on the server.
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   try {
     const res = await fetch(`${serverBackendUrl()}/api/support-access/redeem`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...visitorHeaders(req) },
       body: JSON.stringify({ code }),
       cache: "no-store",
     });
