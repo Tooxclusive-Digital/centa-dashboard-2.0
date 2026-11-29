@@ -11,6 +11,7 @@ import * as z from "zod";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
 
+import { KPI_UNIT_LABELS, formatKpiValue, type KpiUnit } from "@/features/kpis/kpi";
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
@@ -49,6 +50,42 @@ type Group = { id: string; name: string };
 
 const day = z.string().optional().nullable();
 
+/** By progress (a percentage), or against a target figure: a KPI. */
+const kpiShape = {
+  measure: z.enum(["progress", "target"]),
+  kpiUnit: z.enum(["currency", "percent", "number"]),
+  kpiDirection: z.enum(["increase", "decrease"]),
+  kpiStart: z.string().optional().nullable(),
+  kpiTarget: z.string().optional().nullable(),
+};
+
+type KpiFields = {
+  measure?: "progress" | "target";
+  kpiDirection?: "increase" | "decrease";
+  kpiStart?: string | null;
+  kpiTarget?: string | null;
+};
+
+function checkKpi(data: KpiFields, ctx: z.RefinementCtx) {
+  if (data.measure !== "target") return;
+  const target = Number(data.kpiTarget);
+  const start = data.kpiStart ? Number(data.kpiStart) : 0;
+  if (!data.kpiTarget || !Number.isFinite(target)) {
+    ctx.addIssue({ code: "custom", path: ["kpiTarget"], message: "Set a target" });
+  } else if (!Number.isFinite(start)) {
+    ctx.addIssue({ code: "custom", path: ["kpiStart"], message: "Enter a number" });
+  } else if (data.kpiDirection === "decrease" ? target >= start : target <= start) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["kpiTarget"],
+      message:
+        data.kpiDirection === "decrease"
+          ? "Lower is better, so set it below the starting value"
+          : "Set it above the starting value",
+    });
+  }
+}
+
 /** HR and managers: a cycle or both dates, and exactly one owner. */
 const adminSchema = z
   .object({
@@ -65,8 +102,10 @@ const adminSchema = z
     status: z.enum(["draft", "active"]),
     weight: z.coerce.number().int().min(0, "0 to 100").max(100, "0 to 100").optional().nullable(),
     isRecurring: z.boolean(),
+    ...kpiShape,
   })
   .superRefine((data, ctx) => {
+    checkKpi(data, ctx);
     if (!data.cycleId) {
       if (!data.startDate) ctx.addIssue({ code: "custom", path: ["startDate"], message: "Choose a cycle or a start date" });
       if (!data.dueDate) ctx.addIssue({ code: "custom", path: ["dueDate"], message: "Choose a cycle or a due date" });
@@ -79,16 +118,19 @@ const adminSchema = z
     }
   });
 
-/** Employees: their own task, so only what and when. */
-const selfSchema = z.object({
-  title: z.string().trim().min(1, "Add a title"),
-  description: z.string().optional(),
-  startDate: z.string().min(1, "Add a start date"),
-  dueDate: z.string().min(1, "Add a due date"),
-  objectiveId: z.string().optional().nullable(),
-  // Set when a portal manager assigns a task to someone under them.
-  employeeId: z.string().uuid().optional().nullable(),
-});
+/** Employees: their own task, so only what, how it's measured and when. */
+const selfSchema = z
+  .object({
+    title: z.string().trim().min(1, "Add a title"),
+    description: z.string().optional(),
+    startDate: z.string().min(1, "Add a start date"),
+    dueDate: z.string().min(1, "Add a due date"),
+    objectiveId: z.string().optional().nullable(),
+    // Set when a portal manager assigns a task to someone under them.
+    employeeId: z.string().uuid().optional().nullable(),
+    ...kpiShape,
+  })
+  .superRefine(checkKpi);
 
 type AdminValues = z.infer<typeof adminSchema>;
 type Values = Partial<AdminValues> & z.infer<typeof selfSchema>;
@@ -128,8 +170,21 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
       status: task?.status === "draft" ? "draft" : "active",
       weight: task?.weight ?? null,
       isRecurring: Boolean(task?.isRecurring),
+      // The KPIs page opens the form with a target figure chosen.
+      measure: task?.kpi || (!task && params.get("measure") === "target") ? "target" : "progress",
+      kpiUnit: task?.kpi?.unit ?? "currency",
+      kpiDirection: task?.kpi?.direction ?? "increase",
+      kpiStart: task?.kpi ? String(task.kpi.start) : "",
+      kpiTarget: task?.kpi ? String(task.kpi.target) : "",
     },
   });
+
+  // Once their task is agreed, the measure is the manager's to change.
+  const kpiLocked =
+    editing &&
+    selfService &&
+    task?.employeeId === session?.employeeId &&
+    !["draft", "pending_approval"].includes(task?.status ?? "");
 
   // Only HR and managers pick a cycle or a team.
   const axios = useAxiosAuth();
@@ -172,7 +227,19 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
 
   const onSubmit = async (values: Values) => {
     setError(null);
-    const payload = selfService
+    const kpi = kpiLocked
+      ? {}
+      : values.measure === "target"
+        ? {
+            kpiUnit: values.kpiUnit,
+            kpiDirection: values.kpiDirection,
+            kpiStart: values.kpiStart ? Number(values.kpiStart) : 0,
+            kpiTarget: Number(values.kpiTarget),
+          }
+        : task?.kpi
+          ? { kpiUnit: null }
+          : {};
+    const fields = selfService
       ? {
           title: values.title,
           description: values.description || null,
@@ -205,12 +272,18 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
           ...(editing ? {} : { keyResults: [] }),
         };
 
+    const payload = { ...fields, ...kpi };
     const saved = editing ? await update(payload, setError) : await create(payload, setError);
     if (saved) router.push(backHref);
   };
 
   const ownerType = form.watch("ownerType");
   const hasCycle = Boolean(cycleId);
+  const measure = form.watch("measure");
+  const kpiUnit = (form.watch("kpiUnit") ?? "currency") as KpiUnit;
+  const kpiDirection = form.watch("kpiDirection");
+  const preview = (value?: string | null) =>
+    value && Number.isFinite(Number(value)) ? formatKpiValue(kpiUnit, Number(value)) : null;
 
   return (
     <FormPage
@@ -253,6 +326,118 @@ function TaskForm({ task, selfService }: { task?: TaskDetail; selfService: boole
                   </FormItem>
                 )}
               />
+            </div>
+          </DashboardCard>
+
+          <DashboardCard title="How it’s measured">
+            <div className="flex flex-col gap-4">
+              <FormField
+                control={form.control}
+                name="measure"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Measured by</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange} disabled={kpiLocked}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="progress">Progress, as a percentage</SelectItem>
+                        <SelectItem value="target">A target figure (KPI)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      {kpiLocked
+                        ? "Your manager sets how this task is measured."
+                        : measure === "target"
+                          ? "Check-ins log the figure so far, such as sales to date. Progress follows from it."
+                          : "Check-ins say how far along it is."}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {measure === "target" ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="kpiUnit"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel required>Unit</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange} disabled={kpiLocked}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {(Object.keys(KPI_UNIT_LABELS) as KpiUnit[]).map((unit) => (
+                              <SelectItem key={unit} value={unit}>
+                                {KPI_UNIT_LABELS[unit]}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="kpiDirection"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel required>Better is</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange} disabled={kpiLocked}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="increase">Higher, such as sales</SelectItem>
+                            <SelectItem value="decrease">Lower, such as cost per hire</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  {(["kpiStart", "kpiTarget"] as const).map((name) => (
+                    <FormField
+                      key={name}
+                      control={form.control}
+                      name={name}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel required={name === "kpiTarget"}>
+                            {name === "kpiStart" ? "Starting value" : "Target"}
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              inputMode="decimal"
+                              step="any"
+                              {...field}
+                              value={field.value ?? ""}
+                              disabled={kpiLocked}
+                              placeholder={name === "kpiStart" ? "0" : kpiDirection === "decrease" ? "e.g. 200000" : "e.g. 10000000"}
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            {preview(field.value) ??
+                              (name === "kpiStart" ? "Where it stands today. Leave empty for 0." : "Where it should be by the due date.")}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                </div>
+              ) : null}
             </div>
           </DashboardCard>
 

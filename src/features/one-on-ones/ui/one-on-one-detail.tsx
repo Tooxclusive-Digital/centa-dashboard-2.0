@@ -26,7 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import { Textarea } from "@/shared/ui/textarea";
 
-import { useMeeting, useMeetingActions, type Meeting } from "../api";
+import { personName, useMeeting, useMeetingActions, type Meeting } from "../api";
 
 /** A meeting's time, or a dash if it can't be read, rather than failing the page. */
 const meetingTime = (value: string | null | undefined, pattern: string) => {
@@ -210,18 +210,18 @@ export function OneOnOneDetail({ id, selfService = false }: { id: string; selfSe
 
   return (
     <>
-      <BackButton href={back} label="Back to one-to-ones" className="mb-0" />
+      <BackButton href={back} label="Back to 1-on-1s" className="mb-0" />
       {isPending ? (
         <Skeleton className="h-[320px] rounded-[20px]" />
       ) : !meeting ? (
-        <LoadError message="This one-to-one didn’t load." onRetry={() => refetch()} />
+        <LoadError message="This 1-on-1 didn’t load." onRetry={() => refetch()} />
       ) : (
         <>
           <PageHeader
             title={
               viewer
-                ? `One-to-one: ${meeting.manager?.name ?? ""} and ${meeting.report?.name ?? ""}`
-                : `One-to-one with ${other?.name ?? ""}`
+                ? `1-on-1: ${personName(meeting.manager?.name)} and ${personName(meeting.report?.name)}`
+                : `1-on-1 with ${personName(other?.name)}`
             }
             description={meetingTime(meeting.scheduledFor, "EEEE d MMMM yyyy, HH:mm")}
           >
@@ -242,7 +242,7 @@ export function OneOnOneDetail({ id, selfService = false }: { id: string; selfSe
 
           {viewer ? (
             <p className="rounded-xl bg-subtle px-4 py-3 text-sm text-ink-2">
-              You can read this one-to-one. Only {meeting.manager?.name} and {meeting.report?.name} can change
+              You can read this 1-on-1. Only {meeting.manager?.name} and {meeting.report?.name} can change
               it, and their private notes stay with them.
             </p>
           ) : null}

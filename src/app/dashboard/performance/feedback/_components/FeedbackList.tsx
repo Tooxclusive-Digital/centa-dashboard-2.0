@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import type { DataTableMobileRowProps } from "@/shared/ui/data-table";
 import { MobileRow } from "@/shared/ui/mobile-row";
+import { KIND_LABELS } from "@/features/feedback/api";
 
 type Props = {
   feedbacks: Feedback[];
@@ -51,8 +52,16 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
       accessorKey: "type",
       header: "Type",
       cell: ({ row }) => (
-        <span className="capitalize font-medium">
-          {row.original.type.replaceAll("_", " ")}
+        <span className="flex flex-col">
+          <span className="capitalize font-medium">
+            {row.original.type.replaceAll("_", " ")}
+          </span>
+          {row.original.kind ? (
+            <span className="text-[13px] text-ink-3">
+              {KIND_LABELS[row.original.kind]}
+              {row.original.goalTitle ? ` on “${row.original.goalTitle}”` : ""}
+            </span>
+          ) : null}
         </span>
       ),
     },
@@ -61,7 +70,7 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
       header: "# of Questions",
       cell: ({ row }) => (
         <span className="capitalize font-medium">
-          {row.original.questionsCount}
+          {row.original.kind ? "–" : row.original.questionsCount}
         </span>
       ),
     },
@@ -101,7 +110,7 @@ export default function FeedbackList({ feedbacks, disabledAction, selfService }:
         return (
           <MobileRow
             title={isSelf ? "Your feedback" : item.employeeName}
-            subtitle={`${item.type.replaceAll("_", " ")} · ${format(new Date(item.createdAt), "d MMM yyyy")}`}
+            subtitle={`${item.kind ? KIND_LABELS[item.kind] : item.type.replaceAll("_", " ")} · ${format(new Date(item.createdAt), "d MMM yyyy")}`}
             trailing={
               <RowActions
                 actions={[

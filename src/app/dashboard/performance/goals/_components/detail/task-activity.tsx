@@ -25,6 +25,8 @@ import { Label } from "@/shared/ui/label";
 import { RowActions } from "@/shared/ui/row-actions";
 import { Textarea } from "@/shared/ui/textarea";
 
+import { formatKpiValue, type KpiUnit } from "@/features/kpis/kpi";
+
 import { AttachmentModal } from "../AttachmentModal";
 import type {
   TaskAttachment,
@@ -84,12 +86,13 @@ function Entry({
   );
 }
 
-function UpdateEntry({ item, isLast }: { item: TaskUpdate; isLast: boolean }) {
+function UpdateEntry({ item, isLast, unit }: { item: TaskUpdate; isLast: boolean; unit?: KpiUnit }) {
+  const figure = unit && item.value != null ? formatKpiValue(unit, Number(item.value)) : null;
   return (
     <Entry
       icon={<TargetIcon />}
       actor={item.createdByName}
-      verb={`set progress to ${item.progress}%`}
+      verb={figure ? `logged ${figure} (${item.progress}%)` : `set progress to ${item.progress}%`}
       createdAt={item.createdAt}
       isLast={isLast}
     >
@@ -354,7 +357,7 @@ export function TaskActivity({ task }: { task: TaskDetail }) {
           {timeline.map((item, index) => {
             const isLast = index === timeline.length - 1;
             if (item.kind === "update") {
-              return <UpdateEntry key={item.id} item={item.data} isLast={isLast} />;
+              return <UpdateEntry key={item.id} item={item.data} isLast={isLast} unit={task.kpi?.unit} />;
             }
             if (item.kind === "comment") {
               return <CommentEntry key={item.id} item={item.data} isLast={isLast} />;

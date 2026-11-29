@@ -1,7 +1,11 @@
+import type { Kpi } from "@/features/kpis/kpi";
+
 /** Response of GET /api/performance-goals/:id. */
 export type TaskUpdate = {
   id: string;
   progress: number;
+  /** For a measured task, the figure logged. */
+  value?: string | null;
   note: string | null;
   createdAt: string;
   createdByName: string;
@@ -49,6 +53,10 @@ export type TaskDetail = {
   departmentName: string | null;
   office: string | null;
   manager: string | null;
+  /** Latest progress; for a measured task, how far from start to target. */
+  progress?: number;
+  /** Set when the task is measured against a target figure. */
+  kpi?: Kpi | null;
   /** Newest first. */
   updates: TaskUpdate[];
   comments: TaskComment[];

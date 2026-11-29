@@ -9,6 +9,10 @@ import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
 export type Person = { id: string; name: string; avatarUrl: string | null };
 
+/** Capitalises each part of a name ("ada obi" → "Ada Obi"), leaving the rest. */
+export const personName = (name: string | null | undefined) =>
+  (name ?? "").replace(/(^|[\s-])(\p{L})/gu, (_, gap: string, letter: string) => gap + letter.toUpperCase());
+
 export type MeetingRow = {
   id: string;
   scheduledFor: string;

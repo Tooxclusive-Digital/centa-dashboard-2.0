@@ -1,3 +1,5 @@
+import type { Kpi } from "@/features/kpis/kpi";
+
 export type Goal = {
   id: string;
   title: string;
@@ -7,6 +9,8 @@ export type Goal = {
   cycleId: string;
   weight: number;
   progress: number; // Overall progress percentage
+  /** Set when the task is measured against a target figure. */
+  kpi?: Kpi | null;
   status: "draft" | "published" | "archived" | "active" | "pending_approval";
   kpiBased: boolean;
   type: string; // e.g., "personal", "team", "company"

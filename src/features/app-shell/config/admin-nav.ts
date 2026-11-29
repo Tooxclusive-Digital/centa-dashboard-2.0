@@ -16,7 +16,7 @@ import {
 
 /**
  * Admin navigation. Links and permissions mirror the previous sidebar config
- * one-to-one; every item also needs "dashboard.login".
+ * 1-on-1; every item also needs "dashboard.login".
  * Permissions are ALL-of (see shared/utils/has-permission).
  */
 
@@ -40,8 +40,12 @@ export type NavLink = {
   isChecklist?: boolean;
 };
 
-/** Starts a new group in a module's menu, optionally under a small heading. */
-export type NavDivider = { kind: "divider"; label?: string };
+/**
+ * Starts a new group in a module's menu, optionally under a small heading.
+ * A collapsible group (Settings, Reports) stays closed until it's opened or
+ * you're on one of its pages.
+ */
+export type NavDivider = { kind: "divider"; label?: string; collapsible?: boolean };
 
 export type NavChild = NavLink | NavDivider;
 
@@ -78,7 +82,8 @@ const checklist = (href: string, ...permissions: string[]): NavLink => ({
 });
 
 const divider: NavDivider = { kind: "divider" };
-const group = (label: string): NavDivider => ({ kind: "divider", label });
+/** Pages you go to now and then, kept closed until needed. */
+const tucked = (label: "Settings" | "Reports"): NavDivider => ({ kind: "divider", label, collapsible: true });
 
 const hiring: NavModule = {
   key: "hiring",
@@ -89,11 +94,12 @@ const hiring: NavModule = {
   checklistKey: "hiring",
   children: [
     checklist("/dashboard/recruitment/checklist", "jobs.manage"),
+    // In the order hiring happens: the job, its candidates, interviews, the offer.
     link("Jobs", "/dashboard/recruitment/jobs", "jobs.manage"),
-    link("Calendar", "/dashboard/recruitment/interviews", "jobs.manage"),
     link("Talent pool", "/dashboard/recruitment/candidates", "jobs.manage"),
+    link("Calendar", "/dashboard/recruitment/interviews", "jobs.manage"),
     link("Offers", "/dashboard/recruitment/offers", "jobs.manage"),
-    group("Settings"),
+    tucked("Settings"),
     link("Pipeline", "/dashboard/recruitment/pipelines", "jobs.manage"),
     link("Scorecards", "/dashboard/recruitment/scorecards", "jobs.manage"),
     link("Email templates", "/dashboard/recruitment/email-templates", "jobs.manage"),
@@ -110,16 +116,17 @@ const staff: NavModule = {
   checklistKey: "staff",
   children: [
     checklist("/dashboard/employees/checklist", "employees.manage"),
-    link("Onboarding", "/dashboard/employees/onboarding", "employees.manage"),
+    // Everyone first, then joining and leaving, then how people are grouped.
     link("Employees", "/dashboard/employees", "employees.manage"),
-    link("Teams", "/dashboard/employees/groups", "employees.manage"),
+    link("Onboarding", "/dashboard/employees/onboarding", "employees.manage"),
     link("Offboarding", "/dashboard/employees/offboarding", "employees.manage"),
-    group("Company"),
-    link("Offices", "/dashboard/company/offices", "employees.manage"),
-    link("Departments", "/dashboard/company/departments", "employees.manage"),
-    link("Job roles", "/dashboard/company/job-roles", "employees.manage"),
+    link("Teams", "/dashboard/employees/groups", "employees.manage"),
     link("Org chart", "/dashboard/company/org-chart", "employees.manage"),
-    group("Settings"),
+    // The company's structure is set up once, so it sits with the settings.
+    tucked("Settings"),
+    link("Departments", "/dashboard/company/departments", "employees.manage"),
+    link("Offices", "/dashboard/company/offices", "employees.manage"),
+    link("Job roles", "/dashboard/company/job-roles", "employees.manage"),
     link("Onboarding templates", "/dashboard/employees/onboarding-templates", "employees.manage"),
     link("Offboarding process", "/dashboard/employees/offboarding-process", "employees.manage"),
   ],
@@ -135,20 +142,24 @@ const performance: NavModule = {
   children: [
     checklist("/dashboard/performance/checklist", "performance.reviews.read"),
     link("Overview", "/dashboard/performance", "performance.reviews.read"),
-    link("Appraisals", "/dashboard/performance/reviews", "performance.reviews.read_team"),
-    link("Tasks", "/dashboard/performance/goals", "performance.goals.read"),
+    // Through the cycle: what's aimed for, the work towards it, the
+    // conversations along the way, then the reviews at the end.
     link("Objectives", "/dashboard/performance/objectives", "performance.goals.read"),
-    link("One-to-ones", "/dashboard/performance/one-on-ones", "performance.goals.read"),
-    link("Calibration", "/dashboard/performance/calibration", "performance.reviews.read_team"),
+    link("Tasks", "/dashboard/performance/goals", "performance.goals.read"),
+    link("KPIs", "/dashboard/performance/kpis", "performance.goals.read"),
+    link("1-on-1s", "/dashboard/performance/one-on-ones", "performance.goals.read"),
     link("360° feedback", "/dashboard/performance/feedback", "performance.reviews.read"),
-    group("Settings"),
-    link("General settings", "/dashboard/performance/settings", "performance.reviews.manage_all"),
-    link("Task policies", "/dashboard/performance/settings/goals-policy", "performance.reviews.manage_all"),
-    link("Feedback settings", "/dashboard/performance/settings/feedback", "performance.reviews.manage_all"),
-    link("Templates", "/dashboard/performance/settings/templates", "performance.reviews.manage_all"),
-    link("Values & competencies", "/dashboard/performance/settings/competency", "performance.reviews.manage_all"),
+    link("Appraisals", "/dashboard/performance/reviews", "performance.reviews.read_team"),
+    link("Calibration", "/dashboard/performance/calibration", "performance.reviews.read_team"),
     divider,
     link("Reports", "/dashboard/performance/reports", "performance.reviews.read"),
+    // In the order the setup guide takes them.
+    tucked("Settings"),
+    link("General settings", "/dashboard/performance/settings", "performance.reviews.manage_all"),
+    link("Values & competencies", "/dashboard/performance/settings/competency", "performance.reviews.manage_all"),
+    link("Templates", "/dashboard/performance/settings/templates", "performance.reviews.manage_all"),
+    link("Task policies", "/dashboard/performance/settings/goals-policy", "performance.reviews.manage_all"),
+    link("Feedback settings", "/dashboard/performance/settings/feedback", "performance.reviews.manage_all"),
   ],
 };
 
@@ -163,13 +174,13 @@ const attendance: NavModule = {
     checklist("/dashboard/attendance/checklist", "attendance.manage"),
     link("Timesheet", "/dashboard/attendance", "attendance.manage"),
     link("Rota", "/dashboard/attendance/rota-shifts", "attendance.manage"),
-    group("Settings"),
+    tucked("Reports"),
+    link("Attendance summary", "/dashboard/attendance/reports/attendance-summary", "attendance.settings"),
+    link("Department summary", "/dashboard/attendance/reports/department-summary", "attendance.settings"),
+    link("Shift reports", "/dashboard/attendance/reports/shift-reports", "attendance.settings"),
+    tucked("Settings"),
     link("Attendance settings", "/dashboard/attendance/settings", "attendance.settings"),
     link("Shift management", "/dashboard/attendance/settings/shift-management", "attendance.settings"),
-    group("Reports"),
-    link("Attendance summary", "/dashboard/attendance/reports/attendance-summary", "attendance.settings"),
-    link("Shift reports", "/dashboard/attendance/reports/shift-reports", "attendance.settings"),
-    link("Department summary", "/dashboard/attendance/reports/department-summary", "attendance.settings"),
   ],
 };
 
@@ -184,15 +195,15 @@ const leave: NavModule = {
     checklist("/dashboard/leave/checklist", "leave.request.read_all"),
     link("Leave management", "/dashboard/leave", "leave.reports"),
     link("Calendar", "/dashboard/leave/calendar", "leave.reports"),
-    group("Settings"),
+    tucked("Reports"),
+    link("Leave balance", "/dashboard/leave/reports/leave-balance"),
+    link("Leave utilization", "/dashboard/leave/reports/leave-utilization"),
+    tucked("Settings"),
     link("Leave settings", "/dashboard/leave/settings"),
     link("Leave types & policies", "/dashboard/leave/settings/types-policies"),
+    link("Holidays", "/dashboard/leave/settings/holidays"),
     link("Blocked days", "/dashboard/leave/settings/blocked-days", "leave.blocked_days.manage"),
     link("Reserved days", "/dashboard/leave/settings/reserved-days", "reserved_days.manage"),
-    link("Holidays", "/dashboard/leave/settings/holidays"),
-    group("Reports"),
-    link("Leave utilization", "/dashboard/leave/reports/leave-utilization"),
-    link("Leave balance", "/dashboard/leave/reports/leave-balance"),
   ],
 };
 
@@ -206,17 +217,18 @@ const payroll: NavModule = {
   children: [
     checklist("/dashboard/payroll/checklist", "payroll.run.calculate"),
     link("Overview", "/dashboard/payroll/overview", "payroll.run.calculate"),
+    // A run, then the taxes and pensions it creates, then advances between runs.
     link("Run payroll", "/dashboard/payroll", "payroll.run.calculate"),
-    link("Salary advance", "/dashboard/payroll/salary-advance", "payroll.run.calculate"),
     link("Remittances", "/dashboard/payroll/taxes", "payroll.run.calculate"),
-    group("Settings"),
+    link("Salary advance", "/dashboard/payroll/salary-advance", "payroll.run.calculate"),
+    divider,
+    link("Reports", "/dashboard/payroll/reports", "payroll.run.calculate"),
+    tucked("Settings"),
     link("General settings", "/dashboard/payroll/settings", "payroll.run.calculate"),
     link("Pay schedules", "/dashboard/payroll/settings/pay-schedules", "payroll.run.calculate"),
     link("Pay groups", "/dashboard/payroll/settings/pay-groups", "payroll.run.calculate"),
     link("Pay adjustments", "/dashboard/payroll/settings/adjustments", "payroll.run.calculate"),
     link("Cost centers", "/dashboard/payroll/settings/cost-centers", "payroll.run.calculate"),
-    divider,
-    link("Reports", "/dashboard/payroll/reports", "payroll.run.calculate"),
   ],
 };
 

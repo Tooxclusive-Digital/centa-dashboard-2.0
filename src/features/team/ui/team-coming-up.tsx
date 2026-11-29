@@ -34,11 +34,11 @@ function describe(item: ComingUp) {
       return item.inDays === 0 ? `${plural(item.years ?? 1, "year")} today` : `${plural(item.years ?? 1, "year")} on ${on}`;
     case "one_on_one": {
       const at = item.at ? parseISO(item.at) : null;
-      if (!at || !isValid(at)) return `One-to-one on ${on}`;
+      if (!at || !isValid(at)) return `1-on-1 on ${on}`;
       const time = format(at, "HH:mm");
-      if (isToday(at)) return `One-to-one today at ${time}`;
-      if (isTomorrow(at)) return `One-to-one tomorrow at ${time}`;
-      return `One-to-one on ${format(at, "EEE d MMM")} at ${time}`;
+      if (isToday(at)) return `1-on-1 today at ${time}`;
+      if (isTomorrow(at)) return `1-on-1 tomorrow at ${time}`;
+      return `1-on-1 on ${format(at, "EEE d MMM")} at ${time}`;
     }
   }
 }
@@ -55,7 +55,7 @@ function ProbationAction({ item, onRecommend }: { item: ComingUp; onRecommend: (
   );
 }
 
-/** Probation ends, birthdays, work anniversaries and your one-to-ones in the next 30 days. */
+/** Probation ends, birthdays, work anniversaries and your 1-on-1s in the next 30 days. */
 export function TeamComingUp({
   items,
   onRecommend,
@@ -63,7 +63,7 @@ export function TeamComingUp({
 }: {
   items: ComingUp[];
   onRecommend: (item: ComingUp) => void;
-  /** Where a one-to-one opens. */
+  /** Where a 1-on-1 opens. */
   meetingHref: (meetingId: string) => string;
 }) {
   return (
