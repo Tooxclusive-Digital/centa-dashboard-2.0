@@ -15,6 +15,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import GoalApprovalActions from "./GoalApprovalActions";
 import { GoalsMobileRow } from "./goals-mobile-row";
+import { kpiSummary } from "@/features/kpis/kpi";
 
 interface GoalTableProps {
   goals: Goal[];
@@ -111,22 +112,28 @@ export default function GoalTable({
         else if (value < 80) color = "bg-warning";
         else color = "bg-success";
 
+        const kpi = row.original.kpi;
         return (
-          <div className="flex items-center gap-2 w-40">
-            <div className="w-full h-3 rounded-full bg-muted relative overflow-hidden">
-              <div
-                className={`h-full ${color} transition-all duration-500`}
-                style={{ width: `${value}%` }}
-              />
-            </div>
+          <div className="flex w-40 flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <div className="w-full h-3 rounded-full bg-muted relative overflow-hidden">
+                <div
+                  className={`h-full ${color} transition-all duration-500`}
+                  style={{ width: `${value}%` }}
+                />
+              </div>
 
-            {value === 100 ? (
-              <span className="ml-1 text-success-ink text-sm">
-                <FaCheck />
-              </span>
-            ) : (
-              <span className="text-sm font-medium min-w-8">{value}%</span>
-            )}
+              {value === 100 ? (
+                <span className="ml-1 text-success-ink text-sm">
+                  <FaCheck />
+                </span>
+              ) : (
+                <span className="text-sm font-medium min-w-8">{value}%</span>
+              )}
+            </div>
+            {kpi ? (
+              <span className="text-[12.5px] tabular-nums text-ink-3">{kpiSummary(kpi, true)}</span>
+            ) : null}
           </div>
         );
       },

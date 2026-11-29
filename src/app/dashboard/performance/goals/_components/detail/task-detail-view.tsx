@@ -13,6 +13,7 @@ import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { CheckIcon, PencilIcon, PlusIcon, UploadIcon } from "@/shared/ui/icons";
 import PageHeader from "@/shared/ui/page-header";
 
+import { TaskFeedbackCard } from "@/features/feedback/ui/task-feedback-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { AttachmentModal } from "../AttachmentModal";
 import GoalApprovalActions from "../GoalApprovalActions";
@@ -126,7 +127,7 @@ export function TaskDetailView({
                 </Button>
                 <Button onClick={() => setAddingProgress(true)}>
                   <PlusIcon />
-                  Add progress
+                  {task.kpi ? "Log figure" : "Add progress"}
                 </Button>
               </>
             )}
@@ -142,6 +143,7 @@ export function TaskDetailView({
                   </p>
                 </DashboardCard>
               ) : null}
+              <TaskFeedbackCard task={task} />
               <TaskActivity task={task} />
             </div>
             <div className={SIDE}>
@@ -160,6 +162,8 @@ export function TaskDetailView({
         isOpen={addingProgress}
         onClose={() => setAddingProgress(false)}
         goalId={id}
+        progress={task?.updates?.[0]?.progress ?? 0}
+        kpi={task?.kpi}
       />
       <AttachmentModal
         isOpen={addingFile}

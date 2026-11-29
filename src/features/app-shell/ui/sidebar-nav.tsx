@@ -8,7 +8,7 @@ import { focusRingOnPanel } from "@/shared/ui/focus-ring";
 import { ArrowLeftIcon, ChevronRightIcon, type IconComponent } from "@/shared/ui/icons";
 import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
 
-import type { NavLink, NavModule } from "../config/admin-nav";
+import type { NavChild, NavLink, NavModule } from "../config/admin-nav";
 import type { AdminNav } from "../model/use-admin-nav";
 import { NAV_CHILD_ICONS } from "../config/nav-icons";
 
@@ -289,40 +289,162 @@ function ModuleView({
       </div>
 
       <ul aria-labelledby={headingId} className="flex flex-col gap-px">
-        {(mod.children ?? []).map((child, i) =>
-          child.kind === "divider" ? (
-            <li key={`divider-${i}`} aria-hidden={child.label ? undefined : true}>
-              {child.label ? (
-                <p className={groupLabel}>{child.label}</p>
+        {segments(mod.children ?? []).map((segment, i) => {
+          if (segment.kind === "link") {
+            return (
+              <li key={segment.link.href + segment.link.label}>
+                <ChildLink link={segment.link} activeHref={activeHref} onNavigate={onNavigate} />
+              </li>
+            );
+          }
+          if (segment.kind === "tucked") {
+            return (
+              <TuckedGroup
+                key={`tucked-${segment.label}`}
+                id={`${headingId}-${i}`}
+                label={segment.label}
+                links={segment.links}
+                activeHref={activeHref}
+                onNavigate={onNavigate}
+              />
+            );
+          }
+          return (
+            <li key={`divider-${i}`} aria-hidden={segment.label ? undefined : true}>
+              {segment.label ? (
+                <p className={groupLabel}>{segment.label}</p>
               ) : (
                 <span className="mx-3 my-2 block h-px bg-white/10" />
               )}
             </li>
-          ) : (
-            <li key={child.href + child.label}>
-              <Link
-                href={child.href}
-                aria-current={activeHref === child.href ? "page" : undefined}
-                onClick={onNavigate}
-                className={cn(
-                  "flex min-h-[38px] items-center gap-2.5 rounded-[10px] px-3 text-[14px] no-underline transition-colors",
-                  focusRingOnPanel,
-                  activeHref === child.href
-                    ? "bg-white/10 font-semibold text-white hover:text-white"
-                    : "font-medium text-panel-ink hover:bg-white/[0.06] hover:text-white",
-                )}
-              >
-                <ChildIcon
-                  icon={child.icon ?? NAV_CHILD_ICONS[child.label]}
-                  active={activeHref === child.href}
-                />
-                {child.label}
-              </Link>
-            </li>
-          ),
-        )}
+          );
+        })}
       </ul>
     </div>
+  );
+}
+
+type Segment =
+  | { kind: "link"; link: NavLink }
+  | { kind: "divider"; label?: string }
+  | { kind: "tucked"; label: string; links: NavLink[] };
+
+/**
+ * A module's menu as it's drawn: a collapsible group (Settings, Reports)
+ * gathers the links under it. With only one link, it's drawn as a plain
+ * link under a rule: a toggle that opens one link only adds a click.
+ */
+function segments(children: readonly NavChild[]): Segment[] {
+  const out: Segment[] = [];
+  let open: { label: string; links: NavLink[] } | null = null;
+  const close = () => {
+    if (!open) return;
+    if (open.links.length > 1) {
+      out.push({ kind: "tucked", label: open.label, links: open.links });
+    } else {
+      out.push({ kind: "divider" });
+      for (const link of open.links) out.push({ kind: "link", link });
+    }
+    open = null;
+  };
+  for (const child of children) {
+    if (child.kind === "divider") {
+      close();
+      if (child.collapsible && child.label) open = { label: child.label, links: [] };
+      else out.push({ kind: "divider", label: child.label });
+    } else if (open) {
+      (open as { links: NavLink[] }).links.push(child);
+    } else {
+      out.push({ kind: "link", link: child });
+    }
+  }
+  close();
+  return out;
+}
+
+/** Settings or Reports: closed until opened, or while you're on one of its pages. */
+function TuckedGroup({
+  id,
+  label,
+  links,
+  activeHref,
+  onNavigate,
+}: {
+  id: string;
+  label: string;
+  links: NavLink[];
+  activeHref: string | null;
+  onNavigate?: () => void;
+}) {
+  const holdsActive = links.some((link) => link.href === activeHref);
+  // Your choice wins until you move into or out of the group's pages; then
+  // it follows the page you're on again, so the page you're on shows.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const [wasActive, setWasActive] = useState(holdsActive);
+  if (wasActive !== holdsActive) {
+    setWasActive(holdsActive);
+    setChosen(null);
+  }
+  const expanded = chosen ?? holdsActive;
+
+  return (
+    <li className="mt-1.5 flex flex-col gap-px">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={() => setChosen(!expanded)}
+        className={cn(rowBase, rowIdle, "min-h-[38px] cursor-pointer gap-2.5 text-[14px]")}
+      >
+        <ChildIcon icon={NAV_CHILD_ICONS[label]} active={false} />
+        <span className="flex-1">{label}</span>
+        <ChevronRightIcon
+          className={cn("size-4 opacity-70 transition-transform motion-reduce:transition-none", expanded && "rotate-90")}
+          strokeWidth={2}
+        />
+      </button>
+      {expanded ? (
+        <ul id={id} className="ml-[21px] flex flex-col gap-px border-l border-white/10 pl-2">
+          {links.map((link) => (
+            <li key={link.href + link.label}>
+              <ChildLink link={link} activeHref={activeHref} onNavigate={onNavigate} hideIcon />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
+
+function ChildLink({
+  link,
+  activeHref,
+  onNavigate,
+  hideIcon = false,
+}: {
+  link: NavLink;
+  activeHref: string | null;
+  onNavigate?: () => void;
+  /** Inside a group, the rule beside the links does the work of the icons. */
+  hideIcon?: boolean;
+}) {
+  const active = activeHref === link.href;
+  return (
+    <Link
+      href={link.href}
+      aria-current={active ? "page" : undefined}
+      onClick={onNavigate}
+      className={cn(
+        "flex min-h-[38px] items-center gap-2.5 rounded-[10px] px-3 text-[14px] no-underline transition-colors",
+        focusRingOnPanel,
+        active
+          ? "bg-white/10 font-semibold text-white hover:text-white"
+          : "font-medium text-panel-ink hover:bg-white/[0.06] hover:text-white",
+      )}
+    >
+      {hideIcon ? null : <ChildIcon icon={link.icon ?? NAV_CHILD_ICONS[link.label]} active={active} />}
+      {link.label}
+    </Link>
   );
 }
 
