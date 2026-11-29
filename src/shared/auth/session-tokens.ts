@@ -19,7 +19,7 @@ let refreshing: Promise<string> | null = null;
 const EXPIRY_MARGIN_MS = 5000;
 
 export function syncSessionTokens(
-  tokens?: { accessToken: string; refreshToken: string } | null,
+  tokens?: { accessToken: string; refreshToken: string | null } | null,
 ) {
   if (!tokens?.accessToken) {
     accessToken = refreshToken = lastSessionToken = null;
@@ -154,6 +154,17 @@ export function installAuthInterceptors(instance: InstrumentedInstance) {
           code,
         });
         return instance(original);
+      }
+
+      // A support session that's ended or run out: it can't be renewed, so
+      // sign out rather than leave every page failing.
+      const errorCode = (error.response?.data as { error?: { code?: string } } | undefined)?.error?.code;
+      if (
+        (status === 403 && errorCode === "SUPPORT_SESSION_ENDED") ||
+        (status === 401 && accessToken && !refreshToken)
+      ) {
+        await signOut({ callbackUrl: "/login" });
+        return Promise.reject(error);
       }
 
       if (status === 401 && !original.sent && refreshToken) {

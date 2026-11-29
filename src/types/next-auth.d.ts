@@ -3,7 +3,8 @@ import type { DefaultSession } from "next-auth";
 
 export type BackendTokens = {
   accessToken: string;
-  refreshToken: string;
+  /** Null in a CentaHR support session, which is never renewed. */
+  refreshToken: string | null;
   expiresIn: number;
 };
 
@@ -17,6 +18,17 @@ export type Checklist = {
 };
 
 export type Workspace = "employee" | "manager";
+
+/** Set when CentaHR support is working in the account, with its consent. */
+export type SupportSession = {
+  grantId: string;
+  companyName: string;
+  operatorName: string;
+  /** When this session's token runs out. */
+  endsAt: string;
+  /** When the company's approval runs out. */
+  accessUntil: string | null;
+};
 
 declare module "next-auth" {
   interface Session {
@@ -41,6 +53,7 @@ declare module "next-auth" {
     activeWorkspace?: Workspace;
     employeeId?: string | null;
     userAccountId?: string | null;
+    support?: SupportSession | null;
   }
 }
 
@@ -68,6 +81,7 @@ declare module "@auth/core/jwt" {
     activeWorkspace?: Workspace;
     employeeId?: string | null;
     userAccountId?: string | null;
+    support?: SupportSession | null;
 
     accessTokenExpires?: number;
   }
