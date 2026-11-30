@@ -155,11 +155,10 @@ export function useUpdateSettings<K extends SettingsKey>(key: K) {
   });
 }
 
-/** Asks the API for the provider's sign-in page. */
+/** Asks the API for the provider's sign-in page, and where to come back to. */
 export function useConnectUrl() {
   const axios = useAxiosAuth();
-  return async (target: CalendarProvider | "slack") => {
-    const returnTo = typeof window === "undefined" ? "" : window.location.href.split("#")[0];
+  return async (target: CalendarProvider | "slack", returnTo: string) => {
     const path =
       target === "slack"
         ? "/api/integrations/slack/connect"

@@ -105,7 +105,7 @@ test("the integrations page shows each one, and a switch saves", async ({ page }
   await expect(sheet.getByRole("switch", { name: "Interviews" })).not.toBeChecked();
 });
 
-test("connecting a calendar from your profile comes back with the result", async ({ page }) => {
+test("connecting a calendar opens a window, and the profile hears back", async ({ page }) => {
   let connected = false;
   await page.route("**/backend/api/auth/profile", (route) =>
     route.fulfill({
@@ -121,13 +121,14 @@ test("connecting a calendar from your profile comes back with the result", async
   const asked = page.waitForRequest((request) =>
     request.url().includes("/api/integrations/calendar/google_calendar/connect"),
   );
-  // The provider's sign-in, then the API sending the person back.
+  // Stands in for the provider's sign-in and the API's callback, which end
+  // on the done page when the popup can't message this tab directly.
   await page.route("**/backend/api/integrations/calendar/google_calendar/connect**", (route) => {
     connected = true;
     return route.fulfill({
       json: {
         status: "success",
-        data: { url: "/dashboard/settings/profile?integration=google_calendar&result=connected" },
+        data: { url: "/integrations/done?integration=google_calendar&result=connected" },
       },
     });
   });
@@ -135,12 +136,16 @@ test("connecting a calendar from your profile comes back with the result", async
   await page.goto("/dashboard/settings/profile");
   const card = page.getByRole("region", { name: "Connected calendars" });
   await expect(card.getByText("Not connected")).toBeVisible();
+  const opened = page.waitForEvent("popup");
   await card.getByRole("button", { name: "Connect" }).click();
+  const popup = await opened;
 
   const returnTo = new URL((await asked).url()).searchParams.get("returnTo");
-  expect(returnTo).toMatch(/\/dashboard\/settings\/profile$/);
+  expect(returnTo).toMatch(/\/integrations\/done$/);
   await expect(page.getByText("Google Calendar is connected", { exact: true })).toBeVisible();
   await expect(card.getByText("ifeoma@example.com")).toBeVisible();
+  // It opened the window, so it may close it (often before we look).
+  await expect.poll(() => popup.isClosed()).toBe(true);
   await expect(page).toHaveURL(/\/dashboard\/settings\/profile$/);
 });
 
