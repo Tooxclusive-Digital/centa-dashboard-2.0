@@ -2,15 +2,23 @@ import type { SalesCentaRole } from "./api";
 
 /**
  * The plain choices most shop staff fit, each landing on a standard
- * SalesCenta role. A company that renamed one still gets the plain words;
- * one it removed isn't offered.
+ * SalesCenta role. The hints follow what those roles can do in SalesCenta
+ * (workspace/docs/unification/salescenta-roles.md). SalesCenta has no
+ * view-only role, so there's no "just look" choice. A company that renamed
+ * one still gets the plain words; one it removed isn't offered.
  */
 export const PLAIN_CHOICES = [
-  { role: "sales", label: "Sell", hint: "The till and their own deals" },
-  { role: "sales_lead", label: "Lead sales", hint: "Everyone’s deals" },
-  { role: "manager", label: "Run the store", hint: "The whole store" },
-  { role: "staff", label: "Just look", hint: "View only" },
+  { role: "sales", label: "Sell", hint: "The till, orders and their own deals" },
+  { role: "sales_lead", label: "Lead sales", hint: "Sell, plus every deal and analytics" },
+  { role: "manager", label: "Run the store", hint: "Day-to-day running, including the team" },
+  { role: "staff", label: "Help in the shop", hint: "Orders, customers and stock; no payments" },
 ] as const;
+
+/** A role's name as SalesCenta shows it, starting with a capital ("support" → "Support"). */
+export function roleTitle(role: Pick<SalesCentaRole, "name" | "displayName">) {
+  const text = role.displayName ?? role.name;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 const OWNER = "owner";
 
@@ -32,5 +40,5 @@ export function roleLabel(name: string | null, roles: SalesCentaRole[]) {
   const plain = PLAIN_CHOICES.find((c) => c.role === name);
   if (plain) return plain.label;
   const role = roles.find((r) => r.name === name);
-  return role?.displayName ?? role?.name ?? name;
+  return role ? roleTitle(role) : name;
 }

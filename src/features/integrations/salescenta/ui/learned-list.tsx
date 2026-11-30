@@ -19,7 +19,7 @@ import {
   useSetPattern,
   type LearnedRow,
 } from "../api";
-import { roleChoices, roleLabel } from "../roles";
+import { roleChoices, roleLabel, roleTitle } from "../roles";
 
 /** Select value for "doesn't use SalesCenta" (Radix needs a non-empty value). */
 const NO_ACCESS = "__none__";
@@ -131,7 +131,7 @@ export function LearnedList({
                         <SelectLabel>Something else</SelectLabel>
                         {others.map((role) => (
                           <SelectItem key={role.name} value={role.name}>
-                            {role.displayName ?? role.name}
+                            {roleTitle(role)}
                           </SelectItem>
                         ))}
                       </SelectGroup>
