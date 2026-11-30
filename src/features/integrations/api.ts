@@ -47,6 +47,8 @@ export type IntegrationSettings = {
 
 export type IntegrationsCatalog = {
   settings: IntegrationSettings;
+  /** From the API's live permissions: a session signed in earlier may lack the key. */
+  canManage?: boolean;
   /** What this server has been set up to offer. */
   available: Record<CalendarProvider | "slack" | "google_workspace" | "calendar_feeds", boolean>;
   people: Record<CalendarProvider, { connected: number; needsAttention: number }>;
