@@ -56,6 +56,8 @@ export type Suggestion = {
   /** A SalesCenta role name, or null for "doesn't use SalesCenta". */
   roleName: string | null;
   storeIds: string[];
+  /** Every store, like most colleagues in their job (storeIds lists them). */
+  allStores?: boolean;
   /** Why, in plain words: "Like 4 others in Sales Associate". */
   reason: string | null;
 };
@@ -103,6 +105,8 @@ export type AccessGrant = {
   employeeId: string;
   roleName: string;
   storeIds: string[];
+  /** Every store, including ones SalesCenta adds later. */
+  allStores?: boolean;
 };
 
 export type SalesCentaOptions = {
@@ -146,6 +150,7 @@ export type SalesCentaPerson = {
     active: boolean;
     roleName: string | null;
     storeIds: string[];
+    allStores?: boolean;
     linkedAt: string;
     endedAt: string | null;
   } | null;
