@@ -1,4 +1,3 @@
-import recorded from "./fixtures/api.json";
 import { expect, settle, test } from "./support/app";
 
 /*
@@ -9,14 +8,6 @@ import { expect, settle, test } from "./support/app";
 test.afterEach(async ({ pageErrors }) => {
   expect(pageErrors, "the page threw").toEqual([]);
 });
-
-/** The demo HR manager, allowed to change integrations. */
-async function asIntegrationsAdmin(page: import("@playwright/test").Page) {
-  const session = structuredClone(recorded.session) as { permissions: string };
-  const permissions = JSON.parse(session.permissions) as string[];
-  session.permissions = JSON.stringify([...permissions, "integrations.read", "integrations.manage"]);
-  await page.route("**/api/auth/session", (route) => route.fulfill({ json: session }));
-}
 
 const catalog = {
   settings: {
@@ -48,6 +39,7 @@ const catalog = {
   },
   slack: null,
   workspace: null,
+  canManage: true,
 };
 
 const mine = (connected: boolean) => ({
@@ -76,8 +68,8 @@ const mine = (connected: boolean) => ({
   slack: { connected: false, directMessagesOn: true, mine: true },
 });
 
+// The demo session predates the integrations keys: the API's canManage decides.
 test("the integrations page shows each one, and a switch saves", async ({ page }) => {
-  await asIntegrationsAdmin(page);
   await page.route("**/backend/api/integrations", (route) =>
     route.fulfill({ json: { status: "success", data: catalog } }),
   );

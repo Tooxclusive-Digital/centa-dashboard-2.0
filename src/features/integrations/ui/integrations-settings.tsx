@@ -58,8 +58,8 @@ export function IntegrationsSettings() {
   useConnectResult();
   const { data: session } = useSession();
   const permissions = (session?.permissions ?? []) as string[];
-  const canManage = hasPermission(permissions, ["integrations.manage"]);
   const catalog = useIntegrationsCatalog();
+  const canManage = catalog.data?.canManage ?? hasPermission(permissions, ["integrations.manage"]);
   const [open, setOpen] = useState<IntegrationKey | null>(null);
   const sheet = (key: IntegrationKey) => ({
     open: open === key,
