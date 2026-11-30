@@ -185,8 +185,9 @@ function describe(
 
   if (data.link?.active) {
     const role = names.role(data.link.roleName);
-    const stores = names.stores(data.link.storeIds);
-    const access = [role, stores].filter(Boolean).join(" at ");
+    const access = data.link.allStores
+      ? [role, "all stores"].filter(Boolean).join(", ")
+      : [role, names.stores(data.link.storeIds)].filter(Boolean).join(" at ");
     return {
       title: "On SalesCenta",
       detail:

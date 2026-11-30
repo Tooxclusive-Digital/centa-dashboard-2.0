@@ -488,12 +488,27 @@ test("a profile shows SalesCenta and can give access", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Give Ada SalesCenta access" })).toBeVisible();
 
+  // Company-wide, like an HR manager: run things at every store.
+  await dialog.getByRole("combobox", { name: "What Ada Obi will do" }).click();
+  await page.getByRole("option", { name: /Run the store/ }).click();
+  await dialog.getByRole("combobox", { name: "Ada Obi’s store" }).click();
+  await expect(page.getByRole("option", { name: /Including stores added later/ })).toBeVisible();
+  await page.getByRole("option", { name: /All stores/ }).click();
+  await expect(dialog.getByRole("combobox", { name: "Ada Obi’s store" })).toHaveText("All stores");
+
   const granted = page.waitForRequest(
     (request) => request.method() === "POST" && request.url().endsWith("/api/integrations/salescenta/access"),
   );
   await dialog.getByRole("button", { name: "Give 1 person access" }).click();
   expect((await granted).postDataJSON()).toEqual({
-    grants: [{ employeeId: "e-ada", roleName: "sales", storeIds: ["s-lekki"] }],
+    grants: [
+      {
+        employeeId: "e-ada",
+        roleName: "manager",
+        storeIds: ["s-lekki", "s-ikeja"],
+        allStores: true,
+      },
+    ],
     declined: [],
   });
   await expect(page.getByText("1 person will get a SalesCenta invite")).toBeVisible();
