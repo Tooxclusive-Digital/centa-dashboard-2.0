@@ -42,9 +42,15 @@ function ConnectedCalendars({ data }: { data: MyIntegrations }) {
   const { connect, pending } = useConnect();
   const disconnect = useDisconnectCalendar();
   const offered = data.calendars.filter((c) => c.available || c.comingSoon || c.connection);
+  const live = data.calendars.some((c) => c.available && !c.comingSoon);
+  const description = live
+    ? usedFor(data.features)
+    : data.calendars.some((c) => c.comingSoon)
+      ? "Coming soon: your 1-on-1s, interviews and leave on your own calendar."
+      : null;
 
   return (
-    <DashboardCard title="Connected calendars" description={usedFor(data.features) ?? undefined}>
+    <DashboardCard title="Connected calendars" description={description ?? undefined}>
       {offered.length === 0 ? (
         <p className="text-sm text-ink-3">
           Your company hasn’t turned on calendar connections yet.
