@@ -73,7 +73,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /** Settings > Integrations: everything CentaHR connects to, for the company. */
 export function IntegrationsSettings() {
   const router = useRouter();
-  // Connected in this tab (popups blocked): SalesCenta goes on to matching.
+  // Connected in this tab (new tab blocked): SalesCenta goes on to matching.
   useConnectResult({
     onConnected: (provider) => {
       if (provider === "salescenta") router.push(MATCH_PATH);

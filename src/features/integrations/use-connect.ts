@@ -16,7 +16,7 @@ export const PROVIDER_NAMES: Record<string, string> = {
   salescenta: "SalesCenta",
 };
 
-/** Where the popup lands when it can't talk to this tab directly. */
+/** Where the sign-in tab lands when it can't talk to this tab directly. */
 export const DONE_PATH = "/integrations/done";
 /** Same-origin channel between that page and the tab that opened it. */
 export const RESULT_CHANNEL = "centa-integrations";
@@ -42,20 +42,14 @@ function showResult({ provider, ok }: Result) {
   else toast.error(`${name} didn’t connect. Please try again.`, { id });
 }
 
-function popupFeatures() {
-  const width = 520;
-  const height = 720;
-  const left = Math.max(0, window.screenX + (window.outerWidth - width) / 2);
-  const top = Math.max(0, window.screenY + (window.outerHeight - height) / 2);
-  return `popup=yes,width=${width},height=${height},left=${Math.round(left)},top=${Math.round(top)}`;
-}
-
 /**
- * Connecting opens the provider's sign-in in a new window. When it's done,
- * the API's callback page tells this tab and closes. If the provider cut the
- * link between the windows (some sign-in pages do), the popup lands on
- * DONE_PATH instead, which tells this tab over a same-origin channel. With
- * popups blocked, it signs in in this tab and comes back.
+ * Connecting opens the provider's sign-in in a new tab of the same browser
+ * window, not a separate window, so it feels like part of the browser the
+ * person is already signed in to. When it's done, the API's callback page
+ * tells this tab and closes. If the provider cut the link between the tabs
+ * (some sign-in pages do), the new tab lands on DONE_PATH instead, which
+ * tells this tab over a same-origin channel. If the browser blocks the new
+ * tab, it signs in in this tab and comes back.
  *
  * `onConnected` runs after a successful connection, e.g. to go on to the
  * next step.
@@ -105,7 +99,8 @@ export function useConnect(options: { onConnected?: (provider: string) => void }
 
   const connect = async (target: Target) => {
     // Opened straight away, while the click still counts as the person's own.
-    const win = window.open("", "centa-connect", popupFeatures());
+    // No window features, so it's a tab; the name reuses one left open.
+    const win = window.open("", "centa-connect");
     setPending(target);
     attempt.current = target;
 
@@ -125,7 +120,7 @@ export function useConnect(options: { onConnected?: (provider: string) => void }
         "font-family:system-ui,sans-serif;color:#14212b;display:grid;place-items:center;height:100vh;margin:0";
       win.document.body.textContent = `Opening ${PROVIDER_NAMES[target] ?? "sign-in"}…`;
     } catch {
-      // A window left open from an earlier try may be on another site.
+      // A tab left open from an earlier try may be on another site.
     }
 
     try {
@@ -150,7 +145,7 @@ export function useConnect(options: { onConnected?: (provider: string) => void }
   return { connect, pending };
 }
 
-/** After signing in in this tab (popups blocked): says how it went, then tidies the URL. */
+/** After signing in in this tab (new tab blocked): says how it went, then tidies the URL. */
 export function useConnectResult(options: { onConnected?: (provider: string) => void } = {}) {
   const params = useSearchParams();
   const router = useRouter();
