@@ -23,7 +23,7 @@ import type {
   SalesCentaRole,
   SalesCentaStore,
 } from "../api";
-import { roleChoices, roleLabel } from "../roles";
+import { roleChoices, roleLabel, roleTitle } from "../roles";
 
 type Row = { ticked: boolean; roleName: string | null; storeId: string | null };
 
@@ -248,7 +248,7 @@ export function AccessList({
                           <SelectLabel>Something else</SelectLabel>
                           {others.map((role) => (
                             <SelectItem key={role.name} value={role.name}>
-                              {role.displayName ?? role.name}
+                              {roleTitle(role)}
                             </SelectItem>
                           ))}
                         </SelectGroup>

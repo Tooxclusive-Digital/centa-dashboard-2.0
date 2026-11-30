@@ -344,7 +344,7 @@ test("after a bulk upload: who will use SalesCenta?", async ({ page }) => {
   await expect(give).toBeDisabled();
   await expect(page.getByText("Choose a role and store for Uche Obi.")).toBeVisible();
   await page.getByRole("combobox", { name: "What Uche Obi will do" }).click();
-  await page.getByRole("option", { name: /Just look/ }).click();
+  await page.getByRole("option", { name: /Help in the shop/ }).click();
   await page.getByRole("combobox", { name: "Uche Obi’s store" }).click();
   await page.getByRole("option", { name: "Lekki Store" }).click();
 
