@@ -41,7 +41,7 @@ function usedFor(features: MyIntegrations["features"]) {
 function ConnectedCalendars({ data }: { data: MyIntegrations }) {
   const { connect, pending } = useConnect();
   const disconnect = useDisconnectCalendar();
-  const offered = data.calendars.filter((c) => c.available || c.connection);
+  const offered = data.calendars.filter((c) => c.available || c.comingSoon || c.connection);
 
   return (
     <DashboardCard title="Connected calendars" description={usedFor(data.features) ?? undefined}>
@@ -53,7 +53,8 @@ function ConnectedCalendars({ data }: { data: MyIntegrations }) {
         <ul className="flex flex-col">
           {offered.map((calendar) => {
             const connection = calendar.connection;
-            const broken = connection?.status === "needs_reconnect";
+            const soon = Boolean(calendar.comingSoon);
+            const broken = !soon && connection?.status === "needs_reconnect";
             return (
               <li
                 key={calendar.provider}
@@ -63,17 +64,22 @@ function ConnectedCalendars({ data }: { data: MyIntegrations }) {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm font-medium text-ink">{calendar.name}</span>
                   <span className="truncate text-[13px] text-ink-3">
-                    {connection
-                      ? broken
-                        ? "CentaHR can’t reach it any more. Reconnect to keep it in sync."
-                        : connection.accountLabel
-                      : "Not connected"}
+                    {soon
+                      ? connection
+                        ? `${connection.accountLabel ?? "Connected"} · paused until it’s available`
+                        : "Not available yet"
+                      : connection
+                        ? broken
+                          ? "CentaHR can’t reach it any more. Reconnect to keep it in sync."
+                          : connection.accountLabel
+                        : "Not connected"}
                   </span>
                 </div>
-                {connection && !broken ? <StatusBadge status="active" label="Connected" /> : null}
+                {soon ? <StatusBadge status="upcoming" label="Coming soon" /> : null}
+                {connection && !broken && !soon ? <StatusBadge status="active" label="Connected" /> : null}
                 {broken ? <StatusBadge status="overdue" label="Reconnect" /> : null}
                 <div className="flex gap-2">
-                  {(!connection || broken) && calendar.available ? (
+                  {(!connection || broken) && calendar.available && !soon ? (
                     <Button
                       size="sm"
                       variant={broken ? "default" : "outline"}

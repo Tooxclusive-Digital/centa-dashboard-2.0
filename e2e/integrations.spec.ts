@@ -40,6 +40,7 @@ const catalog = {
   slack: null,
   workspace: null,
   canManage: true,
+  comingSoon: ["google_workspace"],
 };
 
 const mine = (connected: boolean) => ({
@@ -95,6 +96,9 @@ test("the integrations page shows each one, and a switch saves", async ({ page }
   await expect(page.getByRole("button", { name: /Google Calendar/ })).toContainText("3 people connected");
   await expect(page.getByRole("button", { name: /Outlook Calendar/ })).toBeDisabled();
   await expect(page.getByRole("button", { name: /Slack/ })).toContainText("Set up");
+  // Held back (as Google is while its review is pending): shown, not openable.
+  await expect(page.getByRole("button", { name: /Google Workspace/ })).toContainText("Coming soon");
+  await expect(page.getByRole("button", { name: /Google Workspace/ })).toBeDisabled();
 
   await page.getByRole("button", { name: /Google Calendar/ }).click();
   await settle(page);
