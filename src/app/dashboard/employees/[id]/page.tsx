@@ -29,6 +29,7 @@ import { EmployeeDocuments } from "../_components/EmployeeDocuments";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import PageHeader from "@/shared/ui/page-header";
 import BackButton from "@/shared/ui/back-button";
+import { SalesCentaCard } from "@/features/integrations/salescenta/ui/salescenta-card";
 
 type Params = {
   params: Promise<{ id: string }>;
@@ -175,6 +176,8 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
                 employeeId={id}
                 employeeName={fullName}
               />
+              {/* Only shows once SalesCenta is connected. */}
+              <SalesCentaCard employeeId={id} name={fullName} />
               <div className="grid gap-4 md:grid-cols-2">
                 <CompensationCard
                   compensations={data.compensation}

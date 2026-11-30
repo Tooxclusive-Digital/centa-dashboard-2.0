@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { isAxiosError } from "axios";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 
 import { Skeleton } from "@/shared/ui/dashboard-card";
@@ -11,6 +12,8 @@ import PageHeader from "@/shared/ui/page-header";
 import { hasPermission } from "@/shared/utils/has-permission";
 
 import { useIntegrationsCatalog, type CalendarProvider, type IntegrationsCatalog } from "../api";
+import { MATCH_PATH } from "../salescenta/api";
+import { SalesCentaSheet } from "../salescenta/ui/salescenta-sheet";
 import { useConnectResult } from "../use-connect";
 import type { IntegrationKey } from "./brand";
 import { CalendarSheet } from "./calendar-sheet";
@@ -35,6 +38,13 @@ function slackState(catalog: IntegrationsCatalog): TileState {
   if (!catalog.available.slack) return "unavailable";
   if (!catalog.slack) return "off";
   return catalog.slack.status === "active" && catalog.settings.slack.channelId ? "on" : "attention";
+}
+
+function salescentaState(catalog: IntegrationsCatalog): TileState {
+  if (soon(catalog, "salescenta")) return "soon";
+  if (!catalog.available.salescenta) return "unavailable";
+  if (!catalog.salescenta) return "off";
+  return catalog.salescenta.status === "active" ? "on" : "attention";
 }
 
 function feedsState(catalog: IntegrationsCatalog): TileState {
@@ -62,7 +72,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** Settings > Integrations: everything CentaHR connects to, for the company. */
 export function IntegrationsSettings() {
-  useConnectResult();
+  const router = useRouter();
+  // Connected in this tab (new tab blocked): SalesCenta goes on to matching.
+  useConnectResult({
+    onConnected: (provider) => {
+      if (provider === "salescenta") router.push(MATCH_PATH);
+    },
+  });
   const { data: session } = useSession();
   const permissions = (session?.permissions ?? []) as string[];
   const catalog = useIntegrationsCatalog();
@@ -78,7 +94,7 @@ export function IntegrationsSettings() {
       <>
         <PageHeader title="Integrations" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 5 }, (_, i) => (
+          {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-[188px] rounded-[20px]" />
           ))}
         </div>
@@ -110,6 +126,7 @@ export function IntegrationsSettings() {
     google_calendar: calendarState(data, "google_calendar"),
     microsoft_calendar: calendarState(data, "microsoft_calendar"),
     slack: slackState(data),
+    salescenta: salescentaState(data),
     calendar_feeds: feedsState(data),
     google_workspace: workspaceState(data),
   } satisfies Record<IntegrationKey, TileState>;
@@ -185,6 +202,17 @@ export function IntegrationsSettings() {
             onOpen={() => setOpen("slack")}
           />
         </Section>
+
+        <Section title="Sales">
+          <IntegrationTile
+            integration="salescenta"
+            name="SalesCenta"
+            summary="Hires get into your shop, POS and deals; leavers are switched off and their deals go to their manager."
+            state={states.salescenta}
+            meta={data.salescenta ? (data.salescenta.accountLabel ?? "Connected") : null}
+            onOpen={() => setOpen("salescenta")}
+          />
+        </Section>
       </div>
 
       <CalendarSheet
@@ -204,6 +232,12 @@ export function IntegrationsSettings() {
       <WorkspaceSheet catalog={data} state={states.google_workspace} canManage={canManage} {...sheet("google_workspace")} />
       <FeedsSheet catalog={data} state={states.calendar_feeds} canManage={canManage} {...sheet("calendar_feeds")} />
       <SlackSheet catalog={data} state={states.slack} canManage={canManage} {...sheet("slack")} />
+      <SalesCentaSheet
+        catalog={data}
+        state={states.salescenta}
+        canManage={canManage}
+        {...sheet("salescenta")}
+      />
     </>
   );
 }

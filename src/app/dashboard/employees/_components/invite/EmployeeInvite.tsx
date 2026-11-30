@@ -22,6 +22,8 @@ import { useRouter } from "next/navigation";
 import PageHeader from "@/shared/ui/page-header";
 import { EmployeeALL } from "@/types/employees.type";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useSalesCentaOptions } from "@/features/integrations/salescenta/api";
+import { accessStepUrl } from "@/features/integrations/salescenta/ui/access-step";
 
 // Modified to support both create and edit
 type EmployeeModalProps = {
@@ -116,13 +118,21 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
     form.setValue("payFrequency", toPayFrequency(group?.payFrequency));
   }, [payGroupId, data, form]);
 
+  // With SalesCenta connected, a hire is asked "Will they use SalesCenta?" next.
+  const salescenta = useSalesCentaOptions(!employee);
+
   const createEmployee = useCreateMutation({
     endpoint: "/api/employees/multi",
     successMessage: "Employee Added",
     refetchKey: "employees onboarding",
-    onSuccess: () => {
+    onSuccess: (created) => {
       form.reset();
-      router.push("/dashboard/employees");
+      const employeeId = (created as { data?: unknown } | undefined)?.data;
+      router.push(
+        salescenta.data?.connected && typeof employeeId === "string"
+          ? accessStepUrl({ employeeIds: [employeeId], from: "hire", next: "/dashboard/employees" })
+          : "/dashboard/employees",
+      );
     },
   });
 

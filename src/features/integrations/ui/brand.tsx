@@ -1,13 +1,17 @@
+import Image from "next/image";
 import { FcGoogle } from "react-icons/fc";
 import { PiCalendarDots, PiMicrosoftOutlookLogo } from "react-icons/pi";
 import { SiGooglecalendar, SiSlack } from "react-icons/si";
 
 import { cn } from "@/lib/utils";
 
+import salescentaLogo from "./salescenta-logo.png";
+
 export type IntegrationKey =
   | "google_calendar"
   | "microsoft_calendar"
   | "slack"
+  | "salescenta"
   | "calendar_feeds"
   | "google_workspace";
 
@@ -21,6 +25,11 @@ const MARKS: Record<IntegrationKey, { icon: React.ReactNode; tint: string }> = {
     tint: "bg-[#E8F1FA]",
   },
   slack: { icon: <SiSlack className="text-[#4A154B]" />, tint: "bg-[#F4EDF4]" },
+  // Sized by the mark's font size, like the icons.
+  salescenta: {
+    icon: <Image src={salescentaLogo} alt="" className="size-[1em]" />,
+    tint: "bg-[#EAF1FB]",
+  },
   calendar_feeds: { icon: <PiCalendarDots className="text-primary" />, tint: "bg-primary-soft" },
   google_workspace: { icon: <FcGoogle />, tint: "bg-surface" },
 };
