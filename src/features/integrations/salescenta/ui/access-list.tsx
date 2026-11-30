@@ -27,6 +27,9 @@ import { roleChoices, roleLabel, roleTitle } from "../roles";
 
 type Row = { ticked: boolean; roleName: string | null; storeId: string | null };
 
+/** The store picker's "All stores": every store, and ones added later. */
+const ALL_STORES = "__all__";
+
 /**
  * Who gets SalesCenta access, row by row: ticked, role and store filled in
  * from the suggestions. Shared by "Who else will use SalesCenta?", the step
@@ -43,8 +46,11 @@ export function useAccessRows(
       people.map((p) => {
         const s = p.suggestion;
         const storeId =
-          s?.storeIds.find((id) => stores.some((store) => store.id === id)) ??
-          null;
+          askStore && s?.allStores
+            ? ALL_STORES
+            : (s?.storeIds.find((id) =>
+                stores.some((store) => store.id === id),
+              ) ?? null);
         const ticked = Boolean(p.preTick || s?.preTick);
         return [
           p.employeeId,
@@ -81,9 +87,11 @@ export function useAccessRows(
     });
     const storeIdsFor = (row: Row) =>
       askStore
-        ? row.storeId
-          ? [row.storeId]
-          : []
+        ? row.storeId === ALL_STORES
+          ? stores.map((store) => store.id)
+          : row.storeId
+            ? [row.storeId]
+            : []
         : stores.length === 1
           ? [stores[0].id]
           : [];
@@ -93,6 +101,7 @@ export function useAccessRows(
         employeeId: p.employeeId,
         roleName: row.roleName ?? "",
         storeIds: storeIdsFor(row),
+        ...(askStore && row.storeId === ALL_STORES ? { allStores: true } : {}),
       };
     });
     const declined = people
@@ -276,10 +285,22 @@ export function AccessList({
                       aria-invalid={missingStore || undefined}
                     >
                       <SelectValue placeholder="Which store?">
-                        {stores.find((s) => s.id === row.storeId)?.name ?? ""}
+                        {row.storeId === ALL_STORES
+                          ? "All stores"
+                          : (stores.find((s) => s.id === row.storeId)?.name ??
+                            "")}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value={ALL_STORES}>
+                        <span className="flex flex-col">
+                          <span>All stores</span>
+                          <span className="text-[12px] text-ink-3">
+                            Including stores added later
+                          </span>
+                        </span>
+                      </SelectItem>
+                      <SelectSeparator />
                       {stores.map((store) => (
                         <SelectItem key={store.id} value={store.id}>
                           {store.name}
