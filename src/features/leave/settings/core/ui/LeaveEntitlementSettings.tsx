@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { Switch } from "@/shared/ui/switch";
@@ -11,7 +11,6 @@ import { useLeaveEntitlementSettings } from "../hooks/use-leave-entitlement-sett
 import { SavedNumberInput, SettingRow } from "@/shared/ui/setting-controls";
 
 export default function LeaveEntitlementSettings() {
-  const { toast } = useToast();
   const { data, isPending, refetch, updateSetting } = useLeaveEntitlementSettings();
 
   const [entitlement, setEntitlement] = useState(0);
@@ -37,9 +36,9 @@ export default function LeaveEntitlementSettings() {
   async function saveSetting(key: string, value: string | number | boolean) {
     try {
       await updateSetting(key, value);
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   }
 

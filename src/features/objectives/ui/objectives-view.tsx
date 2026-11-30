@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
@@ -71,7 +71,6 @@ function ObjectiveDialog({
 }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [parent, setParent] = useState(NO_PARENT);
@@ -93,10 +92,10 @@ function ObjectiveDialog({
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["objectives"] });
-      toast({ title: "Objective added", variant: "success" });
+      toast.success("Objective added");
       onClose();
     },
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 
   return (
@@ -192,7 +191,6 @@ function ObjectiveRow({ objective, onArchive }: { objective: Objective; onArchiv
 export function ObjectivesView() {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const [cycleId, setCycleId] = useState<string | null>(null);
   const [creating, setCreating] = useState<"company" | "team" | null>(null);
   const { data, isPending, refetch } = useObjectives(cycleId);
@@ -200,7 +198,7 @@ export function ObjectivesView() {
   const archive = useMutation({
     mutationFn: (id: string) => axios.delete(`/api/performance-objectives/${id}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["objectives"] }),
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 
   const { company, childrenOf, unlinked } = useMemo(() => {

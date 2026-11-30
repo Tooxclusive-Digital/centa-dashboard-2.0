@@ -1,11 +1,10 @@
 "use client";
 
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 
 export function useUpdateAttendanceSetting() {
   const axiosAuth = useAxiosAuth();
-  const { toast } = useToast();
 
   /** Resolves true when saved, so a failed change can be put back. */
   const updateAttendanceSetting = async (
@@ -14,10 +13,10 @@ export function useUpdateAttendanceSetting() {
   ) => {
     try {
       await axiosAuth.patch("/api/attendance-settings/update", { key, value });
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
       return true;
     } catch {
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
       return false;
     }
   };

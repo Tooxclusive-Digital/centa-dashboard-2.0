@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
@@ -28,7 +28,6 @@ export function useStartReview(reviewPath: (id: string) => string) {
   const axios = useAxiosAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
 
   return useMutation({
     mutationFn: async (body: { cycleId: string; revieweeId: string }) =>
@@ -37,6 +36,6 @@ export function useStartReview(reviewPath: (id: string) => string) {
       void queryClient.invalidateQueries({ queryKey: ["team"] });
       router.push(reviewPath(id));
     },
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 }

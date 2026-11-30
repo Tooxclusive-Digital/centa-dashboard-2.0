@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Trash, UploadCloud } from "lucide-react";
 
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
@@ -66,7 +66,6 @@ function readAsDataUrl(file: File) {
 export function EmployeeDocuments({ employeeId }: { employeeId: string }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const queryKey = ["employee-documents", employeeId];
 
   const documents = useQuery<EmployeeDocument[]>({
@@ -82,14 +81,14 @@ export function EmployeeDocuments({ employeeId }: { employeeId: string }) {
       const url = res.data?.data?.url;
       if (url) window.open(url, "_blank", "noopener,noreferrer");
     } catch (error) {
-      toast({ title: "That document didn’t open", description: extractErrorMessage(error), variant: "destructive" });
+      toast.error("That document didn’t open", { description: extractErrorMessage(error) });
     }
   };
 
   const remove = async (doc: EmployeeDocument) => {
     await axios.delete(`/api/employees/${employeeId}/documents/${doc.id}`);
     await queryClient.invalidateQueries({ queryKey });
-    toast({ title: "Document deleted", variant: "success" });
+    toast.success("Document deleted");
   };
 
   return (
@@ -152,7 +151,7 @@ export function EmployeeDocuments({ employeeId }: { employeeId: string }) {
         onUploaded={async () => {
           setUploading(false);
           await queryClient.invalidateQueries({ queryKey });
-          toast({ title: "Document uploaded", variant: "success" });
+          toast.success("Document uploaded");
         }}
         employeeId={employeeId}
       />

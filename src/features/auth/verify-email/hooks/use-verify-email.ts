@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 
 import { axiosInstance, isAxiosError } from "@/lib/axios";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 
 import {
   verifyEmailSchema,
@@ -16,7 +16,6 @@ import {
 
 export function useVerifyEmail() {
   const router = useRouter();
-  const { toast } = useToast();
 
   const [error, setError] = useState<string | null>(null);
   const [resendSuccess, setResendSuccess] = useState(false);
@@ -35,11 +34,7 @@ export function useVerifyEmail() {
         const res = await axiosInstance.post("/api/auth/verify-email", values);
 
         if (res.status === 201) {
-          toast({
-            variant: "success",
-            title: "Email Verified",
-            description: "Your email has been successfully verified!",
-          });
+          toast.success("Email Verified", { description: "Your email has been successfully verified!" });
           router.push("/login");
         }
       } catch (err) {
@@ -52,7 +47,7 @@ export function useVerifyEmail() {
         setError(getErrorMessage(err));
       }
     },
-    [router, toast],
+    [router],
   );
 
   const resendOtp = useCallback(async (): Promise<void> => {
@@ -67,11 +62,7 @@ export function useVerifyEmail() {
 
       if (res.status === 200 || res.status === 201) {
         setResendSuccess(true);
-        toast({
-          variant: "success",
-          title: "Code Sent",
-          description: "We’ve sent you a new verification code.",
-        });
+        toast.success("Code Sent", { description: "We’ve sent you a new verification code." });
       } else {
         setError("Failed to resend code");
       }
@@ -86,7 +77,7 @@ export function useVerifyEmail() {
     } finally {
       setResending(false);
     }
-  }, [toast]);
+  }, []);
 
   return useMemo(
     () => ({

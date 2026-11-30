@@ -1,6 +1,6 @@
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/shared/ui/toaster";
+import { Toaster } from "@/shared/ui/sonner";
 import { Suspense } from "react";
 import { Metadata, Viewport } from "next";
 import "leaflet/dist/leaflet.css";

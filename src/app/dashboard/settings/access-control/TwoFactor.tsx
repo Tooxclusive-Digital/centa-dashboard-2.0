@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { SettingRow } from "@/shared/ui/setting-controls";
@@ -12,7 +12,6 @@ import { Switch } from "@/shared/ui/switch";
 
 export default function TwoFactorAuthToggle() {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [enabled, setEnabled] = useState(false);
   const { data, isPending, refetch } = useReport<{ twoFactorAuth: boolean }>(
     ["two-factor-auth"],
@@ -30,10 +29,10 @@ export default function TwoFactorAuthToggle() {
     setEnabled(next);
     try {
       await axios.patch("/api/company-settings/two-factor-auth", { key: "two_factor_auth", value: next });
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
       setEnabled(!next);
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   };
 

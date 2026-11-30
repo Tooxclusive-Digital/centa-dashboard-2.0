@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { format, parseISO, isValid } from "date-fns";
+import { FiVideo } from "react-icons/fi";
 
 import { cn } from "@/lib/utils";
 import BackButton from "@/shared/ui/back-button";
@@ -223,9 +224,19 @@ export function OneOnOneDetail({ id, selfService = false }: { id: string; selfSe
                 ? `1-on-1: ${personName(meeting.manager?.name)} and ${personName(meeting.report?.name)}`
                 : `1-on-1 with ${personName(other?.name)}`
             }
-            description={meetingTime(meeting.scheduledFor, "EEEE d MMMM yyyy, HH:mm")}
+            description={`${meetingTime(meeting.scheduledFor, "EEEE d MMMM yyyy, HH:mm")}${
+              meeting.durationMins ? ` · ${meeting.durationMins} min` : ""
+            }`}
           >
             <StatusBadge status={meeting.status as StatusBadgeProps["status"]} />
+            {meeting.meetingLink && meeting.status === "scheduled" && !viewer ? (
+              <Button variant="outline" asChild>
+                <a href={meeting.meetingLink} target="_blank" rel="noreferrer">
+                  <FiVideo />
+                  Join call
+                </a>
+              </Button>
+            ) : null}
             {meeting.myRole === "manager" && meeting.status === "scheduled" ? (
               <>
                 <ChangeTime meeting={meeting} actions={actions} />

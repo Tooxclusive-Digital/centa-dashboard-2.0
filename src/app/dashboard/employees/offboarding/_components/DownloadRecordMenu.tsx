@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import { axiosInstance } from "@/lib/axios";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 
 /**
  * Sections HR can include. Summary is always sent by the API — a spreadsheet of
@@ -36,7 +36,6 @@ export default function DownloadRecordMenu({
   employeeId: string;
   employeeName: string;
 }) {
-  const { toast } = useToast();
   const [selected, setSelected] = useState<SectionKey[]>([
     "pay",
     "statutory",
@@ -55,11 +54,7 @@ export default function DownloadRecordMenu({
     // Guard rather than assume: if the row arrives without an id the request
     // would hit /employee/undefined/record and fail server-side.
     if (!employeeId) {
-      toast({
-        title: "Could not download record",
-        description: "This row is missing an employee reference.",
-        variant: "destructive",
-      });
+      toast.error("Could not download record", { description: "This row is missing an employee reference." });
       return;
     }
     setLoading(true);
@@ -82,18 +77,10 @@ export default function DownloadRecordMenu({
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
       setOpen(false);
-      toast({
-        title: "Record downloaded",
-        description: `Employment record for ${employeeName}.`,
-        variant: "success",
-      });
+      toast.success("Record downloaded", { description: `Employment record for ${employeeName}.` });
     } catch (error) {
       console.error("Error downloading employment record:", error);
-      toast({
-        title: "Could not download the employment record",
-        description: "Please try again, or contact support if it persists.",
-        variant: "destructive",
-      });
+      toast.error("Could not download the employment record", { description: "Please try again, or contact support if it persists." });
     } finally {
       setLoading(false);
     }

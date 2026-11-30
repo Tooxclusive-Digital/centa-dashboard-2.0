@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { axiosInstance } from "@/lib/axios";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 
 export function useDownloadFile(token?: string) {
-  const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
   const download = async (endpoint: string) => {
@@ -20,18 +19,10 @@ export function useDownloadFile(token?: string) {
       if (fileUrl) {
         window.open(fileUrl, "_blank");
       } else {
-        toast({
-          variant: "destructive",
-          title: "Download failed",
-          description: "No file URL found.",
-        });
+        toast.error("Download failed", { description: "No file URL found." });
       }
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Something went wrong.",
-      });
+      toast.error("Error", { description: "Something went wrong." });
     } finally {
       setIsLoading(false);
     }

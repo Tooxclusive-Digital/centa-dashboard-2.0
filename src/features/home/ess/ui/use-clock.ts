@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { useSession } from "next-auth/react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
 const STORAGE_PREFIX = "clock-in-timer";
@@ -60,7 +60,6 @@ export type ClockPhase = "idle" | "running" | "done";
 export function useClock() {
   const { data: session, status } = useSession();
   const axios = useAxiosAuth();
-  const { toast } = useToast();
 
   const userId = session?.user?.id;
   const employeeId = session?.employeeId ?? userId;
@@ -134,18 +133,10 @@ export function useClock() {
         } else {
           setClockOut(at);
         }
-        toast({
-          title: action === "in" ? "Clocked in" : "Clocked out",
-          description: `at ${format(at, "h:mm a")}`,
-          variant: "success",
-        });
+        toast.success(action === "in" ? "Clocked in" : "Clocked out", { description: `at ${format(at, "h:mm a")}` });
       }
     } catch (err) {
-      toast({
-        title: `Clock ${action} failed`,
-        description: failureMessage(err, action),
-        variant: "destructive",
-      });
+      toast.error(`Clock ${action} failed`, { description: failureMessage(err, action) });
     } finally {
       setBusy(false);
     }

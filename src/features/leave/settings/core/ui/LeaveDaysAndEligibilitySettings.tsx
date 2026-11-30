@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
@@ -12,7 +12,6 @@ import { useLeaveEligibilityDaysSettings } from "../hooks/use-leave-eligibility-
 import { SavedListInput, SettingRow } from "@/shared/ui/setting-controls";
 
 export default function LeaveDaysAndEligibilitySettings() {
-  const { toast } = useToast();
   const { data, isPending, refetch, updateSetting } = useLeaveEligibilityDaysSettings();
 
   const [allowUnconfirmed, setAllowUnconfirmed] = useState(false);
@@ -36,9 +35,9 @@ export default function LeaveDaysAndEligibilitySettings() {
   async function save(key: string, value: string | number | boolean | string[]) {
     try {
       await updateSetting(key, value);
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   }
 

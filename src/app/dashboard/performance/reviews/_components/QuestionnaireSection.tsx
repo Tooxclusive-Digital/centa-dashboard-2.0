@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
 import { CheckIcon } from "@/shared/ui/icons";
 import { Label } from "@/shared/ui/label";
@@ -104,7 +104,6 @@ export default function QuestionnaireForm({
   readOnly = false,
 }: QuestionnaireFormProps) {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
@@ -140,11 +139,7 @@ export default function QuestionnaireForm({
       } catch (error) {
         unsaved.current -= 1;
         setSaveState("idle");
-        toast({
-          title: "Answer not saved",
-          description: extractErrorMessage(error),
-          variant: "destructive",
-        });
+        toast.error("Answer not saved", { description: extractErrorMessage(error) });
       }
     }, SAVE_DELAY_MS);
   };
