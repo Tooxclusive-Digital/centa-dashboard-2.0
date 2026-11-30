@@ -22,8 +22,11 @@ import Link from "next/link";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { toast } from "sonner";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 import { importExampleUrl } from "@/shared/config/templates";
+import { useSalesCentaOptions } from "@/features/integrations/salescenta/api";
+import { accessStepUrl } from "@/features/integrations/salescenta/ui/access-step";
 interface EmployeeModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -44,7 +47,12 @@ const csvSchema = z.object({
 });
 type SkippedRow = { rowIndex: number; email?: string; employeeNumber?: string; error: string };
 
-type ImportResult = { successCount?: number; failedRows?: SkippedRow[] };
+type ImportResult = {
+  successCount?: number;
+  failedRows?: SkippedRow[];
+  /** The people just added, for "Who will use SalesCenta?". */
+  createdEmployeeIds?: string[];
+};
 
 const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +60,12 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
   // Rows the last upload skipped, so HR can fix and upload just those.
   const [skipped, setSkipped] = useState<SkippedRow[]>([]);
   const [added, setAdded] = useState(0);
+  // With SalesCenta connected, the upload is followed by "Who will use SalesCenta?".
+  const router = useRouter();
+  const salescenta = useSalesCentaOptions(isOpen);
+  const [createdIds, setCreatedIds] = useState<string[]>([]);
+  const askSalesCenta = (ids: string[]) =>
+    router.push(accessStepUrl({ employeeIds: ids, from: "upload", next: "/dashboard/employees" }));
 
   const uploadMultipleEmployees = useCreateMutation({
     endpoint: "/api/employees/bulk",
@@ -63,6 +77,7 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
   const close = () => {
     setSkipped([]);
     setAdded(0);
+    setCreatedIds([]);
     setError(null);
     onClose();
   };
@@ -109,16 +124,19 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
       "data" in response && response.data ? response.data : (response as ImportResult);
     const count = result.successCount ?? 0;
     const failed = result.failedRows ?? [];
+    const ids = salescenta.data?.connected ? (result.createdEmployeeIds ?? []) : [];
 
     form.reset();
     setFileName(null);
     if (failed.length) {
       setAdded(count);
       setSkipped(failed);
+      setCreatedIds(ids);
       return;
     }
     toast.success(count === 1 ? "1 employee added" : `${count} employees added`, { description: "Each of them gets an email inviting them to sign in." });
     close();
+    if (ids.length) askSalesCenta(ids);
   };
 
   return (
@@ -227,6 +245,18 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
           <Button variant="outline" onClick={close}>
             {skipped.length ? "Close" : "Cancel"}
           </Button>
+          {skipped.length && createdIds.length ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                const ids = createdIds;
+                close();
+                askSalesCenta(ids);
+              }}
+            >
+              Who will use SalesCenta?
+            </Button>
+          ) : null}
           <Button onClick={form.handleSubmit(onSubmit)} isLoading={form.formState.isSubmitting}>
             Add
           </Button>

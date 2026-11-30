@@ -10,7 +10,7 @@ import { Button } from "@/shared/ui/button";
 import { PROVIDER_NAMES, RESULT_CHANNEL, RESULT_MESSAGE } from "../use-connect";
 
 /**
- * Where a connect popup ends when it can't message the tab that opened it.
+ * Where a connect tab ends when it can't message the tab that opened it.
  * Tells that tab over a same-origin channel, then closes; if the browser
  * won't let it close, says so.
  */
@@ -54,7 +54,7 @@ export function ConnectDone() {
           </h1>
           <p className="text-sm text-ink-3">
             {stillOpen
-              ? "You can close this window and carry on in CentaHR."
+              ? "You can close this tab and carry on in CentaHR."
               : ok
                 ? "Finishing up…"
                 : "Close this window and try again from CentaHR."}

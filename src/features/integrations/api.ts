@@ -52,9 +52,14 @@ export type IntegrationsCatalog = {
   /** Shown as "Coming soon" and switched off (e.g. Google, while its review is pending). */
   comingSoon?: string[];
   /** What this server has been set up to offer. */
-  available: Record<CalendarProvider | "slack" | "google_workspace" | "calendar_feeds", boolean>;
+  available: Record<
+    CalendarProvider | "slack" | "salescenta" | "google_workspace" | "calendar_feeds",
+    boolean
+  >;
   people: Record<CalendarProvider, { connected: number; needsAttention: number }>;
   slack: Connection | null;
+  /** The company's SalesCenta account, once connected. */
+  salescenta?: Connection | null;
   workspace: { clientId: string; serviceAccount: string; scopes: string[] } | null;
 };
 
@@ -161,10 +166,10 @@ export function useUpdateSettings<K extends SettingsKey>(key: K) {
 /** Asks the API for the provider's sign-in page, and where to come back to. */
 export function useConnectUrl() {
   const axios = useAxiosAuth();
-  return async (target: CalendarProvider | "slack", returnTo: string) => {
+  return async (target: CalendarProvider | "slack" | "salescenta", returnTo: string) => {
     const path =
-      target === "slack"
-        ? "/api/integrations/slack/connect"
+      target === "slack" || target === "salescenta"
+        ? `/api/integrations/${target}/connect`
         : `/api/integrations/calendar/${target}/connect`;
     const res = await axios.get(path, { params: { returnTo } });
     return res.data.data.url as string;
