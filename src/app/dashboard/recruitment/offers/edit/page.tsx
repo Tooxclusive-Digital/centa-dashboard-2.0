@@ -9,7 +9,7 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { formatSource } from "@/shared/utils/formatSource";
 import Mustache from "mustache";
 import FormError from "@/shared/ui/form-error";
@@ -31,7 +31,6 @@ export default function OfferEditPage() {
   const offerId = searchParams.get("offerId");
   const router = useRouter();
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [userInput, setUserInput] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<"form" | "preview">("form");
   const [error, setError] = useState<string | null>(null);
@@ -67,13 +66,9 @@ export default function OfferEditPage() {
     );
 
     if (missing.length > 0) {
-      toast({
-        title: "Missing Fields",
-        description: `Please fill in the following fields: ${missing.join(
+      toast.error("Missing Fields", { description: `Please fill in the following fields: ${missing.join(
           ", ",
-        )}`,
-        variant: "destructive",
-      });
+        )}` });
       return;
     }
 

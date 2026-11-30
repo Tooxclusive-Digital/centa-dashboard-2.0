@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -31,6 +32,7 @@ import { MultiSelect } from "@/shared/ui/multi-select";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import ScorecardTemplateSelector from "./ScorecardTemplateSelector";
 import EmailTemplateSelector from "./EmailTemplateSelector";
+import { BookingCalendarNote, BusyWarning } from "@/features/integrations/ui/booking-calendar";
 
 const scheduleSchema = z.object({
   scheduledFor: z.string().min(1, "Required"),
@@ -52,7 +54,8 @@ interface ScheduleInterviewModalProps {
   applicationId: string;
   stage: "phone_screen" | "tech" | "onsite" | "final";
   candidateEmail: string;
-  eventId?: string; // Optional prop for existing event ID
+  /** No longer used: the API keeps the calendar event in step. */
+  eventId?: string;
   interviewId?: string; // Optional prop for rescheduling
 }
 
@@ -63,7 +66,6 @@ export function ScheduleInterviewModal({
   applicationId,
   stage,
   candidateEmail,
-  eventId = "", // Default to empty string if not provided
   interviewId,
 }: ScheduleInterviewModalProps) {
   const [isLoading, setIsLoading] = useState(false);
@@ -75,17 +77,6 @@ export function ScheduleInterviewModal({
       const res = await axiosInstance.get(
         "/api/interviews/scorecards-templates",
       );
-      return res.data.data;
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        return [];
-      }
-    }
-  };
-
-  const fetchGoogle = async () => {
-    try {
-      const res = await axiosInstance.get("/api/google");
       return res.data.data;
     } catch (error) {
       if (isAxiosError(error) && error.response) {
@@ -131,12 +122,6 @@ export function ScheduleInterviewModal({
     queryKey: ["user"],
     queryFn: fetchCompanyUsers,
     enabled: !!session?.backendTokens?.accessToken,
-  });
-
-  const { data: googleConnected } = useQuery({
-    queryKey: ["google"],
-    queryFn: fetchGoogle,
-    enabled: Boolean(session?.backendTokens?.accessToken),
   });
 
   const {
@@ -195,80 +180,31 @@ export function ScheduleInterviewModal({
 
   const onSubmit = async (values: ScheduleFormValues) => {
     setIsLoading(true);
-
-    const selectedInterviewers = users?.filter((i) =>
-      values.interviewerIds.includes(i.id),
-    );
-
-    const interviewerEmails = [
-      candidateEmail, // always include the candidate
-      ...(selectedInterviewers ? selectedInterviewers.map((i) => i.email) : []),
-    ];
-
+    // The API puts it on the scheduler's connected calendar, inviting the
+    // candidate and interviewers, with a video link for virtual interviews.
     const payload = {
       applicationId,
       stage,
       scheduledFor: new Date(values.scheduledFor).toISOString(),
       durationMins: values.durationMins,
-      interviewerIds: values.interviewerIds, // still storing IDs
-      interviewerEmails, // use emails for scheduling
+      interviewerIds: values.interviewerIds,
       scorecardTemplateId: values.scorecardTemplateId,
-      emailTemplateId: values.emailTemplateId || null, // optional
+      emailTemplateId: values.emailTemplateId || undefined,
       mode: values.mode,
+      meetingLink: values.manualLink?.trim() || undefined,
     };
-
     try {
-      if (interviewId && eventId) {
-        const res = await fetch("/api/integrations/google/reschedule", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...payload,
-            eventId,
-          }),
-        });
-
-        if (!res.ok) throw new Error("Failed to schedule interview");
-
-        const data = await res.json();
-
-        await rescheduleInterview({
-          ...payload,
-          meetingLink: data.meetingLink,
-          eventId: data.eventId, // Use the updated event IDeventId: data.eventId, // Use the updated event ID
-        });
-      } else {
-        let eventId: string | null = null;
-        let meetingLink: string | null = null;
-        if (googleConnected && googleConnected.id) {
-          const res = await fetch("/api/integrations/google/interview", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-
-          if (!res.ok) throw new Error("Failed to schedule interview");
-
-          const data = await res.json();
-
-          eventId = data.eventId;
-          meetingLink = data.meetingLink;
-        } else {
-          meetingLink = values.manualLink || null;
-        }
-
-        await saveInterview({
-          ...payload,
-          meetingLink: meetingLink ?? null,
-          eventId: eventId ?? null,
-        });
-      }
-    } catch (err) {
-      console.error("Schedule error:", err);
+      if (interviewId) await rescheduleInterview(payload);
+      else await saveInterview(payload);
     } finally {
       setIsLoading(false);
     }
   };
+
+  const watchedTime = form.watch("scheduledFor");
+  const watchedMinutes = Number(form.watch("durationMins")) || 30;
+  const watchedInterviewers = form.watch("interviewerIds");
+  const watchedMode = form.watch("mode");
 
   if (
     status === "loading" ||
@@ -283,7 +219,7 @@ export function ScheduleInterviewModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{eventId ? "Reschedule Interview" : "Schedule Interview"}</DialogTitle>
+          <DialogTitle>{interviewId ? "Reschedule interview" : "Schedule interview"}</DialogTitle>
         </DialogHeader>
           <Form {...form}>
             <form className="space-y-4 py-4">
@@ -396,28 +332,22 @@ export function ScheduleInterviewModal({
                 )}
               />
 
-              {googleConnected && googleConnected.id ? (
-                <p className="text-sm text-ink-3 font-medium">
-                  Google Meet link will be generated automatically.
-                </p>
-              ) : (
-                <FormField
-                  control={form.control}
-                  name="manualLink"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Meeting link</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://meet.example.com/..."
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
+              <FormField
+                control={form.control}
+                name="manualLink"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Meeting link (optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://meet.example.com/..." {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Leave empty to get one from your connected calendar.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="mode"
@@ -445,6 +375,17 @@ export function ScheduleInterviewModal({
               />
             </form>
           </Form>
+          <div className="flex flex-col gap-3">
+            <BusyWarning
+              userIds={[
+                ...(session?.user?.id ? [session.user.id] : []),
+                ...(watchedInterviewers ?? []),
+              ]}
+              start={watchedTime ? new Date(watchedTime) : null}
+              minutes={watchedMinutes}
+            />
+            <BookingCalendarNote feature="interviews" video={watchedMode === "virtual"} />
+          </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel

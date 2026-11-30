@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import React, { useState } from "react";
 import { InterviewerWithScorecard } from "@/types/application";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "@/lib/axios";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -29,7 +29,6 @@ const GradingSection = ({
 }) => {
   const { data: session, status } = useSession();
   const axiosInstance = useAxiosAuth();
-  const { toast } = useToast();
   const [isEditing, setIsEditing] = useState<Record<string, boolean>>({});
   const [grades, setGrades] = useState<Record<string, number>>({});
   const [comments, setComments] = useState<Record<string, string>>({});
@@ -86,11 +85,7 @@ const GradingSection = ({
       if (!scorecard) continue;
 
       if (Object.keys(grades).length < scorecard.criteria.length) {
-        toast({
-          title: "No grades submitted",
-          description: `Please grade all criteria for ${interviewer.scorecard?.name}'s scorecard.`,
-          variant: "destructive",
-        });
+        toast.error("No grades submitted", { description: `Please grade all criteria for ${interviewer.scorecard?.name}'s scorecard.` });
         return;
       }
 

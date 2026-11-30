@@ -8,7 +8,7 @@ import { Label } from "@/shared/ui/label";
 import { CheckCircle } from "lucide-react";
 import Loading from "@/shared/ui/loading";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useSession } from "next-auth/react";
@@ -55,7 +55,6 @@ function Saved({ k, savedKey }: { k: string; savedKey: string | null }) {
 export default function FeedbackSettings() {
   const axios = useAxiosAuth();
   const { data: session } = useSession();
-  const { toast } = useToast();
   const [settings, setSettings] = useState<FeedbackSettingsState | null>(null);
   const [savedKey, setSavedKey] = useState<string | null>(null);
 
@@ -95,11 +94,7 @@ export default function FeedbackSettings() {
       await axios.patch("/api/feedback/settings", { [key]: newVal });
       showSaved(key);
     } catch (err) {
-      toast({
-        title: `Failed to update ${key}`,
-        variant: "destructive",
-        description: errorMessage(err),
-      });
+      toast.error(`Failed to update ${key}`, { description: errorMessage(err) });
     }
   };
 
@@ -143,11 +138,7 @@ export default function FeedbackSettings() {
       });
       showSaved(`${group}-${updatedRule.type}`);
     } catch (err) {
-      toast({
-        title: `Failed to update rule: ${updatedRule.type}`,
-        variant: "destructive",
-        description: errorMessage(err),
-      });
+      toast.error(`Failed to update rule: ${updatedRule.type}`, { description: errorMessage(err) });
     }
   };
 

@@ -1,5 +1,6 @@
-import IntegrationsClient from "@/features/integrations/ui/IntegrationsClient";
+import { redirect } from "next/navigation";
 
+/** Integrations moved into Settings. */
 export default function Page() {
-  return <IntegrationsClient />;
+  redirect("/dashboard/settings/integrations");
 }

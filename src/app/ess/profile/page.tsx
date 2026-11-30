@@ -5,7 +5,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { FiBriefcase, FiCreditCard, FiFileText, FiUser } from "react-icons/fi";
+import { FiBriefcase, FiCreditCard, FiFileText, FiLink, FiUser } from "react-icons/fi";
 
 import { CompensationCard } from "@/app/dashboard/employees/_components/jobs/CompensationCard";
 import { EmploymentDetailsCard } from "@/app/dashboard/employees/_components/jobs/EmploymentDetailsCard";
@@ -16,6 +16,7 @@ import { FamilyCard } from "@/app/dashboard/employees/_components/personal/Famil
 import { HistoryCard } from "@/app/dashboard/employees/_components/personal/HistoryCard";
 import { ProfileCard } from "@/app/dashboard/employees/_components/personal/ProfileCard";
 import { OrgChartView } from "@/features/company/org-chart/ui/org-chart-view";
+import { MyConnections } from "@/features/integrations/ui/my-connections";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
@@ -118,6 +119,9 @@ function MyProfile() {
           <TabsTrigger value="org-chart" icon={<FiFileText size={16} />}>
             Org chart
           </TabsTrigger>
+          <TabsTrigger value="connections" icon={<FiLink size={16} />}>
+            Connections
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="personal" className="space-y-6">
@@ -167,6 +171,10 @@ function MyProfile() {
           ) : (
             <PayslipDetailsTable payslipSummary={data.payslipSummary} />
           )}
+        </TabsContent>
+
+        <TabsContent value="connections">
+          <MyConnections className="flex max-w-[840px] flex-col gap-4 sm:gap-5" />
         </TabsContent>
 
         <TabsContent value="org-chart">

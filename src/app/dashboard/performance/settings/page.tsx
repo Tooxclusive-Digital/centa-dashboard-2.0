@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
@@ -67,7 +67,6 @@ function FrequencySelect({
 
 function SettingsForm({ initial }: { initial: PerformanceSettings }) {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [s, setS] = useState(initial);
 
   const save = async <K extends keyof PerformanceSettings>(
@@ -79,10 +78,10 @@ function SettingsForm({ initial }: { initial: PerformanceSettings }) {
     setS((current) => ({ ...current, [field]: value }));
     try {
       await axios.patch("/api/performance-settings/update", { key: apiKey, value });
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
       setS((current) => ({ ...current, [field]: previous }));
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   };
 

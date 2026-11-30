@@ -9,7 +9,7 @@ import { useSession } from "next-auth/react";
 import PageHeader from "@/shared/ui/page-header";
 import { format } from "date-fns";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Download } from "lucide-react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { ClientGuard } from "@/lib/guard/ClientGuard";
@@ -46,7 +46,6 @@ export default function PayrollApprovalPage({ params }: Props) {
   const { data: session, status } = useSession();
   const axiosInstance = useAxiosAuth();
   const [isLoadingDownload, setIsLoadingDownload] = useState(false);
-  const { toast } = useToast();
   const [remarks, setRemarks] = useState("");
 
   const fetchApprovalStatus = async (
@@ -102,18 +101,10 @@ export default function PayrollApprovalPage({ params }: Props) {
       if (url) {
         window.open(url, "_blank");
       } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to get download link.",
-        });
+        toast.error("Error", { description: "Failed to get download link." });
       }
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Something went wrong.",
-      });
+      toast.error("Error", { description: "Something went wrong." });
     } finally {
       setIsLoadingDownload(false);
     }

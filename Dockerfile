@@ -17,7 +17,7 @@
 #   (next.config.mjs).
 # Read when the server runs, so they go in as environment variables:
 # API_URL again (server-side calls), AUTH_SECRET, NEXTAUTH_URL,
-# AUTH_TRUST_HOST, GOOGLE_CLIENT_SECRET, OPENAI_API_KEY, LOGTAIL_*.
+# AUTH_TRUST_HOST, OPENAI_API_KEY, LOGTAIL_*.
 
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app
@@ -33,8 +33,6 @@ ARG API_URL
 ARG NEXT_PUBLIC_BACKEND_URL
 ARG NEXT_PUBLIC_PUSHER_APP_KEY
 ARG NEXT_PUBLIC_PUSHER_CLUSTER
-ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID
-ARG NEXT_PUBLIC_GOOGLE_REDIRECT_URI
 ARG NEXT_PUBLIC_ZENDESK_CLIENT_ID
 
 # Same memory ceiling as CI; the build runs out at Node's default.

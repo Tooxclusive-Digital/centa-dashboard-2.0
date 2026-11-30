@@ -22,7 +22,7 @@ export function OAuthErrorView() {
           title="We couldn’t connect Google"
           description={`${errorMessage} You can try again from Integrations.`}
         />
-        <AuthButtonLink href="/dashboard/integrations">
+        <AuthButtonLink href="/dashboard/settings/integrations">
           <ArrowLeftIcon strokeWidth={2} />
           Back to integrations
         </AuthButtonLink>

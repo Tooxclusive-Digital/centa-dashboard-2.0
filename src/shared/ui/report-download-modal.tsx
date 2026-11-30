@@ -2,7 +2,7 @@
 
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useState } from "react";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { BiExport } from "react-icons/bi";
@@ -34,7 +34,6 @@ export const ReportDownloadModal = ({
   const [selectedFormat, setSelectedFormat] = useState("bank");
   const [loading, setLoading] = useState(false);
   const axiosInstance = useAxiosAuth();
-  const { toast } = useToast();
 
   const reportRoutes: Record<string, string> = {
     bank: "payment-advice",
@@ -65,18 +64,10 @@ export const ReportDownloadModal = ({
         window.open(fileUrl, "_blank");
         setIsOpen(false);
       } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: `${reportRoutes[selectedFormat]} report not available`,
-        });
+        toast.error("Error", { description: `${reportRoutes[selectedFormat]} report not available` });
       }
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: `${reportRoutes[selectedFormat]} report not available`,
-      });
+      toast.error("Error", { description: `${reportRoutes[selectedFormat]} report not available` });
     } finally {
       setLoading(false);
     }

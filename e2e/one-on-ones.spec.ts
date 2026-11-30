@@ -32,7 +32,8 @@ test("scheduling a 1-on-1 sends the day and time chosen", async ({ page }) => {
   await expect(dialog.getByRole("button", { name: /pick a date/i })).toHaveCount(0);
   await expect(dialog.getByLabel("Time")).toHaveValue("09:00");
 
-  await dialog.getByRole("combobox").click();
+  // The first is the person; the second is the length.
+  await dialog.getByRole("combobox").first().click();
   await page.getByRole("option").first().click();
   await dialog.getByLabel("Time").fill("14:30");
   await dialog.getByRole("button", { name: "Schedule" }).click();

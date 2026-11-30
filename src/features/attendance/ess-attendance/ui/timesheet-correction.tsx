@@ -5,7 +5,7 @@ import { format, parseISO } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard } from "@/shared/ui/dashboard-card";
@@ -39,7 +39,6 @@ const KEY = ["attendance-corrections", "mine"];
 export function RequestCorrectionButton() {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [workDate, setWorkDate] = useState("");
   const [clockIn, setClockIn] = useState("");
@@ -66,10 +65,10 @@ export function RequestCorrectionButton() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: KEY });
-      toast({ title: "Sent to your manager", variant: "success" });
+      toast.success("Sent to your manager");
       setOpen(false);
     },
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 
   return (

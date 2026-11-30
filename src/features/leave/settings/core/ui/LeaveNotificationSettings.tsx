@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
@@ -22,7 +22,6 @@ const TOGGLES: { key: keyof LeaveNotificationSettingsData; label: string }[] = [
 ];
 
 export default function LeaveNotificationSettings() {
-  const { toast } = useToast();
   const { data, isPending, refetch, updateNotifications } = useLeaveNotificationSettings();
 
   const [notifications, setNotifications] = useState<LeaveNotificationSettingsData>({
@@ -46,9 +45,9 @@ export default function LeaveNotificationSettings() {
     setNotifications(next);
     try {
       await updateNotifications(next);
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   }
 

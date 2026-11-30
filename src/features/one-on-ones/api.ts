@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
@@ -37,6 +37,10 @@ export type AgendaItem = {
 export type Meeting = {
   id: string;
   scheduledFor: string;
+  durationMins?: number;
+  /** The video link, when it's on the manager's connected calendar. */
+  meetingLink?: string | null;
+  onCalendar?: boolean;
   status: MeetingRow["status"];
   sharedNotes: string;
   myRole: MeetingRow["myRole"];
@@ -73,8 +77,7 @@ export function useMeeting(id: string) {
 export function useMeetingActions(id: string) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const failed = (error: unknown) => toast({ title: extractErrorMessage(error), variant: "destructive" });
+  const failed = (error: unknown) => toast.error(extractErrorMessage(error));
   const swap = (meeting: Meeting) => {
     queryClient.setQueryData(["one-on-ones", id], meeting);
     void queryClient.invalidateQueries({ queryKey: ["one-on-ones"], exact: true });
@@ -115,11 +118,10 @@ export function useMeetingActions(id: string) {
 export function useCreateMeeting() {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   return useMutation({
-    mutationFn: async (body: { reportEmployeeId: string; scheduledFor: string }) =>
+    mutationFn: async (body: { reportEmployeeId: string; scheduledFor: string; durationMins?: number }) =>
       (await axios.post("/api/one-on-ones", body)).data.data as { id: string },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["one-on-ones"] }),
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 }

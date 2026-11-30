@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { SavedNumberInput, SettingRow } from "@/shared/ui/setting-controls";
@@ -15,7 +15,6 @@ type Timing = { remindAfterDays: number; escalateAfterDays: number };
 /** When waiting requests nudge the approver, then go up the line. */
 export default function ApprovalTimingSettings() {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const { data, isPending, refetch } = useReport<Timing>(["approvals", "settings"], "/api/approvals/settings");
   const [timing, setTiming] = useState<Timing | null>(null);
 
@@ -31,10 +30,10 @@ export default function ApprovalTimingSettings() {
     setTiming(next);
     try {
       await axios.patch("/api/approvals/settings", next);
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch (error) {
       setTiming(previous);
-      toast({ title: extractErrorMessage(error), variant: "destructive" });
+      toast.error(extractErrorMessage(error));
     }
   };
 

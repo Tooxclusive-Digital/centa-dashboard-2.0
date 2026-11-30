@@ -3,6 +3,7 @@ import {
   FaBullhorn,
   FaClipboardCheck,
   FaLock,
+  FaPlug,
   FaRegMoneyBillAlt,
   FaUser,
   FaUsersCog,
@@ -29,6 +30,13 @@ export const settingsItems = [
     description: "Automatic posts, such as staff birthdays.",
     link: "/dashboard/settings/announcements",
     icon: <FaBullhorn size={18} />,
+  },
+  {
+    category: "Company",
+    title: "Integrations",
+    description: "Google and Outlook calendars, Slack and calendar links.",
+    link: "/dashboard/settings/integrations",
+    icon: <FaPlug size={18} />,
   },
   {
     category: "Reimbursements",

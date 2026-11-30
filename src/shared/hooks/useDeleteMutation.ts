@@ -1,6 +1,6 @@
 import { axiosInstance } from "@/lib/axios";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
@@ -22,7 +22,6 @@ export function useDeleteMutation({
   onSuccess,
   onError,
 }: DeleteMutationParams) {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   /**
@@ -43,11 +42,7 @@ export function useDeleteMutation({
       });
 
       if (res.status === 200 || res.status === 204) {
-        toast({
-          title: successMessage,
-          description: "The item has been successfully removed.",
-          variant: "success",
-        });
+        toast.success(successMessage, { description: "The item has been successfully removed." });
 
         onClose?.(); // Close modal if provided
 
@@ -70,11 +65,7 @@ export function useDeleteMutation({
       setError?.(errorMessage);
 
       // Show error toast
-      toast({
-        title: "Error",
-        description: errorMessage,
-        variant: "destructive",
-      });
+      toast.error("Error", { description: errorMessage });
 
       onError?.(errorMessage);
       return false;

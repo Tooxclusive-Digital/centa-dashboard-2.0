@@ -1,6 +1,6 @@
 import { axiosInstance } from "@/lib/axios";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
@@ -25,7 +25,6 @@ export function useUpdateMutation<T>({
   onError,
   method = "PATCH",
 }: UpdateMutationParams<T>) {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
 
@@ -51,11 +50,7 @@ export function useUpdateMutation<T>({
       });
 
       if (res.data && successMessage) {
-        toast({
-          title: successMessage,
-          description: "successful",
-          variant: "success",
-        });
+        toast.success(successMessage, { description: "successful" });
 
         onClose?.(); // Close modal if provided
 
@@ -78,11 +73,7 @@ export function useUpdateMutation<T>({
       setError?.(errorMessage);
 
       // Show error toast
-      toast({
-        title: "Error",
-        description: errorMessage,
-        variant: "destructive",
-      });
+      toast.error("Error", { description: errorMessage });
 
       onError?.(errorMessage);
     }

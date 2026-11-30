@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { isAxiosError } from "@/lib/axios";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 
@@ -17,7 +17,6 @@ export type RegisterValues = z.infer<typeof RegisterSchema>;
 
 export function useRegister() {
   const axiosInstance = useAxiosAuth();
-  const { toast } = useToast();
   const router = useRouter();
 
   const [stage, setStage] = useState<0 | 1>(0);
@@ -116,7 +115,7 @@ export function useRegister() {
         );
 
         if (res.status === 201) {
-          toast({ variant: "success", title: "Account Created" });
+          toast.success("Account Created");
           // Pass the address along so the verify screen can show where the code went.
           router.push(
             `/verify-email?email=${encodeURIComponent(values.email)}`,
@@ -132,7 +131,7 @@ export function useRegister() {
         setError(getErrorMessage(err));
       }
     },
-    [axiosInstance, router, toast],
+    [axiosInstance, router],
   );
 
   return useMemo(

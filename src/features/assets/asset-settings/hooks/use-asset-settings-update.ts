@@ -1,12 +1,11 @@
 "use client";
 
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import type { AssetSettingsUpdateKey } from "../types/asset-settings.type";
 
 export function useAssetSettingsUpdate() {
   const axiosAuth = useAxiosAuth();
-  const { toast } = useToast();
 
   const updateAssetSetting = async (
     key: AssetSettingsUpdateKey,
@@ -19,10 +18,10 @@ export function useAssetSettingsUpdate() {
         value,
       });
 
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
       return true;
     } catch {
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
       onErrorRevert?.();
       return false;
     }
