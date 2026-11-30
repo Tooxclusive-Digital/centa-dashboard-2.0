@@ -9,6 +9,8 @@ import { DashboardCard } from "@/shared/ui/dashboard-card";
 import { FormPage, FormPageFallback } from "@/shared/ui/form-page";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { useRouter } from "next/navigation";
+import { useSalesCentaOptions } from "@/features/integrations/salescenta/api";
+import { accessStepUrl } from "@/features/integrations/salescenta/ui/access-step";
 import { Button } from "@/shared/ui/button";
 import {
   Form,
@@ -67,6 +69,7 @@ const FORM_ID = "entity-form";
 
 export const OnboardingInviteForm = () => {
   const router = useRouter();
+  const salescenta = useSalesCentaOptions();
   const [error, setError] = useState("");
   const [isJobRoleOpen, setIsJobRoleOpen] = useState(false);
   const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
@@ -93,7 +96,15 @@ export const OnboardingInviteForm = () => {
     endpoint: "/api/employees",
     successMessage: "Invite sent",
     refetchKey: "onboarding-employees onboarding",
-    onSuccess: () => router.push(LIST),
+    // With SalesCenta connected, ask "Will they use SalesCenta?" next.
+    onSuccess: (created) => {
+      const id = (created as { data?: { id?: unknown } } | undefined)?.data?.id;
+      router.push(
+        salescenta.data?.connected && typeof id === "string"
+          ? accessStepUrl({ employeeIds: [id], from: "hire", next: LIST })
+          : LIST,
+      );
+    },
   });
 
   const onSubmit = async (values: z.infer<typeof employeeProfile>) => {

@@ -13,6 +13,7 @@ export const PROVIDER_NAMES: Record<string, string> = {
   google_calendar: "Google Calendar",
   microsoft_calendar: "Outlook Calendar",
   slack: "Slack",
+  salescenta: "SalesCenta",
 };
 
 /** Where the popup lands when it can't talk to this tab directly. */
@@ -21,7 +22,7 @@ export const DONE_PATH = "/integrations/done";
 export const RESULT_CHANNEL = "centa-integrations";
 export const RESULT_MESSAGE = "CENTA_INTEGRATION_RESULT";
 
-type Target = CalendarProvider | "slack";
+type Target = CalendarProvider | "slack" | "salescenta";
 type Result = { provider: string; ok: boolean };
 
 /** A result message from the API's callback page or the done page. */
@@ -55,13 +56,23 @@ function popupFeatures() {
  * link between the windows (some sign-in pages do), the popup lands on
  * DONE_PATH instead, which tells this tab over a same-origin channel. With
  * popups blocked, it signs in in this tab and comes back.
+ *
+ * `onConnected` runs after a successful connection, e.g. to go on to the
+ * next step.
  */
-export function useConnect() {
+export function useConnect(options: { onConnected?: (provider: string) => void } = {}) {
   const getUrl = useConnectUrl();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<Target | null>(null);
   const popup = useRef<Window | null>(null);
   const watcher = useRef<number | null>(null);
+  const onConnected = useRef(options.onConnected);
+  useEffect(() => {
+    onConnected.current = options.onConnected;
+  });
+  // The attempt in progress: a result can arrive twice (message and channel),
+  // and the next step should only follow this tab's own attempt.
+  const attempt = useRef<Target | null>(null);
 
   const stopWatching = () => {
     if (watcher.current) window.clearInterval(watcher.current);
@@ -78,6 +89,8 @@ export function useConnect() {
       setPending(null);
       void queryClient.invalidateQueries({ queryKey: ["integrations"] });
       showResult(result);
+      if (result.ok && attempt.current === result.provider) onConnected.current?.(result.provider);
+      attempt.current = null;
     };
     const onMessage = (event: MessageEvent) => finish(readResult(event.data));
     window.addEventListener("message", onMessage);
@@ -94,6 +107,7 @@ export function useConnect() {
     // Opened straight away, while the click still counts as the person's own.
     const win = window.open("", "centa-connect", popupFeatures());
     setPending(target);
+    attempt.current = target;
 
     if (!win) {
       try {
@@ -137,11 +151,15 @@ export function useConnect() {
 }
 
 /** After signing in in this tab (popups blocked): says how it went, then tidies the URL. */
-export function useConnectResult() {
+export function useConnectResult(options: { onConnected?: (provider: string) => void } = {}) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const shown = useRef(false);
+  const onConnected = useRef(options.onConnected);
+  useEffect(() => {
+    onConnected.current = options.onConnected;
+  });
 
   useEffect(() => {
     const integration = params.get("integration");
@@ -154,5 +172,6 @@ export function useConnectResult() {
     rest.delete("result");
     const query = rest.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    if (result === "connected") onConnected.current?.(integration);
   }, [params, pathname, router]);
 }
