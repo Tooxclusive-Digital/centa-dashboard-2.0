@@ -23,6 +23,7 @@ import {
 import { FormActions } from "@/shared/ui/form-actions";
 import FormError from "@/shared/ui/form-error";
 import { Input } from "@/shared/ui/input";
+import { MyConnections } from "@/features/integrations/ui/my-connections";
 import PageHeader from "@/shared/ui/page-header";
 import type { User } from "@/types/user.type";
 
@@ -136,6 +137,9 @@ export default function UserProfile({ user }: { user: User }) {
           </DashboardCard>
         </form>
       </Form>
+
+      {/* Saved as they change, so outside the form above. */}
+      <MyConnections className="mt-4 flex max-w-[840px] flex-col gap-4 sm:mt-5 sm:gap-5" />
 
       <FormActions>
         <Button type="submit" form={FORM_ID} isLoading={form.formState.isSubmitting}>

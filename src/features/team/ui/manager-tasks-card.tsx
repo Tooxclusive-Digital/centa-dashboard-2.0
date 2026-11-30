@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { DashboardCard } from "@/shared/ui/dashboard-card";
@@ -14,12 +14,11 @@ import type { ManagerTask } from "../types";
 export function ManagerTasksCard({ tasks }: { tasks: ManagerTask[] }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
 
   const complete = useMutation({
     mutationFn: (task: ManagerTask) => axios.patch(`/api/team/tasks/${task.kind}/${task.id}/complete`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team"] }),
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 
   if (!tasks.length) return null;

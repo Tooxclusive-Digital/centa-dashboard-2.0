@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Button } from "@/shared/ui/button";
 import { DateInput } from "@/shared/ui/date-input";
@@ -28,7 +28,6 @@ type Choice = "confirm" | "extend" | "end";
 export function RecommendProbationDialog({ item, onClose }: { item: ComingUp | null; onClose: () => void }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const [choice, setChoice] = useState<Choice>("confirm");
   const [newEndDate, setNewEndDate] = useState("");
   const [note, setNote] = useState("");
@@ -48,10 +47,10 @@ export function RecommendProbationDialog({ item, onClose }: { item: ComingUp | n
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["team"] });
-      toast({ title: "Sent to HR", variant: "success" });
+      toast.success("Sent to HR");
       onClose();
     },
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 
   return (

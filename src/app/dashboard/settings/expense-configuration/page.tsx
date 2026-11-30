@@ -2,7 +2,7 @@
 
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import type { ChainStep } from "@/shared/ui/approval-steps-editor";
 import { ApprovalWorkflowCard } from "@/shared/ui/approval-workflow-card";
 import { Skeleton } from "@/shared/ui/dashboard-card";
@@ -18,16 +18,15 @@ type ExpenseSettings = { multiLevelApproval: boolean; approverChain: ChainStep[]
 
 export default function ExpenseApprovalSettings() {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const { data, isPending, refetch } = useReport<ExpenseSettings>(["expense-approval-settings"], "/api/expense-settings");
 
   const save = async (key: string, value: boolean | string[], undo?: () => void) => {
     try {
       await axios.patch("/api/expense-settings/update-expense-setting", { key, value });
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
       undo?.();
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   };
 

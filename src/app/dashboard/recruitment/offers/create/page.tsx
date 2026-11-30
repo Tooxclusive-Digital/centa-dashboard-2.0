@@ -11,7 +11,7 @@ import { Button } from "@/shared/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import { formatSource } from "@/shared/utils/formatSource";
 import Mustache from "mustache";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DateInput } from "@/shared/ui/date-input";
 import { useSession } from "next-auth/react";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
@@ -50,7 +50,6 @@ export default function OfferCreatePage() {
   const templateId = searchParams.get("templateId");
   const newStageId = searchParams.get("newStageId");
   const axios = useAxiosAuth();
-  const { toast } = useToast();
 
   const [userInput, setUserInput] = useState<Record<string, InputValue>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -97,13 +96,9 @@ export default function OfferCreatePage() {
       (key) => !allData[key] && !SIGNATURE_FIELDS.has(key),
     );
     if (missing.length > 0) {
-      toast({
-        title: "Missing Fields",
-        description: `Please fill in the following fields: ${missing.join(
+      toast.error("Missing Fields", { description: `Please fill in the following fields: ${missing.join(
           ", ",
-        )}`,
-        variant: "destructive",
-      });
+        )}` });
       return;
     }
 
@@ -120,11 +115,7 @@ export default function OfferCreatePage() {
       );
     } catch (error) {
       console.error("Error creating offer:", error);
-      toast({
-        title: "Error",
-        description: "Failed to create offer letter. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Error", { description: "Failed to create offer letter. Please try again." });
       return;
     } finally {
       setIsSubmitting(false);

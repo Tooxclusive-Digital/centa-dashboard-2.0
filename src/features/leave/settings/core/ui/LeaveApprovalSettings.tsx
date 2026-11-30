@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { ApprovalStepsEditor, type ChainStep } from "@/shared/ui/approval-steps-editor";
@@ -12,7 +12,6 @@ import { useLeaveApprovalSettings } from "../hooks/use-leave-approval-settings";
 import { SavedNumberInput, SettingRow } from "@/shared/ui/setting-controls";
 
 export default function LeaveApprovalSettings() {
-  const { toast } = useToast();
   const { data, isPending, refetch, updateSetting } = useLeaveApprovalSettings();
 
   const [enabled, setEnabled] = useState(false);
@@ -32,10 +31,10 @@ export default function LeaveApprovalSettings() {
   async function save(key: string, value: unknown, undo?: () => void) {
     try {
       await updateSetting(key, value);
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
       undo?.();
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   }
 

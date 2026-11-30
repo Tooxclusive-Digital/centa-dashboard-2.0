@@ -41,9 +41,9 @@ export default function JobListingPage() {
     <>
       <PageHeader title="Jobs">
         <Button variant="outline" asChild>
-          <Link href="/dashboard/integrations">
+          <Link href="/dashboard/settings/integrations">
             <FaPlug />
-            Integrate
+            Integrations
           </Link>
         </Button>
         <Button asChild>

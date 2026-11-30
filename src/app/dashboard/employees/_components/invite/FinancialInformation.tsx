@@ -19,13 +19,12 @@ import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { FormType } from "./EmployeeInvite";
 import React, { useEffect, useState } from "react";
 import { nigerianBanks } from "@/features/employees/config/banks.data";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 
 const FinancialInformation = ({ form }: { form: FormType }) => {
   const [isVerifying, setIsVerifying] = useState(false);
-  const { toast } = useToast();
   const axiosAuth = useAxiosAuth();
   const [error, setError] = useState<string | null>(null);
   const { bankName, bankAccountNumber } = form.watch();
@@ -54,11 +53,7 @@ const FinancialInformation = ({ form }: { form: FormType }) => {
 
       if (res.data?.status) {
         form.setValue("bankAccountName", res.data.data.account_name);
-        toast({
-          variant: "success",
-          title: "Account Verified",
-          description: `Account Name: ${res.data.data.account_name}`,
-        });
+        toast.success("Account Verified", { description: `Account Name: ${res.data.data.account_name}` });
         setError(null);
       } else {
         setError("Invalid account details. Please check again.");

@@ -7,7 +7,7 @@ import { isAxiosError } from "axios";
 import { useSession } from "next-auth/react";
 
 import { RankedBars, ReportBarChart } from "@/features/reports/ui/report-charts";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
@@ -51,7 +51,6 @@ type Calibration = {
 
 function AdjustDialog({ row, onClose, onSaved }: { row: Row | null; onClose: () => void; onSaved: () => void }) {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [score, setScore] = useState("");
   const [reason, setReason] = useState("");
 
@@ -66,11 +65,11 @@ function AdjustDialog({ row, onClose, onSaved }: { row: Row | null; onClose: () 
   const save = useMutation({
     mutationFn: () => axios.patch(`/api/calibration/${row?.assessmentId}`, { score: value, reason: reason.trim() }),
     onSuccess: () => {
-      toast({ title: "Score updated", variant: "success" });
+      toast.success("Score updated");
       onSaved();
       onClose();
     },
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 
   return (
@@ -111,7 +110,6 @@ export function CalibrationView() {
   const { data: session } = useSession();
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const [cycleId, setCycleId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Row | null>(null);
 
@@ -126,7 +124,7 @@ export function CalibrationView() {
   const undo = useMutation({
     mutationFn: (id: string) => axios.patch(`/api/calibration/${id}`, { score: null }),
     onSuccess: refresh,
-    onError: (err) => toast({ title: extractErrorMessage(err), variant: "destructive" }),
+    onError: (err) => toast.error(extractErrorMessage(err)),
   });
 
   const columns: ColumnDef<Row>[] = [

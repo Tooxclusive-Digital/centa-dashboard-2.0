@@ -8,7 +8,7 @@ import {
   FaProjectDiagram,
 } from "react-icons/fa";
 import { MdEmail, MdWorkOutline } from "react-icons/md";
-import { FcGoogle } from "react-icons/fc";
+import { FcCalendar } from "react-icons/fc";
 
 const TASK_META: Record<string, TaskMeta> = {
   pipeline: {
@@ -47,10 +47,10 @@ const TASK_META: Record<string, TaskMeta> = {
     tags: ["extra"],
   },
   google_integration: {
-    label: "Google integration",
-    description: "Sync calendar and contacts with Google.",
-    icon: FcGoogle,
-    url: "/dashboard/integrations",
+    label: "Calendar for interviews",
+    description: "Turn on Google or Outlook, so interviews get invites and a video link.",
+    icon: FcCalendar,
+    url: "/dashboard/settings/integrations",
     tags: ["extra"],
   },
 };
