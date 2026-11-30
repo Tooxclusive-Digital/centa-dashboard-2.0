@@ -109,7 +109,7 @@ test("the integrations page shows each one, and a switch saves", async ({ page }
   await expect(sheet.getByRole("switch", { name: "Interviews" })).not.toBeChecked();
 });
 
-test("connecting a calendar opens a window, and the profile hears back", async ({ page }) => {
+test("connecting a calendar opens a tab, and the profile hears back", async ({ page }) => {
   let connected = false;
   await page.route("**/backend/api/auth/profile", (route) =>
     route.fulfill({
@@ -126,7 +126,7 @@ test("connecting a calendar opens a window, and the profile hears back", async (
     request.url().includes("/api/integrations/calendar/google_calendar/connect"),
   );
   // Stands in for the provider's sign-in and the API's callback, which end
-  // on the done page when the popup can't message this tab directly.
+  // on the done page when the sign-in tab can't message this tab directly.
   await page.route("**/backend/api/integrations/calendar/google_calendar/connect**", (route) => {
     connected = true;
     return route.fulfill({

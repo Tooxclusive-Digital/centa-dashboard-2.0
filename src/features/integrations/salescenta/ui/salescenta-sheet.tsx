@@ -92,8 +92,8 @@ export function SalesCentaSheet({
       {!connection ? (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-ink-2">
-            Connect your SalesCenta account. Someone who runs it in SalesCenta
-            approves, then you’ll check who works in both.
+            Connect your SalesCenta account. Your SalesCenta account owner
+            approves it, then you’ll check who works in both.
           </p>
           {canManage ? (
             <Button
