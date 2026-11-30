@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useSession } from "next-auth/react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
@@ -54,12 +54,11 @@ export function useTaskGrading(assessmentId: string) {
 export function useRateTask(assessmentId: string) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
 
   return useMutation({
     mutationFn: async ({ path, rating }: { path: string; rating: number }) =>
       (await axios.put(`/api/performance-assessments/${assessmentId}/${path}`, { rating })).data.data as TaskGrading,
     onSuccess: (grading) => queryClient.setQueryData(key(assessmentId), grading),
-    onError: (error) => toast({ title: extractErrorMessage(error), variant: "destructive" }),
+    onError: (error) => toast.error(extractErrorMessage(error)),
   });
 }

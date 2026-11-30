@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import {
@@ -17,7 +17,6 @@ import {
 
 export default function DefaultManagerSettings() {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [managerId, setManagerId] = useState<string | null>(null);
 
   const existing = useReport<{ defaultManager: string | null }>(
@@ -53,10 +52,10 @@ export default function DefaultManagerSettings() {
     setManagerId(next);
     try {
       await axios.patch("/api/company-settings/default-manager", { key: "default_manager_id", value: next });
-      toast({ title: "Setting saved", variant: "success" });
+      toast.success("Setting saved");
     } catch {
       setManagerId(previous);
-      toast({ title: "That didn’t save. Try again.", variant: "destructive" });
+      toast.error("That didn’t save. Try again.");
     }
   };
 

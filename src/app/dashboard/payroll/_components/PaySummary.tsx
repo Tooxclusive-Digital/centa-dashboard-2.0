@@ -8,7 +8,7 @@ import { useSession } from "next-auth/react";
 import { DetailRow } from "@/app/dashboard/performance/_components/detail-row";
 import { HeroFigure } from "@/features/attendance/core/ui/day-hero";
 import { cn } from "@/lib/utils";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { BrandRing } from "@/shared/ui/brand-ring";
 import { Button } from "@/shared/ui/button";
@@ -29,7 +29,6 @@ function change(value: number, isCount = false) {
 const PaySummary = ({ payrollSummary }: { payrollSummary: EmployeeDetail[] }) => {
   const { data: session } = useSession();
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [downloading, setDownloading] = React.useState(false);
 
   const download = async (reportFormat: "bank" | "internal") => {
@@ -42,10 +41,10 @@ const PaySummary = ({ payrollSummary }: { payrollSummary: EmployeeDetail[] }) =>
       if (url) {
         window.open(url, "_blank");
       } else {
-        toast({ variant: "destructive", title: "Couldn’t get the download link" });
+        toast.error("Couldn’t get the download link");
       }
     } catch {
-      toast({ variant: "destructive", title: "Download failed", description: "Please try again." });
+      toast.error("Download failed", { description: "Please try again." });
     } finally {
       setDownloading(false);
     }

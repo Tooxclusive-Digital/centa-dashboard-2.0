@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
@@ -35,18 +35,17 @@ type BulkResult = { succeeded: number; failed: number; results: { ok: boolean; e
 export function useApprovalActions() {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
 
   // Leave, expense and task lists hold the same requests, so mark them all stale.
   const refresh = () => queryClient.invalidateQueries({ refetchType: "active" });
   const failed = (error: unknown) =>
-    toast({ title: extractErrorMessage(error), variant: "destructive" });
+    toast.error(extractErrorMessage(error));
 
   const single = useMutation({
     mutationFn: ({ kind, id, decision, reason }: Single) =>
       axios.patch(`/api/approvals/${kind}/${id}`, { decision, reason }),
     onSuccess: (_data, { decision }) => {
-      toast({ title: decision === "approve" ? "Approved" : "Rejected", variant: "success" });
+      toast.success(decision === "approve" ? "Approved" : "Rejected");
       return refresh();
     },
     onError: failed,
@@ -56,15 +55,13 @@ export function useApprovalActions() {
     mutationFn: async (body: Bulk) => (await axios.post("/api/approvals/bulk", body)).data.data as BulkResult,
     onSuccess: ({ succeeded, failed: notDone, results }, { decision }) => {
       const verb = decision === "approve" ? "approved" : "rejected";
-      toast(
-        notDone
-          ? {
-              title: `${succeeded} ${verb}, ${notDone} didn’t go through`,
-              description: results.find((row) => !row.ok)?.error,
-              variant: "destructive",
-            }
-          : { title: `${succeeded} ${verb}`, variant: "success" },
-      );
+      if (notDone) {
+        toast.error(`${succeeded} ${verb}, ${notDone} didn’t go through`, {
+          description: results.find((row) => !row.ok)?.error,
+        });
+      } else {
+        toast.success(`${succeeded} ${verb}`);
+      }
       return refresh();
     },
     onError: failed,
@@ -76,16 +73,15 @@ export function useApprovalActions() {
 export function useDelegationActions() {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["approvals"] });
   const failed = (error: unknown) =>
-    toast({ title: extractErrorMessage(error), variant: "destructive" });
+    toast.error(extractErrorMessage(error));
 
   const create = useMutation({
     mutationFn: (body: { delegateEmployeeId: string; startsOn: string; endsOn: string; note?: string }) =>
       axios.post("/api/approvals/delegations", body),
     onSuccess: () => {
-      toast({ title: "Stand-in set", variant: "success" });
+      toast.success("Stand-in set");
       return refresh();
     },
     onError: failed,
@@ -94,7 +90,7 @@ export function useDelegationActions() {
   const revoke = useMutation({
     mutationFn: (id: string) => axios.delete(`/api/approvals/delegations/${id}`),
     onSuccess: () => {
-      toast({ title: "Stand-in ended", variant: "success" });
+      toast.success("Stand-in ended");
       return refresh();
     },
     onError: failed,

@@ -44,8 +44,6 @@ jobs:
             NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
             NEXT_PUBLIC_PUSHER_APP_KEY=ci-placeholder
             NEXT_PUBLIC_PUSHER_CLUSTER=eu
-            NEXT_PUBLIC_GOOGLE_CLIENT_ID=ci-placeholder
-            NEXT_PUBLIC_GOOGLE_REDIRECT_URI=http://localhost:3000/api/integrations/google/callback
             NEXT_PUBLIC_ZENDESK_CLIENT_ID=ci-placeholder
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { cn } from "@/lib/utils";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
@@ -59,7 +59,6 @@ export default function AllowanceSettings({
   size?: string;
 }) {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [newType, setNewType] = useState("");
   const [newPercent, setNewPercent] = useState("");
 
@@ -101,11 +100,11 @@ export default function AllowanceSettings({
     const type = newType.trim();
     const percentage = Number(newPercent);
     if (!type || !percentage || percentage < 0) {
-      toast({ title: "Enter a name and a percentage", variant: "destructive" });
+      toast.error("Enter a name and a percentage");
       return;
     }
     if (others.some((item) => item.type.toLowerCase() === type.toLowerCase())) {
-      toast({ title: `${type} already exists`, variant: "destructive" });
+      toast.error(`${type} already exists`);
       return;
     }
     const saved = await saveOthers([...others, { type, percentage }]);

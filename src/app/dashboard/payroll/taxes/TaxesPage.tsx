@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import { DetailRow } from "@/app/dashboard/performance/_components/detail-row";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { Button } from "@/shared/ui/button";
@@ -31,7 +31,6 @@ const statusOf = (tax: Taxes) => tax.status as StatusBadgeProps["status"];
 
 const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
   const [filter, setFilter] = useState<"pending" | "completed">("pending");
-  const { toast } = useToast();
   const [selectedTax, setSelectedTax] = useState<Taxes | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSheetOpen, setSheetOpen] = useState(false);
@@ -80,11 +79,7 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Error downloading file:", error);
-      toast({
-        title: "Could not download the tax filing",
-        description: "Please try again, or contact support if it persists.",
-        variant: "destructive",
-      });
+      toast.error("Could not download the tax filing", { description: "Please try again, or contact support if it persists." });
     } finally {
       setIsLoading(false);
       setSheetOpen(false);
@@ -110,11 +105,7 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Error downloading file:", error);
-      toast({
-        title: "Could not download the tax filing",
-        description: "Please try again, or contact support if it persists.",
-        variant: "destructive",
-      });
+      toast.error("Could not download the tax filing", { description: "Please try again, or contact support if it persists." });
     } finally {
       setIsLoading(false);
       setSheetOpen(false);

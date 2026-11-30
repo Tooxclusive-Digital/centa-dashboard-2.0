@@ -6,7 +6,7 @@ import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 
 type AttachmentFormData = {
   file: FileList;
@@ -32,7 +32,6 @@ export function AttachmentModal({
     type: string;
     base64: string;
   } | null>(null);
-  const { toast } = useToast();
 
   const addAttachment = useCreateMutation({
     endpoint: `/api/performance-goals/${goalId}/attachments`,
@@ -48,11 +47,7 @@ export function AttachmentModal({
 
   const onSubmit = (data: AttachmentFormData) => {
     if (data.comment.length === 0) {
-      toast({
-        title: "Comment is required",
-        description: "Please add a comment for the attachment.",
-        variant: "destructive",
-      });
+      toast.error("Comment is required", { description: "Please add a comment for the attachment." });
       return;
     }
     if (id) {

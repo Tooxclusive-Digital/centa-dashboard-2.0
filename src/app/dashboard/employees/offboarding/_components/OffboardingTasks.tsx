@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { cn } from "@/lib/utils";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -36,7 +36,6 @@ const OWNERS = [
 export function OffboardingTasks({ offboarding }: { offboarding: OffboardingDetail }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const key = ["offboarding", offboarding.id];
   const editable = offboarding.status !== "pending";
 
@@ -46,7 +45,7 @@ export function OffboardingTasks({ offboarding }: { offboarding: OffboardingDeta
   };
 
   const fail = (title: string, error: unknown) =>
-    toast({ title, description: extractErrorMessage(error), variant: "destructive" });
+    toast.error(title, { description: extractErrorMessage(error) });
 
   // Ticks show at once; a failed save puts the box back. A load already
   // under way is cancelled first, so it can't land on top of the tick.
@@ -213,7 +212,6 @@ function TaskRow({
 
 function AddTask({ offboardingId, onAdded }: { offboardingId: string; onAdded: () => void }) {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [assignee, setAssignee] = useState<"hr" | "manager">("hr");
@@ -243,11 +241,7 @@ function AddTask({ offboardingId, onAdded }: { offboardingId: string; onAdded: (
       setOpen(false);
       onAdded();
     } catch (error) {
-      toast({
-        title: "That task wasn’t added",
-        description: extractErrorMessage(error),
-        variant: "destructive",
-      });
+      toast.error("That task wasn’t added", { description: extractErrorMessage(error) });
     } finally {
       setSaving(false);
     }

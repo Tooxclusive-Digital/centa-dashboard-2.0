@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu,
@@ -25,7 +25,6 @@ const SCOPES = [
 /** Downloads the staff list as a spreadsheet (no pay or bank details). */
 export function EmployeesExportMenu() {
   const axios = useAxiosAuth();
-  const { toast } = useToast();
   const [busy, setBusy] = useState(false);
 
   const download = async (scope: (typeof SCOPES)[number]["value"]) => {
@@ -47,11 +46,7 @@ export function EmployeesExportMenu() {
       link.remove();
       URL.revokeObjectURL(url);
     } catch {
-      toast({
-        title: "The export didn’t download",
-        description: "Please try again.",
-        variant: "destructive",
-      });
+      toast.error("The export didn’t download", { description: "Please try again." });
     } finally {
       setBusy(false);
     }

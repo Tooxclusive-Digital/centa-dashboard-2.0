@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 
 import { useReport } from "@/features/reports/hooks/use-report";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
@@ -232,7 +232,6 @@ function PlansCard({ summary }: { summary: BillingSummary }) {
 function BillingDetails({ summary, canManage }: { summary: BillingSummary; canManage: boolean }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const [values, setValues] = useState({ email: "", contactName: "", phone: "", address: "" });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -261,7 +260,7 @@ function BillingDetails({ summary, canManage }: { summary: BillingSummary; canMa
         billingAddress: values.address,
       });
       await queryClient.invalidateQueries({ queryKey: BILLING_KEY });
-      toast({ title: "Billing details saved", variant: "success" });
+      toast.success("Billing details saved");
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {

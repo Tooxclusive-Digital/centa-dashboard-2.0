@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import type { ApplicationDetails } from "@/types/application";
 
 import { CandidateApplicationView } from "../_components/CandidateApplicationView";
+import { CandidateMessages } from "../_components/CandidateMessages";
 import GradingSection from "../_components/GradingSection";
 import InterviewDetails from "../_components/InterviewDetails";
 import ResumeScoreSection from "../_components/ResumeScoreSection";
@@ -53,6 +54,7 @@ export default function CandidateViewPage({ params }: { params: Promise<{ id: st
             </>
           ) : null}
           <TabsTrigger value="stage-history">Stage history</TabsTrigger>
+          <TabsTrigger value="messages">Messages</TabsTrigger>
         </TabsList>
 
         <TabsContent value="details" className="mt-5">
@@ -79,6 +81,14 @@ export default function CandidateViewPage({ params }: { params: Promise<{ id: st
         ) : null}
         <TabsContent value="stage-history" className="mt-5">
           <StageHistorySection stageHistory={data.stageHistory} />
+        </TabsContent>
+        <TabsContent value="messages" className="mt-5">
+          <CandidateMessages
+            candidateId={data.application.candidateId}
+            applicationId={data.application.id}
+            candidateName={data.candidate.fullName}
+            candidateEmail={data.candidate.email}
+          />
         </TabsContent>
       </Tabs>
     </div>

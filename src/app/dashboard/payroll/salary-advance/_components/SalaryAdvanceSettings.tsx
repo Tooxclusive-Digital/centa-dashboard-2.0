@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { isAxiosError } from "@/lib/axios";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Card, CardHeader, CardContent, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +14,6 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 export default function SalaryAdvanceSettings() {
   const { data: session, status } = useSession();
   const axiosInstance = useAxiosAuth();
-  const { toast } = useToast();
 
   const [enabled, setEnabled] = useState(false);
   const [minAmount, setMinAmount] = useState("");
@@ -63,19 +62,12 @@ export default function SalaryAdvanceSettings() {
         },
       );
 
-      toast({
-        title: "Salary Advance Setting Updated",
-        description: `Salary advance has been ${
+      toast.success("Salary Advance Setting Updated", { description: `Salary advance has been ${
           newValue ? "enabled" : "disabled"
-        }.`,
-        variant: "success",
-      });
+        }.` });
     } catch {
       setEnabled(!enabled);
-      toast({
-        title: "Failed to update setting",
-        variant: "destructive",
-      });
+      toast.error("Failed to update setting");
     }
   }
 
@@ -100,19 +92,11 @@ export default function SalaryAdvanceSettings() {
         },
       );
 
-      toast({
-        title: "Updated Successfully",
-        description:
-          key === "loan_min_amount"
+      toast.success("Updated Successfully", { description: key === "loan_min_amount"
             ? "Minimum loan amount updated"
-            : "Maximum loan amount updated",
-        variant: "success",
-      });
+            : "Maximum loan amount updated" });
     } catch {
-      toast({
-        title: "Failed to update amount",
-        variant: "destructive",
-      });
+      toast.error("Failed to update amount");
     }
   }
 

@@ -14,7 +14,7 @@ import {
 } from "@/shared/ui/form";
 import DynamicField from "./dynamic-field";
 import { ChecklistItem } from "@/types/onboarding.type";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 import { useEffect, useMemo, useState } from "react";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
@@ -30,7 +30,6 @@ export default function StepForm({
   onPrev: () => void;
   onNext: (answers: Record<string, unknown>) => void;
 }) {
-  const { toast } = useToast();
   const axiosAuth = useAxiosAuth();
 
   const [isVerifying, setIsVerifying] = useState(false);
@@ -117,11 +116,7 @@ export default function StepForm({
           shouldTouch: true,
           shouldDirty: true,
         });
-        toast({
-          variant: "success",
-          title: "Account Verified",
-          description: `Account Name: ${res.data.data.account_name}`,
-        });
+        toast.success("Account Verified", { description: `Account Name: ${res.data.data.account_name}` });
         setBankError(null);
       } else {
         setBankError("Invalid account details. Please check again.");

@@ -1,6 +1,6 @@
 import { axiosInstance } from "@/lib/axios";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
@@ -24,7 +24,6 @@ export function useCreateMutation<T>({
   onSuccess,
   onError,
 }: CreateMutationParams<T>) {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
 
@@ -49,11 +48,7 @@ export function useCreateMutation<T>({
       });
       if (res.data) {
         if (successMessage) {
-          toast({
-            title: successMessage,
-            description: "The operation was successful",
-            variant: "success",
-          });
+          toast.success(successMessage, { description: "The operation was successful" });
         }
 
         resetForm?.(); // Reset form if provided
@@ -79,11 +74,7 @@ export function useCreateMutation<T>({
       setError?.(errorMessage);
 
       // Show error toast
-      toast({
-        title: "Error",
-        description: errorMessage,
-        variant: "destructive",
-      });
+      toast.error("Error", { description: errorMessage });
 
       onError?.(errorMessage);
     }

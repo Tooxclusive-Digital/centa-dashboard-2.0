@@ -20,7 +20,7 @@ import { useDropzone } from "react-dropzone";
 import { Button } from "@/shared/ui/button";
 import Link from "next/link";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import Image from "next/image";
 
 import { importExampleUrl } from "@/shared/config/templates";
@@ -47,7 +47,6 @@ type SkippedRow = { rowIndex: number; email?: string; employeeNumber?: string; e
 type ImportResult = { successCount?: number; failedRows?: SkippedRow[] };
 
 const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
-  const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   // Rows the last upload skipped, so HR can fix and upload just those.
@@ -118,11 +117,7 @@ const AddMultipleEmployeesModal = ({ isOpen, onClose }: EmployeeModalProps) => {
       setSkipped(failed);
       return;
     }
-    toast({
-      title: count === 1 ? "1 employee added" : `${count} employees added`,
-      description: "Each of them gets an email inviting them to sign in.",
-      variant: "success",
-    });
+    toast.success(count === 1 ? "1 employee added" : `${count} employees added`, { description: "Each of them gets an email inviting them to sign in." });
     close();
   };
 
