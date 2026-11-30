@@ -49,6 +49,8 @@ export type IntegrationsCatalog = {
   settings: IntegrationSettings;
   /** From the API's live permissions: a session signed in earlier may lack the key. */
   canManage?: boolean;
+  /** Shown as "Coming soon" and switched off (e.g. Google, while its review is pending). */
+  comingSoon?: string[];
   /** What this server has been set up to offer. */
   available: Record<CalendarProvider | "slack" | "google_workspace" | "calendar_feeds", boolean>;
   people: Record<CalendarProvider, { connected: number; needsAttention: number }>;
@@ -70,6 +72,7 @@ export type MyIntegrations = {
     provider: CalendarProvider;
     name: string;
     available: boolean;
+    comingSoon?: boolean;
     connection: Connection | null;
   }[];
   /** What connected calendars are used for; null when calendars are off. */

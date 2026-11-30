@@ -10,16 +10,17 @@ import { StatusBadge } from "@/shared/ui/status-badge";
 
 import { BrandMark, type IntegrationKey } from "./brand";
 
-export type TileState = "on" | "off" | "attention" | "unavailable";
+export type TileState = "on" | "off" | "attention" | "unavailable" | "soon";
 
 const STATES: Record<
   TileState,
-  { status: "active" | "draft" | "overdue" | "archived"; label: string }
+  { status: "active" | "draft" | "overdue" | "archived" | "upcoming"; label: string }
 > = {
   on: { status: "active", label: "On" },
   off: { status: "draft", label: "Off" },
   attention: { status: "overdue", label: "Needs attention" },
   unavailable: { status: "archived", label: "Not available yet" },
+  soon: { status: "upcoming", label: "Coming soon" },
 };
 
 export function StateBadge({ state }: { state: TileState }) {
@@ -44,7 +45,7 @@ export function IntegrationTile({
   meta?: React.ReactNode;
   onOpen: () => void;
 }) {
-  const unavailable = state === "unavailable";
+  const unavailable = state === "unavailable" || state === "soon";
   return (
     <button
       type="button"

@@ -19,7 +19,11 @@ import { IntegrationTile, peopleLine, type TileState } from "./parts";
 import { SlackSheet } from "./slack-sheet";
 import { WorkspaceSheet } from "./workspace-sheet";
 
+const soon = (catalog: IntegrationsCatalog, key: IntegrationKey) =>
+  Boolean(catalog.comingSoon?.includes(key));
+
 function calendarState(catalog: IntegrationsCatalog, provider: CalendarProvider): TileState {
+  if (soon(catalog, provider)) return "soon";
   if (!catalog.available[provider]) return "unavailable";
   const { enabled, providers } = catalog.settings.calendar;
   if (!enabled || !providers[provider]) return "off";
@@ -27,17 +31,20 @@ function calendarState(catalog: IntegrationsCatalog, provider: CalendarProvider)
 }
 
 function slackState(catalog: IntegrationsCatalog): TileState {
+  if (soon(catalog, "slack")) return "soon";
   if (!catalog.available.slack) return "unavailable";
   if (!catalog.slack) return "off";
   return catalog.slack.status === "active" && catalog.settings.slack.channelId ? "on" : "attention";
 }
 
 function feedsState(catalog: IntegrationsCatalog): TileState {
+  if (soon(catalog, "calendar_feeds")) return "soon";
   if (!catalog.available.calendar_feeds) return "unavailable";
   return catalog.settings.calendar_feeds.enabled ? "on" : "off";
 }
 
 function workspaceState(catalog: IntegrationsCatalog): TileState {
+  if (soon(catalog, "google_workspace")) return "soon";
   if (!catalog.available.google_workspace) return "unavailable";
   const workspace = catalog.settings.google_workspace;
   if (!workspace.verifiedAt) return workspace.domain ? "attention" : "off";
@@ -117,7 +124,11 @@ export function IntegrationsSettings() {
             name="Google Calendar"
             summary="1-on-1s, interviews and leave on people’s own Google calendars, with Meet links."
             state={states.google_calendar}
-            meta={states.google_calendar === "unavailable" ? null : peopleLine(data.people.google_calendar)}
+            meta={
+              states.google_calendar === "unavailable" || states.google_calendar === "soon"
+                ? null
+                : peopleLine(data.people.google_calendar)
+            }
             onOpen={() => setOpen("google_calendar")}
           />
           <IntegrationTile
@@ -126,7 +137,9 @@ export function IntegrationsSettings() {
             summary="The same for Outlook and Microsoft 365, with Teams links."
             state={states.microsoft_calendar}
             meta={
-              states.microsoft_calendar === "unavailable" ? null : peopleLine(data.people.microsoft_calendar)
+              states.microsoft_calendar === "unavailable" || states.microsoft_calendar === "soon"
+                ? null
+                : peopleLine(data.people.microsoft_calendar)
             }
             onOpen={() => setOpen("microsoft_calendar")}
           />
@@ -136,11 +149,13 @@ export function IntegrationsSettings() {
             summary="Out of office on everyone’s calendar for approved leave, connected or not."
             state={states.google_workspace}
             meta={
-              data.settings.google_workspace.verifiedAt
-                ? data.settings.google_workspace.domain
-                : data.settings.google_workspace.domain
-                  ? "Not verified yet"
-                  : null
+              states.google_workspace === "soon"
+                ? null
+                : data.settings.google_workspace.verifiedAt
+                  ? data.settings.google_workspace.domain
+                  : data.settings.google_workspace.domain
+                    ? "Not verified yet"
+                    : null
             }
             onOpen={() => setOpen("google_workspace")}
           />
