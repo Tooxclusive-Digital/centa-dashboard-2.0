@@ -53,7 +53,7 @@ export function overlayState(page: Page) {
       pageInert: [...document.body.children]
         .filter((element) => !element.hasAttribute("data-overlay-root"))
         .some((element) => element.hasAttribute("inert")),
-      scrollLocked: document.documentElement.style.overflow === "hidden",
+      scrollLocked: document.body.style.overflow === "hidden",
       focusInside: Boolean(top && active && top.contains(active)),
       focused: (active?.getAttribute("aria-label") || active?.textContent || active?.tagName || "").trim(),
       rect: rect
