@@ -186,3 +186,73 @@ test("booking a 1-on-1 warns when someone is busy then", async ({ page }) => {
   await page.getByRole("option").first().click();
   await expect(dialog.getByRole("status")).toHaveText("Sani Yusuf is busy then, by their calendar.");
 });
+
+test("choosing a Slack channel saves it without the page breaking", async ({ page }) => {
+  const connected = {
+    ...catalog,
+    slack: {
+      id: "s1",
+      provider: "slack",
+      accountLabel: "LSA Group",
+      status: "active",
+      lastError: null,
+      lastErrorAt: null,
+      lastSyncedAt: null,
+      connectedAt: new Date().toISOString(),
+    },
+  };
+  await page.route("**/backend/api/integrations", (route) =>
+    route.fulfill({ json: { status: "success", data: connected } }),
+  );
+  await page.route("**/backend/api/integrations/me", (route) =>
+    route.fulfill({ json: { status: "success", data: mine(false) } }),
+  );
+  await page.route("**/backend/api/integrations/slack/channels", (route) =>
+    route.fulfill({
+      json: {
+        status: "success",
+        data: [
+          { id: "C1", name: "general", isPrivate: false },
+          { id: "C2", name: "hr-team", isPrivate: true },
+        ],
+      },
+    }),
+  );
+  const saved = page.waitForRequest(
+    (request) => request.method() === "PATCH" && request.url().endsWith("/api/integrations/settings/slack"),
+  );
+  await page.route("**/backend/api/integrations/settings/slack", (route) =>
+    route.fulfill({
+      json: {
+        status: "success",
+        data: { ...catalog.settings.slack, channelId: "C1", channelName: "general" },
+      },
+    }),
+  );
+
+  await page.goto("/dashboard/settings/integrations");
+  // Scrolled down the page, where the sidebar is held in place by sticky.
+  await page.getByRole("button", { name: /Slack/ }).scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(page.locator("aside.sticky")).toBeVisible();
+  const sidebarTop = () =>
+    page.evaluate(() => document.querySelector("aside.sticky")?.getBoundingClientRect().top);
+
+  await page.getByRole("button", { name: /Slack/ }).click();
+  await settle(page);
+  const sheet = page.getByRole("dialog");
+  const channel = sheet.getByRole("combobox", { name: "Channel" });
+  await expect(channel).toHaveText("Choose a channel");
+  await channel.click();
+  await expect(page.getByRole("option", { name: "#general" })).toBeVisible();
+  // A select open in the sheet doesn't move the sidebar off the top.
+  expect(await sidebarTop()).toBe(0);
+  await page.getByRole("option", { name: "#general" }).click();
+
+  expect((await saved).postDataJSON()).toEqual({ channelId: "C1", channelName: "general" });
+  await expect(channel).toHaveText("#general");
+  // Afterwards it still opens and changes.
+  await channel.click();
+  await expect(page.getByRole("option", { name: "🔒 hr-team" })).toBeVisible();
+});

@@ -36,6 +36,14 @@ export function SlackSheet({
   const test = useSlackTest();
   const disconnect = useDisconnectSlack();
   const { connect, pending } = useConnect();
+  const chosen = channels.data?.find((c) => c.id === settings.channelId);
+  // Always a label (even empty): with none, Radix copies the chosen option
+  // in itself, which clashes with React when the saved name arrives.
+  const channelLabel = chosen
+    ? `${chosen.isPrivate ? "🔒 " : "#"}${chosen.name}`
+    : settings.channelName
+      ? `#${settings.channelName}`
+      : "";
 
   return (
     <IntegrationSheet
@@ -99,7 +107,7 @@ export function SlackSheet({
                   <SelectValue
                     placeholder={channels.isPending ? "Loading…" : "Choose a channel"}
                   >
-                    {settings.channelName ? `#${settings.channelName}` : undefined}
+                    {channelLabel}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
