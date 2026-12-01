@@ -35,17 +35,20 @@ function staysLive(element: Element) {
 
 function lockScroll() {
   if (lockedScroll) return;
-  const html = document.documentElement;
-  const scrollbar = window.innerWidth - html.clientWidth;
-  lockedScroll = { overflow: html.style.overflow, paddingRight: document.body.style.paddingRight };
-  html.style.overflow = "hidden";
+  const { body } = document;
+  const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+  lockedScroll = { overflow: body.style.overflow, paddingRight: body.style.paddingRight };
+  // On <body>, where Radix locks it for a select or dropdown. Locking <html>
+  // here as well would make <body> its own scroll box while a select is open
+  // in the overlay, and the sticky sidebar would jump to the top of the page.
+  body.style.overflow = "hidden";
   // Stops the page shifting sideways where scrollbars take up space.
-  if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
+  if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
 }
 
 function unlockScroll() {
   if (!lockedScroll) return;
-  document.documentElement.style.overflow = lockedScroll.overflow;
+  document.body.style.overflow = lockedScroll.overflow;
   document.body.style.paddingRight = lockedScroll.paddingRight;
   lockedScroll = null;
 }
