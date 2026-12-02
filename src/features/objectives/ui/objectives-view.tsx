@@ -111,7 +111,7 @@ function ObjectiveForm({
   const kind = level === "company" ? "company objective" : "team objective";
 
   return (
-    <DialogContent className="sm:max-w-md">
+    <DialogContent>
       <DialogHeader>
         <DialogTitle>{editing ? `Edit ${kind}` : `New ${kind}`}</DialogTitle>
         <DialogDescription>
@@ -125,7 +125,7 @@ function ObjectiveForm({
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="objective-description">Description (optional)</Label>
-          <Textarea id="objective-description" rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
+          <Textarea id="objective-description" rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
         </div>
         {level === "team" && parents.length ? (
           <div className="flex flex-col gap-2">
