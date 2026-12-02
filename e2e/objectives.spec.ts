@@ -22,6 +22,8 @@ const objective = (fields: Record<string, unknown>) => ({
 const GROWTH = "00000000-0000-4000-8000-000000000201";
 const MARGINS = "00000000-0000-4000-8000-000000000202";
 const TEAM = "00000000-0000-4000-8000-000000000203";
+// As long as real ones get.
+const LONG = "Operational Discipline, Process Compliance & Sales Excellence across every store";
 
 test("editing a team objective changes its title, description and what it supports", async ({ page }) => {
   await page.route("**/backend/api/performance-objectives**", (route) =>
@@ -34,7 +36,7 @@ test("editing a team objective changes its title, description and what it suppor
           canCreateCompany: true,
           canCreateTeam: true,
           objectives: [
-            objective({ id: GROWTH, title: "Grow sales" }),
+            objective({ id: GROWTH, title: LONG }),
             objective({ id: MARGINS, title: "Better margins" }),
             objective({
               id: TEAM,
@@ -73,7 +75,12 @@ test("editing a team objective changes its title, description and what it suppor
   await expect(dialog.getByLabel("Title")).toHaveValue("Faster deliveries");
   await expect(dialog.getByLabel("Description (optional)")).toHaveValue("Lagos first");
   const supports = dialog.getByRole("combobox", { name: "Company objective it supports" });
-  await expect(supports).toHaveText("Grow sales");
+  await expect(supports).toHaveText(LONG);
+  // The long title is cut short inside the dialog, which doesn't scroll sideways.
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  const inside = await dialog.boundingBox();
+  const field = await supports.boundingBox();
+  expect(field!.x + field!.width).toBeLessThanOrEqual(inside!.x + inside!.width);
 
   await dialog.getByLabel("Title").fill("Deliveries within a day");
   await dialog.getByLabel("Description (optional)").fill("");
