@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import { TrashIcon, PlusIcon } from "@/shared/ui/icons";
+import { PencilIcon, PlusIcon, TrashIcon } from "@/shared/ui/icons";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
@@ -58,91 +58,103 @@ export function useObjectives(cycleId?: string | null) {
 
 const NO_PARENT = "none";
 
-function ObjectiveDialog({
-  level,
+/** What the dialog is for: a new objective at a level, or one to edit. */
+type DialogTarget = { level: "company" | "team"; objective?: Objective };
+
+/** Adds an objective, or edits one: its title, description and what it supports. */
+function ObjectiveForm({
+  target,
   cycleId,
   parents,
   onClose,
 }: {
-  level: "company" | "team" | null;
+  target: DialogTarget;
   cycleId: string | null;
   parents: Objective[];
   onClose: () => void;
 }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [parent, setParent] = useState(NO_PARENT);
+  const { level, objective: editing } = target;
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [description, setDescription] = useState(editing?.description ?? "");
+  // One that's since been archived no longer counts: shown as none.
+  const [parent, setParent] = useState(() =>
+    editing?.parentId && parents.some((option) => option.id === editing.parentId) ? editing.parentId : NO_PARENT,
+  );
+  const parentId = parent === NO_PARENT ? null : parent;
 
-  useEffect(() => {
-    setTitle("");
-    setDescription("");
-    setParent(NO_PARENT);
-  }, [level]);
-
-  const create = useMutation({
+  const save = useMutation({
     mutationFn: () =>
-      axios.post("/api/performance-objectives", {
-        cycleId,
-        level,
-        title: title.trim(),
-        description: description.trim() || undefined,
-        parentId: parent === NO_PARENT ? undefined : parent,
-      }),
+      editing
+        ? axios.patch(`/api/performance-objectives/${editing.id}`, {
+            title: title.trim(),
+            // Empty clears it.
+            description: description.trim(),
+            ...(level === "team" ? { parentId } : {}),
+          })
+        : axios.post("/api/performance-objectives", {
+            cycleId,
+            level,
+            title: title.trim(),
+            description: description.trim() || undefined,
+            parentId: parentId ?? undefined,
+          }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["objectives"] });
-      toast.success("Objective added");
+      toast.success(editing ? "Objective saved" : "Objective added");
       onClose();
     },
     onError: (error) => toast.error(extractErrorMessage(error)),
   });
 
+  const kind = level === "company" ? "company objective" : "team objective";
+
   return (
-    <Dialog open={level !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{level === "company" ? "New company objective" : "New team objective"}</DialogTitle>
-          <DialogDescription>Tasks link to this, and their progress rolls up.</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="objective-title">Title</Label>
-            <Input id="objective-title" value={title} onChange={(event) => setTitle(event.target.value)} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="objective-description">Description (optional)</Label>
-            <Textarea id="objective-description" rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
-          </div>
-          {level === "team" && parents.length ? (
-            <div className="flex flex-col gap-2">
-              <Label>Supports</Label>
-              <Select value={parent} onValueChange={setParent}>
-                <SelectTrigger aria-label="Company objective it supports">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_PARENT}>No company objective</SelectItem>
-                  {parents.map((option) => (
-                    <SelectItem key={option.id} value={option.id}>
-                      {option.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
+    <DialogContent className="sm:max-w-md">
+      <DialogHeader>
+        <DialogTitle>{editing ? `Edit ${kind}` : `New ${kind}`}</DialogTitle>
+        <DialogDescription>
+          {editing ? "Its tasks stay linked, and keep counting towards it." : "Tasks link to this, and their progress rolls up."}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="objective-title">Title</Label>
+          <Input id="objective-title" value={title} onChange={(event) => setTitle(event.target.value)} />
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={create.isPending}>
-            Cancel
-          </Button>
-          <Button onClick={() => create.mutate()} disabled={!title.trim() || !cycleId || create.isPending}>
-            Add objective
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="objective-description">Description (optional)</Label>
+          <Textarea id="objective-description" rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
+        </div>
+        {level === "team" && parents.length ? (
+          <div className="flex flex-col gap-2">
+            <Label>Supports</Label>
+            <Select value={parent} onValueChange={setParent}>
+              <SelectTrigger aria-label="Company objective it supports">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_PARENT}>No company objective</SelectItem>
+                {parents.map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+      </div>
+      <DialogFooter>
+        <Button variant="outline" onClick={onClose} disabled={save.isPending}>
+          Cancel
+        </Button>
+        <Button onClick={() => save.mutate()} disabled={!title.trim() || (!editing && !cycleId) || save.isPending}>
+          {editing ? "Save" : "Add objective"}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
   );
 }
 
@@ -165,7 +177,15 @@ function Progress({ objective }: { objective: Objective }) {
   );
 }
 
-function ObjectiveRow({ objective, onArchive }: { objective: Objective; onArchive: (id: string) => void }) {
+function ObjectiveRow({
+  objective,
+  onEdit,
+  onArchive,
+}: {
+  objective: Objective;
+  onEdit: (objective: Objective) => void;
+  onArchive: (id: string) => void;
+}) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
       <div className="min-w-0">
@@ -179,7 +199,10 @@ function ObjectiveRow({ objective, onArchive }: { objective: Objective; onArchiv
         <Progress objective={objective} />
         {objective.canEdit ? (
           <RowActions
-            actions={[{ label: "Archive", icon: TrashIcon, destructive: true, skipRowClick: true, onSelect: () => onArchive(objective.id) }]}
+            actions={[
+              { label: "Edit", icon: PencilIcon, onSelect: () => onEdit(objective) },
+              { label: "Archive", icon: TrashIcon, destructive: true, skipRowClick: true, onSelect: () => onArchive(objective.id) },
+            ]}
           />
         ) : null}
       </div>
@@ -192,7 +215,15 @@ export function ObjectivesView() {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
   const [cycleId, setCycleId] = useState<string | null>(null);
-  const [creating, setCreating] = useState<"company" | "team" | null>(null);
+  // The last target stays while the dialog animates closed; the key gives
+  // each opening a fresh form.
+  const [dialog, setDialog] = useState<{ target: DialogTarget; key: number } | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const openDialog = (target: DialogTarget) => {
+    setDialog((last) => ({ target, key: (last?.key ?? 0) + 1 }));
+    setDialogOpen(true);
+  };
+  const edit = (objective: Objective) => openDialog({ level: objective.level, objective });
   const { data, isPending, refetch } = useObjectives(cycleId);
 
   const archive = useMutation({
@@ -236,13 +267,13 @@ export function ObjectivesView() {
           </Select>
         ) : null}
         {data?.canCreateTeam ? (
-          <Button variant={data.canCreateCompany ? "outline" : "default"} onClick={() => setCreating("team")}>
+          <Button variant={data.canCreateCompany ? "outline" : "default"} onClick={() => openDialog({ level: "team" })}>
             <PlusIcon />
             Team objective
           </Button>
         ) : null}
         {data?.canCreateCompany ? (
-          <Button onClick={() => setCreating("company")}>
+          <Button onClick={() => openDialog({ level: "company" })}>
             <PlusIcon />
             Company objective
           </Button>
@@ -261,12 +292,12 @@ export function ObjectivesView() {
         <>
           {company.map((objective) => (
             <DashboardCard key={objective.id} title="Company objective">
-              <ObjectiveRow objective={objective} onArchive={archive.mutate} />
+              <ObjectiveRow objective={objective} onEdit={edit} onArchive={archive.mutate} />
               {childrenOf.get(objective.id)?.length ? (
                 <ul className="flex flex-col gap-4 border-l-2 border-primary-soft pl-4">
                   {childrenOf.get(objective.id)!.map((child) => (
                     <li key={child.id}>
-                      <ObjectiveRow objective={child} onArchive={archive.mutate} />
+                      <ObjectiveRow objective={child} onEdit={edit} onArchive={archive.mutate} />
                     </li>
                   ))}
                 </ul>
@@ -278,7 +309,7 @@ export function ObjectivesView() {
               <ul className="flex flex-col gap-4">
                 {unlinked.map((objective) => (
                   <li key={objective.id}>
-                    <ObjectiveRow objective={objective} onArchive={archive.mutate} />
+                    <ObjectiveRow objective={objective} onEdit={edit} onArchive={archive.mutate} />
                   </li>
                 ))}
               </ul>
@@ -287,7 +318,17 @@ export function ObjectivesView() {
         </>
       )}
 
-      <ObjectiveDialog level={creating} cycleId={data?.cycleId ?? null} parents={company} onClose={() => setCreating(null)} />
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        {dialog ? (
+          <ObjectiveForm
+            key={dialog.key}
+            target={dialog.target}
+            cycleId={data?.cycleId ?? null}
+            parents={company}
+            onClose={() => setDialogOpen(false)}
+          />
+        ) : null}
+      </Dialog>
     </>
   );
 }
