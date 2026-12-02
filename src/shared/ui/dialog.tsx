@@ -22,7 +22,11 @@ import {
 
 type ContentProps = Omit<React.HTMLAttributes<HTMLDivElement>, "role">;
 
-/** A centred dialog. Built on Centa's own overlay (./overlay). */
+/**
+ * A centred dialog. Built on Centa's own overlay (./overlay). Its one
+ * column is the dialog's width: long content (a chosen option, say) is cut
+ * short rather than widening it.
+ */
 const Dialog = OverlayRoot;
 const DialogTrigger = OverlayTrigger;
 const DialogClose = OverlayClose;
@@ -33,7 +37,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, ContentProps>(
       ref={ref}
       variant="dialog"
       className={cn(
-        "fixed left-1/2 top-1/2 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto overscroll-contain rounded-[20px] border border-line-soft bg-white p-6 text-ink shadow-[0_24px_60px_rgba(20,33,43,0.18)]",
+        "fixed left-1/2 top-1/2 grid grid-cols-[minmax(0,1fr)] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto overscroll-contain rounded-[20px] border border-line-soft bg-white p-6 text-ink shadow-[0_24px_60px_rgba(20,33,43,0.18)]",
         className,
       )}
       {...props}
