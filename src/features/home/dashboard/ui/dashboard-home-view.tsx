@@ -23,9 +23,10 @@ import { GreetingHeader } from "./greeting-header";
 import { HeadcountTiles } from "./headcount-tiles";
 import { PaydayCard } from "./payday-card";
 import { PayrollCostCard } from "./payroll-cost-card";
-import { UpcomingBirthdaysCard, WhosOffCard } from "./people-cards";
+import { NotInTodayCard, OnLeaveCard, UpcomingBirthdaysCard } from "./people-cards";
 import { SetupProgress } from "./setup-progress";
 import { useMyDay } from "./use-my-day";
+import { useNotInToday } from "./use-not-in-today";
 
 const ADMIN_ROLES = ["admin", "super_admin", "hr_manager"];
 
@@ -57,6 +58,7 @@ export function DashboardHomeView() {
   const payDateQuery = useNextPayDate();
   // Your own cards sit among the company's: one home, nothing to switch.
   const myDay = useMyDay();
+  const notInToday = useNotInToday();
 
   // Only the session gates the page; each card shows its own loading state.
   if (status === "loading") return <DashboardHomeSkeleton />;
@@ -116,10 +118,10 @@ export function DashboardHomeView() {
               className="min-w-0 flex-[1_1_280px]"
             />
           ) : null}
-          {/* A short announcements card, with who's off under it. */}
+          {/* A short announcements card, with who's on leave under it. */}
           <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 sm:gap-5">
             <AnnouncementsCard announcements={summary?.announcements} loading={loading} compact />
-            <WhosOffCard leaves={summary?.recentLeaves} loading={loading} />
+            <OnLeaveCard leaves={summary?.recentLeaves} loading={loading} />
           </div>
         </div>
 
@@ -136,8 +138,15 @@ export function DashboardHomeView() {
 
         <div className="flex flex-wrap items-stretch gap-4 sm:gap-5">
           <AttendanceCard summary={summary?.attendanceSummary} loading={loading} />
-          {myDay.show || !isAdmin ? (
+          {notInToday.show || myDay.show || !isAdmin ? (
             <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:basis-full sm:gap-5">
+              {notInToday.show ? (
+                <NotInTodayCard
+                  data={notInToday.data}
+                  loading={notInToday.loading}
+                  failed={notInToday.failed}
+                />
+              ) : null}
               {myDay.summary?.pendingChecklists ? (
                 <TodoCard checklist={myDay.summary.pendingChecklists} />
               ) : null}
