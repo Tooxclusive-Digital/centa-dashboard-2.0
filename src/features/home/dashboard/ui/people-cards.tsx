@@ -12,12 +12,13 @@ import { cn } from "@/lib/utils";
 import { PersonAvatar } from "@/shared/ui/person-avatar";
 
 import { formatDayRange, toDate } from "../model/format";
-import type { BirthdayEntry, SummaryData } from "../model/types";
+import type { BirthdayEntry, NotInToday, SummaryData } from "../model/types";
 import { CardLink, DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
 
-/* ------------------------------------------------------------- Who's off */
+/* ------------------------------------------------------------- On leave */
 
-export function WhosOffCard({
+/** Approved leave from today to Sunday: who's away now, then who's going. */
+export function OnLeaveCard({
   leaves,
   loading,
 }: {
@@ -30,9 +31,11 @@ export function WhosOffCard({
     end: endOfWeek(today, { weekStartsOn: 1 }),
   };
 
+  // The summary is cached, so drop leave that ended since it was made.
   const rows = (leaves ?? [])
     .map((l) => ({ ...l, start: toDate(l.startDate), end: toDate(l.endDate) }))
     .filter((l): l is typeof l & { start: Date; end: Date } => !!l.start && !!l.end)
+    .filter((l) => startOfDay(l.end) >= today)
     .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   const thisWeek = rows.filter(
@@ -51,7 +54,7 @@ export function WhosOffCard({
 
   return (
     <DashboardCard
-      title="Who’s off"
+      title="On leave"
       action={
         thisWeek ? (
           <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
@@ -64,7 +67,7 @@ export function WhosOffCard({
       {loading ? (
         <ListSkeleton />
       ) : rows.length === 0 ? (
-        <EmptyNote>No one is off right now.</EmptyNote>
+        <EmptyNote>No one is on leave this week.</EmptyNote>
       ) : (
         <ul className="flex flex-col gap-3.5">
           {rows.slice(0, 4).map((l, i) => (
@@ -84,6 +87,83 @@ export function WhosOffCard({
         </ul>
       )}
       <CardLink href="/dashboard/leave/calendar">Open leave calendar</CardLink>
+    </DashboardCard>
+  );
+}
+
+/* -------------------------------------------------------- Not in today */
+
+const NOT_IN_ROWS = 5;
+
+/** Who isn't in today and why: absent, or not on today's rota. */
+export function NotInTodayCard({
+  data,
+  loading,
+  failed,
+}: {
+  data?: NotInToday;
+  loading: boolean;
+  failed: boolean;
+}) {
+  const rows = data?.rows ?? [];
+  const absent = rows.filter((r) => r.reason === "absent").length;
+  const noShift = rows.length - absent;
+  const counts = [
+    absent ? `${absent} absent` : null,
+    noShift ? `${noShift} no shift` : null,
+  ].filter(Boolean);
+
+  return (
+    <DashboardCard
+      title="Not in today"
+      action={
+        counts.length ? (
+          <span className="text-[13px] text-ink-3">{counts.join(" · ")}</span>
+        ) : undefined
+      }
+      className="gap-3.5"
+    >
+      {loading ? (
+        <ListSkeleton />
+      ) : failed ? (
+        <EmptyNote>This didn’t load. Refresh the page to try again.</EmptyNote>
+      ) : rows.length === 0 ? (
+        <EmptyNote>Everyone due in so far has clocked in.</EmptyNote>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-3.5">
+            {rows.slice(0, NOT_IN_ROWS).map((r) => (
+              <li key={r.employeeId} className="flex items-center gap-3">
+                <PersonAvatar name={r.name} src={r.avatarUrl} />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-sm font-semibold text-ink">{r.name}</span>
+                  <span className="truncate text-[13px] text-ink-3">
+                    {r.reason === "absent"
+                      ? [r.dueAt ? `Due at ${r.dueAt}` : "Not clocked in", r.department]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : (r.department ?? "Not on today’s rota")}
+                  </span>
+                </span>
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
+                    r.reason === "absent" ? "bg-coral-soft text-danger" : "bg-fill text-ink-2",
+                  )}
+                >
+                  {r.reason === "absent" ? "Absent" : "No shift"}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {rows.length > NOT_IN_ROWS ? (
+            <p className="text-[13px] text-ink-3">
+              and {rows.length - NOT_IN_ROWS} more
+            </p>
+          ) : null}
+        </>
+      )}
+      <CardLink href="/dashboard/attendance">Open attendance</CardLink>
     </DashboardCard>
   );
 }
