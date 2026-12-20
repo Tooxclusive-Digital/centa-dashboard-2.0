@@ -274,8 +274,7 @@ const assets: NavModule = {
     link("Assets management", "/dashboard/assets", "assets.manage"),
     link("Requests", "/dashboard/assets/requests", "assets.manage"),
     link("Health", "/dashboard/assets/reports", "assets.manage"),
-    grouped("Settings"),
-    link("Asset settings", "/dashboard/assets/settings", "assets.manage"),
+    // Who approves asset requests is in Settings, with Reimbursement approvals.
   ],
 };
 

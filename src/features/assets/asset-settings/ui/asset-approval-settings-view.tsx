@@ -15,11 +15,11 @@ export function AssetApprovalSettingsView() {
 
   return (
     <>
-      <PageHeader title="Asset settings" />
+      <PageHeader title="Asset approvals" />
       {isPending ? (
         <Skeleton className="h-[160px] max-w-[840px] rounded-[20px]" />
       ) : !data ? (
-        <LoadError message="Asset settings didn’t load." onRetry={() => refetch()} />
+        <LoadError message="Asset approval settings didn’t load." onRetry={() => refetch()} />
       ) : (
         <ApprovalWorkflowCard
           settings={data}

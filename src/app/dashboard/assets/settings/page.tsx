@@ -1,5 +1,6 @@
-import { AssetApprovalSettingsView } from "@/features/assets/asset-settings/ui/asset-approval-settings-view";
+import { redirect } from "next/navigation";
 
+/** Asset approvals moved to Settings; old links and bookmarks still land there. */
 export default function Page() {
-  return <AssetApprovalSettingsView />;
+  redirect("/dashboard/settings/asset-approvals");
 }
