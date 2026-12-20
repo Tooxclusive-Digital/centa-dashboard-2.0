@@ -6,6 +6,7 @@ import {
   GiftIcon,
   GridIcon,
   InboxIcon,
+  MessageIcon,
   ReceiptIcon,
   TargetIcon,
   UserIcon,
@@ -30,6 +31,14 @@ export const ESS_NAV: readonly NavSection[] = [
   {
     modules: [
       { key: "home", label: "Home", href: "/ess", icon: GridIcon, permissions: [LOGIN] },
+      {
+        key: "messages",
+        label: "Messages",
+        href: "/ess/messages",
+        icon: MessageIcon,
+        permissions: [LOGIN],
+        badge: "messages",
+      },
       {
         key: "approvals",
         label: "Approvals",

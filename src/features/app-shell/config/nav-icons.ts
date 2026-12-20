@@ -16,9 +16,11 @@ import {
   GiftIcon,
   GridIcon,
   HeartIcon,
+  HistoryIcon,
   InboxIcon,
   LayersIcon,
   MapPinIcon,
+  MegaphoneIcon,
   MessageIcon,
   NetworkIcon,
   PieChartIcon,
@@ -91,6 +93,13 @@ export const NAV_CHILD_ICONS: Record<string, IconComponent> = {
   "Feedback settings": SettingsIcon,
   "Values & competencies": HeartIcon,
 
+  // Culture
+  Feed: MegaphoneIcon,
+  Shoutouts: HeartIcon,
+  Celebrations: GiftIcon,
+  "Feed and values": StarIcon,
+  "Reported messages": ShieldCheckIcon,
+
   // Attendance
   Timesheet: ClockIcon,
   Rota: CalendarIcon,
@@ -112,6 +121,7 @@ export const NAV_CHILD_ICONS: Record<string, IconComponent> = {
 
   // Payroll
   "Run payroll": PlayIcon,
+  "Payroll history": HistoryIcon,
   "Salary advance": WalletIcon,
   Remittances: SendIcon,
   "Pay schedules": CalendarIcon,

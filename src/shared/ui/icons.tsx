@@ -337,6 +337,16 @@ export const ClockIcon = createIcon(
   </>,
 );
 
+/** A clock with an arrow turning back: past runs, history. */
+export const HistoryIcon = createIcon(
+  "HistoryIcon",
+  <>
+    <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3" />
+    <path d="M3 3.5v4.8h4.8" />
+    <path d="M12 7.5V12l3 2" />
+  </>,
+);
+
 export const UserIcon = createIcon(
   "UserIcon",
   <>
@@ -657,5 +667,13 @@ export const PieChartIcon = createIcon(
   <>
     <path d="M12 3a9 9 0 1 0 9 9h-9z" />
     <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
+  </>,
+);
+
+export const TrendingUpIcon = createIcon(
+  "TrendingUpIcon",
+  <>
+    <path d="m3 17 6-6 4 4 8-8" />
+    <path d="M15 7h6v6" />
   </>,
 );

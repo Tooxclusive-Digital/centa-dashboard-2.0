@@ -1,0 +1,709 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { cn } from "@/lib/utils";
+import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
+import { focusRing, focusRingOnPanel } from "@/shared/ui/focus-ring";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  SettingsIcon,
+  SidebarCollapseIcon,
+  SidebarExpandIcon,
+} from "@/shared/ui/icons";
+import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
+import { useChatUnread } from "@/features/chat/api";
+
+import type { NavArea, NavChild, NavLink, NavModule, NavSection } from "../config/admin-nav";
+import type { AdminNav } from "../model/use-admin-nav";
+import { landingHref } from "./sidebar-nav";
+
+/**
+ * The dashboard's menu, in two levels: a deep-teal rail of areas (Home,
+ * People, Pay…) and, beside it, a panel with the pages of the area you're in.
+ * An area with one page of its own (Messages, Reports) is a plain link.
+ *
+ * On the desktop the panel follows the page you're on, switches at once when
+ * you pick another area, and can be hidden for a wider page. In the mobile
+ * drawer, picking an area shows its pages without leaving the menu.
+ */
+
+const SETTINGS_HREF = "/dashboard/settings";
+
+/* ------------------------------------------------------------------ areas */
+
+function isArea(section: NavSection): section is NavArea {
+  return Boolean(section.key && section.label && section.icon);
+}
+
+/** The area holding the page you're on. */
+function areaOf(areas: NavArea[], moduleKey: string | null) {
+  if (!moduleKey) return null;
+  return areas.find((area) => area.modules.some((mod) => mod.key === moduleKey)) ?? null;
+}
+
+/** One page of its own and nothing under it: a link, with no panel. */
+function isDirect(area: NavArea) {
+  return area.modules.length === 1 && !area.modules[0].children?.length;
+}
+
+/** A plain left click, not one that opens a new tab or window. */
+function isPlainClick(e: MouseEvent) {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
+
+/* ----------------------------------------------- the panel, hidden or not */
+
+const PANEL_KEY = "centa.navPanelHidden";
+const panelListeners = new Set<() => void>();
+// Where the browser won't keep it (private windows), it lasts the visit.
+let panelHiddenInMemory = false;
+
+function readPanelHidden() {
+  try {
+    return window.localStorage.getItem(PANEL_KEY) === "1";
+  } catch {
+    return panelHiddenInMemory;
+  }
+}
+
+function setPanelHidden(hidden: boolean) {
+  panelHiddenInMemory = hidden;
+  try {
+    if (hidden) window.localStorage.setItem(PANEL_KEY, "1");
+    else window.localStorage.removeItem(PANEL_KEY);
+  } catch {
+    // Kept in memory instead.
+  }
+  panelListeners.forEach((listener) => listener());
+}
+
+function subscribePanel(listener: () => void) {
+  panelListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    panelListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+/** Shown until hidden; remembered on this browser. */
+function usePanelHidden() {
+  return useSyncExternalStore(subscribePanel, readPanelHidden, () => false);
+}
+
+/* --------------------------------------------------------- desktop sidebar */
+
+export function RailSidebar({
+  nav,
+  homeHref,
+  isFullAdmin,
+}: {
+  nav: AdminNav;
+  homeHref: string;
+  isFullAdmin: boolean;
+}) {
+  const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
+  const current = areaOf(areas, nav.activeModuleKey);
+
+  // A picked area shows at once, before its page has loaded; then the
+  // panel follows the page again.
+  const [picked, setPicked] = useState<{ key: string; from: string | null } | null>(null);
+  const pickedArea =
+    picked && picked.from === nav.activeModuleKey
+      ? areas.find((area) => area.key === picked.key)
+      : undefined;
+  const shown = pickedArea ?? current;
+
+  const hidden = usePanelHidden();
+  const hasPanel = Boolean(shown && !isDirect(shown));
+
+  // Keyboard focus moves to whichever button replaces the one just pressed.
+  const navRef = useRef<HTMLElement>(null);
+  const focusAfter = useRef<"show" | "hide" | null>(null);
+  useEffect(() => {
+    const target = focusAfter.current;
+    if (!target) return;
+    focusAfter.current = null;
+    navRef.current?.querySelector<HTMLElement>(`[data-nav-${target}]`)?.focus();
+  }, [hidden]);
+
+  const pick = (area: NavArea, e: MouseEvent) => {
+    if (isDirect(area) || !isPlainClick(e)) return;
+    setPanelHidden(false);
+    if (area.key === current?.key) {
+      // Already here: bring its pages back, and stay on this one.
+      e.preventDefault();
+      setPicked(null);
+      return;
+    }
+    setPicked({ key: area.key, from: nav.activeModuleKey });
+  };
+
+  return (
+    <aside aria-label="Main navigation" className="sticky top-0 hidden h-dvh shrink-0 lg:flex">
+      <nav ref={navRef} aria-label="Main" className="flex h-full">
+        <Rail
+          areas={areas}
+          activeKey={shown?.key ?? null}
+          homeHref={homeHref}
+          isFullAdmin={isFullAdmin}
+          renderItem={(area, item) => (
+            <Link
+              href={landingHref(area.modules[0])}
+              aria-current={area.key === shown?.key ? (isDirect(area) ? "page" : "true") : undefined}
+              onClick={(e) => pick(area, e)}
+              className={item.className}
+            >
+              {item.content}
+            </Link>
+          )}
+          footer={
+            hasPanel && hidden ? (
+              <button
+                type="button"
+                data-nav-show=""
+                onClick={() => {
+                  focusAfter.current = "hide";
+                  setPanelHidden(false);
+                }}
+                aria-label="Show menu"
+                className={cn(railItem, railIdle, "cursor-pointer")}
+              >
+                <SidebarExpandIcon className="size-5" />
+                <span>Menu</span>
+              </button>
+            ) : null
+          }
+        />
+        {shown && hasPanel && !hidden ? (
+          <AreaPanel
+            area={shown}
+            nav={nav}
+            onHide={() => {
+              focusAfter.current = "show";
+              setPanelHidden(true);
+            }}
+          />
+        ) : null}
+      </nav>
+    </aside>
+  );
+}
+
+/* ------------------------------------------------------------ mobile drawer */
+
+export function RailDrawer({
+  nav,
+  homeHref,
+  isFullAdmin,
+  onNavigate,
+}: {
+  nav: AdminNav;
+  homeHref: string;
+  isFullAdmin: boolean;
+  /** Called after a link is followed: closes the drawer. */
+  onNavigate: () => void;
+}) {
+  const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
+  const current = areaOf(areas, nav.activeModuleKey);
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
+  // The area you picked, else the one you're in, else the first with pages.
+  const shown =
+    areas.find((area) => area.key === pickedKey) ??
+    (current && !isDirect(current) ? current : areas.find((area) => !isDirect(area)));
+
+  return (
+    <nav aria-label="Main" className="flex min-h-0 flex-1">
+      <Rail
+        areas={areas}
+        activeKey={shown?.key ?? null}
+        homeHref={homeHref}
+        isFullAdmin={isFullAdmin}
+        onNavigate={onNavigate}
+        renderItem={(area, item) =>
+          isDirect(area) ? (
+            <Link href={area.modules[0].href} onClick={onNavigate} className={item.className}>
+              {item.content}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              aria-pressed={area.key === shown?.key}
+              onClick={() => setPickedKey(area.key)}
+              className={cn(item.className, "cursor-pointer")}
+            >
+              {item.content}
+            </button>
+          )
+        }
+      />
+      {shown ? (
+        <AreaPanel
+          area={shown}
+          nav={nav}
+          onNavigate={onNavigate}
+          // Room for the drawer's close button.
+          headerClassName="pr-12"
+          className="w-auto min-w-0 flex-1 border-r-0"
+        />
+      ) : null}
+    </nav>
+  );
+}
+
+/* --------------------------------------------------------------------- rail */
+
+const railItem = cn(
+  "relative flex w-full flex-col items-center gap-1 rounded-[10px] px-0.5 pb-1.5 pt-2 text-center text-[10.5px] leading-tight no-underline transition-colors",
+  focusRingOnPanel,
+);
+const railIdle = "font-medium text-panel-ink hover:bg-white/[0.07] hover:text-white";
+const railActive = "bg-white/[0.13] font-semibold text-white hover:text-white";
+
+function Rail({
+  areas,
+  activeKey,
+  homeHref,
+  isFullAdmin,
+  onNavigate,
+  renderItem,
+  footer,
+}: {
+  areas: NavArea[];
+  activeKey: string | null;
+  homeHref: string;
+  isFullAdmin: boolean;
+  onNavigate?: () => void;
+  renderItem: (area: NavArea, item: { className: string; content: ReactNode }) => ReactNode;
+  footer?: ReactNode;
+}) {
+  const pathname = usePathname() ?? "";
+  const onSettings = pathname === SETTINGS_HREF || pathname.startsWith(SETTINGS_HREF + "/");
+
+  return (
+    <div className="no-scrollbar flex w-[76px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-nav px-2 pb-3">
+      <Link
+        href={homeHref}
+        onClick={onNavigate}
+        className={cn("mb-1.5 flex h-14 shrink-0 items-center justify-center rounded-lg px-1", focusRingOnPanel)}
+      >
+        <Image src={CENTA_LOGO_SRC} alt="Centa home" width={56} height={19} priority className="h-[19px] w-auto" />
+      </Link>
+
+      <ul aria-label="Areas" className="flex w-full flex-col gap-0.5">
+        {areas.map((area) => {
+          const active = area.key === activeKey;
+          const Icon = area.icon;
+          return (
+            <li key={area.key}>
+              {renderItem(area, {
+                className: cn(railItem, active ? railActive : railIdle),
+                content: (
+                  <>
+                    <span className="relative flex">
+                      <Icon className={cn("size-5", active && "text-coral")} strokeWidth={active ? 2 : 1.8} />
+                      <AreaCount area={area} />
+                    </span>
+                    <span className="max-w-full truncate">{area.label}</span>
+                  </>
+                ),
+              })}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="min-h-3 flex-1" />
+
+      <div className="flex w-full flex-col gap-0.5">
+        {footer}
+        {isFullAdmin ? (
+          <Link
+            href={SETTINGS_HREF}
+            onClick={onNavigate}
+            aria-current={onSettings ? "page" : undefined}
+            className={cn(railItem, onSettings ? railActive : railIdle)}
+          >
+            <SettingsIcon className={cn("size-5", onSettings && "text-coral")} />
+            <span>Settings</span>
+          </Link>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Unread messages on Messages; things to approve on Home. */
+function AreaCount({ area }: { area: NavArea }) {
+  const badges = area.modules.map((mod) => mod.badge);
+  if (badges.includes("messages")) return <UnreadCount />;
+  if (badges.includes("approvals")) return <WaitingCount />;
+  return null;
+}
+
+const railPill = "absolute -right-2.5 -top-1.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-nav";
+
+function UnreadCount() {
+  const { data } = useChatUnread();
+  return data ? <CountPill count={data} label="unread" className={railPill} /> : null;
+}
+
+function WaitingCount() {
+  const { data } = useApprovalsSummary();
+  return data?.relevant && data.count ? (
+    <CountPill count={data.count} label="waiting" className={railPill} />
+  ) : null;
+}
+
+function CountPill({ count, label, className }: { count: number; label: string; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1.5 text-[11px] font-semibold tabular-nums text-white",
+        className,
+      )}
+    >
+      <span className="sr-only">
+        {count} {label}
+      </span>
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+    </span>
+  );
+}
+
+/* -------------------------------------------------------------------- panel */
+
+type Block =
+  | { kind: "module"; mod: NavModule }
+  | { kind: "pages"; key: string; heading?: string; children: NavChild[] }
+  | { kind: "rule"; key: string };
+
+type ModuleSettings = { mod: NavModule; links: NavLink[] };
+
+/** A module's pages, and apart from them its settings pages. */
+function splitSettings(children: readonly NavChild[]) {
+  const pages: NavChild[] = [];
+  const settings: NavLink[] = [];
+  let inSettings = false;
+  for (const child of children) {
+    if (child.kind === "divider") {
+      inSettings = Boolean(child.groups);
+      if (!inSettings) pages.push(child);
+    } else if (inSettings) {
+      settings.push(child);
+    } else {
+      pages.push(child);
+    }
+  }
+  // No line left hanging at either end.
+  while (pages.length) {
+    const first = pages[0];
+    if (first.kind !== "divider" || first.label) break;
+    pages.shift();
+  }
+  while (pages.length && pages[pages.length - 1].kind === "divider") pages.pop();
+  return { pages, settings };
+}
+
+/**
+ * What an area's panel lists: each module's pages under its name (no name
+ * when it's the only module: the panel's title says it), modules with no
+ * pages as single links, and every module's settings together at the end.
+ */
+function panelOf(area: NavArea) {
+  const blocks: Block[] = [];
+  const settings: ModuleSettings[] = [];
+  const named = area.modules.length > 1;
+  let afterPages = false;
+  for (const mod of area.modules) {
+    if (!mod.children?.length) {
+      // A line, so a lone link doesn't read as one of the pages above it.
+      if (afterPages) blocks.push({ kind: "rule", key: `rule-${mod.key}` });
+      afterPages = false;
+      blocks.push({ kind: "module", mod });
+      continue;
+    }
+    const { pages, settings: links } = splitSettings(mod.children);
+    if (pages.length) {
+      blocks.push({ kind: "pages", key: mod.key, heading: named ? mod.label : undefined, children: pages });
+      afterPages = true;
+    }
+    if (links.length) settings.push({ mod, links });
+  }
+  return { blocks, settings };
+}
+
+const panelRow = cn(
+  "flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13.5px] no-underline transition-colors",
+  focusRing,
+);
+const panelIdle = "font-medium text-ink-2 hover:bg-tint hover:text-ink";
+const panelActive = "bg-primary-soft font-semibold text-primary hover:text-primary";
+const panelHeading = "mb-1 mt-4 px-2.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-3";
+
+function AreaPanel({
+  area,
+  nav,
+  onNavigate,
+  onHide,
+  className,
+  headerClassName,
+}: {
+  area: NavArea;
+  nav: AdminNav;
+  onNavigate?: () => void;
+  onHide?: () => void;
+  className?: string;
+  headerClassName?: string;
+}) {
+  const id = useId();
+  const { blocks, settings } = useMemo(() => panelOf(area), [area]);
+  const { activeHref, activeModuleKey } = nav;
+
+  return (
+    <section
+      aria-labelledby={`${id}-title`}
+      className={cn("flex min-h-0 w-[228px] shrink-0 flex-col border-r border-line-soft bg-white", className)}
+    >
+      {/* As tall as the top bar, so the two lines meet. */}
+      <div
+        className={cn(
+          "flex h-14 shrink-0 items-center gap-1 border-b border-line-soft pl-[18px] pr-2",
+          headerClassName,
+        )}
+      >
+        <h2
+          id={`${id}-title`}
+          className="min-w-0 flex-1 truncate font-display text-[17px] font-semibold tracking-[-0.01em] text-ink"
+        >
+          {area.label}
+        </h2>
+        {onHide ? (
+          <button
+            type="button"
+            data-nav-hide=""
+            onClick={onHide}
+            aria-label="Hide menu"
+            title="Hide menu"
+            className={cn(
+              "flex size-8 cursor-pointer items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-tint hover:text-ink",
+              focusRing,
+            )}
+          >
+            <SidebarCollapseIcon className="size-[18px]" />
+          </button>
+        ) : null}
+      </div>
+
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-2.5 pb-6 pt-2">
+        <ul className="flex flex-col gap-px [&>li:first-child>p:first-child]:mt-1">
+          {blocks.map((block) => {
+            if (block.kind === "rule") {
+              return (
+                <li key={block.key} aria-hidden="true">
+                  <span className="mx-2.5 my-2 block h-px bg-line-soft" />
+                </li>
+              );
+            }
+            if (block.kind === "module") {
+              return (
+                <ModuleRow
+                  key={block.mod.key}
+                  mod={block.mod}
+                  active={activeModuleKey === block.mod.key}
+                  onNavigate={onNavigate}
+                />
+              );
+            }
+            const headingId = `${id}-${block.key}`;
+            return (
+              <li key={block.key}>
+                {block.heading ? (
+                  <p id={headingId} className={panelHeading}>
+                    {block.heading}
+                  </p>
+                ) : null}
+                <ul aria-labelledby={block.heading ? headingId : undefined} className="flex flex-col gap-px">
+                  {block.children.map((child, i) =>
+                    child.kind === "link" ? (
+                      <li key={child.href + child.label}>
+                        <PanelLink
+                          href={child.href}
+                          label={child.label}
+                          active={activeHref === child.href}
+                          onNavigate={onNavigate}
+                        />
+                      </li>
+                    ) : child.label ? (
+                      <li key={`heading-${i}`}>
+                        <p className={panelHeading}>{child.label}</p>
+                      </li>
+                    ) : (
+                      <li key={`rule-${i}`} aria-hidden="true">
+                        <span className="mx-2.5 my-2 block h-px bg-line-soft" />
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+
+        {settings.length ? (
+          <SettingsList
+            settings={settings}
+            headingId={`${id}-settings`}
+            activeHref={activeHref}
+            onNavigate={onNavigate}
+          />
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The area's settings. One module's are listed as they are; with several,
+ * each module is one link, and its pages show under it while you're on one.
+ */
+function SettingsList({
+  settings,
+  headingId,
+  activeHref,
+  onNavigate,
+}: {
+  settings: ModuleSettings[];
+  headingId: string;
+  activeHref: string | null;
+  onNavigate?: () => void;
+}) {
+  const links = (list: NavLink[]) =>
+    list.map((link) => (
+      <li key={link.href + link.label}>
+        <PanelLink href={link.href} label={link.label} active={activeHref === link.href} onNavigate={onNavigate} />
+      </li>
+    ));
+
+  return (
+    <>
+      <p id={headingId} className={panelHeading}>
+        Settings
+      </p>
+      <ul aria-labelledby={headingId} className="flex flex-col gap-px">
+        {settings.length === 1
+          ? links(settings[0].links)
+          : settings.map(({ mod, links: pages }) => {
+              const open = pages.some((link) => link.href === activeHref);
+              const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
+              return (
+                <li key={mod.key}>
+                  <PanelLink
+                    href={pages[0].href}
+                    label={mod.label}
+                    active={false}
+                    onNavigate={onNavigate}
+                    className={open ? "font-semibold text-ink" : undefined}
+                    trailing={<Chevron className="size-4 text-ink-3" strokeWidth={2} />}
+                  />
+                  {open ? (
+                    <ul
+                      aria-label={`${mod.label} settings`}
+                      className="mb-1 ml-3.5 mt-px flex flex-col gap-px border-l border-line-soft pl-2"
+                    >
+                      {links(pages)}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
+      </ul>
+    </>
+  );
+}
+
+function PanelLink({
+  href,
+  label,
+  active,
+  onNavigate,
+  count = 0,
+  countLabel = "waiting",
+  trailing,
+  className,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  onNavigate?: () => void;
+  count?: number;
+  countLabel?: string;
+  trailing?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      onClick={onNavigate}
+      className={cn(panelRow, active ? panelActive : panelIdle, className)}
+    >
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {count ? <CountPill count={count} label={countLabel} /> : null}
+      {trailing}
+    </Link>
+  );
+}
+
+type ModuleRowProps = { mod: NavModule; active: boolean; onNavigate?: () => void };
+
+/** A module with no pages under it: one link, with its live count. */
+function ModuleRow(props: ModuleRowProps) {
+  if (props.mod.badge === "messages") return <UnreadModuleRow {...props} />;
+  if (props.mod.badge) return <LiveModuleRow {...props} />;
+  return (
+    <li>
+      <PanelLink href={props.mod.href} label={props.mod.label} active={props.active} onNavigate={props.onNavigate} />
+    </li>
+  );
+}
+
+function UnreadModuleRow({ mod, active, onNavigate }: ModuleRowProps) {
+  const { data } = useChatUnread();
+  return (
+    <li>
+      <PanelLink
+        href={mod.href}
+        label={mod.label}
+        active={active}
+        onNavigate={onNavigate}
+        count={data ?? 0}
+        countLabel="unread"
+      />
+    </li>
+  );
+}
+
+/** Only for people it applies to: those with reports, or something to approve. */
+function LiveModuleRow({ mod, active, onNavigate }: ModuleRowProps) {
+  const { data } = useApprovalsSummary();
+  const isApprovals = mod.badge === "approvals";
+  if (!(isApprovals ? data?.relevant : data?.hasTeam)) return null;
+  return (
+    <li>
+      <PanelLink
+        href={mod.href}
+        label={mod.label}
+        active={active}
+        onNavigate={onNavigate}
+        count={isApprovals ? (data?.count ?? 0) : 0}
+      />
+    </li>
+  );
+}

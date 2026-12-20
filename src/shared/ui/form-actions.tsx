@@ -21,7 +21,7 @@ export function FormActions({
   return (
     <div
       className={cn(
-        "sticky bottom-[var(--form-actions-bottom,0px)] z-30 -mx-4 -mb-12 mt-auto border-t border-line-soft bg-white/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
+        "sticky bottom-[var(--form-actions-bottom,0px)] z-30 -mx-4 -mb-12 mt-auto border-t border-line-soft bg-white/95 px-4 py-3 backdrop-blur-md sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6",
         className,
       )}
     >
