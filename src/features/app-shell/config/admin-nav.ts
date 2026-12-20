@@ -8,7 +8,9 @@ import {
   FolderIcon,
   GiftIcon,
   GridIcon,
+  HeartIcon,
   InboxIcon,
+  MessageIcon,
   ReceiptIcon,
   TargetIcon,
   UsersIcon,
@@ -62,8 +64,11 @@ export type NavModule = {
   anyPermissions?: readonly string[];
   checklistKey?: ChecklistKey;
   children?: readonly NavChild[];
-  /** Shown only to people it applies to. "approvals" also carries a live count. */
-  badge?: "approvals" | "team";
+  /**
+   * Shown only to people it applies to. "approvals" also carries a live
+   * count; "messages" is for everyone, with your unread count.
+   */
+  badge?: "approvals" | "team" | "messages";
 };
 
 export type NavSection = {
@@ -227,6 +232,26 @@ const payroll: NavModule = {
   ],
 };
 
+/**
+ * The feed and what makes it: shoutouts, celebrations and the company's
+ * values. Reported chat messages are HR's to look at here.
+ */
+const culture: NavModule = {
+  key: "culture",
+  label: "Culture",
+  href: "/dashboard/announcement",
+  icon: HeartIcon,
+  permissions: [LOGIN, "announcements.read"],
+  children: [
+    link("Feed", "/dashboard/announcement", "announcements.read"),
+    link("Shoutouts", "/dashboard/announcement/shoutouts", "announcements.read"),
+    link("Celebrations", "/dashboard/announcement/celebrations", "announcements.read"),
+    grouped("Settings"),
+    link("Feed and values", "/dashboard/settings/announcements", "announcements.manage", "company.manage"),
+    link("Reported messages", "/dashboard/culture/reported-messages", "announcements.manage", "company.manage"),
+  ],
+};
+
 const expenses: NavModule = {
   key: "expenses",
   label: "Reimbursements",
@@ -277,6 +302,15 @@ export const ADMIN_NAV: readonly NavSection[] = [
         permissions: [LOGIN],
       },
       {
+        // Staff chat, private to the people in each conversation.
+        key: "messages",
+        label: "Messages",
+        href: "/dashboard/messages",
+        icon: MessageIcon,
+        permissions: [LOGIN],
+        badge: "messages",
+      },
+      {
         key: "approvals",
         label: "Approvals",
         href: "/dashboard/approvals",
@@ -303,7 +337,7 @@ export const ADMIN_NAV: readonly NavSection[] = [
       },
     ],
   },
-  { label: "People", modules: [hiring, staff, performance] },
+  { label: "People", modules: [hiring, staff, performance, culture] },
   { label: "Time", modules: [attendance, leave] },
   { label: "Pay", modules: [payroll, expenses, benefits] },
   { label: "Company", modules: [assets, documents] },

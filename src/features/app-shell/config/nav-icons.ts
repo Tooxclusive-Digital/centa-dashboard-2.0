@@ -20,6 +20,7 @@ import {
   InboxIcon,
   LayersIcon,
   MapPinIcon,
+  MegaphoneIcon,
   MessageIcon,
   NetworkIcon,
   PieChartIcon,
@@ -91,6 +92,13 @@ export const NAV_CHILD_ICONS: Record<string, IconComponent> = {
   "Task policies": ShieldCheckIcon,
   "Feedback settings": SettingsIcon,
   "Values & competencies": HeartIcon,
+
+  // Culture
+  Feed: MegaphoneIcon,
+  Shoutouts: HeartIcon,
+  Celebrations: GiftIcon,
+  "Feed and values": StarIcon,
+  "Reported messages": ShieldCheckIcon,
 
   // Attendance
   Timesheet: ClockIcon,
