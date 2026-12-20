@@ -12,7 +12,6 @@ import {
   HeartIcon,
   InboxIcon,
   MessageIcon,
-  NetworkIcon,
   ReceiptIcon,
   TargetIcon,
   TrendingUpIcon,
@@ -83,7 +82,13 @@ export type NavSection = {
 };
 
 /** An area of the dashboard: one icon in the rail, and the panel of pages it opens. */
-export type NavArea = NavSection & { key: string; label: string; icon: IconComponent };
+export type NavArea = NavSection & {
+  key: string;
+  label: string;
+  icon: IconComponent;
+  /** The module it opens on, when this person has it; else its first without a live count. */
+  opens?: string;
+};
 
 const LOGIN = "dashboard.login";
 
@@ -299,7 +304,7 @@ const reports: NavModule = {
 /**
  * The dashboard's areas, top to bottom in the rail. An area opens a panel of
  * its modules' pages; one with a single page of its own (Home, Messages,
- * Reports) is a plain link. My HR goes after Team (app-nav.ts).
+ * Reports) is a plain link. My HR goes after Messages (app-nav.ts).
  */
 export const ADMIN_NAV: readonly NavArea[] = [
   {
@@ -327,11 +332,12 @@ export const ADMIN_NAV: readonly NavArea[] = [
     ],
   },
   {
-    // What's waiting on you, and the people you manage. Shown to those either
-    // applies to; carries the approvals count.
-    key: "team",
-    label: "Team",
-    icon: NetworkIcon,
+    // Approvals and My team first, each only for people it applies to (the
+    // approvals count shows on People), then the company's people.
+    key: "people",
+    label: "People",
+    icon: UsersIcon,
+    opens: "staff",
     modules: [
       {
         key: "approvals",
@@ -349,10 +355,11 @@ export const ADMIN_NAV: readonly NavArea[] = [
         permissions: [LOGIN],
         badge: "team",
       },
+      culture,
+      staff,
+      hiring,
     ],
   },
-  { key: "people", label: "People", icon: UsersIcon, modules: [staff, hiring] },
-  { key: "culture", label: "Culture", icon: HeartIcon, modules: [culture] },
   // E-learning joins Performance here.
   { key: "growth", label: "Growth", icon: TrendingUpIcon, modules: [performance] },
   { key: "time", label: "Time", icon: ClockIcon, modules: [attendance, leave] },

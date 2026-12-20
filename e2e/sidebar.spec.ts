@@ -80,15 +80,22 @@ test("a setup checklist keeps its area, with no page marked, and isn't in the me
   await expect(sidebar.getByRole("link", { name: "Setup checklist" })).toHaveCount(0);
 });
 
-test("Home is a link of its own; Approvals sits in Team, with its count on the rail", async ({ page }) => {
+test("Home is a link of its own; Approvals, My team and Culture sit in People", async ({ page }) => {
   const sidebar = page.getByRole("complementary", { name: "Main navigation" });
-  const team = sidebar.getByRole("region", { name: "Team" });
+  const people = sidebar.getByRole("region", { name: "People" });
+  const rail = sidebar.getByRole("list", { name: "Areas" });
 
   await page.goto("/dashboard/approvals");
   await settle(page);
   await expect(sidebar.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/dashboard");
-  await expect(sidebar.getByRole("link", { name: /Team/ })).toHaveAttribute("aria-current", "true");
-  await expect(team.getByRole("link", { name: /Approvals/ })).toHaveAttribute("aria-current", "page");
+  // People still opens on Employees, not on Approvals.
+  await expect(rail.getByRole("link", { name: /People/ })).toHaveAttribute("aria-current", "true");
+  await expect(rail.getByRole("link", { name: /People/ })).toHaveAttribute("href", "/dashboard/employees");
+  await expect(people.getByRole("link", { name: /Approvals/ })).toHaveAttribute("aria-current", "page");
+  // My team is only for people with reports; the recorded admin has none.
+  await expect(people.getByRole("link", { name: "My team" })).toHaveCount(0);
+  await expect(people.getByRole("link", { name: "Feed", exact: true })).toBeVisible();
+  await expect(rail.getByRole("link", { name: /^(Team|Culture)$/ })).toHaveCount(0);
 });
 
 test("asset approvals live in Settings, and the old address still lands there", async ({ page }) => {

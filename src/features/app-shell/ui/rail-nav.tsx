@@ -53,6 +53,15 @@ function isDirect(area: NavArea) {
   return area.modules.length === 1 && !area.modules[0].children?.length;
 }
 
+/** Where an area opens: the module it names, else its first without a live count (not Approvals). */
+function areaHref(area: NavArea) {
+  const mod =
+    area.modules.find((m) => m.key === area.opens) ??
+    area.modules.find((m) => !m.badge) ??
+    area.modules[0];
+  return landingHref(mod);
+}
+
 /** A plain left click, not one that opens a new tab or window. */
 function isPlainClick(e: MouseEvent) {
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
@@ -156,7 +165,7 @@ export function RailSidebar({
           isFullAdmin={isFullAdmin}
           renderItem={(area, item) => (
             <Link
-              href={landingHref(area.modules[0])}
+              href={areaHref(area)}
               aria-current={area.key === shown?.key ? (isDirect(area) ? "page" : "true") : undefined}
               onClick={(e) => pick(area, e)}
               className={item.className}
@@ -214,13 +223,10 @@ export function RailDrawer({
   const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
   const current = areaOf(areas, nav.activeModuleKey);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
-  // The area you picked, else the one you're in, else the first with pages
-  // that everyone sees (Team is only for some).
+  // The area you picked, else the one you're in, else the first with pages.
   const shown =
     areas.find((area) => area.key === pickedKey) ??
-    (current && !isDirect(current)
-      ? current
-      : areas.find((area) => !isDirect(area) && !relevanceOf(area)));
+    (current && !isDirect(current) ? current : areas.find((area) => !isDirect(area)));
 
   return (
     <nav aria-label="Main" className="flex min-h-0 flex-1">
@@ -304,8 +310,7 @@ function Rail({
         {areas.map((area) => {
           const active = area.key === activeKey;
           const Icon = area.icon;
-          const onlyFor = relevanceOf(area);
-          const entry = (
+          return (
             <li key={area.key}>
               {renderItem(area, {
                 className: cn(railItem, active ? railActive : railIdle),
@@ -320,13 +325,6 @@ function Rail({
                 ),
               })}
             </li>
-          );
-          return onlyFor ? (
-            <IfRelevant key={area.key} badge={onlyFor}>
-              {entry}
-            </IfRelevant>
-          ) : (
-            entry
           );
         })}
         {/* Straight after Reports, as one of the list. */}
@@ -357,25 +355,12 @@ function Rail({
 
 type LiveBadge = "approvals" | "team";
 
-/** An area made only of Approvals and My team: shown to people either applies to. */
-function relevanceOf(area: NavArea): LiveBadge[] | null {
-  const badges = area.modules.map((mod) => mod.badge);
-  return badges.every((badge) => badge === "approvals" || badge === "team")
-    ? (badges as LiveBadge[])
-    : null;
-}
-
 /** Those with something to approve, or with reports of their own. */
 function appliesTo(badge: LiveBadge, data: ApprovalsSummary | undefined) {
   return Boolean(badge === "approvals" ? data?.relevant : data?.hasTeam);
 }
 
-function IfRelevant({ badge, children }: { badge: LiveBadge[]; children: ReactNode }) {
-  const { data } = useApprovalsSummary();
-  return badge.some((b) => appliesTo(b, data)) ? children : null;
-}
-
-/** Unread messages on Messages; things waiting on Team. */
+/** Unread messages on Messages; things waiting to be approved on People. */
 function AreaCount({ area }: { area: NavArea }) {
   const badges = area.modules.map((mod) => mod.badge);
   if (badges.includes("messages")) return <UnreadCount />;
@@ -481,7 +466,7 @@ const panelRow = cn(
 );
 const panelIdle = "font-medium text-ink-2 hover:bg-tint hover:text-ink";
 const panelActive = "bg-primary-soft font-semibold text-primary hover:text-primary";
-const panelHeading = "mb-1 mt-4 px-2.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-3";
+const panelHeading = "mb-1 mt-4 px-2.5 text-[12px] font-bold uppercase tracking-[0.06em] text-ink";
 
 function AreaPanel({
   area,
