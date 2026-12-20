@@ -74,7 +74,7 @@ export function AttendanceCard({
       title="Attendance"
       description="Share of attendance records, last 6 months"
       action={
-        <CardLink href="/dashboard/attendance/reports/attendance-summary">
+        <CardLink href="/dashboard/reports/attendance/summary">
           Attendance summary
         </CardLink>
       }

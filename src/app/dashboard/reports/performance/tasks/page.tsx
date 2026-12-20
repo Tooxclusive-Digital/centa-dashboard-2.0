@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useSession } from "next-auth/react";
 import Loading from "@/shared/ui/loading";
+import PageHeader from "@/shared/ui/page-header";
+import { LoadError } from "@/shared/ui/load-error";
 import { DataTable } from "@/shared/ui/data-table";
 import { Button } from "@/shared/ui/button";
 import { ChevronsUpDown } from "lucide-react";
@@ -159,12 +161,12 @@ export default function GoalReportPage() {
 
   // ---- LOADING STATE ----
   if (isLoading) return <Loading />;
-  if (isError) return <div>Error loading report data</div>;
+  if (isError) return <LoadError message="The task report didn’t load." onRetry={() => refetch()} />;
 
   // ---- UI ----
   return (
     <div>
-      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Task Report</h1>
+      <PageHeader title="Task achievement" />
 
       <ReportFilters
         filters={filters}

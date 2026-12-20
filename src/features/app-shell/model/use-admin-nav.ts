@@ -63,6 +63,7 @@ export function buildNav(
 
     for (const mod of section.modules) {
       if (!hasPermission(permissions, mod.permissions)) continue;
+      if (mod.anyPermissions && !mod.anyPermissions.some((key) => permissions.includes(key))) continue;
 
       if (!mod.children) {
         modules.push(mod);

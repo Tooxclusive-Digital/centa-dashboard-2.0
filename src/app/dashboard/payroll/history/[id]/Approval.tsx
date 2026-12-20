@@ -10,7 +10,7 @@ import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import type { PayRunDetails } from "@/types/payRunDetails";
 
-import { FinalPayRunTable } from "../../../../_components/FinalPayrunTable";
+import { FinalPayRunTable } from "@/app/dashboard/payroll/_components/FinalPayrunTable";
 
 export default function Approval({ payslip }: { payslip: PayRunDetails }) {
   const updatePaymentStatus = useUpdateMutation({

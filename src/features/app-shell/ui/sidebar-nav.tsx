@@ -297,10 +297,10 @@ function ModuleView({
               </li>
             );
           }
-          if (segment.kind === "tucked") {
+          if (segment.kind === "group") {
             return (
-              <TuckedGroup
-                key={`tucked-${segment.label}`}
+              <LinkGroup
+                key={`group-${segment.label}`}
                 id={`${headingId}-${i}`}
                 label={segment.label}
                 links={segment.links}
@@ -327,30 +327,24 @@ function ModuleView({
 type Segment =
   | { kind: "link"; link: NavLink }
   | { kind: "divider"; label?: string }
-  | { kind: "tucked"; label: string; links: NavLink[] };
+  | { kind: "group"; label: string; links: NavLink[] };
 
 /**
- * A module's menu as it's drawn: a collapsible group (Settings, Reports)
- * gathers the links under it. With only one link, it's drawn as a plain
- * link under a rule: a toggle that opens one link only adds a click.
+ * A module's menu as it's drawn: a group (Settings) gathers the links under
+ * its heading, always open.
  */
 function segments(children: readonly NavChild[]): Segment[] {
   const out: Segment[] = [];
   let open: { label: string; links: NavLink[] } | null = null;
   const close = () => {
     if (!open) return;
-    if (open.links.length > 1) {
-      out.push({ kind: "tucked", label: open.label, links: open.links });
-    } else {
-      out.push({ kind: "divider" });
-      for (const link of open.links) out.push({ kind: "link", link });
-    }
+    if (open.links.length) out.push({ kind: "group", label: open.label, links: open.links });
     open = null;
   };
   for (const child of children) {
     if (child.kind === "divider") {
       close();
-      if (child.collapsible && child.label) open = { label: child.label, links: [] };
+      if (child.groups && child.label) open = { label: child.label, links: [] };
       else out.push({ kind: "divider", label: child.label });
     } else if (open) {
       (open as { links: NavLink[] }).links.push(child);
@@ -362,8 +356,8 @@ function segments(children: readonly NavChild[]): Segment[] {
   return out;
 }
 
-/** Settings or Reports: closed until opened, or while you're on one of its pages. */
-function TuckedGroup({
+/** Settings: a heading with its links under it, always open. */
+function LinkGroup({
   id,
   label,
   links,
@@ -376,42 +370,19 @@ function TuckedGroup({
   activeHref: string | null;
   onNavigate?: () => void;
 }) {
-  const holdsActive = links.some((link) => link.href === activeHref);
-  // Your choice wins until you move into or out of the group's pages; then
-  // it follows the page you're on again, so the page you're on shows.
-  const [chosen, setChosen] = useState<boolean | null>(null);
-  const [wasActive, setWasActive] = useState(holdsActive);
-  if (wasActive !== holdsActive) {
-    setWasActive(holdsActive);
-    setChosen(null);
-  }
-  const expanded = chosen ?? holdsActive;
-
   return (
     <li className="mt-1.5 flex flex-col gap-px">
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={id}
-        onClick={() => setChosen(!expanded)}
-        className={cn(rowBase, rowIdle, "min-h-[38px] cursor-pointer gap-2.5 text-[14px]")}
-      >
+      <p id={id} className="flex min-h-[38px] items-center gap-2.5 px-3 text-[14px] font-medium text-panel-ink">
         <ChildIcon icon={NAV_CHILD_ICONS[label]} active={false} />
         <span className="flex-1">{label}</span>
-        <ChevronRightIcon
-          className={cn("size-4 opacity-70 transition-transform motion-reduce:transition-none", expanded && "rotate-90")}
-          strokeWidth={2}
-        />
-      </button>
-      {expanded ? (
-        <ul id={id} className="ml-[21px] flex flex-col gap-px border-l border-white/10 pl-2">
-          {links.map((link) => (
-            <li key={link.href + link.label}>
-              <ChildLink link={link} activeHref={activeHref} onNavigate={onNavigate} hideIcon />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      </p>
+      <ul aria-labelledby={id} className="ml-[21px] flex flex-col gap-px border-l border-white/10 pl-2">
+        {links.map((link) => (
+          <li key={link.href + link.label}>
+            <ChildLink link={link} activeHref={activeHref} onNavigate={onNavigate} hideIcon />
+          </li>
+        ))}
+      </ul>
     </li>
   );
 }

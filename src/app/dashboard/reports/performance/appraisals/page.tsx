@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import Loading from "@/shared/ui/loading";
+import PageHeader from "@/shared/ui/page-header";
+import { LoadError } from "@/shared/ui/load-error";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -182,11 +184,11 @@ const AppraisalSummaryPage = () => {
   }, [report, search]);
 
   if (isLoading) return <Loading />;
-  if (isError) return <p>Error loading settings</p>;
+  if (isError) return <LoadError message="The appraisal summary didn’t load." onRetry={() => refetch()} />;
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Appraisal Summary</h1>
+      <PageHeader title="Appraisal summary" />
       <ReportFilters
         filters={filters}
         setFilters={setFilters}

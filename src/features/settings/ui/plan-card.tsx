@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
+import { BILLING_LINK } from "@/features/app-shell/config/admin-nav";
+import { isFullAdminRole } from "@/features/app-shell/config/app-nav";
 import { cn } from "@/lib/utils";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
-import { focusRingOnPanel } from "@/shared/ui/focus-ring";
-
-import { BILLING_LINK } from "../config/admin-nav";
-import { isFullAdminRole } from "../config/app-nav";
+import { Button } from "@/shared/ui/button";
+import { WalletIcon } from "@/shared/ui/icons";
 
 /** The part of GET /api/billing the card needs. */
 type PlanSummary = {
@@ -32,10 +32,10 @@ function standing(data: PlanSummary) {
 }
 
 /**
- * The company's plan at the foot of the sidebar, for admins and HR who can
- * see billing: its name, where it stands, and a way to manage it.
+ * The company's plan at the top of Settings, for admins and HR who can see
+ * billing: its name, where it stands, and a way to manage it.
  */
-export function SidebarPlanCard() {
+export function PlanCard() {
   const { data: session } = useSession();
   const axios = useAxiosAuth();
   const permissions = (session?.permissions ?? []) as string[];
@@ -52,16 +52,22 @@ export function SidebarPlanCard() {
 
   const warn = data.status === "past_due" || data.status === "cancelled";
   return (
-    <Link
-      href={BILLING_LINK.href}
-      className={cn(
-        "flex shrink-0 flex-col gap-1 rounded-2xl bg-white/10 px-3.5 py-3 no-underline transition-colors hover:bg-white/15",
-        focusRingOnPanel,
-      )}
+    <section
+      aria-label="Your plan"
+      className="flex flex-wrap items-center gap-4 rounded-[20px] border border-line-soft bg-white p-5"
     >
-      <span className="text-sm font-semibold text-cream">{data.plan.name} plan</span>
-      <span className={cn("text-[13px]", warn ? "font-semibold text-cream" : "text-panel-ink")}>{standing(data)}</span>
-      <span className="text-[13px] font-semibold text-cream underline underline-offset-[3px]">Manage plan</span>
-    </Link>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+        <WalletIcon className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold text-ink">{data.plan.name} plan</p>
+        <p className={cn("mt-0.5 text-sm", warn ? "font-semibold text-danger-ink" : "text-ink-2")}>
+          {standing(data)}
+        </p>
+      </div>
+      <Button variant={warn ? "default" : "outline"} asChild>
+        <Link href={BILLING_LINK.href}>Manage plan</Link>
+      </Button>
+    </section>
   );
 }

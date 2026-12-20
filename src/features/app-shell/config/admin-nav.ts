@@ -1,7 +1,9 @@
+import { ANY_REPORT_PERMISSIONS, REPORTS_HOME } from "@/features/reports/config/catalog";
 import {
   BoxIcon,
   BriefcaseIcon,
   CalendarIcon,
+  ChartIcon,
   ClockIcon,
   FolderIcon,
   GiftIcon,
@@ -42,10 +44,10 @@ export type NavLink = {
 
 /**
  * Starts a new group in a module's menu, optionally under a small heading.
- * A collapsible group (Settings, Reports) stays closed until it's opened or
- * you're on one of its pages.
+ * With `groups`, the links after it sit indented under the heading
+ * (Settings), always open.
  */
-export type NavDivider = { kind: "divider"; label?: string; collapsible?: boolean };
+export type NavDivider = { kind: "divider"; label?: string; groups?: boolean };
 
 export type NavChild = NavLink | NavDivider;
 
@@ -56,6 +58,8 @@ export type NavModule = {
   href: string;
   icon: IconComponent;
   permissions: readonly string[];
+  /** Also needs at least one of these, when set. */
+  anyPermissions?: readonly string[];
   checklistKey?: ChecklistKey;
   children?: readonly NavChild[];
   /** Shown only to people it applies to. "approvals" also carries a live count. */
@@ -82,8 +86,8 @@ const checklist = (href: string, ...permissions: string[]): NavLink => ({
 });
 
 const divider: NavDivider = { kind: "divider" };
-/** Pages you go to now and then, kept closed until needed. */
-const tucked = (label: "Settings" | "Reports"): NavDivider => ({ kind: "divider", label, collapsible: true });
+/** Pages you go to now and then, under their own heading. */
+const grouped = (label: "Settings"): NavDivider => ({ kind: "divider", label, groups: true });
 
 const hiring: NavModule = {
   key: "hiring",
@@ -99,7 +103,7 @@ const hiring: NavModule = {
     link("Talent pool", "/dashboard/recruitment/candidates", "jobs.manage"),
     link("Calendar", "/dashboard/recruitment/interviews", "jobs.manage"),
     link("Offers", "/dashboard/recruitment/offers", "jobs.manage"),
-    tucked("Settings"),
+    grouped("Settings"),
     link("Pipeline", "/dashboard/recruitment/pipelines", "jobs.manage"),
     link("Scorecards", "/dashboard/recruitment/scorecards", "jobs.manage"),
     link("Email templates", "/dashboard/recruitment/email-templates", "jobs.manage"),
@@ -123,7 +127,7 @@ const staff: NavModule = {
     link("Teams", "/dashboard/employees/groups", "employees.manage"),
     link("Org chart", "/dashboard/company/org-chart", "employees.manage"),
     // The company's structure is set up once, so it sits with the settings.
-    tucked("Settings"),
+    grouped("Settings"),
     link("Departments", "/dashboard/company/departments", "employees.manage"),
     link("Offices", "/dashboard/company/offices", "employees.manage"),
     link("Job roles", "/dashboard/company/job-roles", "employees.manage"),
@@ -151,10 +155,8 @@ const performance: NavModule = {
     link("360° feedback", "/dashboard/performance/feedback", "performance.reviews.read"),
     link("Appraisals", "/dashboard/performance/reviews", "performance.reviews.read_team"),
     link("Calibration", "/dashboard/performance/calibration", "performance.reviews.read_team"),
-    divider,
-    link("Reports", "/dashboard/performance/reports", "performance.reviews.read"),
     // In the order the setup guide takes them.
-    tucked("Settings"),
+    grouped("Settings"),
     link("General settings", "/dashboard/performance/settings", "performance.reviews.manage_all"),
     link("Values & competencies", "/dashboard/performance/settings/competency", "performance.reviews.manage_all"),
     link("Templates", "/dashboard/performance/settings/templates", "performance.reviews.manage_all"),
@@ -174,11 +176,7 @@ const attendance: NavModule = {
     checklist("/dashboard/attendance/checklist", "attendance.manage"),
     link("Timesheet", "/dashboard/attendance", "attendance.manage"),
     link("Rota", "/dashboard/attendance/rota-shifts", "attendance.manage"),
-    tucked("Reports"),
-    link("Attendance summary", "/dashboard/attendance/reports/attendance-summary", "attendance.settings"),
-    link("Department summary", "/dashboard/attendance/reports/department-summary", "attendance.settings"),
-    link("Shift reports", "/dashboard/attendance/reports/shift-reports", "attendance.settings"),
-    tucked("Settings"),
+    grouped("Settings"),
     link("Attendance settings", "/dashboard/attendance/settings", "attendance.settings"),
     link("Shift management", "/dashboard/attendance/settings/shift-management", "attendance.settings"),
   ],
@@ -195,10 +193,7 @@ const leave: NavModule = {
     checklist("/dashboard/leave/checklist", "leave.request.read_all"),
     link("Leave management", "/dashboard/leave", "leave.reports"),
     link("Calendar", "/dashboard/leave/calendar", "leave.reports"),
-    tucked("Reports"),
-    link("Leave balance", "/dashboard/leave/reports/leave-balance"),
-    link("Leave utilization", "/dashboard/leave/reports/leave-utilization"),
-    tucked("Settings"),
+    grouped("Settings"),
     link("Leave settings", "/dashboard/leave/settings"),
     link("Leave types & policies", "/dashboard/leave/settings/types-policies"),
     link("Holidays", "/dashboard/leave/settings/holidays"),
@@ -221,9 +216,8 @@ const payroll: NavModule = {
     link("Run payroll", "/dashboard/payroll", "payroll.run.calculate"),
     link("Remittances", "/dashboard/payroll/taxes", "payroll.run.calculate"),
     link("Salary advance", "/dashboard/payroll/salary-advance", "payroll.run.calculate"),
-    divider,
-    link("Reports", "/dashboard/payroll/reports", "payroll.run.calculate"),
-    tucked("Settings"),
+    link("Payroll history", "/dashboard/payroll/history", "payroll.run.calculate"),
+    grouped("Settings"),
     link("General settings", "/dashboard/payroll/settings", "payroll.run.calculate"),
     link("Pay schedules", "/dashboard/payroll/settings/pay-schedules", "payroll.run.calculate"),
     link("Pay groups", "/dashboard/payroll/settings/pay-groups", "payroll.run.calculate"),
@@ -296,6 +290,15 @@ export const ADMIN_NAV: readonly NavSection[] = [
         icon: UsersIcon,
         permissions: [LOGIN],
         badge: "team",
+      },
+      {
+        // Every report, in one place (features/reports/config/catalog.ts).
+        key: "reports",
+        label: "Reports",
+        href: REPORTS_HOME,
+        icon: ChartIcon,
+        permissions: [LOGIN],
+        anyPermissions: ANY_REPORT_PERMISSIONS,
       },
     ],
   },

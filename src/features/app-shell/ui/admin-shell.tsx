@@ -20,6 +20,7 @@ const FULL_BLEED_PREFIXES = [
   "/dashboard/payroll",
   "/dashboard/leave",
   "/dashboard/announcement",
+  "/dashboard/reports",
   "/dashboard/expenses",
   "/dashboard/benefits",
   "/dashboard/assets",

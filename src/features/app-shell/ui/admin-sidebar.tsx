@@ -9,7 +9,6 @@ import { focusRingOnPanel } from "@/shared/ui/focus-ring";
 
 import type { AdminNav } from "../model/use-admin-nav";
 import { SidebarNav } from "./sidebar-nav";
-import { SidebarPlanCard } from "./sidebar-plan-card";
 
 /** Deep-teal desktop sidebar (≥1024px), 264px wide. */
 export function AdminSidebar({
@@ -41,8 +40,6 @@ export function AdminSidebar({
       <div className="flex-1">
         <SidebarNav nav={nav} />
       </div>
-
-      <SidebarPlanCard />
     </aside>
   );
 }

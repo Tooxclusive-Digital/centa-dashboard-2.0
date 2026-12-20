@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { DataTable } from "@/shared/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import Loading from "@/shared/ui/loading";
+import { LoadError } from "@/shared/ui/load-error";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useSession } from "next-auth/react";
 import {
@@ -83,11 +84,11 @@ export default function CompetencyHeatmapPage() {
   );
 
   if (isLoading) return <Loading />;
-  if (isError) return <div>Error loading competency heatmap</div>;
+  if (isError) return <LoadError message="The competency heatmap didn’t load." onRetry={() => refetch()} />;
 
   return (
     <div>
-      <PageHeader title="Competency Heatmap" />
+      <PageHeader title="Competency heatmap" />
 
       <div className="my-6">
         <ReportFilters

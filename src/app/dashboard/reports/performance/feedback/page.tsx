@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import Loading from "@/shared/ui/loading";
+import PageHeader from "@/shared/ui/page-header";
+import { LoadError } from "@/shared/ui/load-error";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -175,11 +177,11 @@ const FeedbackReportPage = () => {
   }, [report, search]);
 
   if (isLoading) return <Loading />;
-  if (isError) return <p>Error loading feedback report</p>;
+  if (isError) return <LoadError message="The feedback report didn’t load." onRetry={() => refetch()} />;
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Feedback Report</h1>
+      <PageHeader title="Feedback" />
       <ReportFilters
         filters={filters}
         setFilters={setFilters}
