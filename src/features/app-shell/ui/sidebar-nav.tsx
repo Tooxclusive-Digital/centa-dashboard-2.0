@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { focusRingOnPanel } from "@/shared/ui/focus-ring";
 import { ArrowLeftIcon, ChevronRightIcon, type IconComponent } from "@/shared/ui/icons";
 import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
+import { useChatUnread } from "@/features/chat/api";
 
 import type { NavChild, NavLink, NavModule } from "../config/admin-nav";
 import type { AdminNav } from "../model/use-admin-nav";
@@ -24,17 +25,17 @@ const groupLabel =
 const slideIn = "animate-in fade-in-0 duration-150 motion-reduce:animate-none";
 
 /** Where a module opens: its landing page, or its first page this person can see. */
-function landingHref(mod: NavModule) {
+export function landingHref(mod: NavModule) {
   const links = (mod.children ?? []).filter(
     (child): child is NavLink => child.kind === "link",
   );
   if (!links.length || links.some((l) => l.href === mod.href)) return mod.href;
-  return (links.find((l) => !l.isChecklist) ?? links[0]).href;
+  return links[0].href;
 }
 
 /**
- * Module list for the deep-teal sidebar. Used by the desktop sidebar and
- * the mobile drawer.
+ * Module list for the deep-teal sidebar: the employee portal's menu, on the
+ * desktop and in the drawer. The dashboard uses the rail (rail-nav.tsx).
  *
  * A module with pages of its own opens in place of the list: its pages,
  * under a link back to the dashboard. Which module shows follows the page
@@ -133,7 +134,9 @@ export function SidebarNav({
                 onOpen: () => open(mod.key),
                 onNavigate,
               };
-              return mod.badge ? (
+              return mod.badge === "messages" ? (
+                <MessagesModuleItem key={mod.key} {...item} />
+              ) : mod.badge ? (
                 <LiveModuleItem key={mod.key} {...item} />
               ) : (
                 <li key={mod.key}>
@@ -156,7 +159,19 @@ type ModuleItemProps = {
   onOpen: () => void;
   onNavigate?: () => void;
   count?: number;
+  /** What the count is, for screen readers: "3 waiting". */
+  countLabel?: string;
 };
+
+/** Messages, with your unread count. */
+function MessagesModuleItem(props: ModuleItemProps) {
+  const { data } = useChatUnread();
+  return (
+    <li>
+      <ModuleItem {...props} count={data ?? 0} countLabel="unread" />
+    </li>
+  );
+}
 
 /** Only for people it applies to: those with reports, or something to approve. */
 function LiveModuleItem(props: ModuleItemProps) {
@@ -177,6 +192,7 @@ function ModuleItem({
   onOpen,
   onNavigate,
   count = 0,
+  countLabel = "waiting",
 }: ModuleItemProps) {
   const Icon = mod.icon;
   const icon = (
@@ -195,7 +211,9 @@ function ModuleItem({
         <span className="flex-1">{mod.label}</span>
         {count ? (
           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1.5 text-[11.5px] font-semibold tabular-nums text-white">
-            <span className="sr-only">{count} waiting</span>
+            <span className="sr-only">
+              {count} {countLabel}
+            </span>
             <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
           </span>
         ) : null}

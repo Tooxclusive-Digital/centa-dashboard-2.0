@@ -15,10 +15,10 @@ const PAGE_SIZE = 20;
  * The feed, a page at a time. The filter is applied by the server, so
  * "Shoutouts" pages through every shoutout rather than the loaded ones.
  */
-export function useAnnouncementsList() {
+export function useAnnouncementsList(initialFilter: FeedFilter = "all") {
   const { data: session } = useSession();
   const axios = useAxiosAuth();
-  const [filter, setFilter] = useState<FeedFilter>("all");
+  const [filter, setFilter] = useState<FeedFilter>(initialFilter);
   const kind = FILTER_KINDS[filter];
 
   const feed = useInfiniteQuery({

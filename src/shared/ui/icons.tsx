@@ -669,3 +669,11 @@ export const PieChartIcon = createIcon(
     <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
   </>,
 );
+
+export const TrendingUpIcon = createIcon(
+  "TrendingUpIcon",
+  <>
+    <path d="m3 17 6-6 4 4 8-8" />
+    <path d="M15 7h6v6" />
+  </>,
+);

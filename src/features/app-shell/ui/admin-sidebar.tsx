@@ -8,16 +8,24 @@ import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
 import { focusRingOnPanel } from "@/shared/ui/focus-ring";
 
 import type { AdminNav } from "../model/use-admin-nav";
+import { RailSidebar } from "./rail-nav";
 import { SidebarNav } from "./sidebar-nav";
 
-/** Deep-teal desktop sidebar (≥1024px), 242px wide. */
+/**
+ * Desktop sidebar (≥1024px). The dashboard's is the icon rail with a panel
+ * of pages; the employee portal's is a 242px deep-teal list.
+ */
 export function AdminSidebar({
   nav,
   homeHref = "/dashboard",
+  isFullAdmin = false,
 }: {
   nav: AdminNav;
   homeHref?: string;
+  isFullAdmin?: boolean;
 }) {
+  if (nav.rail) return <RailSidebar nav={nav} homeHref={homeHref} isFullAdmin={isFullAdmin} />;
+
   return (
     <aside
       aria-label="Main navigation"

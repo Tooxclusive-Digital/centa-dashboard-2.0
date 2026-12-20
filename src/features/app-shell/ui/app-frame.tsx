@@ -4,6 +4,7 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { ChatRealtime } from "@/features/chat/realtime";
 import { SupportNotices } from "@/features/support-access/ui/support-notices";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
@@ -61,7 +62,7 @@ export function AppFrame({
           Skip to content
         </a>
 
-        <AdminSidebar nav={nav} homeHref={homeHref} />
+        <AdminSidebar nav={nav} homeHref={homeHref} isFullAdmin={isFullAdmin} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <SupportNotices />
@@ -89,6 +90,7 @@ export function AppFrame({
           announcementHref={announcementHref}
         />
         <ScrollToTop />
+        <ChatRealtime />
       </div>
     </TooltipProvider>
   );
