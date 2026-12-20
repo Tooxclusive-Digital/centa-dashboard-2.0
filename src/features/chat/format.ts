@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, format, isToday, isYesterday, parseISO } from "date-fns";
 
-import type { ChatMessage, ChatSummary } from "./api";
+import type { ChatAttachment, ChatMessage, ChatSummary } from "./api";
 
 /** In the chat list: a time today, a weekday this week, else a date. */
 export function listTime(iso: string) {
@@ -21,12 +21,30 @@ export function dayLabel(iso: string) {
 
 export const messageTime = (iso: string) => format(parseISO(iso), "HH:mm");
 
+/** "a photo", "3 photos", "Rota.pdf", "2 files". */
+export function filesLabel(files: ChatAttachment[]) {
+  const photos = files.filter((f) => f.kind === "image").length;
+  if (photos === files.length) return photos === 1 ? "a photo" : `${photos} photos`;
+  return files.length === 1 ? files[0].fileName : `${files.length} files`;
+}
+
+/** 1.2 MB, 340 KB. */
+export function fileSize(bytes: number) {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 /** The last line in the chat list: "You: …", "Kemi: …" or a system line. */
 export function preview(summary: ChatSummary, me: string | null) {
   const last = summary.lastMessage;
   if (!last) return summary.kind === "group" ? "No messages yet" : "Say hello";
   if (last.deletedAt) return "Message deleted";
   if (last.kind === "system") return last.body;
+  if (!last.body.trim() && last.attachments?.length) {
+    const sent = `sent ${filesLabel(last.attachments)}`;
+    if (last.senderId === me) return `You ${sent}`;
+    return summary.kind === "group" && last.senderName ? `${last.senderName} ${sent}` : `Sent ${filesLabel(last.attachments)}`;
+  }
   const body = last.body.replace(/\s+/g, " ");
   if (last.senderId === me) return `You: ${body}`;
   return summary.kind === "group" && last.senderName ? `${last.senderName}: ${body}` : body;

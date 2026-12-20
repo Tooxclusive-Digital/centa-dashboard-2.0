@@ -15,6 +15,35 @@ import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
 export const MAX_MESSAGE_LENGTH = 4000;
+export const MAX_ATTACHMENTS = 10;
+export const MAX_ATTACHMENT_BYTES = 7 * 1024 * 1024;
+
+/** What the file picker offers; the server checks again. */
+export const ATTACHMENT_ACCEPT =
+  "image/jpeg,image/png,image/gif,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt";
+
+/** Types by extension: browsers often say nothing, or the wrong thing, for documents. */
+const DOCUMENT_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  csv: "text/csv",
+  txt: "text/plain",
+};
+
+export type ChatAttachment = {
+  id: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  kind: "image" | "file";
+  /** Signed, good for about an hour; a refetch brings a new one. */
+  url: string;
+};
 
 export type ChatPerson = {
   userId: string;
@@ -40,6 +69,7 @@ export type ChatMessage = {
   createdAt: string;
   editedAt: string | null;
   deletedAt: string | null;
+  attachments: ChatAttachment[];
   /** Only here, while sending. */
   pending?: boolean;
   failed?: boolean;
@@ -69,6 +99,7 @@ export type MessagesPage = {
 export type ChatReport = {
   id: string;
   body: string;
+  attachments: ChatAttachment[];
   reason: string | null;
   status: "open" | "resolved";
   messageSentAt: string;
@@ -269,12 +300,36 @@ export function useChatAction() {
   );
 }
 
+/** Reads a picked file and uploads it to the chat, ready to send. */
+export function useUploadAttachment(conversationId: string) {
+  const { axios } = useChatClient();
+  return useCallback(
+    async (file: File) => {
+      const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+      const type = file.type.startsWith("image/") ? file.type : (DOCUMENT_TYPES[extension] ?? file.type);
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("The file couldn’t be read."));
+        reader.readAsDataURL(file);
+      });
+      const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+      const res = await axios.post(`/api/chat/conversations/${conversationId}/attachments`, {
+        file: `data:${type || "application/octet-stream"};base64,${base64}`,
+        fileName: file.name,
+      });
+      return res.data.data as ChatAttachment;
+    },
+    [axios, conversationId],
+  );
+}
+
 /** Sends a message: shown at once, confirmed or marked failed when the API answers. */
 export function useSendMessage(conversationId: string) {
   const qc = useQueryClient();
   const { axios, me } = useChatClient();
   return useCallback(
-    async (body: string, clientId: string = crypto.randomUUID()) => {
+    async (body: string, attachments: ChatAttachment[] = [], clientId: string = crypto.randomUUID()) => {
       putMessage(qc, {
         id: `pending-${clientId}`,
         conversationId,
@@ -285,10 +340,15 @@ export function useSendMessage(conversationId: string) {
         createdAt: new Date().toISOString(),
         editedAt: null,
         deletedAt: null,
+        attachments,
         pending: true,
       });
       try {
-        const res = await axios.post(`/api/chat/conversations/${conversationId}/messages`, { body, clientId });
+        const res = await axios.post(`/api/chat/conversations/${conversationId}/messages`, {
+          body,
+          clientId,
+          attachmentIds: attachments.map((a) => a.id),
+        });
         putMessage(qc, res.data.data as ChatMessage);
         refreshChat(qc);
       } catch (error) {

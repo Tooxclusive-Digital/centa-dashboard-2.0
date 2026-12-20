@@ -14,6 +14,7 @@ import PageHeader from "@/shared/ui/page-header";
 import { PersonAvatar } from "@/shared/ui/person-avatar";
 
 import { type ChatReport, chatKeys, useChatAction, useChatReports } from "../api";
+import { MessageAttachments } from "./attachments";
 
 type Status = "open" | "resolved" | "all";
 
@@ -124,9 +125,17 @@ function ReportCard({ report }: { report: ChatReport }) {
         </Button>
       </div>
 
-      <blockquote className="whitespace-pre-wrap break-words rounded-xl border border-line-soft bg-surface px-4 py-3 text-[14.5px] text-ink">
-        {report.body}
-      </blockquote>
+      {report.body ? (
+        <blockquote className="whitespace-pre-wrap break-words rounded-xl border border-line-soft bg-surface px-4 py-3 text-[14.5px] text-ink">
+          {report.body}
+        </blockquote>
+      ) : null}
+      {report.attachments.length ? (
+        <MessageAttachments
+          files={report.attachments}
+          onExpired={() => void qc.invalidateQueries({ queryKey: chatKeys.all })}
+        />
+      ) : null}
 
       <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-[13px] sm:grid-cols-3">
         <div>

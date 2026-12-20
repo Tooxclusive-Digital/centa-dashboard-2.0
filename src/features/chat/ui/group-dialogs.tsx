@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/shared/ui/button";
@@ -82,51 +83,95 @@ export function RenameGroupDialog({
   );
 }
 
+/**
+ * Adds people to a group. In a direct chat it starts a new group instead,
+ * with the other person and whoever you pick; the direct chat stays as it is.
+ */
 export function AddPeopleDialog({
   chat,
+  basePath,
   open,
   onOpenChange,
 }: {
   chat: ChatSummary;
+  basePath: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
-        {open ? <AddPeopleForm chat={chat} onClose={() => onOpenChange(false)} /> : null}
+        {open ? <AddPeopleForm chat={chat} basePath={basePath} onClose={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function AddPeopleForm({ chat, onClose }: { chat: ChatSummary; onClose: () => void }) {
+function AddPeopleForm({ chat, basePath, onClose }: { chat: ChatSummary; basePath: string; onClose: () => void }) {
   const run = useChatAction();
   const save = useSaveSummary();
+  const router = useRouter();
   const [people, setPeople] = useState<ChatPerson[]>([]);
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const direct = chat.kind === "direct";
 
   const submit = async () => {
     if (!people.length) return;
+    if (direct && !name.trim()) return setError("Give the group a name.");
     setBusy(true);
+    const userIds = people.map((p) => p.userId);
     const updated = await run<ChatSummary>(
-      (api) => api.post(`/api/chat/conversations/${chat.id}/members`, { userIds: people.map((p) => p.userId) }),
-      "People not added",
+      (api) =>
+        direct
+          ? api.post("/api/chat/conversations/group", {
+              name: name.trim(),
+              userIds: [chat.other?.userId, ...userIds].filter(Boolean),
+            })
+          : api.post(`/api/chat/conversations/${chat.id}/members`, { userIds }),
+      direct ? "Group not created" : "People not added",
     );
     setBusy(false);
-    if (updated) {
-      save(updated);
-      onClose();
-    }
+    if (!updated) return;
+    save(updated);
+    onClose();
+    if (direct) router.push(`${basePath}/${updated.id}`);
   };
 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Add people</DialogTitle>
-        <DialogDescription>They’ll see messages from when they join, not before.</DialogDescription>
+        <DialogTitle>{direct ? "Start a group" : "Add people"}</DialogTitle>
+        <DialogDescription>
+          {direct
+            ? `A new group with ${chat.other?.firstName ?? chat.name} and the people you add. This chat stays as it is.`
+            : "They’ll see messages from when they join, not before."}
+        </DialogDescription>
       </DialogHeader>
-      <div className="pt-2">
+      <div className="flex flex-col gap-4 pt-2">
+        {direct ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="new-group-name">Group name</Label>
+            <Input
+              id="new-group-name"
+              value={name}
+              maxLength={80}
+              placeholder="For example, Lagos office"
+              onChange={(event) => {
+                setName(event.target.value);
+                setError("");
+              }}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "new-group-name-error" : undefined}
+            />
+            {error ? (
+              <p id="new-group-name-error" className="text-[13px] text-danger-ink">
+                {error}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <PeoplePicker selected={people} onChange={setPeople} exclude={chat.members.map((m) => m.userId)} autoFocus />
       </div>
       <DialogFooter>
@@ -134,7 +179,7 @@ function AddPeopleForm({ chat, onClose }: { chat: ChatSummary; onClose: () => vo
           Cancel
         </Button>
         <Button onClick={submit} isLoading={busy} disabled={!people.length}>
-          {people.length > 1 ? `Add ${people.length} people` : "Add"}
+          {direct ? "Start group" : people.length > 1 ? `Add ${people.length} people` : "Add"}
         </Button>
       </DialogFooter>
     </>

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -16,14 +17,18 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import { focusRing } from "@/shared/ui/focus-ring";
-import { ArrowLeftIcon, MoreHorizontalIcon, MoreVerticalIcon, SendIcon } from "@/shared/ui/icons";
+import { ArrowLeftIcon, MoreHorizontalIcon, MoreVerticalIcon, PaperclipIcon, SendIcon } from "@/shared/ui/icons";
 import { LoadError } from "@/shared/ui/load-error";
 import { PersonAvatar } from "@/shared/ui/person-avatar";
+import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
 import {
+  ATTACHMENT_ACCEPT,
   type ChatMessage,
   type ChatPerson,
   type ChatSummary,
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS,
   MAX_MESSAGE_LENGTH,
   chatKeys,
   putMessage,
@@ -33,8 +38,10 @@ import {
   useConversation,
   useMessages,
   useSendMessage,
+  useUploadAttachment,
 } from "../api";
 import { continues, dayLabel, linkify, messageTime } from "../format";
+import { MessageAttachments, type PendingFile, PendingFiles } from "./attachments";
 import { ChatAvatar } from "./chat-avatar";
 import { ChatPaneSkeleton } from "./chat-shell";
 import { AddPeopleDialog, GroupPeopleDialog, RenameGroupDialog } from "./group-dialogs";
@@ -171,6 +178,9 @@ function ConversationHeader({ chat, basePath }: { chat: ChatSummary; basePath: s
           <DropdownMenuItem onSelect={toggleMute}>
             {chat.muted ? "Unmute notifications" : "Mute notifications"}
           </DropdownMenuItem>
+          {!isGroup && chat.other?.active ? (
+            <DropdownMenuItem onSelect={() => setDialog("add")}>Add people</DropdownMenuItem>
+          ) : null}
           {isGroup ? (
             <>
               <DropdownMenuItem onSelect={() => setDialog("people")}>People in this group</DropdownMenuItem>
@@ -199,7 +209,6 @@ function ConversationHeader({ chat, basePath }: { chat: ChatSummary; basePath: s
             onOpenChange={(open) => setDialog(open ? "people" : null)}
             onAdd={() => setDialog("add")}
           />
-          <AddPeopleDialog chat={chat} open={dialog === "add"} onOpenChange={(open) => setDialog(open ? "add" : null)} />
           <ConfirmDialog
             open={dialog === "leave"}
             onOpenChange={(open) => setDialog(open ? "leave" : null)}
@@ -210,6 +219,12 @@ function ConversationHeader({ chat, basePath }: { chat: ChatSummary; basePath: s
           />
         </>
       ) : null}
+      <AddPeopleDialog
+        chat={chat}
+        basePath={basePath}
+        open={dialog === "add"}
+        onOpenChange={(open) => setDialog(open ? "add" : null)}
+      />
     </header>
   );
 }
@@ -322,6 +337,7 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
                   </p>
                 ) : (
                   <MessageBubble
+                    conversationId={chat.id}
                     message={message}
                     mine={message.senderId === me}
                     group={chat.kind === "group"}
@@ -336,7 +352,9 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
                     onSaveEdit={(body) => saveEdit(message, body)}
                     onDelete={() => setDeleting(message)}
                     onReport={() => setReporting(message)}
-                    onRetry={() => message.clientId && void send(message.body, message.clientId)}
+                    onRetry={() =>
+                      message.clientId && void send(message.body, message.attachments ?? [], message.clientId)
+                    }
                   />
                 )}
               </li>
@@ -374,6 +392,7 @@ function seenFor(chat: ChatSummary, list: ChatMessage[], me: string | null) {
 }
 
 function MessageBubble({
+  conversationId,
   message,
   mine,
   group,
@@ -390,6 +409,7 @@ function MessageBubble({
   onReport,
   onRetry,
 }: {
+  conversationId: string;
   message: ChatMessage;
   mine: boolean;
   group: boolean;
@@ -406,7 +426,10 @@ function MessageBubble({
   onReport: () => void;
   onRetry: () => void;
 }) {
+  const qc = useQueryClient();
   const deleted = Boolean(message.deletedAt);
+  const files = deleted ? [] : (message.attachments ?? []);
+  const hasText = deleted || message.body.trim() !== "";
   const showAvatar = group && !mine;
   const canAct = !deleted && !message.pending && !message.failed;
 
@@ -427,8 +450,22 @@ function MessageBubble({
 
         <div className={cn("flex items-center gap-1", mine ? "flex-row-reverse" : "flex-row")}>
           {editing ? (
-            <EditBox initial={message.body} onCancel={onCancelEdit} onSave={onSaveEdit} />
+            <EditBox
+              initial={message.body}
+              allowEmpty={files.length > 0}
+              onCancel={onCancelEdit}
+              onSave={onSaveEdit}
+            />
           ) : (
+            <div className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start", message.pending && "opacity-70")}>
+              {files.length ? (
+                <MessageAttachments
+                  files={files}
+                  mine={mine}
+                  onExpired={() => void qc.invalidateQueries({ queryKey: chatKeys.messages(conversationId) })}
+                />
+              ) : null}
+              {hasText ? (
             <div
               className={cn(
                 "whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[14.5px] leading-relaxed",
@@ -437,12 +474,13 @@ function MessageBubble({
                   : mine
                     ? "bg-primary text-white"
                     : "bg-fill text-ink",
-                message.pending && "opacity-70",
                 message.failed && "ring-2 ring-danger/50",
               )}
               title={messageTime(message.createdAt)}
             >
               {deleted ? "Message deleted" : <MessageText body={message.body} mine={mine} />}
+            </div>
+              ) : null}
             </div>
           )}
 
@@ -523,17 +561,20 @@ function MessageText({ body, mine }: { body: string; mine: boolean }) {
 
 function EditBox({
   initial,
+  allowEmpty,
   onCancel,
   onSave,
 }: {
   initial: string;
+  /** A message with files can lose its text. */
+  allowEmpty: boolean;
   onCancel: () => void;
   onSave: (body: string) => void;
 }) {
   const [value, setValue] = useState(initial);
   const save = () => {
     const body = value.trim();
-    if (!body || body === initial) return onCancel();
+    if (body === initial.trim() || (!body && !allowEmpty)) return onCancel();
     onSave(body);
   };
   return (
@@ -568,8 +609,11 @@ function EditBox({
 
 function Composer({ chat }: { chat: ChatSummary }) {
   const send = useSendMessage(chat.id);
+  const upload = useUploadAttachment(chat.id);
   const [text, setText] = useState(() => drafts.get(chat.id) ?? "");
+  const [files, setFiles] = useState<PendingFile[]>([]);
   const box = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const blocked = chat.kind === "direct" && chat.other && !chat.other.active;
 
   // Grows with what you type, up to about six lines.
@@ -580,17 +624,53 @@ function Composer({ chat }: { chat: ChatSummary }) {
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [text]);
 
+  // Photo previews are local copies: let them go when the chat closes.
+  const previews = useRef(new Set<string>());
+  useEffect(() => {
+    const urls = previews.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
   const update = (value: string) => {
     setText(value);
     if (value) drafts.set(chat.id, value);
     else drafts.delete(chat.id);
   };
 
+  const patchFile = (key: string, change: Partial<PendingFile>) =>
+    setFiles((list) => list.map((f) => (f.key === key ? { ...f, ...change } : f)));
+
+  const addFiles = (picked: File[]) => {
+    const room = MAX_ATTACHMENTS - files.length;
+    if (picked.length > room) toast.error(`You can send up to ${MAX_ATTACHMENTS} files at a time`);
+    for (const file of picked.slice(0, Math.max(room, 0))) {
+      if (file.size > MAX_ATTACHMENT_BYTES) {
+        toast.error(`${file.name} is too big`, { description: "Files can be up to 7 MB." });
+        continue;
+      }
+      const key = crypto.randomUUID();
+      const image = file.type.startsWith("image/");
+      const previewUrl = image ? URL.createObjectURL(file) : null;
+      if (previewUrl) previews.current.add(previewUrl);
+      setFiles((list) => [...list, { key, name: file.name, size: file.size, image, previewUrl, status: "uploading" }]);
+      upload(file)
+        .then((attachment) => patchFile(key, { status: "ready", attachment }))
+        .catch((error) => patchFile(key, { status: "failed", error: extractErrorMessage(error) }));
+    }
+  };
+
+  const removeFile = (key: string) => setFiles((list) => list.filter((f) => f.key !== key));
+
+  const uploading = files.some((f) => f.status === "uploading");
+  const ready = files.flatMap((f) => (f.status === "ready" && f.attachment ? [f.attachment] : []));
+  const canSend = !uploading && (text.trim() !== "" || ready.length > 0);
+
   const submit = () => {
     const body = text.trim();
-    if (!body) return;
+    if (!canSend) return;
     update("");
-    void send(body);
+    setFiles([]);
+    void send(body, ready);
     box.current?.focus();
   };
 
@@ -604,38 +684,75 @@ function Composer({ chat }: { chat: ChatSummary }) {
 
   return (
     <form
-      className="flex items-end gap-2 border-t border-line-soft px-3 py-3 sm:px-5"
+      className="border-t border-line-soft px-3 py-3 sm:px-5"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      <div className="flex min-w-0 flex-1 flex-col">
-        <textarea
-          ref={box}
-          value={text}
-          onChange={(event) => update(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              submit();
-            }
+      <PendingFiles files={files} onRemove={removeFile} />
+      <div className="flex items-end gap-2">
+        <input
+          ref={picker}
+          type="file"
+          multiple
+          accept={ATTACHMENT_ACCEPT}
+          className="hidden"
+          onChange={(event) => {
+            addFiles(Array.from(event.target.files ?? []));
+            event.target.value = "";
           }}
-          rows={1}
-          maxLength={MAX_MESSAGE_LENGTH}
-          placeholder={chat.kind === "group" ? `Message ${chat.name}` : `Message ${chat.other?.firstName ?? chat.name}`}
-          aria-label="Message"
-          className="max-h-40 min-h-11 w-full resize-none rounded-xl border-[1.5px] border-line bg-white px-3.5 py-2.5 text-[14.5px] text-ink outline-none placeholder:text-ink-3 focus:border-primary"
         />
-        {text.length > MAX_MESSAGE_LENGTH - 500 ? (
-          <span className="mt-1 text-right text-[12px] tabular-nums text-ink-3">
-            {text.length}/{MAX_MESSAGE_LENGTH}
-          </span>
-        ) : null}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-11 shrink-0 rounded-xl"
+          onClick={() => picker.current?.click()}
+          disabled={files.length >= MAX_ATTACHMENTS}
+          aria-label="Attach photos or documents"
+        >
+          <PaperclipIcon />
+        </Button>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <textarea
+            ref={box}
+            value={text}
+            onChange={(event) => update(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                submit();
+              }
+            }}
+            onPaste={(event) => {
+              const pasted = Array.from(event.clipboardData.files);
+              if (!pasted.length) return;
+              event.preventDefault();
+              addFiles(pasted);
+            }}
+            rows={1}
+            maxLength={MAX_MESSAGE_LENGTH}
+            placeholder={chat.kind === "group" ? `Message ${chat.name}` : `Message ${chat.other?.firstName ?? chat.name}`}
+            aria-label="Message"
+            className="max-h-40 min-h-11 w-full resize-none rounded-xl border-[1.5px] border-line bg-white px-3.5 py-2.5 text-[14.5px] text-ink outline-none placeholder:text-ink-3 focus:border-primary"
+          />
+          {text.length > MAX_MESSAGE_LENGTH - 500 ? (
+            <span className="mt-1 text-right text-[12px] tabular-nums text-ink-3">
+              {text.length}/{MAX_MESSAGE_LENGTH}
+            </span>
+          ) : null}
+        </div>
+        <Button
+          type="submit"
+          size="icon"
+          className="size-11 rounded-xl"
+          disabled={!canSend}
+          aria-label={uploading ? "Send, once files finish uploading" : "Send"}
+        >
+          <SendIcon />
+        </Button>
       </div>
-      <Button type="submit" size="icon" className="size-11 rounded-xl" disabled={!text.trim()} aria-label="Send">
-        <SendIcon />
-      </Button>
     </form>
   );
 }
