@@ -25,17 +25,17 @@ const groupLabel =
 const slideIn = "animate-in fade-in-0 duration-150 motion-reduce:animate-none";
 
 /** Where a module opens: its landing page, or its first page this person can see. */
-function landingHref(mod: NavModule) {
+export function landingHref(mod: NavModule) {
   const links = (mod.children ?? []).filter(
     (child): child is NavLink => child.kind === "link",
   );
   if (!links.length || links.some((l) => l.href === mod.href)) return mod.href;
-  return (links.find((l) => !l.isChecklist) ?? links[0]).href;
+  return links[0].href;
 }
 
 /**
- * Module list for the deep-teal sidebar. Used by the desktop sidebar and
- * the mobile drawer.
+ * Module list for the deep-teal sidebar: the employee portal's menu, on the
+ * desktop and in the drawer. The dashboard uses the rail (rail-nav.tsx).
  *
  * A module with pages of its own opens in place of the list: its pages,
  * under a link back to the dashboard. Which module shows follows the page
@@ -122,11 +122,7 @@ export function SidebarNav({
       className={cn("flex flex-col", view.motion === "out" && `${slideIn} slide-in-from-left-2`)}
     >
       {sections.map((section, i) => (
-        <div
-          key={section.label ?? `section-${i}`}
-          // A later section with no heading (Reports) gets a line, so it doesn't read as part of the one above.
-          className={cn(!section.label && i > 0 && "mt-3 border-t border-white/10 pt-3")}
-        >
+        <div key={section.label ?? `section-${i}`}>
           {section.label ? <p className={groupLabel}>{section.label}</p> : null}
 
           <ul className="flex flex-col gap-0.5">

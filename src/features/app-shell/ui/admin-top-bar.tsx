@@ -42,7 +42,7 @@ export function AdminTopBar({
 
   return (
     <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-line-soft bg-white/90 px-3 backdrop-blur-md sm:gap-3 sm:px-5 lg:px-6">
-      {showMobileMenu ? <MobileNav nav={nav} /> : null}
+      {showMobileMenu ? <MobileNav nav={nav} homeHref={homeHref} isFullAdmin={isFullAdmin} /> : null}
       <Link
         href={homeHref}
         className={cn("shrink-0 rounded-lg lg:hidden", focusRing)}
@@ -102,7 +102,8 @@ export function AdminTopBar({
             href="/dashboard/settings"
             aria-label="Settings"
             aria-current={pathname.startsWith("/dashboard/settings") ? "page" : undefined}
-            className={cn(iconButton, "hidden sm:flex")}
+            // On the desktop, Settings is at the foot of the rail.
+            className={cn(iconButton, "hidden sm:flex", nav.rail && "lg:hidden")}
           >
             <SettingsIcon className="size-[21px]" />
           </Link>

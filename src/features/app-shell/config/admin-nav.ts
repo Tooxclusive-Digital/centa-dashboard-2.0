@@ -2,6 +2,7 @@ import { ANY_REPORT_PERMISSIONS, REPORTS_HOME } from "@/features/reports/config/
 import {
   BoxIcon,
   BriefcaseIcon,
+  BuildingIcon,
   CalendarIcon,
   ChartIcon,
   ClockIcon,
@@ -13,6 +14,7 @@ import {
   MessageIcon,
   ReceiptIcon,
   TargetIcon,
+  TrendingUpIcon,
   UsersIcon,
   WalletIcon,
   type IconComponent,
@@ -24,15 +26,6 @@ import {
  * Permissions are ALL-of (see shared/utils/has-permission).
  */
 
-/** Keys of `session.checklist` — a module's "Setup checklist" link hides once done. */
-export type ChecklistKey =
-  | "staff"
-  | "payroll"
-  | "performance"
-  | "hiring"
-  | "attendance"
-  | "leave";
-
 export type NavLink = {
   kind: "link";
   label: string;
@@ -40,14 +33,13 @@ export type NavLink = {
   permissions: readonly string[];
   /** Shown beside the label in the menu; else the label's icon in nav-icons. */
   icon?: IconComponent;
-  /** Marks the module's setup-checklist link. */
-  isChecklist?: boolean;
 };
 
 /**
  * Starts a new group in a module's menu, optionally under a small heading.
- * With `groups`, the links after it sit indented under the heading
- * (Settings), always open.
+ * With `groups`, the links after it are the module's settings: the rail's
+ * panel gathers them under Settings, at the end; the portal's list shows
+ * them indented under the heading.
  */
 export type NavDivider = { kind: "divider"; label?: string; groups?: boolean };
 
@@ -62,7 +54,12 @@ export type NavModule = {
   permissions: readonly string[];
   /** Also needs at least one of these, when set. */
   anyPermissions?: readonly string[];
-  checklistKey?: ChecklistKey;
+  /**
+   * The module's pages that aren't in the menu (its setup checklist, opened
+   * from the dashboard's "Finish setting up Centa"). On one, you're still in
+   * the module, with no page marked as the one you're on.
+   */
+  unlisted?: readonly string[];
   children?: readonly NavChild[];
   /**
    * Shown only to people it applies to. "approvals" also carries a live
@@ -71,11 +68,21 @@ export type NavModule = {
   badge?: "approvals" | "team" | "messages";
 };
 
+/**
+ * A group of modules. In the dashboard each one is an area in the icon rail
+ * (key, label and icon all set), and its modules fill the panel beside it.
+ * The employee portal's menu is a plain list: a small heading per group,
+ * none for the top one.
+ */
 export type NavSection = {
-  /** Small uppercase heading; omitted for the top (Dashboard) group. */
+  key?: string;
   label?: string;
+  icon?: IconComponent;
   modules: readonly NavModule[];
 };
+
+/** An area of the dashboard: one icon in the rail, and the panel of pages it opens. */
+export type NavArea = NavSection & { key: string; label: string; icon: IconComponent };
 
 const LOGIN = "dashboard.login";
 
@@ -85,13 +92,7 @@ const link = (
   ...permissions: string[]
 ): NavLink => ({ kind: "link", label, href, permissions: [LOGIN, ...permissions] });
 
-const checklist = (href: string, ...permissions: string[]): NavLink => ({
-  ...link("Setup checklist", href, ...permissions),
-  isChecklist: true,
-});
-
-const divider: NavDivider = { kind: "divider" };
-/** Pages you go to now and then, under their own heading. */
+/** A module's settings pages: they follow it. In the rail's panel they go under Settings, at the end. */
 const grouped = (label: "Settings"): NavDivider => ({ kind: "divider", label, groups: true });
 
 const hiring: NavModule = {
@@ -100,9 +101,8 @@ const hiring: NavModule = {
   href: "/dashboard/recruitment/jobs",
   icon: BriefcaseIcon,
   permissions: [LOGIN, "jobs.manage"],
-  checklistKey: "hiring",
+  unlisted: ["/dashboard/recruitment/checklist"],
   children: [
-    checklist("/dashboard/recruitment/checklist", "jobs.manage"),
     // In the order hiring happens: the job, its candidates, interviews, the offer.
     link("Jobs", "/dashboard/recruitment/jobs", "jobs.manage"),
     link("Talent pool", "/dashboard/recruitment/candidates", "jobs.manage"),
@@ -122,9 +122,8 @@ const staff: NavModule = {
   href: "/dashboard/employees",
   icon: UsersIcon,
   permissions: [LOGIN, "employees.manage"],
-  checklistKey: "staff",
+  unlisted: ["/dashboard/employees/checklist"],
   children: [
-    checklist("/dashboard/employees/checklist", "employees.manage"),
     // Everyone first, then joining and leaving, then how people are grouped.
     link("Employees", "/dashboard/employees", "employees.manage"),
     link("Onboarding", "/dashboard/employees/onboarding", "employees.manage"),
@@ -147,9 +146,8 @@ const performance: NavModule = {
   href: "/dashboard/performance",
   icon: TargetIcon,
   permissions: [LOGIN, "performance.reviews.read"],
-  checklistKey: "performance",
+  unlisted: ["/dashboard/performance/checklist"],
   children: [
-    checklist("/dashboard/performance/checklist", "performance.reviews.read"),
     link("Overview", "/dashboard/performance", "performance.reviews.read"),
     // Through the cycle: what's aimed for, the work towards it, the
     // conversations along the way, then the reviews at the end.
@@ -176,9 +174,8 @@ const attendance: NavModule = {
   href: "/dashboard/attendance",
   icon: ClockIcon,
   permissions: [LOGIN, "attendance.manage"],
-  checklistKey: "attendance",
+  unlisted: ["/dashboard/attendance/checklist"],
   children: [
-    checklist("/dashboard/attendance/checklist", "attendance.manage"),
     link("Timesheet", "/dashboard/attendance", "attendance.manage"),
     link("Rota", "/dashboard/attendance/rota-shifts", "attendance.manage"),
     grouped("Settings"),
@@ -193,9 +190,8 @@ const leave: NavModule = {
   href: "/dashboard/leave",
   icon: CalendarIcon,
   permissions: [LOGIN, "leave.request.read_all"],
-  checklistKey: "leave",
+  unlisted: ["/dashboard/leave/checklist"],
   children: [
-    checklist("/dashboard/leave/checklist", "leave.request.read_all"),
     link("Leave management", "/dashboard/leave", "leave.reports"),
     link("Calendar", "/dashboard/leave/calendar", "leave.reports"),
     // Days off and days you can't take off: part of running leave, not settings.
@@ -214,9 +210,8 @@ const payroll: NavModule = {
   href: "/dashboard/payroll/overview",
   icon: WalletIcon,
   permissions: [LOGIN, "payroll.run.calculate"],
-  checklistKey: "payroll",
+  unlisted: ["/dashboard/payroll/checklist"],
   children: [
-    checklist("/dashboard/payroll/checklist", "payroll.run.calculate"),
     link("Overview", "/dashboard/payroll/overview", "payroll.run.calculate"),
     // A run, then the taxes and pensions it creates, then advances between runs.
     link("Run payroll", "/dashboard/payroll", "payroll.run.calculate"),
@@ -278,8 +273,8 @@ const assets: NavModule = {
     link("Assets management", "/dashboard/assets", "assets.manage"),
     link("Requests", "/dashboard/assets/requests", "assets.manage"),
     link("Health", "/dashboard/assets/reports", "assets.manage"),
-    divider,
-    link("Settings", "/dashboard/assets/settings", "assets.manage"),
+    grouped("Settings"),
+    link("Asset settings", "/dashboard/assets/settings", "assets.manage"),
   ],
 };
 
@@ -301,8 +296,16 @@ const reports: NavModule = {
   anyPermissions: ANY_REPORT_PERMISSIONS,
 };
 
-export const ADMIN_NAV: readonly NavSection[] = [
+/**
+ * The dashboard's areas, top to bottom in the rail. An area opens a panel of
+ * its modules' pages; one with a single page of its own (Messages, Reports)
+ * is a plain link. My HR goes after Messages (app-nav.ts).
+ */
+export const ADMIN_NAV: readonly NavArea[] = [
   {
+    key: "home",
+    label: "Home",
+    icon: GridIcon,
     modules: [
       {
         key: "dashboard",
@@ -310,15 +313,6 @@ export const ADMIN_NAV: readonly NavSection[] = [
         href: "/dashboard",
         icon: GridIcon,
         permissions: [LOGIN],
-      },
-      {
-        // Staff chat, private to the people in each conversation.
-        key: "messages",
-        label: "Messages",
-        href: "/dashboard/messages",
-        icon: MessageIcon,
-        permissions: [LOGIN],
-        badge: "messages",
       },
       {
         key: "approvals",
@@ -338,12 +332,30 @@ export const ADMIN_NAV: readonly NavSection[] = [
       },
     ],
   },
-  { label: "People", modules: [culture, hiring, staff, performance] },
-  { label: "Time", modules: [attendance, leave] },
-  { label: "Pay", modules: [payroll, expenses, benefits] },
-  { label: "Company", modules: [assets, documents] },
-  // Reports last, across every module.
-  { modules: [reports] },
+  {
+    key: "messages",
+    label: "Messages",
+    icon: MessageIcon,
+    modules: [
+      {
+        // Staff chat, private to the people in each conversation.
+        key: "messages",
+        label: "Messages",
+        href: "/dashboard/messages",
+        icon: MessageIcon,
+        permissions: [LOGIN],
+        badge: "messages",
+      },
+    ],
+  },
+  { key: "people", label: "People", icon: UsersIcon, modules: [staff, hiring] },
+  { key: "culture", label: "Culture", icon: HeartIcon, modules: [culture] },
+  // E-learning joins Performance here.
+  { key: "growth", label: "Growth", icon: TrendingUpIcon, modules: [performance] },
+  { key: "time", label: "Time", icon: ClockIcon, modules: [attendance, leave] },
+  { key: "pay", label: "Pay", icon: WalletIcon, modules: [payroll, expenses, benefits] },
+  { key: "company", label: "Company", icon: BuildingIcon, modules: [assets, documents] },
+  { key: "reports", label: "Reports", icon: ChartIcon, modules: [reports] },
 ];
 
 /** Account pages, reached from the avatar menu and the command menu. */
