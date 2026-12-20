@@ -10,7 +10,7 @@ import { focusRingOnPanel } from "@/shared/ui/focus-ring";
 import type { AdminNav } from "../model/use-admin-nav";
 import { SidebarNav } from "./sidebar-nav";
 
-/** Deep-teal desktop sidebar (≥1024px), 232px wide. */
+/** Deep-teal desktop sidebar (≥1024px), 242px wide. */
 export function AdminSidebar({
   nav,
   homeHref = "/dashboard",
@@ -21,7 +21,7 @@ export function AdminSidebar({
   return (
     <aside
       aria-label="Main navigation"
-      className="no-scrollbar sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col gap-2.5 overflow-y-auto overflow-x-hidden bg-nav px-3 pb-4 pt-2 lg:flex"
+      className="no-scrollbar sticky top-0 hidden h-dvh w-[242px] shrink-0 flex-col gap-2.5 overflow-y-auto overflow-x-hidden bg-nav px-3 pb-4 pt-2 lg:flex"
     >
       <Link
         href={homeHref}
