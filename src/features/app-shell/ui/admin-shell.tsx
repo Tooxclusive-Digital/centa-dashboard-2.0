@@ -20,6 +20,7 @@ const FULL_BLEED_PREFIXES = [
   "/dashboard/payroll",
   "/dashboard/leave",
   "/dashboard/announcement",
+  "/dashboard/reports",
   "/dashboard/expenses",
   "/dashboard/benefits",
   "/dashboard/assets",
@@ -28,6 +29,8 @@ const FULL_BLEED_PREFIXES = [
   "/dashboard/settings",
   "/dashboard/approvals",
   "/dashboard/team",
+  "/dashboard/messages",
+  "/dashboard/culture",
 ];
 
 function isFullBleed(pathname: string) {

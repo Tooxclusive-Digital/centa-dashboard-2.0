@@ -59,7 +59,7 @@ export function PayrollCostCard({
     <DashboardCard
       title="Payroll cost"
       description="Total payroll cost, last 6 months"
-      action={<CardLink href="/dashboard/payroll/reports">Payroll reports</CardLink>}
+      action={<CardLink href="/dashboard/reports?area=payroll">Payroll reports</CardLink>}
       className="flex-[2_1_560px] max-sm:basis-full"
     >
       {loading ? (

@@ -30,7 +30,14 @@ const EMPTY: Record<FeedFilter, { title: string; note: string }> = {
  * The company feed: HR's news, shoutouts between colleagues, and the
  * birthdays, anniversaries and welcomes Centa posts on the day.
  */
-export function AnnouncementsListView({ selfService = false }: { selfService?: boolean }) {
+export function AnnouncementsListView({
+  selfService = false,
+  initialFilter = "all",
+}: {
+  selfService?: boolean;
+  /** Shoutouts and Celebrations open the feed already filtered. */
+  initialFilter?: FeedFilter;
+}) {
   const moderates = useModeratesFeed();
   const {
     announcements,
@@ -42,7 +49,7 @@ export function AnnouncementsListView({ selfService = false }: { selfService?: b
     hasMore,
     loadMore,
     isLoadingMore,
-  } = useAnnouncementsList();
+  } = useAnnouncementsList(initialFilter);
   const basePath = selfService ? "/ess/announcement" : "/dashboard/announcement";
   const empty = EMPTY[filter];
 

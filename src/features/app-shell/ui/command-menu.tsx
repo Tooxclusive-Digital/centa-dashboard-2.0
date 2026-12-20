@@ -2,6 +2,9 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+
+import { REPORT_AREAS, reportsFor } from "@/features/reports/config/catalog";
 
 import {
   Command,
@@ -37,6 +40,8 @@ export function CommandMenu({
   announcementHref?: string | null;
 }) {
   const router = useRouter();
+  const { data: session } = useSession();
+  const permissions = session?.permissions;
 
   const groups = useMemo(() => {
     const byModule = new Map<string, Entry[]>();
@@ -48,6 +53,18 @@ export function CommandMenu({
         keywords: `${module.label} ${link.label}`,
       });
       byModule.set(module.label, list);
+    }
+    // Each report by name, under Reports, so "variance" finds it.
+    const reports = byModule.get("Reports");
+    if (reports) {
+      for (const report of reportsFor((permissions ?? []) as string[])) {
+        const area = REPORT_AREAS.find((a) => a.key === report.area)?.label ?? "";
+        reports.push({
+          label: report.title,
+          href: report.href,
+          keywords: `reports ${area} ${report.description} ${report.keywords ?? ""}`,
+        });
+      }
     }
     const out = Array.from(byModule, ([heading, entries]) => ({ heading, entries }));
     const settings: Entry[] = announcementHref
@@ -61,7 +78,7 @@ export function CommandMenu({
     }
     if (settings.length) out.push({ heading: "Account", entries: settings });
     return out;
-  }, [nav.links, showAccountLinks, announcementHref]);
+  }, [nav.links, showAccountLinks, announcementHref, permissions]);
 
   const go = (href: string) => {
     onOpenChange(false);

@@ -27,6 +27,45 @@ const nextConfig = {
     root: path.dirname(fileURLToPath(import.meta.url)),
   },
 
+  // Reports moved out of each module into one place (/dashboard/reports), and
+  // Holidays, Blocked days and Reserved days moved out of Leave settings.
+  // Old addresses, from bookmarks, emails and the help centre, still work.
+  async redirects() {
+    const moved = [
+      ["/dashboard/payroll/reports", "/dashboard/reports?area=payroll"],
+      ["/dashboard/payroll/reports/summary", "/dashboard/payroll/history"],
+      ["/dashboard/payroll/reports/summary/approvals/:id", "/dashboard/payroll/history/:id"],
+      ["/dashboard/payroll/reports/salary-report-monthly", "/dashboard/reports/payroll/salaries"],
+      ["/dashboard/payroll/reports/deductions-summary", "/dashboard/reports/payroll/deductions"],
+      ["/dashboard/payroll/reports/ytd", "/dashboard/reports/payroll/year-to-date"],
+      ["/dashboard/payroll/reports/off-cycle", "/dashboard/reports/payroll/off-cycle"],
+      ["/dashboard/payroll/reports/variance-report", "/dashboard/reports/payroll/variance"],
+      ["/dashboard/payroll/reports/cost-report", "/dashboard/reports/payroll/cost"],
+      ["/dashboard/payroll/reports/gl-summary-report", "/dashboard/reports/payroll/gl-summary"],
+      ["/dashboard/payroll/reports/loan-summary", "/dashboard/reports/payroll/loans"],
+      ["/dashboard/payroll/reports/loan-repayment", "/dashboard/reports/payroll/loan-repayments"],
+      ["/dashboard/payroll/reports/reimbursement-report", "/dashboard/reports/expenses/reimbursements"],
+      ["/dashboard/attendance/reports", "/dashboard/reports?area=attendance"],
+      ["/dashboard/attendance/reports/attendance-summary", "/dashboard/reports/attendance/summary"],
+      ["/dashboard/attendance/reports/department-summary", "/dashboard/reports/attendance/departments"],
+      ["/dashboard/attendance/reports/shift-reports", "/dashboard/reports/attendance/shifts"],
+      ["/dashboard/leave/settings/holidays", "/dashboard/leave/holidays"],
+      ["/dashboard/leave/settings/blocked-days", "/dashboard/leave/blocked-days"],
+      ["/dashboard/leave/settings/reserved-days", "/dashboard/leave/reserved-days"],
+      ["/dashboard/leave/reports", "/dashboard/reports?area=leave"],
+      ["/dashboard/leave/reports/leave-balance", "/dashboard/reports/leave/balances"],
+      ["/dashboard/leave/reports/leave-utilization", "/dashboard/reports/leave/utilization"],
+      ["/dashboard/performance/reports", "/dashboard/reports?area=performance"],
+      ["/dashboard/performance/reports/appraisal-summary", "/dashboard/reports/performance/appraisals"],
+      ["/dashboard/performance/reports/goal-achievement", "/dashboard/reports/performance/tasks"],
+      ["/dashboard/performance/reports/feedback", "/dashboard/reports/performance/feedback"],
+      ["/dashboard/performance/reports/competency-heatmap", "/dashboard/reports/performance/competencies"],
+      ["/dashboard/performance/reports/participation-analysis", "/dashboard/reports?area=performance"],
+    ];
+    // Not permanent: browsers would cache a 308 for good.
+    return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
+  },
+
   // Browsers call /backend/... here (src/lib/backend-url.ts); this forwards
   // it to the API.
   async rewrites() {

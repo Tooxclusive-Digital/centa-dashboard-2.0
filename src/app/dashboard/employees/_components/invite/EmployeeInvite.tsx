@@ -197,7 +197,7 @@ export const EmployeeModal = ({ employee }: EmployeeModalProps) => {
         </form>
         {error ? <FormError message={error} /> : ""}
 
-        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-3 border-t border-line-soft bg-canvas/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-3 border-t border-line-soft bg-canvas/95 px-4 py-4 backdrop-blur sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
           <Button
             onClick={form.handleSubmit(onSubmit, onInvalid)}
             isLoading={form.formState.isSubmitting}
