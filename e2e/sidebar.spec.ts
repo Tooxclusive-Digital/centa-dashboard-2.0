@@ -67,3 +67,15 @@ test("picking another area shows its pages at once", async ({ page }) => {
   await expect(sidebar.getByRole("region", { name: "People" })).toBeVisible();
   await expect(sidebar.getByRole("region", { name: "Growth" })).toHaveCount(0);
 });
+
+test("a setup checklist keeps its area, with no page marked, and isn't in the menu", async ({ page }) => {
+  const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+  const pay = sidebar.getByRole("region", { name: "Pay" });
+
+  // Opened from "Finish setting up Centa" on the dashboard.
+  await page.goto("/dashboard/payroll/checklist");
+  await settle(page);
+  await expect(pay).toBeVisible();
+  await expect(pay.locator('[aria-current="page"]')).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Setup checklist" })).toHaveCount(0);
+});

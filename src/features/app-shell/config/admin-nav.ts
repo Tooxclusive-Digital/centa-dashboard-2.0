@@ -26,15 +26,6 @@ import {
  * Permissions are ALL-of (see shared/utils/has-permission).
  */
 
-/** Keys of `session.checklist` — a module's "Setup checklist" link hides once done. */
-export type ChecklistKey =
-  | "staff"
-  | "payroll"
-  | "performance"
-  | "hiring"
-  | "attendance"
-  | "leave";
-
 export type NavLink = {
   kind: "link";
   label: string;
@@ -42,8 +33,6 @@ export type NavLink = {
   permissions: readonly string[];
   /** Shown beside the label in the menu; else the label's icon in nav-icons. */
   icon?: IconComponent;
-  /** Marks the module's setup-checklist link. */
-  isChecklist?: boolean;
 };
 
 /**
@@ -65,7 +54,12 @@ export type NavModule = {
   permissions: readonly string[];
   /** Also needs at least one of these, when set. */
   anyPermissions?: readonly string[];
-  checklistKey?: ChecklistKey;
+  /**
+   * The module's pages that aren't in the menu (its setup checklist, opened
+   * from the dashboard's "Finish setting up Centa"). On one, you're still in
+   * the module, with no page marked as the one you're on.
+   */
+  unlisted?: readonly string[];
   children?: readonly NavChild[];
   /**
    * Shown only to people it applies to. "approvals" also carries a live
@@ -98,11 +92,6 @@ const link = (
   ...permissions: string[]
 ): NavLink => ({ kind: "link", label, href, permissions: [LOGIN, ...permissions] });
 
-const checklist = (href: string, ...permissions: string[]): NavLink => ({
-  ...link("Setup checklist", href, ...permissions),
-  isChecklist: true,
-});
-
 /** A module's settings pages: they follow it. In the rail's panel they go under Settings, at the end. */
 const grouped = (label: "Settings"): NavDivider => ({ kind: "divider", label, groups: true });
 
@@ -112,9 +101,8 @@ const hiring: NavModule = {
   href: "/dashboard/recruitment/jobs",
   icon: BriefcaseIcon,
   permissions: [LOGIN, "jobs.manage"],
-  checklistKey: "hiring",
+  unlisted: ["/dashboard/recruitment/checklist"],
   children: [
-    checklist("/dashboard/recruitment/checklist", "jobs.manage"),
     // In the order hiring happens: the job, its candidates, interviews, the offer.
     link("Jobs", "/dashboard/recruitment/jobs", "jobs.manage"),
     link("Talent pool", "/dashboard/recruitment/candidates", "jobs.manage"),
@@ -134,9 +122,8 @@ const staff: NavModule = {
   href: "/dashboard/employees",
   icon: UsersIcon,
   permissions: [LOGIN, "employees.manage"],
-  checklistKey: "staff",
+  unlisted: ["/dashboard/employees/checklist"],
   children: [
-    checklist("/dashboard/employees/checklist", "employees.manage"),
     // Everyone first, then joining and leaving, then how people are grouped.
     link("Employees", "/dashboard/employees", "employees.manage"),
     link("Onboarding", "/dashboard/employees/onboarding", "employees.manage"),
@@ -159,9 +146,8 @@ const performance: NavModule = {
   href: "/dashboard/performance",
   icon: TargetIcon,
   permissions: [LOGIN, "performance.reviews.read"],
-  checklistKey: "performance",
+  unlisted: ["/dashboard/performance/checklist"],
   children: [
-    checklist("/dashboard/performance/checklist", "performance.reviews.read"),
     link("Overview", "/dashboard/performance", "performance.reviews.read"),
     // Through the cycle: what's aimed for, the work towards it, the
     // conversations along the way, then the reviews at the end.
@@ -188,9 +174,8 @@ const attendance: NavModule = {
   href: "/dashboard/attendance",
   icon: ClockIcon,
   permissions: [LOGIN, "attendance.manage"],
-  checklistKey: "attendance",
+  unlisted: ["/dashboard/attendance/checklist"],
   children: [
-    checklist("/dashboard/attendance/checklist", "attendance.manage"),
     link("Timesheet", "/dashboard/attendance", "attendance.manage"),
     link("Rota", "/dashboard/attendance/rota-shifts", "attendance.manage"),
     grouped("Settings"),
@@ -205,9 +190,8 @@ const leave: NavModule = {
   href: "/dashboard/leave",
   icon: CalendarIcon,
   permissions: [LOGIN, "leave.request.read_all"],
-  checklistKey: "leave",
+  unlisted: ["/dashboard/leave/checklist"],
   children: [
-    checklist("/dashboard/leave/checklist", "leave.request.read_all"),
     link("Leave management", "/dashboard/leave", "leave.reports"),
     link("Calendar", "/dashboard/leave/calendar", "leave.reports"),
     // Days off and days you can't take off: part of running leave, not settings.
@@ -226,9 +210,8 @@ const payroll: NavModule = {
   href: "/dashboard/payroll/overview",
   icon: WalletIcon,
   permissions: [LOGIN, "payroll.run.calculate"],
-  checklistKey: "payroll",
+  unlisted: ["/dashboard/payroll/checklist"],
   children: [
-    checklist("/dashboard/payroll/checklist", "payroll.run.calculate"),
     link("Overview", "/dashboard/payroll/overview", "payroll.run.calculate"),
     // A run, then the taxes and pensions it creates, then advances between runs.
     link("Run payroll", "/dashboard/payroll", "payroll.run.calculate"),

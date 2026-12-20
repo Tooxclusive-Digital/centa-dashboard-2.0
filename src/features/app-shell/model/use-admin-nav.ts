@@ -7,7 +7,6 @@ import { useSession } from "next-auth/react";
 import { hasPermission } from "@/shared/utils/has-permission";
 
 import {
-  type ChecklistKey,
   type NavChild,
   type NavLink,
   type NavModule,
@@ -55,7 +54,6 @@ export type AdminNav = {
 export function buildNav(
   config: readonly NavSection[],
   permissions: string[],
-  checklist: Partial<Record<ChecklistKey, boolean>>,
   pathname: string,
 ): AdminNav {
   const sections: NavSection[] = [];
@@ -72,16 +70,9 @@ export function buildNav(
         continue;
       }
 
-      const visible = mod.children.filter((child) => {
-        if (child.kind === "divider") return true;
-        if (!hasPermission(permissions, child.permissions)) return false;
-        if (child.isChecklist && mod.checklistKey) {
-          const done = checklist[mod.checklistKey] === true;
-          // Keep it while you're on it, so it doesn't vanish mid-visit.
-          return !done || matchesPath(pathname, child.href);
-        }
-        return true;
-      });
+      const visible = mod.children.filter(
+        (child) => child.kind === "divider" || hasPermission(permissions, child.permissions),
+      );
 
       const children = tidyDividers(visible);
       if (children.length === 0) continue;
@@ -108,10 +99,18 @@ export function buildNav(
     }
   }
 
-  // Most specific (longest) matching link wins.
-  const best = links
-    .filter(({ link }) => matchesPath(pathname, link.href))
-    .sort((a, b) => b.link.href.length - a.link.href.length)[0];
+  // Most specific (longest) match wins: a link, or a module's page that isn't in the menu.
+  const pages = [
+    ...links.map(({ module, link }) => ({ module, href: link.href, link })),
+    ...sections.flatMap((section) =>
+      section.modules.flatMap((module) =>
+        (module.unlisted ?? []).map((href) => ({ module, href, link: null })),
+      ),
+    ),
+  ];
+  const best = pages
+    .filter(({ href }) => matchesPath(pathname, href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
 
   return {
     // From the menu itself, not what's left after filtering, so it doesn't flip while the session loads.
@@ -119,7 +118,7 @@ export function buildNav(
     sections,
     links,
     activeModuleKey: best?.module.key ?? null,
-    activeHref: best?.link.href ?? null,
+    activeHref: best?.link?.href ?? null,
   };
 }
 
@@ -131,13 +130,9 @@ export function useAdminNav(): AdminNav {
     () => (session?.permissions ?? []) as string[],
     [session?.permissions],
   );
-  const checklist = useMemo(
-    () => (session?.checklist ?? {}) as Partial<Record<ChecklistKey, boolean>>,
-    [session?.checklist],
-  );
 
   return useMemo(
-    () => buildNav(DASHBOARD_USER_NAV, permissions, checklist, pathname),
-    [permissions, checklist, pathname],
+    () => buildNav(DASHBOARD_USER_NAV, permissions, pathname),
+    [permissions, pathname],
   );
 }

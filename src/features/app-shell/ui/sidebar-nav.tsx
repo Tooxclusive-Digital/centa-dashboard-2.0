@@ -30,7 +30,7 @@ export function landingHref(mod: NavModule) {
     (child): child is NavLink => child.kind === "link",
   );
   if (!links.length || links.some((l) => l.href === mod.href)) return mod.href;
-  return (links.find((l) => !l.isChecklist) ?? links[0]).href;
+  return links[0].href;
 }
 
 /**
