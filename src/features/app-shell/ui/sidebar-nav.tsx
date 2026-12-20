@@ -122,7 +122,11 @@ export function SidebarNav({
       className={cn("flex flex-col", view.motion === "out" && `${slideIn} slide-in-from-left-2`)}
     >
       {sections.map((section, i) => (
-        <div key={section.label ?? `section-${i}`}>
+        <div
+          key={section.label ?? `section-${i}`}
+          // A later section with no heading (Reports) gets a line, so it doesn't read as part of the one above.
+          className={cn(!section.label && i > 0 && "mt-3 border-t border-white/10 pt-3")}
+        >
           {section.label ? <p className={groupLabel}>{section.label}</p> : null}
 
           <ul className="flex flex-col gap-0.5">

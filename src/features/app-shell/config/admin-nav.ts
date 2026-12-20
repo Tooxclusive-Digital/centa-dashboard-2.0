@@ -291,6 +291,16 @@ const documents: NavModule = {
   permissions: [LOGIN, "payroll.reports.read"],
 };
 
+/** Every report, in one place (features/reports/config/catalog.ts). */
+const reports: NavModule = {
+  key: "reports",
+  label: "Reports",
+  href: REPORTS_HOME,
+  icon: ChartIcon,
+  permissions: [LOGIN],
+  anyPermissions: ANY_REPORT_PERMISSIONS,
+};
+
 export const ADMIN_NAV: readonly NavSection[] = [
   {
     modules: [
@@ -326,21 +336,14 @@ export const ADMIN_NAV: readonly NavSection[] = [
         permissions: [LOGIN],
         badge: "team",
       },
-      {
-        // Every report, in one place (features/reports/config/catalog.ts).
-        key: "reports",
-        label: "Reports",
-        href: REPORTS_HOME,
-        icon: ChartIcon,
-        permissions: [LOGIN],
-        anyPermissions: ANY_REPORT_PERMISSIONS,
-      },
     ],
   },
-  { label: "People", modules: [hiring, staff, performance, culture] },
+  { label: "People", modules: [culture, hiring, staff, performance] },
   { label: "Time", modules: [attendance, leave] },
   { label: "Pay", modules: [payroll, expenses, benefits] },
   { label: "Company", modules: [assets, documents] },
+  // Reports last, across every module.
+  { modules: [reports] },
 ];
 
 /** Account pages, reached from the avatar menu and the command menu. */
