@@ -193,12 +193,13 @@ const leave: NavModule = {
     checklist("/dashboard/leave/checklist", "leave.request.read_all"),
     link("Leave management", "/dashboard/leave", "leave.reports"),
     link("Calendar", "/dashboard/leave/calendar", "leave.reports"),
+    // Days off and days you can't take off: part of running leave, not settings.
+    link("Holidays", "/dashboard/leave/holidays"),
+    link("Blocked days", "/dashboard/leave/blocked-days", "leave.blocked_days.manage"),
+    link("Reserved days", "/dashboard/leave/reserved-days", "reserved_days.manage"),
     grouped("Settings"),
     link("Leave settings", "/dashboard/leave/settings"),
     link("Leave types & policies", "/dashboard/leave/settings/types-policies"),
-    link("Holidays", "/dashboard/leave/settings/holidays"),
-    link("Blocked days", "/dashboard/leave/settings/blocked-days", "leave.blocked_days.manage"),
-    link("Reserved days", "/dashboard/leave/settings/reserved-days", "reserved_days.manage"),
   ],
 };
 

@@ -27,7 +27,8 @@ const nextConfig = {
     root: path.dirname(fileURLToPath(import.meta.url)),
   },
 
-  // Reports moved out of each module into one place (/dashboard/reports).
+  // Reports moved out of each module into one place (/dashboard/reports), and
+  // Holidays, Blocked days and Reserved days moved out of Leave settings.
   // Old addresses, from bookmarks, emails and the help centre, still work.
   async redirects() {
     const moved = [
@@ -48,6 +49,9 @@ const nextConfig = {
       ["/dashboard/attendance/reports/attendance-summary", "/dashboard/reports/attendance/summary"],
       ["/dashboard/attendance/reports/department-summary", "/dashboard/reports/attendance/departments"],
       ["/dashboard/attendance/reports/shift-reports", "/dashboard/reports/attendance/shifts"],
+      ["/dashboard/leave/settings/holidays", "/dashboard/leave/holidays"],
+      ["/dashboard/leave/settings/blocked-days", "/dashboard/leave/blocked-days"],
+      ["/dashboard/leave/settings/reserved-days", "/dashboard/leave/reserved-days"],
       ["/dashboard/leave/reports", "/dashboard/reports?area=leave"],
       ["/dashboard/leave/reports/leave-balance", "/dashboard/reports/leave/balances"],
       ["/dashboard/leave/reports/leave-utilization", "/dashboard/reports/leave/utilization"],
