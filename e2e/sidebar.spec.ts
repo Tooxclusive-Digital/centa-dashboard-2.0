@@ -26,33 +26,43 @@ test("the panel lists the area's pages, and one module's settings as they are", 
   await expect(growth.getByRole("link", { name: "Feedback settings" })).toHaveAttribute("aria-current", "page");
 });
 
-test("with several modules, each one's settings open while you're on them", async ({ page }) => {
+test("with several modules, each one's settings stay with it and open while you're on them", async ({ page }) => {
   const sidebar = page.getByRole("complementary", { name: "Main navigation" });
   const time = sidebar.getByRole("region", { name: "Time" });
+  const leave = time.getByRole("list", { name: "Leave", exact: true });
+  const attendance = time.getByRole("list", { name: "Attendance", exact: true });
 
   await page.goto("/dashboard/leave/settings");
   await settle(page);
-  await expect(time.getByRole("link", { name: "Leave settings" })).toHaveAttribute("aria-current", "page");
-  await expect(time.getByRole("link", { name: "Leave types & policies" })).toBeVisible();
-  // Attendance's settings stay one link.
-  await expect(time.getByRole("link", { name: "Attendance", exact: true })).toBeVisible();
+  // Leave's settings, open under Leave's pages.
+  const leaveSettings = leave.getByRole("list", { name: "Leave settings" });
+  await expect(leaveSettings.getByRole("link", { name: "Leave settings" })).toHaveAttribute("aria-current", "page");
+  await expect(leaveSettings.getByRole("link", { name: "Leave types & policies" })).toBeVisible();
+  // Attendance's stay one Settings row under Attendance's pages.
+  await expect(attendance.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
   await expect(time.getByRole("link", { name: "Shift management" })).toHaveCount(0);
 });
 
-test("Org holds the staff, Hiring and their setup", async ({ page }) => {
+test("Org holds the staff and Culture, each with its own settings; Hiring has its own area", async ({ page }) => {
   const sidebar = page.getByRole("complementary", { name: "Main navigation" });
   const rail = sidebar.getByRole("list", { name: "Areas" });
   const org = sidebar.getByRole("region", { name: "Org" });
+  const staff = org.getByRole("list", { name: "Staff", exact: true });
+  const culture = org.getByRole("list", { name: "Culture", exact: true });
 
   await page.goto("/dashboard/company/departments");
   await settle(page);
-  await expect(org.getByRole("link", { name: "Departments" })).toHaveAttribute("aria-current", "page");
-  await expect(org.getByRole("link", { name: "Offices" })).toBeVisible();
-  await expect(org.getByRole("link", { name: "Jobs" })).toBeVisible();
-  // Hiring's settings stay one link.
-  await expect(org.getByRole("link", { name: "Hiring", exact: true })).toBeVisible();
-  await expect(org.getByRole("link", { name: "Scorecards" })).toHaveCount(0);
-  await expect(rail.getByRole("link", { name: /Hiring|People/ })).toHaveCount(0);
+  const staffSettings = staff.getByRole("list", { name: "Staff settings" });
+  await expect(staffSettings.getByRole("link", { name: "Departments" })).toHaveAttribute("aria-current", "page");
+  await expect(staffSettings.getByRole("link", { name: "Offices" })).toBeVisible();
+  await expect(culture.getByRole("link", { name: "Feed", exact: true })).toBeVisible();
+  // Culture's settings stay closed under Culture until you're on one.
+  await expect(culture.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
+  await expect(org.getByRole("link", { name: "Feed and values" })).toHaveCount(0);
+
+  await expect(org.getByRole("link", { name: "Jobs" })).toHaveCount(0);
+  await expect(rail.getByRole("link", { name: "Hiring" })).toHaveAttribute("href", "/dashboard/recruitment/jobs");
+  await expect(rail.getByRole("link", { name: /Culture|People/ })).toHaveCount(0);
 });
 
 test("the panel can be hidden for a wider page, and comes back", async ({ page }) => {
@@ -115,15 +125,15 @@ test("Org holds Approvals and opens on Employees; Messages is in the top bar", a
   // link's label is its last line, after any count.
   const labels = (await rail.getByRole("link").allInnerTexts()).map((text) => text.trim().split("\n").at(-1)?.trim() ?? "");
   expect(labels[0]).toBe("Home");
-  const company = ["Org", "Time", "Pay", "Growth", "Culture", "Company", "Reports"];
+  const company = ["Org", "Hiring", "Time", "Pay", "Growth", "Company", "Reports"];
   expect(labels.filter((label) => company.includes(label))).toEqual(company);
   expect(labels).not.toContain("Messages");
   expect(labels).not.toContain("Approvals");
   // A line between your own areas and the company's, and before Reports.
   await expect(rail.locator('li[aria-hidden="true"]')).toHaveCount(2);
   // Settings sits at the foot of the rail, outside the list.
-  await expect(sidebar.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
-  await expect(rail.getByRole("link", { name: "Settings" })).toHaveCount(0);
+  await expect(sidebar.locator('a[href="/dashboard/settings"]')).toHaveCount(1);
+  await expect(rail.locator('a[href="/dashboard/settings"]')).toHaveCount(0);
 
   // Messages is in the top bar, in place of the feed shortcut.
   const topBar = page.locator("header").first();

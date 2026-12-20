@@ -315,9 +315,9 @@ const reports: NavModule = {
  *
  * - Yours: Home, then My HR (added after your own areas in app-nav.ts).
  *   Messages is yours too, but sits in the top bar with its unread count.
- * - The company's: Org, Time, Pay, Growth, Culture, Company. Org holds
+ * - The company's: Org, Hiring, Time, Pay, Growth, Company. Org holds
  *   Approvals (its count on Org's icon) and My team, each only for people
- *   they apply to, then the staff and Hiring; it opens on Employees.
+ *   they apply to, then the staff and Culture; it opens on Employees.
  * - Reports. Settings (full admins) sits at the foot of the rail.
  *
  * An area opens a panel of its modules' pages; one with a single page of its
@@ -375,14 +375,14 @@ export const ADMIN_NAV: readonly NavArea[] = [
         badge: "team",
       },
       staff,
-      hiring,
+      culture,
     ],
   },
+  { key: "hiring", label: "Hiring", icon: BriefcaseIcon, band: "company", modules: [hiring] },
   { key: "time", label: "Time", icon: ClockIcon, band: "company", modules: [attendance, leave] },
   { key: "pay", label: "Pay", icon: WalletIcon, band: "company", modules: [payroll, expenses, benefits] },
   // E-learning joins Performance here.
   { key: "growth", label: "Growth", icon: TrendingUpIcon, band: "company", modules: [performance] },
-  { key: "culture", label: "Culture", icon: HeartIcon, band: "company", modules: [culture] },
   { key: "company", label: "Company", icon: BuildingIcon, band: "company", modules: [assets, documents] },
   { key: "reports", label: "Reports", icon: ChartIcon, band: "admin", modules: [reports] },
 ];

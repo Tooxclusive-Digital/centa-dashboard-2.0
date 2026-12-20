@@ -302,7 +302,7 @@ function Rail({
 }) {
   const pathname = usePathname() ?? "";
   const onSettings = pathname === SETTINGS_HREF || pathname.startsWith(SETTINGS_HREF + "/");
-  // Org, for someone who sees neither the staff nor Hiring, holds only
+  // Org, for someone who sees neither the staff nor Culture, holds only
   // Approvals and My team, so it shows only to people those apply to. The
   // lines go by what's left, so a hidden area never takes a band's line.
   const { data: summary } = useApprovalsSummary();
@@ -379,7 +379,7 @@ type LiveBadge = "approvals" | "team";
 
 /**
  * An area made only of Approvals and My team (Org, for someone who sees
- * neither the staff nor Hiring): shown to people it applies to.
+ * neither the staff nor Culture): shown to people it applies to.
  */
 function relevanceOf(area: NavArea): LiveBadge[] | null {
   const badges = area.modules.map((mod) => mod.badge);
@@ -463,10 +463,8 @@ function CountPill({ count, label, className }: { count: number; label: string; 
 
 type Block =
   | { kind: "module"; mod: NavModule }
-  | { kind: "pages"; key: string; heading?: string; children: NavChild[] }
+  | { kind: "pages"; key: string; heading?: string; children: NavChild[]; settings: NavLink[] }
   | { kind: "rule"; key: string };
-
-type ModuleSettings = { mod: NavModule; links: NavLink[] };
 
 /** A module's pages, and apart from them its settings pages. */
 function splitSettings(children: readonly NavChild[]) {
@@ -496,11 +494,12 @@ function splitSettings(children: readonly NavChild[]) {
 /**
  * What an area's panel lists: each module's pages under its name (no name
  * when it's the only module: the panel's title says it), modules with no
- * pages as single links, and every module's settings together at the end.
+ * pages as single links. Each module's settings stay with it: at the end of
+ * its pages, or, for an area's only module, listed after them.
  */
 function panelOf(area: NavArea) {
   const blocks: Block[] = [];
-  const settings: ModuleSettings[] = [];
+  let settings: NavLink[] = [];
   const named = area.modules.length > 1;
   let afterPages = false;
   for (const mod of area.modules) {
@@ -512,11 +511,14 @@ function panelOf(area: NavArea) {
       continue;
     }
     const { pages, settings: links } = splitSettings(mod.children);
-    if (pages.length) {
-      blocks.push({ kind: "pages", key: mod.key, heading: named ? mod.label : undefined, children: pages });
-      afterPages = true;
+    if (named) {
+      if (!pages.length && !links.length) continue;
+      blocks.push({ kind: "pages", key: mod.key, heading: mod.label, children: pages, settings: links });
+    } else {
+      if (pages.length) blocks.push({ kind: "pages", key: mod.key, children: pages, settings: [] });
+      settings = links;
     }
-    if (links.length) settings.push({ mod, links });
+    afterPages = true;
   }
   return { blocks, settings };
 }
@@ -632,6 +634,14 @@ function AreaPanel({
                       </li>
                     ),
                   )}
+                  {block.settings.length ? (
+                    <ModuleSettingsRow
+                      name={block.heading ?? area.label}
+                      links={block.settings}
+                      activeHref={activeHref}
+                      onNavigate={onNavigate}
+                    />
+                  ) : null}
                 </ul>
               </li>
             );
@@ -651,62 +661,76 @@ function AreaPanel({
   );
 }
 
-/**
- * The area's settings. One module's are listed as they are; with several,
- * each module is one link, and its pages show under it while you're on one.
- */
+/** The settings of an area's only module, listed as they are. */
 function SettingsList({
   settings,
   headingId,
   activeHref,
   onNavigate,
 }: {
-  settings: ModuleSettings[];
+  settings: NavLink[];
   headingId: string;
   activeHref: string | null;
   onNavigate?: () => void;
 }) {
-  const links = (list: NavLink[]) =>
-    list.map((link) => (
-      <li key={link.href + link.label}>
-        <PanelLink href={link.href} label={link.label} active={activeHref === link.href} onNavigate={onNavigate} />
-      </li>
-    ));
-
   return (
     <>
       <p id={headingId} className={panelHeading}>
         Settings
       </p>
       <ul aria-labelledby={headingId} className="flex flex-col gap-px">
-        {settings.length === 1
-          ? links(settings[0].links)
-          : settings.map(({ mod, links: pages }) => {
-              const open = pages.some((link) => link.href === activeHref);
-              const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
-              return (
-                <li key={mod.key}>
-                  <PanelLink
-                    href={pages[0].href}
-                    label={mod.label}
-                    active={false}
-                    onNavigate={onNavigate}
-                    className={open ? "font-semibold text-ink" : undefined}
-                    trailing={<Chevron className="size-4 text-ink-3" strokeWidth={2} />}
-                  />
-                  {open ? (
-                    <ul
-                      aria-label={`${mod.label} settings`}
-                      className="mb-1 ml-3.5 mt-px flex flex-col gap-px border-l border-line-soft pl-2"
-                    >
-                      {links(pages)}
-                    </ul>
-                  ) : null}
-                </li>
-              );
-            })}
+        {settings.map((link) => (
+          <li key={link.href + link.label}>
+            <PanelLink href={link.href} label={link.label} active={activeHref === link.href} onNavigate={onNavigate} />
+          </li>
+        ))}
       </ul>
     </>
+  );
+}
+
+/**
+ * One module's settings, at the end of its pages in an area of several: a
+ * Settings row, whose pages show under it while you're on one of them.
+ */
+function ModuleSettingsRow({
+  name,
+  links,
+  activeHref,
+  onNavigate,
+}: {
+  name: string;
+  links: NavLink[];
+  activeHref: string | null;
+  onNavigate?: () => void;
+}) {
+  const open = links.some((link) => link.href === activeHref);
+  const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
+  return (
+    <li>
+      <PanelLink
+        href={links[0].href}
+        label="Settings"
+        active={false}
+        onNavigate={onNavigate}
+        className={open ? "font-semibold text-ink" : undefined}
+        trailing={<Chevron className="size-4 text-ink-3" strokeWidth={2} />}
+      />
+      {open ? (
+        <ul aria-label={`${name} settings`} className="mb-1 ml-3.5 mt-px flex flex-col gap-px border-l border-line-soft pl-2">
+          {links.map((link) => (
+            <li key={link.href + link.label}>
+              <PanelLink
+                href={link.href}
+                label={link.label}
+                active={activeHref === link.href}
+                onNavigate={onNavigate}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </li>
   );
 }
 
