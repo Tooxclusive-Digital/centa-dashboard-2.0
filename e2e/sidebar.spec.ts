@@ -79,3 +79,29 @@ test("a setup checklist keeps its area, with no page marked, and isn't in the me
   await expect(pay.locator('[aria-current="page"]')).toHaveCount(0);
   await expect(sidebar.getByRole("link", { name: "Setup checklist" })).toHaveCount(0);
 });
+
+test("Home is a link of its own; Approvals sits in Team, with its count on the rail", async ({ page }) => {
+  const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+  const team = sidebar.getByRole("region", { name: "Team" });
+
+  await page.goto("/dashboard/approvals");
+  await settle(page);
+  await expect(sidebar.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/dashboard");
+  await expect(sidebar.getByRole("link", { name: /Team/ })).toHaveAttribute("aria-current", "true");
+  await expect(team.getByRole("link", { name: /Approvals/ })).toHaveAttribute("aria-current", "page");
+});
+
+test("asset approvals live in Settings, and the old address still lands there", async ({ page }) => {
+  const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+
+  await page.goto("/dashboard/assets/settings");
+  await expect(page).toHaveURL(/\/dashboard\/settings\/asset-approvals$/);
+  await settle(page);
+  await expect(page.getByRole("heading", { name: "Asset approvals" })).toBeVisible();
+
+  await page.goto("/dashboard/assets/requests");
+  await settle(page);
+  const company = sidebar.getByRole("region", { name: "Company" });
+  await expect(company.getByRole("link", { name: "Requests" })).toHaveAttribute("aria-current", "page");
+  await expect(company.getByRole("link", { name: /settings/i })).toHaveCount(0);
+});

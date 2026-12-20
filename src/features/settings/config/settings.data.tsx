@@ -1,4 +1,5 @@
 import {
+  FaBoxOpen,
   FaBuilding,
   FaBullhorn,
   FaClipboardCheck,
@@ -44,6 +45,13 @@ export const settingsItems = [
     description: "Who approves reimbursement requests.",
     link: "/dashboard/settings/expense-configuration",
     icon: <FaRegMoneyBillAlt size={18} />,
+  },
+  {
+    category: "Assets",
+    title: "Asset approvals",
+    description: "Who approves asset requests.",
+    link: "/dashboard/settings/asset-approvals",
+    icon: <FaBoxOpen size={18} />,
   },
   {
     category: "Security",

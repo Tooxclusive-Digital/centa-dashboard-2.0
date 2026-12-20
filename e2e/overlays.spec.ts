@@ -153,7 +153,9 @@ test("on a narrow screen the menu opens as a sheet and a link closes it", async 
   await page.getByRole("button", { name: "Open menu" }).first().click();
   await settle(page);
   expect((await overlayState(page)).rect).toMatchObject({ left: 12, top: 12 });
-  await page.locator("[data-overlay-panel]").getByRole("link", { name: "Approvals" }).click();
+  const menu = page.locator("[data-overlay-panel]");
+  await menu.getByRole("button", { name: /Team/ }).click();
+  await menu.getByRole("link", { name: /Approvals/ }).click();
   await expect(page).toHaveURL(/\/dashboard\/approvals/);
   await expect.poll(async () => (await overlayState(page)).count).toBe(0);
 });

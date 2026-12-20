@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 
 import { REPORT_AREAS, reportsFor } from "@/features/reports/config/catalog";
+import { settingsItems } from "@/features/settings/config/settings.data";
 
 import {
   Command,
@@ -74,6 +75,15 @@ export function CommandMenu({
       settings.unshift({ label: "Settings", href: "/dashboard/settings", keywords: "preferences" });
       for (const l of ACCOUNT_LINKS) {
         settings.push({ label: l.label, href: l.href, keywords: "account settings" });
+      }
+      // The rest of Settings, such as Asset approvals, which is in no menu.
+      for (const item of settingsItems) {
+        if (settings.some((entry) => entry.href === item.link)) continue;
+        settings.push({
+          label: item.title,
+          href: item.link,
+          keywords: `settings ${item.category} ${item.description}`,
+        });
       }
     }
     if (settings.length) out.push({ heading: "Account", entries: settings });
