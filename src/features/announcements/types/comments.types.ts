@@ -10,4 +10,6 @@ export type Comment = {
   comment: string;
   createdAt: string;
   reactions?: CommentReaction[];
+  /** Whether the signed-in person wrote it. */
+  mine?: boolean;
 };

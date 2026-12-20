@@ -16,6 +16,7 @@ import { ProfileCard } from "../_components/personal/ProfileCard";
 import { HistoryCard } from "../_components/personal/HistoryCard";
 import { CertificationsCard } from "../_components/personal/CertificationsCard";
 import { FamilyCard } from "../_components/personal/FamilyCard";
+import { ShoutoutsCard } from "@/features/feed/ui/profile-cards";
 import { CompensationCard } from "../_components/jobs/CompensationCard";
 import { FinancialsCard } from "../_components/jobs/FinancialsCard";
 import { EmploymentDetailsCard } from "../_components/jobs/EmploymentDetailsCard";
@@ -163,6 +164,7 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
               employeeId={id}
             />
           </div>
+          <ShoutoutsCard employeeId={id} name={fullName || undefined} />
         </TabsContent>
 
         {/* Employment */}

@@ -16,6 +16,7 @@ import { FamilyCard } from "@/app/dashboard/employees/_components/personal/Famil
 import { HistoryCard } from "@/app/dashboard/employees/_components/personal/HistoryCard";
 import { ProfileCard } from "@/app/dashboard/employees/_components/personal/ProfileCard";
 import { OrgChartView } from "@/features/company/org-chart/ui/org-chart-view";
+import { BirthdayPrivacyCard, ShoutoutsCard } from "@/features/feed/ui/profile-cards";
 import { MyConnections } from "@/features/integrations/ui/my-connections";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { Skeleton } from "@/shared/ui/dashboard-card";
@@ -140,6 +141,10 @@ function MyProfile() {
               employeeId={employeeId}
               editBase={EDIT_BASE}
             />
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <ShoutoutsCard employeeId={employeeId} selfService />
+            <BirthdayPrivacyCard />
           </div>
         </TabsContent>
 

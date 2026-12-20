@@ -32,7 +32,7 @@ export function AdminTopBar({
   isFullAdmin: boolean;
   onOpenSearch: () => void;
   homeHref?: string;
-  /** Null hides the announcements shortcut. */
+  /** Null hides the feed shortcut. */
   announcementHref?: string | null;
   /** The employee portal uses a bottom tab bar instead of the drawer. */
   showMobileMenu?: boolean;
@@ -89,7 +89,7 @@ export function AdminTopBar({
         {announcementHref ? (
           <Link
             href={announcementHref}
-            aria-label="Announcements"
+            aria-label="Feed"
             aria-current={pathname.startsWith(announcementHref) ? "page" : undefined}
             className={cn(iconButton, "hidden sm:flex")}
           >

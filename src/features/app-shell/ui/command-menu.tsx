@@ -51,7 +51,7 @@ export function CommandMenu({
     }
     const out = Array.from(byModule, ([heading, entries]) => ({ heading, entries }));
     const settings: Entry[] = announcementHref
-      ? [{ label: "Announcements", href: announcementHref, keywords: "news posts" }]
+      ? [{ label: "Feed", href: announcementHref, keywords: "announcements news posts shoutouts celebrations" }]
       : [];
     if (showAccountLinks) {
       settings.unshift({ label: "Settings", href: "/dashboard/settings", keywords: "preferences" });

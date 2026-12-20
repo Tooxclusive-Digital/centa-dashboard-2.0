@@ -13,8 +13,8 @@ import { AlertCircleIcon } from "@/shared/ui/icons";
 import { DashboardHomeSkeleton } from "@/shared/ui/page-skeletons";
 
 import type { SummaryData } from "../model/types";
-import { AnnouncementsCard } from "./announcements-card";
 import { ApprovalsHomeCard } from "@/features/approvals/ui/approvals-home-card";
+import { FeedCard } from "@/features/feed/ui/feed-card";
 import { LeaveBalanceCard, TodoCard, UpcomingCard } from "@/features/home/ess/ui/ess-home-cards";
 
 import { AttendanceCard } from "./attendance-card";
@@ -118,9 +118,9 @@ export function DashboardHomeView() {
               className="min-w-0 flex-[1_1_280px]"
             />
           ) : null}
-          {/* A short announcements card, with who's on leave under it. */}
+          {/* A short feed card, with who's on leave under it. */}
           <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 sm:gap-5">
-            <AnnouncementsCard announcements={summary?.announcements} loading={loading} compact />
+            <FeedCard compact />
             <OnLeaveCard leaves={summary?.recentLeaves} loading={loading} />
           </div>
         </div>

@@ -26,8 +26,8 @@ export const settingsItems = [
   },
   {
     category: "Company",
-    title: "Announcements",
-    description: "Automatic posts, such as staff birthdays.",
+    title: "Feed and celebrations",
+    description: "Birthdays, work anniversaries, welcomes, shoutouts and company values.",
     link: "/dashboard/settings/announcements",
     icon: <FaBullhorn size={18} />,
   },
