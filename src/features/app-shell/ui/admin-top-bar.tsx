@@ -102,7 +102,7 @@ export function AdminTopBar({
             href="/dashboard/settings"
             aria-label="Settings"
             aria-current={pathname.startsWith("/dashboard/settings") ? "page" : undefined}
-            // On the desktop, Settings is at the foot of the rail.
+            // On the desktop, Settings is in the rail, after Reports.
             className={cn(iconButton, "hidden sm:flex", nav.rail && "lg:hidden")}
           >
             <SettingsIcon className="size-[21px]" />

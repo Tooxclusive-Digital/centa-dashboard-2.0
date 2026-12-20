@@ -12,6 +12,7 @@ import {
   HeartIcon,
   InboxIcon,
   MessageIcon,
+  NetworkIcon,
   ReceiptIcon,
   TargetIcon,
   TrendingUpIcon,
@@ -298,8 +299,8 @@ const reports: NavModule = {
 
 /**
  * The dashboard's areas, top to bottom in the rail. An area opens a panel of
- * its modules' pages; one with a single page of its own (Messages, Reports)
- * is a plain link. My HR goes after Messages (app-nav.ts).
+ * its modules' pages; one with a single page of its own (Home, Messages,
+ * Reports) is a plain link. My HR goes after Team (app-nav.ts).
  */
 export const ADMIN_NAV: readonly NavArea[] = [
   {
@@ -307,29 +308,7 @@ export const ADMIN_NAV: readonly NavArea[] = [
     label: "Home",
     icon: GridIcon,
     modules: [
-      {
-        key: "dashboard",
-        label: "Dashboard",
-        href: "/dashboard",
-        icon: GridIcon,
-        permissions: [LOGIN],
-      },
-      {
-        key: "approvals",
-        label: "Approvals",
-        href: "/dashboard/approvals",
-        icon: InboxIcon,
-        permissions: [LOGIN],
-        badge: "approvals",
-      },
-      {
-        key: "team",
-        label: "My team",
-        href: "/dashboard/team",
-        icon: UsersIcon,
-        permissions: [LOGIN],
-        badge: "team",
-      },
+      { key: "dashboard", label: "Dashboard", href: "/dashboard", icon: GridIcon, permissions: [LOGIN] },
     ],
   },
   {
@@ -345,6 +324,31 @@ export const ADMIN_NAV: readonly NavArea[] = [
         icon: MessageIcon,
         permissions: [LOGIN],
         badge: "messages",
+      },
+    ],
+  },
+  {
+    // What's waiting on you, and the people you manage. Shown to those either
+    // applies to; carries the approvals count.
+    key: "team",
+    label: "Team",
+    icon: NetworkIcon,
+    modules: [
+      {
+        key: "approvals",
+        label: "Approvals",
+        href: "/dashboard/approvals",
+        icon: InboxIcon,
+        permissions: [LOGIN],
+        badge: "approvals",
+      },
+      {
+        key: "team",
+        label: "My team",
+        href: "/dashboard/team",
+        icon: UsersIcon,
+        permissions: [LOGIN],
+        badge: "team",
       },
     ],
   },

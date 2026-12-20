@@ -17,6 +17,7 @@ import {
   SidebarExpandIcon,
 } from "@/shared/ui/icons";
 import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
+import type { ApprovalsSummary } from "@/features/approvals/types";
 import { useChatUnread } from "@/features/chat/api";
 
 import type { NavArea, NavChild, NavLink, NavModule, NavSection } from "../config/admin-nav";
@@ -26,7 +27,7 @@ import { landingHref } from "./sidebar-nav";
 /**
  * The dashboard's menu, in two levels: a deep-teal rail of areas (Home,
  * People, Pay…) and, beside it, a panel with the pages of the area you're in.
- * An area with one page of its own (Messages, Reports) is a plain link.
+ * An area with one page of its own (Home, Messages, Reports) is a plain link.
  *
  * On the desktop the panel follows the page you're on, switches at once when
  * you pick another area, and can be hidden for a wider page. In the mobile
@@ -213,10 +214,13 @@ export function RailDrawer({
   const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
   const current = areaOf(areas, nav.activeModuleKey);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
-  // The area you picked, else the one you're in, else the first with pages.
+  // The area you picked, else the one you're in, else the first with pages
+  // that everyone sees (Team is only for some).
   const shown =
     areas.find((area) => area.key === pickedKey) ??
-    (current && !isDirect(current) ? current : areas.find((area) => !isDirect(area)));
+    (current && !isDirect(current)
+      ? current
+      : areas.find((area) => !isDirect(area) && !relevanceOf(area)));
 
   return (
     <nav aria-label="Main" className="flex min-h-0 flex-1">
@@ -300,7 +304,8 @@ function Rail({
         {areas.map((area) => {
           const active = area.key === activeKey;
           const Icon = area.icon;
-          return (
+          const onlyFor = relevanceOf(area);
+          const entry = (
             <li key={area.key}>
               {renderItem(area, {
                 className: cn(railItem, active ? railActive : railIdle),
@@ -316,30 +321,61 @@ function Rail({
               })}
             </li>
           );
+          return onlyFor ? (
+            <IfRelevant key={area.key} badge={onlyFor}>
+              {entry}
+            </IfRelevant>
+          ) : (
+            entry
+          );
         })}
+        {/* Straight after Reports, as one of the list. */}
+        {isFullAdmin ? (
+          <li>
+            <Link
+              href={SETTINGS_HREF}
+              onClick={onNavigate}
+              aria-current={onSettings ? "page" : undefined}
+              className={cn(railItem, onSettings ? railActive : railIdle)}
+            >
+              <SettingsIcon className={cn("size-5", onSettings && "text-coral")} />
+              <span>Settings</span>
+            </Link>
+          </li>
+        ) : null}
       </ul>
 
-      <div className="min-h-3 flex-1" />
-
-      <div className="flex w-full flex-col gap-0.5">
-        {footer}
-        {isFullAdmin ? (
-          <Link
-            href={SETTINGS_HREF}
-            onClick={onNavigate}
-            aria-current={onSettings ? "page" : undefined}
-            className={cn(railItem, onSettings ? railActive : railIdle)}
-          >
-            <SettingsIcon className={cn("size-5", onSettings && "text-coral")} />
-            <span>Settings</span>
-          </Link>
-        ) : null}
-      </div>
+      {footer ? (
+        <>
+          <div className="min-h-3 flex-1" />
+          <div className="flex w-full flex-col gap-0.5">{footer}</div>
+        </>
+      ) : null}
     </div>
   );
 }
 
-/** Unread messages on Messages; things to approve on Home. */
+type LiveBadge = "approvals" | "team";
+
+/** An area made only of Approvals and My team: shown to people either applies to. */
+function relevanceOf(area: NavArea): LiveBadge[] | null {
+  const badges = area.modules.map((mod) => mod.badge);
+  return badges.every((badge) => badge === "approvals" || badge === "team")
+    ? (badges as LiveBadge[])
+    : null;
+}
+
+/** Those with something to approve, or with reports of their own. */
+function appliesTo(badge: LiveBadge, data: ApprovalsSummary | undefined) {
+  return Boolean(badge === "approvals" ? data?.relevant : data?.hasTeam);
+}
+
+function IfRelevant({ badge, children }: { badge: LiveBadge[]; children: ReactNode }) {
+  const { data } = useApprovalsSummary();
+  return badge.some((b) => appliesTo(b, data)) ? children : null;
+}
+
+/** Unread messages on Messages; things waiting on Team. */
 function AreaCount({ area }: { area: NavArea }) {
   const badges = area.modules.map((mod) => mod.badge);
   if (badges.includes("messages")) return <UnreadCount />;
@@ -633,8 +669,6 @@ function PanelLink({
   label,
   active,
   onNavigate,
-  count = 0,
-  countLabel = "waiting",
   trailing,
   className,
 }: {
@@ -642,8 +676,6 @@ function PanelLink({
   label: string;
   active: boolean;
   onNavigate?: () => void;
-  count?: number;
-  countLabel?: string;
   trailing?: ReactNode;
   className?: string;
 }) {
@@ -655,7 +687,6 @@ function PanelLink({
       className={cn(panelRow, active ? panelActive : panelIdle, className)}
     >
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count ? <CountPill count={count} label={countLabel} /> : null}
       {trailing}
     </Link>
   );
@@ -663,10 +694,11 @@ function PanelLink({
 
 type ModuleRowProps = { mod: NavModule; active: boolean; onNavigate?: () => void };
 
-/** A module with no pages under it: one link, with its live count. */
+/** A module with no pages under it (Approvals, Reimbursements, Documents): one link. */
 function ModuleRow(props: ModuleRowProps) {
-  if (props.mod.badge === "messages") return <UnreadModuleRow {...props} />;
-  if (props.mod.badge) return <LiveModuleRow {...props} />;
+  if (props.mod.badge === "approvals" || props.mod.badge === "team") {
+    return <LiveModuleRow {...props} badge={props.mod.badge} />;
+  }
   return (
     <li>
       <PanelLink href={props.mod.href} label={props.mod.label} active={props.active} onNavigate={props.onNavigate} />
@@ -674,27 +706,11 @@ function ModuleRow(props: ModuleRowProps) {
   );
 }
 
-function UnreadModuleRow({ mod, active, onNavigate }: ModuleRowProps) {
-  const { data } = useChatUnread();
-  return (
-    <li>
-      <PanelLink
-        href={mod.href}
-        label={mod.label}
-        active={active}
-        onNavigate={onNavigate}
-        count={data ?? 0}
-        countLabel="unread"
-      />
-    </li>
-  );
-}
-
-/** Only for people it applies to: those with reports, or something to approve. */
-function LiveModuleRow({ mod, active, onNavigate }: ModuleRowProps) {
+/** Approvals, with what's waiting, or My team: only for people it applies to. */
+function LiveModuleRow({ mod, active, onNavigate, badge }: ModuleRowProps & { badge: LiveBadge }) {
   const { data } = useApprovalsSummary();
-  const isApprovals = mod.badge === "approvals";
-  if (!(isApprovals ? data?.relevant : data?.hasTeam)) return null;
+  if (!appliesTo(badge, data)) return null;
+  const count = badge === "approvals" ? (data?.count ?? 0) : 0;
   return (
     <li>
       <PanelLink
@@ -702,7 +718,7 @@ function LiveModuleRow({ mod, active, onNavigate }: ModuleRowProps) {
         label={mod.label}
         active={active}
         onNavigate={onNavigate}
-        count={isApprovals ? (data?.count ?? 0) : 0}
+        trailing={count ? <CountPill count={count} label="waiting" /> : null}
       />
     </li>
   );
