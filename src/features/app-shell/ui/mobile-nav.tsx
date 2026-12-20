@@ -15,10 +15,19 @@ import {
 } from "@/shared/ui/sheet";
 
 import type { AdminNav } from "../model/use-admin-nav";
+import { RailDrawer } from "./rail-nav";
 import { SidebarNav } from "./sidebar-nav";
 
-/** Menu button + slide-in drawer with the same navigation and the My HR / Work switch (<1024px). */
-export function MobileNav({ nav }: { nav: AdminNav }) {
+/** Menu button + slide-in drawer with the same navigation (<1024px). */
+export function MobileNav({
+  nav,
+  homeHref = "/dashboard",
+  isFullAdmin = false,
+}: {
+  nav: AdminNav;
+  homeHref?: string;
+  isFullAdmin?: boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,22 +44,42 @@ export function MobileNav({ nav }: { nav: AdminNav }) {
           <MenuIcon className="size-[22px]" strokeWidth={2} />
         </button>
       </SheetTrigger>
-      <SheetContent
-        side="left"
-        className="no-scrollbar w-[300px] overflow-y-auto border-0 bg-nav px-3.5 py-5 text-white [&>button]:text-white"
-      >
-        <SheetTitle className="sr-only">Main menu</SheetTitle>
-        <div className="mb-5 px-2.5">
-          <Image
-            src={CENTA_LOGO_SRC}
-            alt="Centa"
-            width={87}
-            height={30}
-            className="h-[30px] w-auto"
+      {nav.rail ? (
+        // The rail and the pages of an area, as on the desktop.
+        <SheetContent
+          side="left"
+          className="w-[min(320px,calc(100vw-1rem))] gap-0 overflow-hidden border-0 bg-white p-0 [&>button]:text-ink-2"
+        >
+          <SheetTitle className="sr-only">Main menu</SheetTitle>
+          <RailDrawer
+            nav={nav}
+            homeHref={homeHref}
+            isFullAdmin={isFullAdmin}
+            onNavigate={() => setOpen(false)}
           />
-        </div>
-        <SidebarNav nav={nav} variant="drawer" onNavigate={() => setOpen(false)} />
-      </SheetContent>
+        </SheetContent>
+      ) : (
+        <SheetContent
+          side="left"
+          className="no-scrollbar w-[300px] overflow-y-auto border-0 bg-nav px-3.5 py-5 text-white [&>button]:text-white"
+        >
+          <SheetTitle className="sr-only">Main menu</SheetTitle>
+          <div className="mb-5 px-2.5">
+            <Image
+              src={CENTA_LOGO_SRC}
+              alt="Centa"
+              width={87}
+              height={30}
+              className="h-[30px] w-auto"
+            />
+          </div>
+          <SidebarNav
+            nav={nav}
+            variant="drawer"
+            onNavigate={() => setOpen(false)}
+          />
+        </SheetContent>
+      )}
     </Sheet>
   );
 }

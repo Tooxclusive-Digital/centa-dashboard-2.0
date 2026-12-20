@@ -62,7 +62,7 @@ export function ReportsHub() {
       <>
         <PageHeader title="Reports" />
         <DashboardCard title="No reports for your role">
-          <EmptyNote>Reports cover payroll, attendance, leave and performance. Ask an admin if you need one.</EmptyNote>
+          <EmptyNote>Reports cover people, culture, payroll, attendance, leave and performance. Ask an admin if you need one.</EmptyNote>
         </DashboardCard>
       </>
     );

@@ -17,5 +17,5 @@ export function useEssNav(): AdminNav {
     [session?.permissions],
   );
 
-  return useMemo(() => buildNav(ESS_NAV, permissions, {}, pathname), [permissions, pathname]);
+  return useMemo(() => buildNav(ESS_NAV, permissions, pathname), [permissions, pathname]);
 }
