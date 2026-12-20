@@ -4,6 +4,7 @@ import { UserIcon } from "@/shared/ui/icons";
 import {
   ADMIN_NAV,
   FULL_ADMIN_ROLES,
+  type NavArea,
   type NavChild,
   type NavModule,
   type NavSection,
@@ -12,8 +13,8 @@ import {
 /**
  * One sidebar for everyone, as in the app: no switching between "My HR" and
  * "Work". People who only use the employee portal get the portal menu. People
- * who also use the dashboard get Home, Approvals, My team and My HR at the
- * top, with their own items inside My HR, then the company modules.
+ * who also use the dashboard get the dashboard's rail, with their own pages
+ * in its My HR area.
  */
 
 /** Roles that can open the dashboard (/dashboard); everyone else uses /ess. */
@@ -39,7 +40,6 @@ export function isFullAdminRole(role: unknown): boolean {
 }
 
 const [ESS_TOP, ...PERSONAL_SECTIONS] = ESS_NAV;
-const [ADMIN_TOP, ...COMPANY_SECTIONS] = ADMIN_NAV;
 
 /** A portal section's modules as links under its heading, keeping each module's permissions. */
 function asChildren(sections: readonly NavSection[]): NavChild[] {
@@ -89,10 +89,14 @@ const MY_HR: NavModule = {
   ],
 };
 
-/** Home, Approvals and My team (from the dashboard), then My HR, then the company. */
-export const DASHBOARD_USER_NAV: readonly NavSection[] = [
-  { ...ADMIN_TOP, modules: [...ADMIN_TOP.modules, MY_HR] },
-  ...COMPANY_SECTIONS,
+const MY_HR_AREA: NavArea = { key: "myhr", label: "My HR", icon: UserIcon, modules: [MY_HR] };
+const afterMessages = ADMIN_NAV.findIndex((area) => area.key === "messages") + 1;
+
+/** Home and Messages, then your own HR, then the company's areas. */
+export const DASHBOARD_USER_NAV: readonly NavArea[] = [
+  ...ADMIN_NAV.slice(0, afterMessages),
+  MY_HR_AREA,
+  ...ADMIN_NAV.slice(afterMessages),
 ];
 
 /** People without the dashboard keep the portal menu as it is. */

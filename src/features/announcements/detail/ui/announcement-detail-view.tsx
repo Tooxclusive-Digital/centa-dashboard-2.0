@@ -2,32 +2,37 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
+import { useSession } from "next-auth/react";
 
 import CommentCard from "@/features/announcements/comments/ui/comment-card";
 import CommentForm from "@/features/announcements/comments/ui/comment-form";
+import { isCelebration, useModeratesFeed } from "@/features/feed/api";
+import { KindBadge, SubjectLine, ValueChip } from "@/features/feed/ui/post-parts";
+import { RemovePostDialog } from "@/features/feed/ui/remove-post-dialog";
+import { Avatars } from "@/shared/ui/avatars";
 import BackButton from "@/shared/ui/back-button";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { RichTextViewer } from "@/shared/ui/RichTextViewer";
 
+import { formatRole } from "../../lib/role";
 import ReactionButton from "../../reactions/reaction-button";
 import { useAnnouncementDetail } from "../hooks/use-announcement-detail";
 
+/** One post, with its reactions and comments. */
 export function AnnouncementDetailView() {
   const pathname = usePathname() ?? "";
+  const router = useRouter();
+  const { data: session } = useSession();
+  const moderates = useModeratesFeed();
   const { data, isPending, refetch } = useAnnouncementDetail();
   const isEss = pathname.startsWith("/ess");
+  const feedHref = isEss ? "/ess/announcement" : "/dashboard/announcement";
 
-  const back = (
-    <BackButton
-      href={isEss ? "/ess" : "/dashboard/announcement"}
-      label={isEss ? "Back to home" : "Back to announcements"}
-      className="mb-0"
-    />
-  );
+  const back = <BackButton href={feedHref} label="Back to feed" className="mb-0" />;
 
   if (isPending) {
     return (
@@ -42,33 +47,66 @@ export function AnnouncementDetailView() {
     return (
       <div className="flex max-w-[840px] flex-col gap-6">
         {back}
-        <LoadError message="This announcement didn’t load." onRetry={() => refetch()} />
+        <LoadError message="This post didn’t load." onRetry={() => refetch()} />
       </div>
     );
   }
 
-  const { announcement, likeCount, likedByCurrentUser, comments } = data;
+  const { announcement, likeCount, likedByCurrentUser, comments, author, subject, value } = data;
+  const kind = data.kind ?? announcement.kind ?? "announcement";
+  const mine = Boolean(author?.userId && author.userId === session?.user?.id);
+  const canEdit = kind === "announcement" && moderates && !isEss;
+  const canRemove =
+    (kind === "shoutout" && (mine || moderates)) || (isCelebration(kind) && moderates);
+  const byline = [
+    formatRole(author?.role),
+    announcement.publishedAt ? format(new Date(announcement.publishedAt), "d MMMM yyyy") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="flex max-w-[840px] flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
         {back}
-        {isEss ? null : (
-          <Button variant="outline" asChild>
-            <Link href={`/dashboard/announcement/${announcement.id}/edit`}>Edit</Link>
-          </Button>
-        )}
+        {canEdit || canRemove ? (
+          <div className="flex items-center gap-2">
+            {canEdit ? (
+              <Button variant="outline" asChild>
+                <Link href={`/dashboard/announcement/${announcement.id}/edit`}>Edit</Link>
+              </Button>
+            ) : null}
+            {canRemove ? (
+              <RemovePostDialog
+                id={announcement.id}
+                kind={kind}
+                onRemoved={() => router.push(feedHref)}
+                trigger={<Button variant="outline">Remove</Button>}
+              />
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <article className="flex flex-col gap-5 rounded-[20px] border border-line-soft bg-white p-5 sm:p-7">
-        <header>
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <KindBadge post={{ kind, category: null }} />
+            {value ? <ValueChip name={value.name} /> : null}
+          </div>
           <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">
             {announcement.title}
           </h1>
-          {announcement.publishedAt ? (
-            <p className="mt-1.5 text-sm text-ink-3">
-              {format(new Date(announcement.publishedAt), "d MMMM yyyy")}
-            </p>
+          {author ? (
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatars name={author.name} src={author.avatarUrl} size="sm" />
+              <p className="min-w-0 truncate text-sm text-ink-3">
+                <span className="font-semibold capitalize text-ink">{author.name}</span>
+                {byline ? ` · ${byline}` : null}
+              </p>
+            </div>
+          ) : announcement.publishedAt ? (
+            <p className="text-sm text-ink-3">{format(new Date(announcement.publishedAt), "d MMMM yyyy")}</p>
           ) : null}
         </header>
 
@@ -86,6 +124,10 @@ export function AnnouncementDetailView() {
         <div className="prose prose-md rich-text-viewer max-w-none">
           <RichTextViewer html={announcement.body} />
         </div>
+
+        {subject && kind !== "announcement" ? (
+          <SubjectLine subject={subject} className="rounded-2xl bg-surface p-3" />
+        ) : null}
 
         <div className="border-t border-line-faint pt-3.5">
           <ReactionButton

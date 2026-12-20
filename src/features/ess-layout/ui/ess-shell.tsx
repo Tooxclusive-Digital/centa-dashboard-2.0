@@ -44,7 +44,7 @@ export function EssShell({ children }: { children: React.ReactNode }) {
       nav={essNav}
       isFullAdmin={false}
       homeHref="/ess"
-      announcementHref={null}
+      announcementHref="/ess/announcement"
       showMobileMenu={false}
       accountLinks={canSeeProfile ? [{ label: "Profile", href: "/ess/profile" }] : []}
       bottomBar={<EssTabBar nav={essNav} />}

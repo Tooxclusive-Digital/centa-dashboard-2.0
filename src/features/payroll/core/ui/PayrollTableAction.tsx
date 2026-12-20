@@ -29,7 +29,7 @@ const PayrollTableAction = <TData extends object>({
           label: "View",
           icon: EyeIcon,
           onSelect: () =>
-            router.push(`/dashboard/payroll/reports/summary/approvals/${id}`),
+            router.push(`/dashboard/payroll/history/${id}`),
         },
       ]}
     />

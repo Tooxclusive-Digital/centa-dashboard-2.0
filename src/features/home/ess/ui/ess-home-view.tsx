@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
 import { ApprovalsHomeCard } from "@/features/approvals/ui/approvals-home-card";
-import { AnnouncementsCard } from "@/features/home/dashboard/ui/announcements-card";
+import { FeedCard } from "@/features/feed/ui/feed-card";
 import { GreetingHeader } from "@/features/home/dashboard/ui/greeting-header";
 import { UpcomingBirthdaysCard } from "@/features/home/dashboard/ui/people-cards";
 import { useAuth } from "@/shared/context/AuthContext";
@@ -72,12 +72,7 @@ export function EssHomeView() {
           {summary ? <TodoCard checklist={summary.pendingChecklists} className="order-4" /> : null}
           <TeamCard className="order-6" />
           <div className="order-7 flex min-w-0">
-            <AnnouncementsCard
-              announcements={summary?.announcements}
-              loading={loading}
-              basePath="/ess/announcement"
-              canManage={false}
-            />
+            <FeedCard basePath="/ess/announcement" />
           </div>
         </div>
 
