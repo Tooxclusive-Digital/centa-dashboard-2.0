@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,7 +27,9 @@ import { landingHref } from "./sidebar-nav";
 /**
  * The dashboard's menu, in two levels: a deep-teal rail of areas (Home,
  * People, Pay…) and, beside it, a panel with the pages of the area you're in.
- * An area with one page of its own (Home, Messages, Reports) is a plain link.
+ * An area with one page of its own (Home, Messages, Approvals, Reports) is a
+ * plain link. A line in the rail parts your own areas from the company's,
+ * and those from Reports and Settings.
  *
  * On the desktop the panel follows the page you're on, switches at once when
  * you pick another area, and can be hidden for a wider page. In the mobile
@@ -53,13 +55,9 @@ function isDirect(area: NavArea) {
   return area.modules.length === 1 && !area.modules[0].children?.length;
 }
 
-/** Where an area opens: the module it names, else its first without a live count (not Approvals). */
+/** Where an area opens: its first module that everyone has (People opens on Employees, not My team). */
 function areaHref(area: NavArea) {
-  const mod =
-    area.modules.find((m) => m.key === area.opens) ??
-    area.modules.find((m) => !m.badge) ??
-    area.modules[0];
-  return landingHref(mod);
+  return landingHref(area.modules.find((mod) => !mod.badge) ?? area.modules[0]);
 }
 
 /** A plain left click, not one that opens a new tab or window. */
@@ -223,10 +221,13 @@ export function RailDrawer({
   const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
   const current = areaOf(areas, nav.activeModuleKey);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
-  // The area you picked, else the one you're in, else the first with pages.
+  // The area you picked, else the one you're in, else the first with pages
+  // that everyone sees.
   const shown =
     areas.find((area) => area.key === pickedKey) ??
-    (current && !isDirect(current) ? current : areas.find((area) => !isDirect(area)));
+    (current && !isDirect(current)
+      ? current
+      : areas.find((area) => !isDirect(area) && !relevanceOf(area)));
 
   return (
     <nav aria-label="Main" className="flex min-h-0 flex-1">
@@ -295,6 +296,15 @@ function Rail({
 }) {
   const pathname = usePathname() ?? "";
   const onSettings = pathname === SETTINGS_HREF || pathname.startsWith(SETTINGS_HREF + "/");
+  // Approvals, and People for a manager who can't see the staff list, show
+  // only to people they apply to. The lines go by what's left, so a hidden
+  // area never takes a band's line with it.
+  const { data: summary } = useApprovalsSummary();
+  const shown = areas.filter((area) => {
+    const onlyFor = relevanceOf(area);
+    return !onlyFor || onlyFor.some((badge) => appliesTo(badge, summary));
+  });
+  const lastBand = shown.at(-1)?.band;
 
   return (
     <div className="no-scrollbar flex w-[76px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-nav px-2 pb-3">
@@ -307,27 +317,31 @@ function Rail({
       </Link>
 
       <ul aria-label="Areas" className="flex w-full flex-col gap-0.5">
-        {areas.map((area) => {
+        {shown.map((area, i) => {
           const active = area.key === activeKey;
           const Icon = area.icon;
           return (
-            <li key={area.key}>
-              {renderItem(area, {
-                className: cn(railItem, active ? railActive : railIdle),
-                content: (
-                  <>
-                    <span className="relative flex">
-                      <Icon className={cn("size-5", active && "text-coral")} strokeWidth={active ? 2 : 1.8} />
-                      <AreaCount area={area} />
-                    </span>
-                    <span className="max-w-full truncate">{area.label}</span>
-                  </>
-                ),
-              })}
-            </li>
+            <Fragment key={area.key}>
+              {i > 0 && area.band !== shown[i - 1].band ? <BandLine /> : null}
+              <li>
+                {renderItem(area, {
+                  className: cn(railItem, active ? railActive : railIdle),
+                  content: (
+                    <>
+                      <span className="relative flex">
+                        <Icon className={cn("size-5", active && "text-coral")} strokeWidth={active ? 2 : 1.8} />
+                        <AreaCount area={area} />
+                      </span>
+                      <span className="max-w-full truncate">{area.label}</span>
+                    </>
+                  ),
+                })}
+              </li>
+            </Fragment>
           );
         })}
-        {/* Straight after Reports, as one of the list. */}
+        {/* Straight after Reports, in its band. */}
+        {isFullAdmin && lastBand && lastBand !== "admin" ? <BandLine /> : null}
         {isFullAdmin ? (
           <li>
             <Link
@@ -353,14 +367,30 @@ function Rail({
   );
 }
 
+/** The thin line between two bands of the rail. */
+function BandLine() {
+  return <li aria-hidden="true" className="mx-auto my-1.5 h-px w-9 shrink-0 bg-white/20" />;
+}
+
 type LiveBadge = "approvals" | "team";
+
+/**
+ * An area made only of Approvals or My team (Approvals; People for a manager
+ * who can't see the staff list): shown to people it applies to.
+ */
+function relevanceOf(area: NavArea): LiveBadge[] | null {
+  const badges = area.modules.map((mod) => mod.badge);
+  return badges.every((badge) => badge === "approvals" || badge === "team")
+    ? (badges as LiveBadge[])
+    : null;
+}
 
 /** Those with something to approve, or with reports of their own. */
 function appliesTo(badge: LiveBadge, data: ApprovalsSummary | undefined) {
   return Boolean(badge === "approvals" ? data?.relevant : data?.hasTeam);
 }
 
-/** Unread messages on Messages; things waiting to be approved on People. */
+/** Unread messages on Messages; what's waiting on Approvals. */
 function AreaCount({ area }: { area: NavArea }) {
   const badges = area.modules.map((mod) => mod.badge);
   if (badges.includes("messages")) return <UnreadCount />;

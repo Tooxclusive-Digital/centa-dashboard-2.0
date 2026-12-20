@@ -28,15 +28,28 @@ test("the panel lists the area's pages, and one module's settings as they are", 
 
 test("with several modules, each one's settings open while you're on them", async ({ page }) => {
   const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+  const time = sidebar.getByRole("region", { name: "Time" });
+
+  await page.goto("/dashboard/leave/settings");
+  await settle(page);
+  await expect(time.getByRole("link", { name: "Leave settings" })).toHaveAttribute("aria-current", "page");
+  await expect(time.getByRole("link", { name: "Leave types & policies" })).toBeVisible();
+  // Attendance's settings stay one link.
+  await expect(time.getByRole("link", { name: "Attendance", exact: true })).toBeVisible();
+  await expect(time.getByRole("link", { name: "Shift management" })).toHaveCount(0);
+});
+
+test("People holds the staff and their setup; Hiring has its own area", async ({ page }) => {
+  const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+  const rail = sidebar.getByRole("list", { name: "Areas" });
   const people = sidebar.getByRole("region", { name: "People" });
 
   await page.goto("/dashboard/company/departments");
   await settle(page);
   await expect(people.getByRole("link", { name: "Departments" })).toHaveAttribute("aria-current", "page");
   await expect(people.getByRole("link", { name: "Offices" })).toBeVisible();
-  // Hiring's settings stay one link.
-  await expect(people.getByRole("link", { name: "Hiring", exact: true })).toBeVisible();
-  await expect(people.getByRole("link", { name: "Scorecards" })).toHaveCount(0);
+  await expect(people.getByRole("link", { name: /Jobs|Scorecards/ })).toHaveCount(0);
+  await expect(rail.getByRole("link", { name: "Hiring" })).toHaveAttribute("href", "/dashboard/recruitment/jobs");
 });
 
 test("the panel can be hidden for a wider page, and comes back", async ({ page }) => {
@@ -80,22 +93,32 @@ test("a setup checklist keeps its area, with no page marked, and isn't in the me
   await expect(sidebar.getByRole("link", { name: "Setup checklist" })).toHaveCount(0);
 });
 
-test("Home is a link of its own; Approvals, My team and Culture sit in People", async ({ page }) => {
+test("Home and Approvals are links of their own; People opens on Employees", async ({ page }) => {
   const sidebar = page.getByRole("complementary", { name: "Main navigation" });
-  const people = sidebar.getByRole("region", { name: "People" });
   const rail = sidebar.getByRole("list", { name: "Areas" });
 
   await page.goto("/dashboard/approvals");
   await settle(page);
-  await expect(sidebar.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/dashboard");
-  // People still opens on Employees, not on Approvals.
-  await expect(rail.getByRole("link", { name: /People/ })).toHaveAttribute("aria-current", "true");
+  await expect(rail.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/dashboard");
+  await expect(rail.getByRole("link", { name: /Approvals/ })).toHaveAttribute("aria-current", "page");
+  // A page of its own: no panel beside it.
+  await expect(sidebar.getByRole("region")).toHaveCount(0);
   await expect(rail.getByRole("link", { name: /People/ })).toHaveAttribute("href", "/dashboard/employees");
-  await expect(people.getByRole("link", { name: /Approvals/ })).toHaveAttribute("aria-current", "page");
+
+  // Your own areas, then the company's in the order an employee meets them, then Reports.
+  // Each link's label is its last line, after any count.
+  const labels = (await rail.getByRole("link").allInnerTexts()).map((text) => text.trim().split("\n").at(-1)?.trim() ?? "");
+  expect(labels.slice(0, 3)).toEqual(["Home", "Messages", "Approvals"]);
+  const company = ["People", "Hiring", "Time", "Pay", "Growth", "Culture", "Company", "Reports"];
+  expect(labels.filter((label) => company.includes(label))).toEqual(company);
+  // A line between your own areas and the company's, and before Reports.
+  await expect(rail.locator('li[aria-hidden="true"]')).toHaveCount(2);
+
+  await rail.getByRole("link", { name: /People/ }).click();
+  const people = sidebar.getByRole("region", { name: "People" });
+  await expect(people.getByRole("link", { name: "Employees" })).toBeVisible();
   // My team is only for people with reports; the recorded admin has none.
   await expect(people.getByRole("link", { name: "My team" })).toHaveCount(0);
-  await expect(people.getByRole("link", { name: "Feed", exact: true })).toBeVisible();
-  await expect(rail.getByRole("link", { name: /^(Team|Culture)$/ })).toHaveCount(0);
 });
 
 test("asset approvals live in Settings, and the old address still lands there", async ({ page }) => {

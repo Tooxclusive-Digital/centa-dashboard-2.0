@@ -86,9 +86,14 @@ export type NavArea = NavSection & {
   key: string;
   label: string;
   icon: IconComponent;
-  /** The module it opens on, when this person has it; else its first without a live count. */
-  opens?: string;
+  /**
+   * Its band in the rail: your own areas, the company's, then Reports and
+   * Settings. A line parts one band from the next.
+   */
+  band: NavBand;
 };
+
+export type NavBand = "you" | "company" | "admin";
 
 const LOGIN = "dashboard.login";
 
@@ -302,15 +307,26 @@ const reports: NavModule = {
 };
 
 /**
- * The dashboard's areas, top to bottom in the rail. An area opens a panel of
- * its modules' pages; one with a single page of its own (Home, Messages,
- * Reports) is a plain link. My HR goes after Messages (app-nav.ts).
+ * The dashboard's areas, top to bottom in the rail, in three bands with a
+ * line between them:
+ *
+ * - Yours, whoever you are: Home, Messages, Approvals, and My HR (added
+ *   after Approvals in app-nav.ts). Approvals holds requests from every
+ *   module, so it belongs to none of them.
+ * - The company's, in the order an employee meets them: People (with My
+ *   team at the top for managers), Hiring, Time, Pay, Growth, then Culture
+ *   and Company, which run alongside every step.
+ * - Reports, then Settings (full admins, added by the rail).
+ *
+ * An area opens a panel of its modules' pages; one with a single page of its
+ * own (Home, Messages, Approvals, Reports) is a plain link.
  */
 export const ADMIN_NAV: readonly NavArea[] = [
   {
     key: "home",
     label: "Home",
     icon: GridIcon,
+    band: "you",
     modules: [
       { key: "dashboard", label: "Dashboard", href: "/dashboard", icon: GridIcon, permissions: [LOGIN] },
     ],
@@ -319,6 +335,7 @@ export const ADMIN_NAV: readonly NavArea[] = [
     key: "messages",
     label: "Messages",
     icon: MessageIcon,
+    band: "you",
     modules: [
       {
         // Staff chat, private to the people in each conversation.
@@ -332,12 +349,11 @@ export const ADMIN_NAV: readonly NavArea[] = [
     ],
   },
   {
-    // Approvals and My team first, each only for people it applies to (the
-    // approvals count shows on People), then the company's people.
-    key: "people",
-    label: "People",
-    icon: UsersIcon,
-    opens: "staff",
+    // With what's waiting on its icon; only for people who approve something.
+    key: "approvals",
+    label: "Approvals",
+    icon: InboxIcon,
+    band: "you",
     modules: [
       {
         key: "approvals",
@@ -347,6 +363,15 @@ export const ADMIN_NAV: readonly NavArea[] = [
         permissions: [LOGIN],
         badge: "approvals",
       },
+    ],
+  },
+  {
+    // Opens on Employees; My team is there only for people with reports.
+    key: "people",
+    label: "People",
+    icon: UsersIcon,
+    band: "company",
+    modules: [
       {
         key: "team",
         label: "My team",
@@ -355,17 +380,17 @@ export const ADMIN_NAV: readonly NavArea[] = [
         permissions: [LOGIN],
         badge: "team",
       },
-      culture,
       staff,
-      hiring,
     ],
   },
+  { key: "hiring", label: "Hiring", icon: BriefcaseIcon, band: "company", modules: [hiring] },
+  { key: "time", label: "Time", icon: ClockIcon, band: "company", modules: [attendance, leave] },
+  { key: "pay", label: "Pay", icon: WalletIcon, band: "company", modules: [payroll, expenses, benefits] },
   // E-learning joins Performance here.
-  { key: "growth", label: "Growth", icon: TrendingUpIcon, modules: [performance] },
-  { key: "time", label: "Time", icon: ClockIcon, modules: [attendance, leave] },
-  { key: "pay", label: "Pay", icon: WalletIcon, modules: [payroll, expenses, benefits] },
-  { key: "company", label: "Company", icon: BuildingIcon, modules: [assets, documents] },
-  { key: "reports", label: "Reports", icon: ChartIcon, modules: [reports] },
+  { key: "growth", label: "Growth", icon: TrendingUpIcon, band: "company", modules: [performance] },
+  { key: "culture", label: "Culture", icon: HeartIcon, band: "company", modules: [culture] },
+  { key: "company", label: "Company", icon: BuildingIcon, band: "company", modules: [assets, documents] },
+  { key: "reports", label: "Reports", icon: ChartIcon, band: "admin", modules: [reports] },
 ];
 
 /** Account pages, reached from the avatar menu and the command menu. */
