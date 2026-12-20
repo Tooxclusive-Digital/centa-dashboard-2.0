@@ -7,9 +7,18 @@
  * report that would refuse them. Permissions are ALL-of.
  */
 
-export type ReportArea = "payroll" | "expenses" | "attendance" | "leave" | "performance";
+export type ReportArea =
+  | "people"
+  | "culture"
+  | "payroll"
+  | "expenses"
+  | "attendance"
+  | "leave"
+  | "performance";
 
 export const REPORT_AREAS: { key: ReportArea; label: string }[] = [
+  { key: "people", label: "People" },
+  { key: "culture", label: "Culture" },
   { key: "payroll", label: "Payroll" },
   { key: "expenses", label: "Reimbursements" },
   { key: "attendance", label: "Attendance" },
@@ -30,6 +39,10 @@ export type ReportEntry = {
   keywords?: string;
 };
 
+// Who works here: the people who manage employee records.
+const PEOPLE = ["employees.manage"] as const;
+// Shoutouts and values: the people who run the feed.
+const CULTURE = ["announcements.manage", "company.manage"] as const;
 const PAYROLL = ["payroll.reports.read"] as const;
 const EXPENSES = ["expenses.manage"] as const;
 const ATTENDANCE = ["attendance.settings"] as const;
@@ -40,6 +53,51 @@ const PERFORMANCE = ["performance.settings"] as const;
 export const REPORTS_HOME = "/dashboard/reports";
 
 export const REPORTS: readonly ReportEntry[] = [
+  {
+    id: "people.headcount",
+    area: "people",
+    title: "Headcount",
+    description: "How many people work here, by department, office and status, month by month.",
+    href: "/dashboard/reports/people/headcount",
+    permissions: PEOPLE,
+    keywords: "staff employees workforce size growth",
+  },
+  {
+    id: "people.movements",
+    area: "people",
+    title: "Joiners and leavers",
+    description: "Who started and who left in a period, and how and why they left.",
+    href: "/dashboard/reports/people/joiners-and-leavers",
+    permissions: PEOPLE,
+    keywords: "hires starters new hires exits resignations terminations",
+  },
+  {
+    id: "people.turnover",
+    area: "people",
+    title: "Turnover",
+    description: "The share of people who left, voluntary and involuntary, by month and department.",
+    href: "/dashboard/reports/people/turnover",
+    permissions: PEOPLE,
+    keywords: "attrition churn retention exits",
+  },
+  {
+    id: "people.tenure",
+    area: "people",
+    title: "Length of service",
+    description: "How long people have worked here, by band and by department.",
+    href: "/dashboard/reports/people/length-of-service",
+    permissions: PEOPLE,
+    keywords: "tenure service years anniversary",
+  },
+  {
+    id: "culture.shoutouts",
+    area: "culture",
+    title: "Shoutouts",
+    description: "Recognition by value and by team: who gives thanks and who receives it.",
+    href: "/dashboard/reports/culture/shoutouts",
+    permissions: CULTURE,
+    keywords: "recognition kudos values appreciation feed",
+  },
   {
     id: "payroll.salaries",
     area: "payroll",
