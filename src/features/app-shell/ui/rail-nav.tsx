@@ -27,9 +27,10 @@ import { landingHref } from "./sidebar-nav";
 /**
  * The dashboard's menu, in two levels: a deep-teal rail of areas (Home,
  * People, Pay…) and, beside it, a panel with the pages of the area you're in.
- * An area with one page of its own (Home, Messages, Approvals, Reports) is a
- * plain link. A line in the rail parts your own areas from the company's,
- * and those from Reports and Settings.
+ * An area with one page of its own (Home, Reports) is a plain link. A line
+ * in the rail parts your own areas from the company's, and those from
+ * Reports; Settings sits at the foot. Messages is in the top bar instead
+ * (TopBarAreas).
  *
  * On the desktop the panel follows the page you're on, switches at once when
  * you pick another area, and can be hidden for a wider page. In the mobile
@@ -42,6 +43,11 @@ const SETTINGS_HREF = "/dashboard/settings";
 
 function isArea(section: NavSection): section is NavArea {
   return Boolean(section.key && section.label && section.icon);
+}
+
+/** The areas drawn in the rail: all but those in the top bar (Messages). */
+function railAreas(sections: NavSection[]) {
+  return sections.filter(isArea).filter((area) => !area.topBar);
 }
 
 /** The area holding the page you're on. */
@@ -116,7 +122,7 @@ export function RailSidebar({
   homeHref: string;
   isFullAdmin: boolean;
 }) {
-  const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
+  const areas = useMemo(() => railAreas(nav.sections), [nav.sections]);
   const current = areaOf(areas, nav.activeModuleKey);
 
   // A picked area shows at once, before its page has loaded; then the
@@ -218,7 +224,7 @@ export function RailDrawer({
   /** Called after a link is followed: closes the drawer. */
   onNavigate: () => void;
 }) {
-  const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
+  const areas = useMemo(() => railAreas(nav.sections), [nav.sections]);
   const current = areaOf(areas, nav.activeModuleKey);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   // The area you picked, else the one you're in, else the first with pages
@@ -296,15 +302,14 @@ function Rail({
 }) {
   const pathname = usePathname() ?? "";
   const onSettings = pathname === SETTINGS_HREF || pathname.startsWith(SETTINGS_HREF + "/");
-  // Approvals, and People for a manager who can't see the staff list, show
-  // only to people they apply to. The lines go by what's left, so a hidden
-  // area never takes a band's line with it.
+  // Org, for someone who sees neither the staff nor Hiring, holds only
+  // Approvals and My team, so it shows only to people those apply to. The
+  // lines go by what's left, so a hidden area never takes a band's line.
   const { data: summary } = useApprovalsSummary();
   const shown = areas.filter((area) => {
     const onlyFor = relevanceOf(area);
     return !onlyFor || onlyFor.some((badge) => appliesTo(badge, summary));
   });
-  const lastBand = shown.at(-1)?.band;
 
   return (
     <div className="no-scrollbar flex w-[76px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-nav px-2 pb-3">
@@ -340,27 +345,25 @@ function Rail({
             </Fragment>
           );
         })}
-        {/* Straight after Reports, in its band. */}
-        {isFullAdmin && lastBand && lastBand !== "admin" ? <BandLine /> : null}
-        {isFullAdmin ? (
-          <li>
-            <Link
-              href={SETTINGS_HREF}
-              onClick={onNavigate}
-              aria-current={onSettings ? "page" : undefined}
-              className={cn(railItem, onSettings ? railActive : railIdle)}
-            >
-              <SettingsIcon className={cn("size-5", onSettings && "text-coral")} />
-              <span>Settings</span>
-            </Link>
-          </li>
-        ) : null}
       </ul>
 
-      {footer ? (
+      {footer || isFullAdmin ? (
         <>
           <div className="min-h-3 flex-1" />
-          <div className="flex w-full flex-col gap-0.5">{footer}</div>
+          <div className="flex w-full flex-col gap-0.5">
+            {footer}
+            {isFullAdmin ? (
+              <Link
+                href={SETTINGS_HREF}
+                onClick={onNavigate}
+                aria-current={onSettings ? "page" : undefined}
+                className={cn(railItem, onSettings ? railActive : railIdle)}
+              >
+                <SettingsIcon className={cn("size-5", onSettings && "text-coral")} />
+                <span>Settings</span>
+              </Link>
+            ) : null}
+          </div>
         </>
       ) : null}
     </div>
@@ -375,8 +378,8 @@ function BandLine() {
 type LiveBadge = "approvals" | "team";
 
 /**
- * An area made only of Approvals or My team (Approvals; People for a manager
- * who can't see the staff list): shown to people it applies to.
+ * An area made only of Approvals and My team (Org, for someone who sees
+ * neither the staff nor Hiring): shown to people it applies to.
  */
 function relevanceOf(area: NavArea): LiveBadge[] | null {
   const badges = area.modules.map((mod) => mod.badge);
@@ -390,26 +393,54 @@ function appliesTo(badge: LiveBadge, data: ApprovalsSummary | undefined) {
   return Boolean(badge === "approvals" ? data?.relevant : data?.hasTeam);
 }
 
-/** Unread messages on Messages; what's waiting on Approvals. */
-function AreaCount({ area }: { area: NavArea }) {
+const railPill = "absolute -right-2.5 -top-1.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-nav";
+const topBarPill = "absolute right-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-white";
+
+/** Unread messages on Messages; what's waiting on Org, which holds Approvals. */
+function AreaCount({ area, className = railPill }: { area: NavArea; className?: string }) {
   const badges = area.modules.map((mod) => mod.badge);
-  if (badges.includes("messages")) return <UnreadCount />;
-  if (badges.includes("approvals")) return <WaitingCount />;
+  if (badges.includes("messages")) return <UnreadCount className={className} />;
+  if (badges.includes("approvals")) return <WaitingCount className={className} />;
   return null;
 }
 
-const railPill = "absolute -right-2.5 -top-1.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-nav";
-
-function UnreadCount() {
+function UnreadCount({ className }: { className: string }) {
   const { data } = useChatUnread();
-  return data ? <CountPill count={data} label="unread" className={railPill} /> : null;
+  return data ? <CountPill count={data} label="unread" className={className} /> : null;
 }
 
-function WaitingCount() {
+function WaitingCount({ className }: { className: string }) {
   const { data } = useApprovalsSummary();
   return data?.relevant && data.count ? (
-    <CountPill count={data.count} label="waiting" className={railPill} />
+    <CountPill count={data.count} label="waiting" className={className} />
   ) : null;
+}
+
+/**
+ * The areas drawn in the top bar instead of the rail (Messages): an icon
+ * link each, with its count.
+ */
+export function TopBarAreas({ nav, className }: { nav: AdminNav; className: string }) {
+  const pathname = usePathname() ?? "";
+  return nav.sections
+    .filter(isArea)
+    .filter((area) => area.topBar)
+    .map((area) => {
+      const href = area.modules[0].href;
+      const Icon = area.icon;
+      return (
+        <Link
+          key={area.key}
+          href={href}
+          aria-label={area.label}
+          aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}
+          className={cn(className, "relative")}
+        >
+          <Icon className="size-[21px]" />
+          <AreaCount area={area} className={topBarPill} />
+        </Link>
+      );
+    });
 }
 
 function CountPill({ count, label, className }: { count: number; label: string; className?: string }) {

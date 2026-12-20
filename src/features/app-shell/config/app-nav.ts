@@ -90,13 +90,13 @@ const MY_HR: NavModule = {
 };
 
 const MY_HR_AREA: NavArea = { key: "myhr", label: "My HR", icon: UserIcon, band: "you", modules: [MY_HR] };
-const afterApprovals = ADMIN_NAV.findIndex((area) => area.key === "approvals") + 1;
+const afterYours = ADMIN_NAV.findIndex((area) => area.band !== "you");
 
-/** Home, Messages and Approvals, then your own HR, then the company's areas. */
+/** Your own areas (Home, and Messages in the top bar), then your own HR, then the company's. */
 export const DASHBOARD_USER_NAV: readonly NavArea[] = [
-  ...ADMIN_NAV.slice(0, afterApprovals),
+  ...ADMIN_NAV.slice(0, afterYours),
   MY_HR_AREA,
-  ...ADMIN_NAV.slice(afterApprovals),
+  ...ADMIN_NAV.slice(afterYours),
 ];
 
 /** People without the dashboard keep the portal menu as it is. */

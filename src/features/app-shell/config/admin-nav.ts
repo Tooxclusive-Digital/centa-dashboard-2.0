@@ -12,6 +12,7 @@ import {
   HeartIcon,
   InboxIcon,
   MessageIcon,
+  NetworkIcon,
   ReceiptIcon,
   TargetIcon,
   TrendingUpIcon,
@@ -91,6 +92,8 @@ export type NavArea = NavSection & {
    * Settings. A line parts one band from the next.
    */
   band: NavBand;
+  /** An icon in the top bar instead of the rail (Messages), with its count. */
+  topBar?: boolean;
 };
 
 export type NavBand = "you" | "company" | "admin";
@@ -310,16 +313,15 @@ const reports: NavModule = {
  * The dashboard's areas, top to bottom in the rail, in three bands with a
  * line between them:
  *
- * - Yours, whoever you are: Home, Messages, Approvals, and My HR (added
- *   after Approvals in app-nav.ts). Approvals holds requests from every
- *   module, so it belongs to none of them.
- * - The company's, in the order an employee meets them: People (with My
- *   team at the top for managers), Hiring, Time, Pay, Growth, then Culture
- *   and Company, which run alongside every step.
- * - Reports, then Settings (full admins, added by the rail).
+ * - Yours: Home, then My HR (added after your own areas in app-nav.ts).
+ *   Messages is yours too, but sits in the top bar with its unread count.
+ * - The company's: Org, Time, Pay, Growth, Culture, Company. Org holds
+ *   Approvals (its count on Org's icon) and My team, each only for people
+ *   they apply to, then the staff and Hiring; it opens on Employees.
+ * - Reports. Settings (full admins) sits at the foot of the rail.
  *
  * An area opens a panel of its modules' pages; one with a single page of its
- * own (Home, Messages, Approvals, Reports) is a plain link.
+ * own (Home, Reports) is a plain link.
  */
 export const ADMIN_NAV: readonly NavArea[] = [
   {
@@ -336,6 +338,7 @@ export const ADMIN_NAV: readonly NavArea[] = [
     label: "Messages",
     icon: MessageIcon,
     band: "you",
+    topBar: true,
     modules: [
       {
         // Staff chat, private to the people in each conversation.
@@ -349,11 +352,11 @@ export const ADMIN_NAV: readonly NavArea[] = [
     ],
   },
   {
-    // With what's waiting on its icon; only for people who approve something.
-    key: "approvals",
-    label: "Approvals",
-    icon: InboxIcon,
-    band: "you",
+    // Opens on Employees, the first page everyone here has.
+    key: "org",
+    label: "Org",
+    icon: NetworkIcon,
+    band: "company",
     modules: [
       {
         key: "approvals",
@@ -363,15 +366,6 @@ export const ADMIN_NAV: readonly NavArea[] = [
         permissions: [LOGIN],
         badge: "approvals",
       },
-    ],
-  },
-  {
-    // Opens on Employees; My team is there only for people with reports.
-    key: "people",
-    label: "People",
-    icon: UsersIcon,
-    band: "company",
-    modules: [
       {
         key: "team",
         label: "My team",
@@ -381,9 +375,9 @@ export const ADMIN_NAV: readonly NavArea[] = [
         badge: "team",
       },
       staff,
+      hiring,
     ],
   },
-  { key: "hiring", label: "Hiring", icon: BriefcaseIcon, band: "company", modules: [hiring] },
   { key: "time", label: "Time", icon: ClockIcon, band: "company", modules: [attendance, leave] },
   { key: "pay", label: "Pay", icon: WalletIcon, band: "company", modules: [payroll, expenses, benefits] },
   // E-learning joins Performance here.
