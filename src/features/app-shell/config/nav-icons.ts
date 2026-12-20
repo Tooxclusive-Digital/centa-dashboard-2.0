@@ -16,6 +16,7 @@ import {
   GiftIcon,
   GridIcon,
   HeartIcon,
+  HistoryIcon,
   InboxIcon,
   LayersIcon,
   MapPinIcon,
@@ -112,6 +113,7 @@ export const NAV_CHILD_ICONS: Record<string, IconComponent> = {
 
   // Payroll
   "Run payroll": PlayIcon,
+  "Payroll history": HistoryIcon,
   "Salary advance": WalletIcon,
   Remittances: SendIcon,
   "Pay schedules": CalendarIcon,
