@@ -41,7 +41,7 @@ export function AdminTopBar({
   const pathname = usePathname() ?? "";
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-line-soft bg-white/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-line-soft bg-white/90 px-3 backdrop-blur-md sm:gap-3 sm:px-5 lg:px-6">
       {showMobileMenu ? <MobileNav nav={nav} /> : null}
       <Link
         href={homeHref}

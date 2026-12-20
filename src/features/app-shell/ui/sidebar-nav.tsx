@@ -13,13 +13,13 @@ import type { AdminNav } from "../model/use-admin-nav";
 import { NAV_CHILD_ICONS } from "../config/nav-icons";
 
 const rowBase = cn(
-  "flex min-h-[42px] w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14.5px] no-underline transition-colors",
+  "flex min-h-9 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-left text-[13.5px] no-underline transition-colors",
   focusRingOnPanel,
 );
 const rowIdle = "font-medium text-panel-ink hover:bg-white/[0.06] hover:text-white";
 const rowActive = "bg-white/10 font-semibold text-white hover:text-white";
 const groupLabel =
-  "mb-1.5 mt-3.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-panel-ink";
+  "mb-1 mt-3 px-2.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-panel-ink";
 // A short slide as one list replaces the other; none for reduced motion.
 const slideIn = "animate-in fade-in-0 duration-150 motion-reduce:animate-none";
 
@@ -180,7 +180,7 @@ function ModuleItem({
 }: ModuleItemProps) {
   const Icon = mod.icon;
   const icon = (
-    <Icon className={cn(active ? "text-coral" : "text-panel-ink")} />
+    <Icon className={cn("size-[18px]", active ? "text-coral" : "text-panel-ink")} />
   );
 
   if (!mod.children) {
@@ -254,7 +254,7 @@ function ModuleView({
     </>
   );
   // A compact way back, so it doesn't read as one of the module's pages.
-  const backClass = cn(rowBase, rowIdle, "min-h-9 gap-2 text-[13.5px]");
+  const backClass = cn(rowBase, rowIdle, "min-h-8 gap-2 text-[13px]");
 
   return (
     <div className={cn("flex flex-col", animate && `${slideIn} slide-in-from-right-2`)}>
@@ -281,9 +281,9 @@ function ModuleView({
         </button>
       )}
 
-      <div className="mb-2 mt-1.5 flex items-center gap-3 border-b border-white/10 px-3 pb-3.5 pt-1">
-        <Icon className="text-coral" />
-        <h2 id={headingId} className="font-display text-[17px] font-semibold tracking-[-0.01em] text-white">
+      <div className="mb-1.5 mt-1 flex items-center gap-2.5 border-b border-white/10 px-2.5 pb-3 pt-1">
+        <Icon className="size-[18px] text-coral" />
+        <h2 id={headingId} className="font-display text-[15.5px] font-semibold tracking-[-0.01em] text-white">
           {mod.label}
         </h2>
       </div>
@@ -314,7 +314,7 @@ function ModuleView({
               {segment.label ? (
                 <p className={groupLabel}>{segment.label}</p>
               ) : (
-                <span className="mx-3 my-2 block h-px bg-white/10" />
+                <span className="mx-2.5 my-1.5 block h-px bg-white/10" />
               )}
             </li>
           );
@@ -371,12 +371,12 @@ function LinkGroup({
   onNavigate?: () => void;
 }) {
   return (
-    <li className="mt-1.5 flex flex-col gap-px">
-      <p id={id} className="flex min-h-[38px] items-center gap-2.5 px-3 text-[14px] font-medium text-panel-ink">
+    <li className="mt-1 flex flex-col gap-px">
+      <p id={id} className="flex min-h-[34px] items-center gap-2.5 px-2.5 text-[13.5px] font-medium text-panel-ink">
         <ChildIcon icon={NAV_CHILD_ICONS[label]} active={false} />
         <span className="flex-1">{label}</span>
       </p>
-      <ul aria-labelledby={id} className="ml-[21px] flex flex-col gap-px border-l border-white/10 pl-2">
+      <ul aria-labelledby={id} className="ml-[19px] flex flex-col gap-px border-l border-white/10 pl-2">
         {links.map((link) => (
           <li key={link.href + link.label}>
             <ChildLink link={link} activeHref={activeHref} onNavigate={onNavigate} hideIcon />
@@ -406,7 +406,7 @@ function ChildLink({
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
-        "flex min-h-[38px] items-center gap-2.5 rounded-[10px] px-3 text-[14px] no-underline transition-colors",
+        "flex min-h-[34px] items-center gap-2.5 rounded-[9px] px-2.5 text-[13.5px] no-underline transition-colors",
         focusRingOnPanel,
         active
           ? "bg-white/10 font-semibold text-white hover:text-white"

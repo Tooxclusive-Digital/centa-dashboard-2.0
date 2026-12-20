@@ -69,7 +69,7 @@ export function DashboardHomeView() {
 
   return (
     <div className="flex-1 bg-canvas">
-      <div className="flex w-full max-w-[1440px] flex-col gap-4 px-4 pb-12 pt-5 sm:gap-6 sm:px-6 sm:pt-7 lg:px-8">
+      <div className="flex w-full max-w-[1440px] flex-col gap-4 px-4 pb-12 pt-5 sm:gap-6 sm:px-5 sm:pt-6 lg:px-6">
         <GreetingHeader
           firstName={session?.user.firstName}
           showActions={isAdmin}
