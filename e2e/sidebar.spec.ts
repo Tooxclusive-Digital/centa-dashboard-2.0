@@ -1,28 +1,69 @@
 import { expect, settle, test } from "./support/app";
 
 /*
- * A module's Settings and Reports stay closed in the sidebar until they're
- * needed: opened by hand, or while you're on one of their pages.
+ * The dashboard's menu: a rail of areas (Home, People, Growth…) and, beside
+ * it, the pages of the area you're in, with the area's settings at the end.
  */
+
+test.use({ viewport: { width: 1440, height: 900 } });
 
 test.afterEach(async ({ pageErrors }) => {
   expect(pageErrors, "the page threw").toEqual([]);
 });
 
-test("settings stay tucked away until opened, or while you're on one", async ({ page }) => {
+test("the panel lists the area's pages, and one module's settings as they are", async ({ page }) => {
   const sidebar = page.getByRole("complementary", { name: "Main navigation" });
-  const settings = sidebar.getByRole("button", { name: "Settings" });
+  const growth = sidebar.getByRole("region", { name: "Growth" });
 
   await page.goto("/dashboard/performance/goals");
   await settle(page);
-  await expect(settings).toHaveAttribute("aria-expanded", "false");
-  await expect(sidebar.getByRole("link", { name: "General settings" })).toHaveCount(0);
-
-  await settings.click();
-  await expect(sidebar.getByRole("link", { name: "General settings" })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Growth" })).toHaveAttribute("aria-current", "true");
+  await expect(growth.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
+  await expect(growth.getByRole("link", { name: "Feedback settings" })).toBeVisible();
 
   await page.goto("/dashboard/performance/settings/feedback");
   await settle(page);
-  await expect(settings).toHaveAttribute("aria-expanded", "true");
-  await expect(sidebar.getByRole("link", { name: "Feedback settings" })).toHaveAttribute("aria-current", "page");
+  await expect(growth.getByRole("link", { name: "Feedback settings" })).toHaveAttribute("aria-current", "page");
+});
+
+test("with several modules, each one's settings open while you're on them", async ({ page }) => {
+  const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+  const people = sidebar.getByRole("region", { name: "People" });
+
+  await page.goto("/dashboard/company/departments");
+  await settle(page);
+  await expect(people.getByRole("link", { name: "Departments" })).toHaveAttribute("aria-current", "page");
+  await expect(people.getByRole("link", { name: "Offices" })).toBeVisible();
+  // Hiring's settings stay one link.
+  await expect(people.getByRole("link", { name: "Hiring", exact: true })).toBeVisible();
+  await expect(people.getByRole("link", { name: "Scorecards" })).toHaveCount(0);
+});
+
+test("the panel can be hidden for a wider page, and comes back", async ({ page }) => {
+  const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+
+  await page.goto("/dashboard/performance/goals");
+  await settle(page);
+  await sidebar.getByRole("button", { name: "Hide menu" }).click();
+  await expect(sidebar.getByRole("region")).toHaveCount(0);
+  await expect(sidebar.getByRole("button", { name: "Show menu" })).toBeFocused();
+
+  // Remembered on the next page.
+  await page.reload();
+  await settle(page);
+  await expect(sidebar.getByRole("region")).toHaveCount(0);
+
+  await sidebar.getByRole("button", { name: "Show menu" }).click();
+  await expect(sidebar.getByRole("region", { name: "Growth" })).toBeVisible();
+  await expect(sidebar.getByRole("button", { name: "Hide menu" })).toBeFocused();
+});
+
+test("picking another area shows its pages at once", async ({ page }) => {
+  const sidebar = page.getByRole("complementary", { name: "Main navigation" });
+
+  await page.goto("/dashboard/performance/goals");
+  await settle(page);
+  await sidebar.getByRole("link", { name: "People" }).click();
+  await expect(sidebar.getByRole("region", { name: "People" })).toBeVisible();
+  await expect(sidebar.getByRole("region", { name: "Growth" })).toHaveCount(0);
 });

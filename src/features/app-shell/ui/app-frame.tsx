@@ -62,7 +62,7 @@ export function AppFrame({
           Skip to content
         </a>
 
-        <AdminSidebar nav={nav} homeHref={homeHref} />
+        <AdminSidebar nav={nav} homeHref={homeHref} isFullAdmin={isFullAdmin} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <SupportNotices />

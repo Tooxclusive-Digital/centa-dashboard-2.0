@@ -42,6 +42,8 @@ function tidyDividers(children: NavChild[]): NavChild[] {
 }
 
 export type AdminNav = {
+  /** The dashboard's areas, drawn as the icon rail; false for the portal's plain list. */
+  rail: boolean;
   sections: NavSection[];
   /** Flat list of every visible link, for the command menu. */
   links: { module: NavModule; link: NavLink }[];
@@ -112,6 +114,8 @@ export function buildNav(
     .sort((a, b) => b.link.href.length - a.link.href.length)[0];
 
   return {
+    // From the menu itself, not what's left after filtering, so it doesn't flip while the session loads.
+    rail: config.length > 0 && config.every((section) => Boolean(section.key && section.icon)),
     sections,
     links,
     activeModuleKey: best?.module.key ?? null,
