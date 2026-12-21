@@ -1,5 +1,6 @@
 /*
- * Pictures of SalesCenta's screens, in its own blue and greys. Sizes are all
+ * Pictures: SalesCenta's screens, in its own blue and greys, paper, phones and
+ * people talking. Sizes are all
  * em: a picture grows and shrinks with the slide it's on.
  */
 
@@ -179,6 +180,16 @@
 }
 .phone .main {
   min-height: 26em;
+}
+
+/* People talking, in the course's own colour rather than SalesCenta's. */
+.scene {
+  --sc: var(--ground);
+  border-radius: 1.2em;
+}
+.scene .main {
+  gap: 1em;
+  padding: 1.4em;
 }
 
 /* --- Parts --- */
@@ -645,6 +656,36 @@
   color: #7a4b00;
 }
 
+.chat .mark {
+  margin-left: -0.15em;
+}
+/* With who's speaking over what they say. */
+.said {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2em;
+  max-width: 86%;
+}
+.said small {
+  padding-inline: 0.2em;
+  color: var(--sc-soft);
+  font-size: 0.84em;
+  font-weight: 600;
+}
+.said p {
+  max-width: none;
+  border-top-left-radius: 0.2em;
+}
+.saidByUs {
+  align-items: flex-end;
+  align-self: flex-end;
+}
+.saidByUs p {
+  border-top-left-radius: 0.8em;
+  border-top-right-radius: 0.2em;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -696,6 +737,43 @@
 }
 .card > strong .mark {
   margin: 0 0 0 0.5em;
+}
+/* The same moment, handled badly and well. */
+.wrong {
+  background: #fff4f2;
+}
+.right {
+  background: #eff9f3;
+}
+.wrong > strong,
+.right > strong {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.wrong > strong i,
+.right > strong i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 50%;
+  background: #a02a16;
+  color: #fff;
+  font-size: 0.82em;
+  line-height: 1;
+}
+.right > strong i {
+  background: #155f38;
+}
+.wrong > strong .mark,
+.right > strong .mark {
+  margin: 0 0 0 auto;
+}
+.wrong .them,
+.right .them {
+  background: #fff;
 }
 .card .table {
   border-width: 0 0 1px;

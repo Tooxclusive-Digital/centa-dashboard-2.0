@@ -18,6 +18,8 @@ export const COURSE_COLOURS: Record<CourseColour, string> = {
   blue: "#14315c",
   plum: "#432350",
   green: "#1b4632",
+  clay: "#642a17",
+  indigo: "#2b2a63",
 };
 
 /** Sets a slide's ground, and the em everything on it is sized in. */
@@ -48,6 +50,8 @@ export function slideTitle(slide: Slide) {
       return "Never";
     case "trouble":
       return "If something goes wrong";
+    case "remember":
+      return "Remember";
     case "rules":
       return "Our company’s rules";
   }
@@ -125,6 +129,21 @@ export function SlideView({ slide, code, heading }: { slide: Slide; code: string
           </dl>
         </PanelSlide>
       );
+    case "remember":
+      return (
+        <article className={cn(css.slide, css.remember)}>
+          <Fit className={css.rememberWords}>
+            <p>{slideTitle(slide)}</p>
+            <h1 ref={heading} tabIndex={-1}>
+              {slide.rule}
+            </h1>
+          </Fit>
+          <div className={css.turn}>
+            <strong>Your turn</strong>
+            <p>{slide.turn}</p>
+          </div>
+        </article>
+      );
     case "rules":
       return (
         <PanelSlide
@@ -201,7 +220,7 @@ function StepSlide({ slide, heading }: { slide: Extract<Slide, { kind: "step" }>
     <article className={cn(css.slide, css.step)}>
       <Fit className={css.stepWords}>
         <p className={css.kicker}>
-          Step {slide.step} of {slide.steps}
+          Part {slide.step} of {slide.steps}
         </p>
         <h1 ref={heading} tabIndex={-1} className={css.title}>
           {slide.title}

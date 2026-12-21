@@ -15,7 +15,7 @@ export type LearningStatus = "finished" | "changed" | "late" | "in_progress" | "
 // --- Lessons ---------------------------------------------------------------
 
 /** The ground a course's covers and first slides sit on. */
-export type CourseColour = "teal" | "blue" | "plum" | "green";
+export type CourseColour = "teal" | "blue" | "plum" | "green" | "clay" | "indigo";
 
 /** A piece of a company rule: our words, or a blank with what the company wrote. */
 export type RulePart = { text: string } | { key: string; label: string; example: string; value: string | null };
@@ -46,6 +46,8 @@ export type Slide =
     }
   | { kind: "never"; items: string[] }
   | { kind: "trouble"; items: { problem: string; fix: string }[] }
+  /** What to take away: a rule to say out loud, and something to try today. */
+  | { kind: "remember"; rule: string; turn: string }
   | { kind: "rules"; lines: RulePart[][]; missing: boolean };
 
 export type LessonQuestion = {
