@@ -87,6 +87,7 @@ function RecordPage({ kind, employeeId: givenId, recordId }: Props) {
       description={selfService ? undefined : name || undefined}
       backHref={backHref}
       backLabel={backLabel}
+      selfService={selfService}
     />
   );
 }

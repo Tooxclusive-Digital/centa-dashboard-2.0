@@ -10,11 +10,9 @@ import { z } from "zod";
 import { DashboardCard } from "@/shared/ui/dashboard-card";
 import { DateInput } from "@/shared/ui/date-input";
 import { FormPage, FormPageFallback } from "@/shared/ui/form-page";
+import { ListField } from "@/features/employees/core/ui/list-field";
 import { useReport } from "@/features/reports/hooks/use-report";
-import { Button } from "@/shared/ui/button";
 import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
-import { LocationModal } from "@/features/company/offices/ui/LocationModal";
-import { PayGroupModal } from "@/features/payroll/settings/pay-group/ui/PayGroupModal";
 import {
   Select,
   SelectContent,
@@ -23,16 +21,15 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
-import DepartmentModal from "@/features/company/departments/ui/DepartmentModal";
-import JobRoleModal from "@/features/company/job-roles/ui/JobRoleModal";
 
 export const employeeProfile = z.object({
   employeeNumber: z.string().min(1),
-  departmentId: z.string().min(1),
-  locationId: z.string().min(1, "Choose a location"),
-  payGroupId: z.string().min(1),
-  jobRoleId: z.string().min(1),
-  costCenterId: z.string().min(1).nullable(),
+  // Not everyone has these yet; blank clears them.
+  departmentId: z.string().nullish(),
+  locationId: z.string().nullish(),
+  payGroupId: z.string().nullish(),
+  jobRoleId: z.string().nullish(),
+  costCenterId: z.string().nullish(),
   companyRoleId: z.string().min(1),
   employmentStatus: z.enum([
     "probation",
@@ -40,6 +37,7 @@ export const employeeProfile = z.object({
     "on_leave",
     "resigned",
     "terminated",
+    "onboarding",
   ]),
   employmentStartDate: z.string(),
   employmentEndDate: z.string().optional(),
@@ -69,11 +67,6 @@ export const EmploymentDetailsForm = ({
   const profileHref = `/dashboard/employees/${employeeId}?tab=job`;
   const [error, setError] = useState("");
 
-  const [isJobRoleOpen, setIsJobRoleOpen] = useState(false);
-  const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
-  const [isLocationOpen, setIsLocationOpen] = useState(false);
-  const [isPayGroupOpen, setIsPayGroupOpen] = useState(false);
-
   const form = useForm<z.infer<typeof employeeProfile>>({
     resolver: zodResolver(employeeProfile),
     defaultValues: employee,
@@ -87,7 +80,7 @@ export const EmploymentDetailsForm = ({
   const updateEmployee = useUpdateMutation({
     endpoint: `/api/employees/${employeeId}`, // PUT or PATCH request to update
     successMessage: "Employment details updated",
-    refetchKey: "employee employees",
+    refetchKey: "employee employees payroll",
     onSuccess: () => router.push(profileHref),
   });
 
@@ -107,34 +100,6 @@ export const EmploymentDetailsForm = ({
     );
   }
 
-  const HandleAddExtra = ({ label }: { label: string }) => {
-    return (
-      <div className="flex items-center justify-between my-0">
-        <FormLabel required className="my-0">
-          {label.charAt(0) + label.slice(1).toLowerCase()}
-        </FormLabel>
-        <Button
-          variant={"link"}
-          className="m-0 h-6 p-0 text-[13px]"
-          type="button"
-          onClick={() => {
-            if (label === "Job Role") {
-              setIsJobRoleOpen(true);
-            } else if (label === "Department") {
-              setIsDepartmentOpen(true);
-            } else if (label === "Pay Group") {
-              setIsPayGroupOpen(true);
-            } else if (label === "Location") {
-              setIsLocationOpen(true);
-            }
-          }}
-        >
-          Add new
-        </Button>
-      </div>
-    );
-  };
-
   return (
     <FormPage
       backHref={profileHref}
@@ -152,183 +117,12 @@ export const EmploymentDetailsForm = ({
           className="flex flex-col gap-4 sm:gap-5"
         >
           <DashboardCard title="Placement">
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                name="departmentId"
-                control={form.control}
-                defaultValue={form.getValues("departmentId") || ""} // Ensure default value
-                render={({ field }) => (
-                  <FormItem>
-                    <HandleAddExtra label="Department" />
-                    <Select
-                      onValueChange={(value) => field.onChange(value)}
-                      value={field.value}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select department" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {data.departments?.map(
-                          (
-                            department: {
-                              id: string;
-                              name: string;
-                            },
-                            index: number,
-                          ) => (
-                            <SelectItem key={index} value={department.id}>
-                              {department.name}
-                            </SelectItem>
-                          ),
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                name="jobRoleId"
-                control={form.control}
-                defaultValue={form.getValues("jobRoleId") || ""} // Ensure default value
-                render={({ field }) => (
-                  <FormItem>
-                    <HandleAddExtra label="Job Role" />
-                    <Select
-                      onValueChange={(value) => field.onChange(value)}
-                      value={field.value}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select job role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {data.jobRoles?.map(
-                          (
-                            role: {
-                              id: string;
-                              title: string;
-                            },
-                            index: number,
-                          ) => (
-                            <SelectItem key={index} value={role.id}>
-                              {role.title}
-                            </SelectItem>
-                          ),
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                name="costCenterId"
-                control={form.control}
-                defaultValue={form.getValues("costCenterId") || ""} // Ensure default value
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Cost center</FormLabel>
-                    <Select
-                      onValueChange={(value) => field.onChange(value)}
-                      value={field.value || ""}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select cost center" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {data.costCenters?.map(
-                          (
-                            group: {
-                              id: string;
-                              name: string | null;
-                            },
-                            index: number,
-                          ) => (
-                            <SelectItem key={index} value={group.id}>
-                              {group.name ?? ""}
-                            </SelectItem>
-                          ),
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                name="payGroupId"
-                control={form.control}
-                defaultValue={form.getValues("payGroupId") || ""} // Ensure default value
-                render={({ field }) => (
-                  <FormItem>
-                    <HandleAddExtra label="Pay Group" />
-                    <Select
-                      onValueChange={(value) => field.onChange(value)}
-                      value={field.value}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select pay group" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {data.payGroups?.map(
-                          (
-                            group: {
-                              id: string;
-                              name: string;
-                            },
-                            index: number,
-                          ) => (
-                            <SelectItem key={index} value={group.id}>
-                              {group.name}
-                            </SelectItem>
-                          ),
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                name="locationId"
-                control={form.control}
-                defaultValue={form.getValues("locationId") || ""} // Ensure default value
-                render={({ field }) => (
-                  <FormItem>
-                    <HandleAddExtra label="Location" />
-                    <Select
-                      onValueChange={(value) => field.onChange(value)}
-                      value={field.value}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select location" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {data.locations?.map(
-                          (
-                            role: {
-                              id: string;
-                              name: string;
-                            },
-                            index: number,
-                          ) => (
-                            <SelectItem key={index} value={role.id}>
-                              {role.name}
-                            </SelectItem>
-                          ),
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <ListField name="departmentId" elements={data} />
+              <ListField name="jobRoleId" elements={data} />
+              <ListField name="costCenterId" elements={data} />
+              <ListField name="payGroupId" elements={data} />
+              <ListField name="locationId" elements={data} />
             </div>
           </DashboardCard>
 
@@ -348,6 +142,9 @@ export const EmploymentDetailsForm = ({
                         <SelectValue placeholder="Select a status" />
                       </SelectTrigger>
                       <SelectContent>
+                        {employee.employmentStatus === "onboarding" ? (
+                          <SelectItem value="onboarding">Onboarding</SelectItem>
+                        ) : null}
                         <SelectItem value="probation">Probation</SelectItem>
                         <SelectItem value="active">Active</SelectItem>
                         <SelectItem value="on_leave">On leave</SelectItem>
@@ -431,26 +228,6 @@ export const EmploymentDetailsForm = ({
           </DashboardCard>
         </form>
       </Form>
-
-            <JobRoleModal
-              isOpen={isJobRoleOpen}
-              onClose={() => setIsJobRoleOpen(false)}
-            />
-            <DepartmentModal
-              isOpen={isDepartmentOpen}
-              onClose={() => setIsDepartmentOpen(false)}
-            />
-
-            <PayGroupModal
-              isOpen={isPayGroupOpen}
-              onClose={() => setIsPayGroupOpen(false)}
-            />
-
-            <LocationModal
-              isOpen={isLocationOpen}
-              onClose={() => setIsLocationOpen(false)}
-            />
-
     </FormPage>
   );
 };

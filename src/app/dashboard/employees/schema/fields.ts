@@ -190,49 +190,42 @@ export const bankFields: FieldConfig[] = [
   {
     name: "bankName",
     label: "Bank name",
-    required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "bankBranch",
     label: "Bank branch",
-    required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "bankAccountNumber",
     label: "Account number",
-    required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "bankAccountName",
     label: "Account name",
-    required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "tin",
     label: "Tax ID (TIN)",
-    required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "pensionPin",
     label: "Pension PIN",
-    required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
   {
     name: "nhfNumber",
     label: "NHF number",
-    required: true,
     type: "text",
     cols: 6 as AllowedCols,
   },
@@ -280,6 +273,22 @@ export const profileSchema = z.object({
 });
 
 export type ProfileForm = z.infer<typeof profileSchema>;
+
+/** The same details when HR fills them in for someone: whatever they have so far. */
+export const profileByHrSchema = z.object({
+  dateOfBirth: z
+    .string()
+    .optional()
+    .refine((s) => !s || !isNaN(Date.parse(s)), { message: "Invalid date" }),
+  gender: z.string().optional(),
+  maritalStatus: z.string().optional(),
+  address: z.string().optional(),
+  state: z.string().optional(),
+  country: z.string().optional(),
+  phone: z.string().optional(),
+  emergencyName: z.string().optional(),
+  emergencyPhone: z.string().optional(),
+});
 
 export const dependentSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -330,15 +339,29 @@ export const certificationSchema = z.object({
 
 export type CertificationForm = z.infer<typeof certificationSchema>;
 
-export const bankSchema = z.object({
-  bankName: z.string().min(1, "Bank Name is required"),
-  bankBranch: z.string().min(1, "Bank Branch is required"),
-  bankAccountNumber: z.string().min(1, "Account Number is required"),
-  bankAccountName: z.string().min(1, "Account Name is required"),
-  tin: z.string().min(1, "TIN is required"),
-  pensionPin: z.string().min(1, "Pension PIN is required"),
-  nhfNumber: z.string().min(1, "NHF Number is required"),
-});
+/** Saved as the details come in: nobody has all of these to hand on day one. */
+export const bankSchema = z
+  .object({
+    bankName: z.string().optional(),
+    bankBranch: z.string().optional(),
+    bankAccountNumber: z.string().optional(),
+    bankAccountName: z.string().optional(),
+    tin: z.string().optional(),
+    pensionPin: z.string().optional(),
+    nhfNumber: z.string().optional(),
+  })
+  .superRefine((values, ctx) => {
+    // An account can't be paid into without all three.
+    const account = [
+      ["bankName", "Add the bank’s name"],
+      ["bankAccountNumber", "Add the account number"],
+      ["bankAccountName", "Add the name on the account"],
+    ] as const;
+    if (!account.some(([key]) => values[key]?.trim())) return;
+    for (const [key, message] of account) {
+      if (!values[key]?.trim()) ctx.addIssue({ code: "custom", path: [key], message });
+    }
+  });
 
 export type BankForm = z.infer<typeof bankSchema>;
 

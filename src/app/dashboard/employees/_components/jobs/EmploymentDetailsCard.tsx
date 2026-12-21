@@ -9,14 +9,14 @@ export interface EmploymentDetails {
   employeeNumber: string;
   employmentStatus: string;
   effectiveDate: string;
-  probationEndDate: string;
+  probationEndDate: string | null;
   employeeManager: Manager;
-  department: string;
-  jobRole: string;
-  costCenter: string;
-  location: string;
+  department: string | null;
+  jobRole: string | null;
+  costCenter: string | null;
+  location: string | null;
   locationId: string;
-  payGroup: string;
+  payGroup: string | null;
   payGroupId: string;
   departmentId: string;
   costCenterId: string;
@@ -66,9 +66,9 @@ export function EmploymentDetailsCard({
     },
     {
       label: "Probation Ends",
-      value: format(new Date(details.probationEndDate), "PPP"),
+      value: details.probationEndDate ? format(new Date(details.probationEndDate), "PPP") : "None",
       name: "probationEndDate",
-      displayValue: format(new Date(details.probationEndDate), "PPP"),
+      displayValue: details.probationEndDate,
     },
     {
       label: "Confirmed",
@@ -78,13 +78,13 @@ export function EmploymentDetailsCard({
     },
     {
       label: "Department",
-      value: details.department,
+      value: details.department ?? "None",
       name: "departmentId",
       displayValue: details.departmentId,
     },
     {
       label: "Job Title",
-      value: details.jobRole,
+      value: details.jobRole ?? "None",
       name: "jobRoleId",
       displayValue: details.jobRoleId,
     },
@@ -96,19 +96,19 @@ export function EmploymentDetailsCard({
     },
     {
       label: "Cost Center",
-      value: details.costCenter,
+      value: details.costCenter ?? "None",
       name: "costCenterId",
       displayValue: details.costCenterId,
     },
     {
       label: "Location",
-      value: details.location,
+      value: details.location ?? "None",
       name: "locationId",
       displayValue: details.locationId,
     },
     {
       label: "Pay Group",
-      value: details.payGroup,
+      value: details.payGroup ?? "None",
       name: "payGroupId",
       displayValue: details.payGroupId,
     },

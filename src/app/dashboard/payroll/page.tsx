@@ -38,6 +38,7 @@ import { FinalPayRunTable } from "./_components/FinalPayrunTable";
 import PaySummary from "./_components/PaySummary";
 import { PayrollHistory } from "./_components/PayrollHistory";
 import { PayrollStepper } from "./_components/run/payroll-stepper";
+import { LeftOutNote, PayReadiness } from "./_components/run/pay-readiness";
 import { StartStep } from "./_components/run/start-step";
 import { SendPayrollForApproval } from "./_components/SendPayrollForApproval";
 
@@ -346,6 +347,7 @@ export default function Payroll() {
           {activeStep === 0 ? (
             <>
               <StartStep payDate={nextPayDate} onChange={setNextPayDate} />
+              <PayReadiness payDate={nextPayDate} />
               <PayrollHistory />
             </>
           ) : null}
@@ -373,6 +375,8 @@ export default function Payroll() {
                   value={formatCurrency(total((e) => Number(e.netSalary || 0)))}
                 />
               </section>
+
+              <LeftOutNote payDate={payrollSummary[0].payrollDate} />
 
               {/* Remounts when the run changes so old rows can't linger. */}
               <PayslipTable

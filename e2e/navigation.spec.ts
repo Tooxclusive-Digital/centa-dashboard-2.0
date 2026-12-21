@@ -258,6 +258,9 @@ test("old addresses land on the new ones", async ({ page }) => {
     ["/dashboard/employees/onboarding-templates", "/dashboard/org/settings/onboarding-templates"],
     ["/dashboard/employees/onboarding-templates/create", "/dashboard/org/settings/onboarding-templates/create"],
     ["/dashboard/employees/offboarding-process", "/dashboard/org/settings/offboarding-process"],
+    // Adding someone and inviting them to onboard are one form now.
+    ["/dashboard/employees/onboarding/new", "/dashboard/employees/invite"],
+    ["/dashboard/employees/abc/edit", "/dashboard/employees/abc"],
     ["/dashboard/settings/asset-approvals", "/dashboard/org/settings/asset-approvals"],
     ["/dashboard/settings/announcements", "/dashboard/culture/settings/posts"],
     ["/dashboard/settings/expense-configuration", "/dashboard/payroll/settings/reimbursement-approvals"],

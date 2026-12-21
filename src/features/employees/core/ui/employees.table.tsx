@@ -14,6 +14,10 @@ import { Employee } from "@/types/employees.type";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { Avatars } from "@/shared/ui/avatars";
 import { Badge } from "@/shared/ui/badge";
+import { SortHeader } from "@/shared/ui/sort-header";
+
+import type { EmployeeGap } from "../missing-details";
+import { MissingLinks } from "./missing-links";
 
 /**
  * Employment status → badge tone. Leavers read as neutral rather than as an
@@ -112,12 +116,14 @@ export const employeeColumns: ColumnDef<Employee | undefined>[] = [
     // the org, and separately they were two columns of near-identical width.
     cell: ({ row }) => (
       <div className="min-w-0">
-        <div className="capitalize truncate">{row.getValue("jobRole")}</div>
-        {row.original?.department && (
-          <div className="text-xs text-muted-foreground capitalize truncate">
-            {row.original.department}
-          </div>
+        {row.original?.jobRole ? (
+          <div className="capitalize truncate">{row.original.jobRole}</div>
+        ) : (
+          <div className="truncate font-normal text-ink-3">No job role</div>
         )}
+        <div className="text-xs text-muted-foreground capitalize truncate">
+          {row.original?.department || <span className="normal-case">No department</span>}
+        </div>
       </div>
     ),
   },
@@ -139,6 +145,9 @@ export const employeeColumns: ColumnDef<Employee | undefined>[] = [
     header: () => <div className="text-right">Monthly</div>,
     cell: ({ row }) => {
       const salary = Number(row.getValue("annualGross"));
+      if (!salary) {
+        return <div className="whitespace-nowrap text-right font-normal text-ink-3">No salary</div>;
+      }
       return (
         <div className="text-right font-medium tabular-nums whitespace-nowrap">
           {formatCurrency(salary / 12)}
@@ -161,6 +170,37 @@ export const employeeColumns: ColumnDef<Employee | undefined>[] = [
     ),
   },
 ];
+
+/** Someone whose record isn't complete, with what's still to add. */
+export type IncompleteEmployee = Employee & { missing: EmployeeGap[] };
+
+const incompleteColumns: ColumnDef<IncompleteEmployee>[] = [
+  ...(employeeColumns.slice(0, 1) as unknown as ColumnDef<IncompleteEmployee>[]),
+  {
+    id: "missing",
+    accessorFn: (employee) => employee.missing.length,
+    header: ({ column }) => <SortHeader column={column} label="Still to add" />,
+    cell: ({ row: { original: employee } }) => (
+      <MissingLinks
+        employeeId={employee.id}
+        name={`${employee.firstName} ${employee.lastName}`}
+        missing={employee.missing}
+      />
+    ),
+  },
+];
+
+/** People with something missing. Each gap links to where it's added. */
+export function MissingDetailsTable({ data }: { data: IncompleteEmployee[] }) {
+  return (
+    <DataTable
+      columns={incompleteColumns}
+      data={data}
+      filterKey="firstName"
+      filterPlaceholder="Search name, email or ID"
+    />
+  );
+}
 
 export function EmployeesTable({ data }: { data: Employee[] | undefined }) {
   const router = useRouter();
