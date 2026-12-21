@@ -8,5 +8,5 @@ export type CompanyElements = {
   jobRoles?: { id: string; title: string }[];
   costCenters?: Named[];
   payGroups?: Named[];
-  locations?: Named[];
+  locations?: (Named & { isPrimary?: boolean | null })[];
 };

@@ -56,13 +56,13 @@ export const CostCenterModal = ({
   }>({
     endpoint: "/api/cost-centers",
     successMessage: "'cost centers added successfully!",
-    refetchKey: "cost-centers onboarding payroll",
+    refetchKey: "cost-centers company-elements onboarding payroll",
   });
 
   const updateCostCenter = useUpdateMutation({
     endpoint: `/api/cost-centers/${selected?.id}`,
     successMessage: "Cost center updated successfully",
-    refetchKey: "cost-centers onboarding payroll",
+    refetchKey: "cost-centers company-elements onboarding payroll",
   });
 
   const form = useForm<z.infer<typeof CostCenterSchema>>({

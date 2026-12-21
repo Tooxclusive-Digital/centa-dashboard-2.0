@@ -11,6 +11,7 @@ import {
   dependentSchema,
   historyFields,
   historySchema,
+  profileByHrSchema,
   profileFields,
   profileSchema,
 } from "../../schema/fields";
@@ -40,6 +41,8 @@ type RecordConfig = {
   tab: "personal" | "job";
   fields: FieldConfig[];
   schema: ZodTypeAny;
+  /** Looser rules when HR fills it in for someone: nothing in it is required. */
+  schemaForHr?: ZodTypeAny;
   create: (employeeId: string) => string;
   /** Lists only. Singletons are saved through `create`, which upserts. */
   update?: (recordId: string) => string;
@@ -53,6 +56,7 @@ export const RECORDS: Record<RecordKind, RecordConfig> = {
     tab: "personal",
     fields: profileFields as FieldConfig[],
     schema: profileSchema,
+    schemaForHr: profileByHrSchema,
     create: (id) => `/api/employee-profile/${id}`,
   },
   dependent: {

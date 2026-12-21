@@ -59,6 +59,7 @@ export function EmployeeRecordForm({
   description,
   backHref,
   backLabel,
+  selfService,
 }: {
   kind: RecordKind;
   employeeId: string;
@@ -68,26 +69,30 @@ export function EmployeeRecordForm({
   description?: string;
   backHref: string;
   backLabel: string;
+  /** Someone filling in their own record, rather than HR. */
+  selfService: boolean;
 }) {
   const router = useRouter();
   const config = RECORDS[kind];
   const [error, setError] = useState<string | null>(null);
   const editing = Boolean(recordId) || !config.update;
+  const byHr = selfService ? undefined : config.schemaForHr;
+  const fields = byHr ? config.fields.map((field) => ({ ...field, required: false })) : config.fields;
 
   const form = useForm<Values>({
-    resolver: zodResolver(config.schema),
+    resolver: zodResolver(byHr ?? config.schema),
     defaultValues: toFormValues(config.fields, initial),
   });
 
   const create = useCreateMutation<Values>({
     endpoint: config.create(employeeId),
     successMessage: editing ? "Changes saved" : "Added",
-    refetchKey: "employee",
+    refetchKey: "employee employees payroll",
   });
   const update = useUpdateMutation<Values>({
     endpoint: recordId && config.update ? config.update(recordId) : config.create(employeeId),
     successMessage: "Changes saved",
-    refetchKey: "employee",
+    refetchKey: "employee employees payroll",
   });
 
   const onSubmit = async (values: Values) => {
@@ -116,7 +121,7 @@ export function EmployeeRecordForm({
         <form id={formId} onSubmit={form.handleSubmit(onSubmit)}>
           <DashboardCard title="Details">
             <div>
-              <DynamicFormFields control={form.control} fields={config.fields} />
+              <DynamicFormFields control={form.control} fields={fields} />
             </div>
           </DashboardCard>
         </form>

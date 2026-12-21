@@ -1,8 +1,7 @@
-import React from "react";
-import { EmployeeModal } from "../_components/invite/EmployeeInvite";
+import { AddEmployeeForm } from "@/features/employees/add/ui/add-employee-form";
 
-const page = () => {
-  return <EmployeeModal />;
-};
-
-export default page;
+/** `?onboarding=1`: from the Onboarding page, so onboarding tasks start switched on. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ onboarding?: string }> }) {
+  const { onboarding } = await searchParams;
+  return <AddEmployeeForm withTasks={onboarding === "1"} />;
+}

@@ -2,12 +2,12 @@
 
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { EmployeesTable } from "@/features/employees/core/ui/employees.table";
+import { EmployeesTable, MissingDetailsTable, type IncompleteEmployee } from "@/features/employees/core/ui/employees.table";
+import type { EmployeeGap } from "@/features/employees/core/missing-details";
 import { Button } from "@/shared/ui/button";
 import { Upload } from "lucide-react";
 import { EmployeesCards } from "@/features/employees/core/ui/employee.card";
 import { Employee } from "@/types/employees.type";
-import AddMultipleEmployeesModal from "./AddMultipleEmployeesModal";
 import { EmployeesExportMenu } from "./EmployeesExportMenu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import Loading from "@/shared/ui/loading";
@@ -21,7 +21,6 @@ import EmptyState from "@/shared/ui/empty-state";
 import { HiUsers } from "react-icons/hi2";
 
 const Employees = () => {
-  const [isMultipleOpen, setIsMultipleOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
 
   const { data: session, status } = useSession();
@@ -60,6 +59,13 @@ const Employees = () => {
     enabled: Boolean(session?.backendTokens?.accessToken) && activeTab === "former",
   });
 
+  // What each person's record still needs. The list works without it.
+  const { data: missing } = useQuery<{ id: string; missing: EmployeeGap[] }[]>({
+    queryKey: ["employees", "missing-details"],
+    queryFn: async () => (await axiosInstance.get("/api/employees/missing-details")).data.data,
+    enabled: Boolean(session?.backendTokens?.accessToken),
+  });
+
   if (status === "loading" || loadingEmployees) return <Loading />;
   if (errorEmployees) return <p>Error loading data</p>;
 
@@ -70,14 +76,24 @@ const Employees = () => {
     new Set(allEmployees.map((e) => e.employmentStatus).filter(Boolean)),
   ).sort();
 
-  // Everyone still employed, by status, then the people who have left.
-  const tabs = ["all", ...statuses, "former"];
+  const missingById = new Map((Array.isArray(missing) ? missing : []).map((person) => [person.id, person.missing]));
+  const incomplete: IncompleteEmployee[] = allEmployees.flatMap((person) => {
+    const gaps = missingById.get(person.id);
+    return gaps?.length ? [{ ...person, missing: gaps }] : [];
+  });
+
+  // Everyone still employed, by status, then anyone with details to add, then the people who have left.
+  const tabs = ["all", ...statuses, ...(incomplete.length ? ["missing"] : []), "former"];
+  // Once the last gap is filled the tab goes, so fall back to everyone.
+  const tab = tabs.includes(activeTab) ? activeTab : "all";
 
   const dataByTab = (tab: string) =>
     tab === "all"
       ? allEmployees
       : tab === "former"
         ? (formerEmployees ?? [])
+        : tab === "missing"
+          ? incomplete
         : allEmployees.filter((e) => e.employmentStatus === tab);
 
   // ✅ human-friendly labels
@@ -96,9 +112,11 @@ const Employees = () => {
       <PageHeader title="Employees">
         <EmployeesExportMenu />
 
-        <Button variant="outline" onClick={() => setIsMultipleOpen(true)}>
-          <Upload size={16} />
-          Upload employees
+        <Button variant="outline" asChild>
+          <Link href="/dashboard/employees/upload">
+            <Upload size={16} />
+            Upload employees
+          </Link>
         </Button>
 
         <Button asChild>
@@ -111,9 +129,9 @@ const Employees = () => {
 
       {/* Conditionally rendered Employee Cards above Tabs */}
       {/* Headcount and pay are about people still here. */}
-      {allEmployees.length > 0 && activeTab !== "former" && (
+      {allEmployees.length > 0 && tab !== "former" && (
         <div className="mt-6 sm:mt-7">
-          <EmployeesCards data={dataByTab(activeTab)} />
+          <EmployeesCards data={dataByTab(tab)} />
         </div>
       )}
 
@@ -126,11 +144,17 @@ const Employees = () => {
           />
         </div>
       ) : (
-        <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab}>
+        <Tabs defaultValue="all" value={tab} onValueChange={setActiveTab}>
           <TabsList className="mt-5 flex flex-wrap">
             {tabs.map((tab) => (
               <TabsTrigger key={tab} value={tab}>
-                {tab === "all" ? "All" : tab === "former" ? "Former" : (statusLabel[tab] ?? tab)}
+                {tab === "all"
+                  ? "All"
+                  : tab === "former"
+                    ? "Former"
+                    : tab === "missing"
+                      ? `Missing details (${incomplete.length})`
+                      : (statusLabel[tab] ?? tab)}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -145,6 +169,8 @@ const Employees = () => {
                   description="People appear here the day after their last day."
                   icon={<HiUsers />}
                 />
+              ) : tab === "missing" ? (
+                <MissingDetailsTable data={incomplete} />
               ) : (
                 <EmployeesTable data={dataByTab(tab)} />
               )}
@@ -152,11 +178,6 @@ const Employees = () => {
           ))}
         </Tabs>
       )}
-
-      <AddMultipleEmployeesModal
-        isOpen={isMultipleOpen}
-        onClose={() => setIsMultipleOpen(false)}
-      />
     </section>
   );
 };

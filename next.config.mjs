@@ -71,6 +71,10 @@ const nextConfig = {
       ["/dashboard/employees/groups", "/dashboard/org/structure/teams"],
       ["/dashboard/employees/onboarding-templates/:path*", "/dashboard/org/settings/onboarding-templates/:path*"],
       ["/dashboard/employees/offboarding-process", "/dashboard/org/settings/offboarding-process"],
+      // One form adds people, with or without onboarding tasks.
+      ["/dashboard/employees/onboarding/new", "/dashboard/employees/invite?onboarding=1"],
+      // Each part of a record is edited on its own page, from the profile.
+      ["/dashboard/employees/:id/edit", "/dashboard/employees/:id"],
       ["/dashboard/settings/asset-approvals", "/dashboard/org/settings/asset-approvals"],
       ["/dashboard/settings/announcements", "/dashboard/culture/settings/posts"],
       // Learn has no settings: a course's rules are on the course.

@@ -63,9 +63,9 @@ export default function OnboardingTemplates() {
           </Button>
         </Link>
         <Button asChild>
-          <Link href="/dashboard/employees/onboarding/new">
+          <Link href="/dashboard/employees/invite?onboarding=1">
             <UserPlusIcon />
-            Send onboarding invite
+            Add new hire
           </Link>
         </Button>
       </PageHeader>
