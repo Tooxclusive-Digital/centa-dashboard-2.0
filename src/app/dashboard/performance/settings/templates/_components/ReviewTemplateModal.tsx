@@ -88,7 +88,7 @@ export default function ReviewTemplateModal({
   const create = useCreateMutation({
     endpoint: "/api/templates",
     successMessage: "Template created",
-    refetchKey: "templates",
+    refetchKey: "performance-templates",
     onSuccess: (created) => {
       const typed = created as { data: { id: string } };
       if (form.getValues("includeQuestionnaire")) {
@@ -103,7 +103,7 @@ export default function ReviewTemplateModal({
   const update = useUpdateMutation({
     endpoint: `/api/templates/${initialData?.id}`,
     successMessage: "Template updated",
-    refetchKey: "templates",
+    refetchKey: "performance-templates",
   });
 
   const onSubmit = async (values: TemplateFormInput) => {

@@ -67,7 +67,7 @@ export const ShiftColumns: ColumnDef<Shift>[] = [
           {
             label: "Edit",
             icon: PencilIcon,
-            href: `/dashboard/attendance/settings/shift-management/${row.original.id}/edit`,
+            href: `/dashboard/time/settings/shifts/${row.original.id}/edit`,
           },
           {
             label: "Delete",

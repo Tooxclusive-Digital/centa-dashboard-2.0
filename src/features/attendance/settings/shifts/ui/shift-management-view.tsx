@@ -27,7 +27,7 @@ export function ShiftManagementView() {
           Bulk import
         </Button>
         <Button asChild>
-          <Link href="/dashboard/attendance/settings/shift-management/new">
+          <Link href="/dashboard/time/settings/shifts/new">
             <PlusIcon />
             Add shift
           </Link>

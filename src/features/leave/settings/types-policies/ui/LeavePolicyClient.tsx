@@ -39,7 +39,7 @@ export const LeavePolicyClient = () => {
           <LeaveTypeModal />
         ) : (
           <Button asChild>
-            <Link href="/dashboard/leave/settings/types-policies/policies/new">
+            <Link href="/dashboard/time/settings/leave-types/policies/new">
               <PlusIcon />
               Add policy
             </Link>

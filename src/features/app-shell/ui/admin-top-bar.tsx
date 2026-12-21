@@ -13,6 +13,7 @@ import type { AdminNav } from "../model/use-admin-nav";
 import { AccountMenu, type AccountLink } from "./account-menu";
 import { MobileNav } from "./mobile-nav";
 import { NotificationsPopover } from "./notifications-popover";
+import { TopBarAreas } from "./rail-nav";
 
 const iconButton = cn(
   "flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-tint-strong hover:text-ink",
@@ -86,7 +87,9 @@ export function AdminTopBar({
       </button>
 
       <div className="flex items-center gap-1">
-        {announcementHref ? (
+        {/* The dashboard's Messages, with its unread count; Culture has the feed. */}
+        {nav.rail ? <TopBarAreas nav={nav} className={iconButton} /> : null}
+        {announcementHref && !nav.rail ? (
           <Link
             href={announcementHref}
             aria-label="Feed"

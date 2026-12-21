@@ -1,68 +1,61 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 
 import { cn } from "@/lib/utils";
 import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
-import { FilterPills } from "@/shared/ui/filter-pills";
 import { focusRing } from "@/shared/ui/focus-ring";
-import { ChevronRightIcon, SearchIcon, StarIcon } from "@/shared/ui/icons";
+import { ChevronRightIcon, StarIcon } from "@/shared/ui/icons";
 import PageHeader from "@/shared/ui/page-header";
 
 import { REPORT_AREAS, reportsFor, type ReportArea, type ReportEntry } from "../config/catalog";
+import { useReportSearch } from "../model/use-report-search";
 import { useStarredReports } from "../model/use-starred-reports";
-
-type AreaFilter = "all" | ReportArea;
 
 const AREA_LABEL = Object.fromEntries(REPORT_AREAS.map((a) => [a.key, a.label])) as Record<ReportArea, string>;
 
 /**
- * Every report someone can open, in one place: search them, narrow to an
- * area, and star the ones you come back to.
+ * The reports someone can open: all of them (your starred ones first), or
+ * one area's. Which area is the address (the Reports panel links to each),
+ * and the panel's search narrows the list.
  */
-export function ReportsHub() {
+export function ReportsHub({ area }: { area?: ReportArea }) {
   const { data: session } = useSession();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { starred, toggle } = useStarredReports();
-  const [query, setQuery] = useState("");
+  const query = useReportSearch();
+  const title = area ? AREA_LABEL[area] : "Reports";
 
   const visible = useMemo(
     () => reportsFor((session?.permissions ?? []) as string[]),
     [session?.permissions],
   );
-  const areas = REPORT_AREAS.filter((area) => visible.some((report) => report.area === area.key));
-
-  // The area lives in the address, so a module can link straight to its reports.
-  const asked = searchParams.get("area");
-  const area: AreaFilter = areas.some((a) => a.key === asked) ? (asked as ReportArea) : "all";
-  const setArea = (next: AreaFilter) =>
-    router.replace(next === "all" ? pathname : `${pathname}?area=${next}`, { scroll: false });
+  const inView = area ? visible.filter((report) => report.area === area) : visible;
 
   const needle = query.trim().toLowerCase();
-  const matches = visible.filter(
+  const matches = inView.filter(
     (report) =>
-      (area === "all" || report.area === area) &&
-      (!needle ||
-        `${report.title} ${report.description} ${report.keywords ?? ""} ${AREA_LABEL[report.area]}`
-          .toLowerCase()
-          .includes(needle)),
+      !needle ||
+      `${report.title} ${report.description} ${report.keywords ?? ""} ${AREA_LABEL[report.area]}`
+        .toLowerCase()
+        .includes(needle),
   );
   const pinned = visible.filter((report) => starred.includes(report.id));
-  const showPinned = area === "all" && !needle && pinned.length > 0;
+  const showPinned = !area && !needle && pinned.length > 0;
 
-  if (!session) return <PageHeader title="Reports" />;
+  if (!session) return <PageHeader title={title} />;
 
-  if (visible.length === 0) {
+  if (inView.length === 0) {
     return (
       <>
-        <PageHeader title="Reports" />
+        <PageHeader title={title} />
         <DashboardCard title="No reports for your role">
-          <EmptyNote>Reports cover people, culture, payroll, attendance, leave and performance. Ask an admin if you need one.</EmptyNote>
+          <EmptyNote>
+            {area
+              ? "Ask an admin if you need one of these."
+              : "Reports cover people, culture, payroll, attendance, leave and performance. Ask an admin if you need one."}
+          </EmptyNote>
         </DashboardCard>
       </>
     );
@@ -70,32 +63,7 @@ export function ReportsHub() {
 
   return (
     <>
-      <PageHeader title="Reports" />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="flex h-10 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-border bg-white px-3 text-ink-3 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/14 sm:w-72">
-          <SearchIcon className="size-4" strokeWidth={2} />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search reports"
-            placeholder="Search reports"
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-4"
-          />
-        </label>
-        {areas.length > 1 ? (
-          <FilterPills
-            label="Area"
-            value={area}
-            onChange={setArea}
-            options={[
-              { value: "all" as AreaFilter, label: "All" },
-              ...areas.map((a) => ({ value: a.key as AreaFilter, label: a.label })),
-            ]}
-          />
-        ) : null}
-      </div>
+      <PageHeader title={title} />
 
       {showPinned ? (
         <DashboardCard title="Starred">
@@ -105,21 +73,23 @@ export function ReportsHub() {
 
       {matches.length === 0 ? (
         <DashboardCard title="No reports match">
-          <EmptyNote>Try another word, or show all areas.</EmptyNote>
+          <EmptyNote>{area ? "Try another word, or look in All." : "Try another word."}</EmptyNote>
+        </DashboardCard>
+      ) : area ? (
+        <DashboardCard title={needle ? "Found" : "Reports"}>
+          <ReportList reports={matches} starred={starred} onStar={toggle} />
         </DashboardCard>
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-2">
-          {areas
-            .filter((a) => matches.some((report) => report.area === a.key))
-            .map((a) => (
-              <DashboardCard key={a.key} title={a.label}>
-                <ReportList
-                  reports={matches.filter((report) => report.area === a.key)}
-                  starred={starred}
-                  onStar={toggle}
-                />
-              </DashboardCard>
-            ))}
+          {REPORT_AREAS.filter((a) => matches.some((report) => report.area === a.key)).map((a) => (
+            <DashboardCard key={a.key} title={a.label}>
+              <ReportList
+                reports={matches.filter((report) => report.area === a.key)}
+                starred={starred}
+                onStar={toggle}
+              />
+            </DashboardCard>
+          ))}
         </div>
       )}
     </>

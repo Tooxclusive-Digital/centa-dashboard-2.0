@@ -23,7 +23,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import CreateScorecardModal from "../../scorecards/_components/CreateScorecardModal";
+import CreateScorecardModal from "@/app/dashboard/recruitment/settings/scorecards/_components/CreateScorecardModal";
 
 export type Scorecard = {
   id: string;

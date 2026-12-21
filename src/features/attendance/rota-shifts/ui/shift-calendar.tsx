@@ -121,7 +121,7 @@ export function ShiftCalendar() {
     <DndProvider backend={HTML5Backend}>
       <PageHeader title="Rota">
         <Button variant="outline" asChild>
-          <Link href="/dashboard/attendance/settings/shift-management">
+          <Link href="/dashboard/time/settings/shifts">
             <SettingsIcon />
             Manage shifts
           </Link>

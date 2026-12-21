@@ -1,6 +1,6 @@
 import { PageContainer } from "@/shared/ui/page-container";
 
-/** Staff › people pages share the redesigned page frame. */
+/** People's staff pages share the redesigned page frame. */
 export default function EmployeesLayout({
   children,
 }: {

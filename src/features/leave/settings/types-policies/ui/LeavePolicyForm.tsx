@@ -47,7 +47,7 @@ const policySchema = z.object({
 
 type PolicyValues = z.infer<typeof policySchema>;
 
-const LIST = "/dashboard/leave/settings/types-policies";
+const LIST = "/dashboard/time/settings/leave-types";
 const FORM_ID = "leave-policy-form";
 
 export function LeavePolicyForm({ policy }: { policy?: LeavePolicy }) {

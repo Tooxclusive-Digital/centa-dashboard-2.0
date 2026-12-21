@@ -61,26 +61,24 @@ export default function DepartmentsClient() {
     );
 
   return (
-    <section className="space-y-8">
-      <div data-tour="departments.page">
-        <PageHeader title="Departments">
-          <TakeTourButton id="staff.departments" />
-          <Button
-            data-tour="departments.import"
-            onClick={() => setIsBulkOpen(true)}
-          >
-            <LuImport size={16} />
-            Import
-          </Button>
-          <Button
-            data-tour="departments.add"
-            onClick={() => setIsCreateOpen(true)}
-          >
-            <Plus size={16} />
-            Add Department
-          </Button>
-        </PageHeader>
-      </div>
+    <section className="space-y-8" data-tour="departments.page">
+      <PageHeader title="Departments">
+        <TakeTourButton id="staff.departments" />
+        <Button
+          data-tour="departments.import"
+          onClick={() => setIsBulkOpen(true)}
+        >
+          <LuImport size={16} />
+          Import
+        </Button>
+        <Button
+          data-tour="departments.add"
+          onClick={() => setIsCreateOpen(true)}
+        >
+          <Plus size={16} />
+          Add Department
+        </Button>
+      </PageHeader>
 
       {/* Create single modal */}
       <DepartmentModal

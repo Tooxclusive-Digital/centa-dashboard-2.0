@@ -1,45 +1,57 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 import { cn } from "@/lib/utils";
-import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
 import { focusRing, focusRingOnPanel } from "@/shared/ui/focus-ring";
-import {
-  ChevronDownIcon,
-  ChevronRightIcon,
-  SettingsIcon,
-  SidebarCollapseIcon,
-  SidebarExpandIcon,
-} from "@/shared/ui/icons";
+import { SettingsIcon, SidebarCollapseIcon, SidebarExpandIcon } from "@/shared/ui/icons";
 import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
 import type { ApprovalsSummary } from "@/features/approvals/types";
 import { useChatUnread } from "@/features/chat/api";
+import { ReportsSearch } from "@/features/reports/ui/reports-search";
 
-import type { NavArea, NavChild, NavLink, NavModule, NavSection } from "../config/admin-nav";
+import type { NavArea, NavChild, NavModule, NavSection } from "../config/admin-nav";
+import {
+  SETTINGS_HREF,
+  companySettingFor,
+  isSettingsPage,
+  settingsMenu,
+  tabFor,
+  type ModuleSettings,
+} from "../config/settings-nav";
 import type { AdminNav } from "../model/use-admin-nav";
+import centaWordmark from "./centa-wordmark.png";
 import { landingHref } from "./sidebar-nav";
 
 /**
- * The dashboard's menu, in two levels: a deep-teal rail of areas (Home,
- * People, Pay…) and, beside it, a panel with the pages of the area you're in.
- * An area with one page of its own (Home, Messages, Reports) is a plain link.
+ * The dashboard's menu, in two levels: a deep-teal rail of areas (Home, People,
+ * Pay…) and, beside it, a panel with the pages of the area you're in. Panels
+ * hold pages only; an area's settings are one link at the foot of its panel,
+ * for admins and HR. An area with one page and nothing under it (Docs,
+ * Learn) is a plain link. Reports' panel has a search, then All and a
+ * page per area. Settings comes after Reports (admins and HR) and on its
+ * own pages has a panel too: the company pages, then each module's
+ * settings. Messages is in the top bar instead (TopBarAreas).
  *
  * On the desktop the panel follows the page you're on, switches at once when
  * you pick another area, and can be hidden for a wider page. In the mobile
  * drawer, picking an area shows its pages without leaving the menu.
  */
 
-const SETTINGS_HREF = "/dashboard/settings";
-
 /* ------------------------------------------------------------------ areas */
 
 function isArea(section: NavSection): section is NavArea {
   return Boolean(section.key && section.label && section.icon);
+}
+
+/** The areas drawn in the rail: all but those in the top bar (Messages). */
+function railAreas(sections: NavSection[]) {
+  return sections.filter(isArea).filter((area) => !area.topBar);
 }
 
 /** The area holding the page you're on. */
@@ -48,9 +60,76 @@ function areaOf(areas: NavArea[], moduleKey: string | null) {
   return areas.find((area) => area.modules.some((mod) => mod.key === moduleKey)) ?? null;
 }
 
-/** One page of its own and nothing under it: a link, with no panel. */
+/**
+ * One page of its own and nothing under it (Docs, Learn): a link, with
+ * no panel. Its settings, if any, open from Settings › Modules.
+ */
 function isDirect(area: NavArea) {
   return area.modules.length === 1 && !area.modules[0].children?.length;
+}
+
+/* ----------------------------------------------------------------- settings */
+
+const SETTINGS_AREA = "settings";
+
+/** Reports' panel starts with a search of every report. */
+const REPORTS_AREA = "reports";
+
+/**
+ * Settings' own panel, on its pages: the company pages, then a link to each
+ * module's settings (the same page as the link at the foot of that
+ * module's panel). Only what this person may open; null if that's nothing.
+ */
+function useSettingsArea(isFullAdmin: boolean): NavArea | null {
+  const { data: session } = useSession();
+  const role = session?.user?.role;
+  const permissions = session?.permissions;
+  return useMemo(() => {
+    if (!isFullAdmin) return null;
+    const { company, modules } = settingsMenu(role, permissions);
+    const groups: NavModule[] = [];
+    if (company.length) {
+      groups.push({
+        key: "settings-company",
+        label: "Company",
+        href: company[0].href,
+        icon: SettingsIcon,
+        permissions: [],
+        children: company.map((setting) => ({ kind: "link", label: setting.title, href: setting.href, permissions: [] })),
+      });
+    }
+    if (modules.length) {
+      groups.push({
+        key: "settings-modules",
+        label: "Modules",
+        href: modules[0].tabs[0].href,
+        icon: SettingsIcon,
+        permissions: [],
+        children: modules.map((settings) => ({
+          kind: "link",
+          label: settings.module,
+          href: settings.tabs[0].href,
+          permissions: [],
+        })),
+      });
+    }
+    return groups.length
+      ? { key: SETTINGS_AREA, label: "Settings", icon: SettingsIcon, band: "reports", modules: groups }
+      : null;
+  }, [isFullAdmin, role, permissions]);
+}
+
+/**
+ * The menu as Settings' panel sees it: the company page you're on is the
+ * one marked (Roles & permissions on either of its tabs).
+ */
+function settingsNav(nav: AdminNav, pathname: string): AdminNav {
+  return { ...nav, activeModuleKey: null, activeHref: companySettingFor(pathname)?.href ?? null };
+}
+
+/** Where an area opens: its first module that everyone has (People opens on Employees, not My team). */
+function areaHref(area: NavArea) {
+  return landingHref(area.modules.find((mod) => !mod.badge) ?? area.modules[0]);
 }
 
 /** A plain left click, not one that opens a new tab or window. */
@@ -109,17 +188,21 @@ export function RailSidebar({
   homeHref: string;
   isFullAdmin: boolean;
 }) {
-  const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
-  const current = areaOf(areas, nav.activeModuleKey);
+  const pathname = usePathname() ?? "";
+  const areas = useMemo(() => railAreas(nav.sections), [nav.sections]);
+  const settings = useSettingsArea(isFullAdmin);
+  const current = settings && isSettingsPage(pathname) ? settings : areaOf(areas, nav.activeModuleKey);
 
-  // A picked area shows at once, before its page has loaded; then the
-  // panel follows the page again.
-  const [picked, setPicked] = useState<{ key: string; from: string | null } | null>(null);
-  const pickedArea =
-    picked && picked.from === nav.activeModuleKey
-      ? areas.find((area) => area.key === picked.key)
-      : undefined;
-  const shown = pickedArea ?? current;
+  // A picked area shows at once, before its page has loaded. As soon as a
+  // page opens the pick is dropped and the panel follows the page again;
+  // kept, it would come back the next time you were on the page it was made.
+  const [picked, setPicked] = useState<string | null>(null);
+  const [pickedOn, setPickedOn] = useState(pathname);
+  if (pickedOn !== pathname) {
+    setPickedOn(pathname);
+    setPicked(null);
+  }
+  const shown = [...areas, settings].find((area) => area?.key === picked) ?? current;
 
   const hidden = usePanelHidden();
   const hasPanel = Boolean(shown && !isDirect(shown));
@@ -135,15 +218,21 @@ export function RailSidebar({
   }, [hidden]);
 
   const pick = (area: NavArea, e: MouseEvent) => {
-    if (isDirect(area) || !isPlainClick(e)) return;
+    if (!isPlainClick(e)) return;
+    const here = area.key === current?.key;
+    setPicked(here ? null : area.key);
+    // Docs and Learn have no panel: picking one closes the last area's.
+    if (isDirect(area)) return;
     setPanelHidden(false);
-    if (area.key === current?.key) {
-      // Already here: bring its pages back, and stay on this one.
-      e.preventDefault();
-      setPicked(null);
-      return;
-    }
-    setPicked({ key: area.key, from: nav.activeModuleKey });
+    // Already here: bring its pages back, and stay on this one.
+    if (here) e.preventDefault();
+  };
+
+  // Settings always opens its own page (the module cards), with its panel.
+  const pickSettings = (e: MouseEvent) => {
+    if (!settings || !isPlainClick(e)) return;
+    setPanelHidden(false);
+    setPicked(current?.key === SETTINGS_AREA ? null : SETTINGS_AREA);
   };
 
   return (
@@ -154,9 +243,10 @@ export function RailSidebar({
           activeKey={shown?.key ?? null}
           homeHref={homeHref}
           isFullAdmin={isFullAdmin}
+          onSettingsClick={pickSettings}
           renderItem={(area, item) => (
             <Link
-              href={landingHref(area.modules[0])}
+              href={areaHref(area)}
               aria-current={area.key === shown?.key ? (isDirect(area) ? "page" : "true") : undefined}
               onClick={(e) => pick(area, e)}
               className={item.className}
@@ -176,7 +266,7 @@ export function RailSidebar({
                 aria-label="Show menu"
                 className={cn(railItem, railIdle, "cursor-pointer")}
               >
-                <SidebarExpandIcon className="size-5" />
+                <SidebarExpandIcon className="size-[18px]" />
                 <span>Menu</span>
               </button>
             ) : null
@@ -185,7 +275,7 @@ export function RailSidebar({
         {shown && hasPanel && !hidden ? (
           <AreaPanel
             area={shown}
-            nav={nav}
+            nav={shown.key === SETTINGS_AREA ? settingsNav(nav, pathname) : nav}
             onHide={() => {
               focusAfter.current = "show";
               setPanelHidden(true);
@@ -211,11 +301,13 @@ export function RailDrawer({
   /** Called after a link is followed: closes the drawer. */
   onNavigate: () => void;
 }) {
-  const areas = useMemo(() => nav.sections.filter(isArea), [nav.sections]);
-  const current = areaOf(areas, nav.activeModuleKey);
+  const pathname = usePathname() ?? "";
+  const areas = useMemo(() => railAreas(nav.sections), [nav.sections]);
+  const settings = useSettingsArea(isFullAdmin);
+  const current = settings && isSettingsPage(pathname) ? settings : areaOf(areas, nav.activeModuleKey);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   // The area you picked, else the one you're in, else the first with pages
-  // that everyone sees (Team is only for some).
+  // that everyone sees.
   const shown =
     areas.find((area) => area.key === pickedKey) ??
     (current && !isDirect(current)
@@ -250,7 +342,7 @@ export function RailDrawer({
       {shown ? (
         <AreaPanel
           area={shown}
-          nav={nav}
+          nav={shown.key === SETTINGS_AREA ? settingsNav(nav, pathname) : nav}
           onNavigate={onNavigate}
           // Room for the drawer's close button.
           headerClassName="pr-12"
@@ -263,8 +355,9 @@ export function RailDrawer({
 
 /* --------------------------------------------------------------------- rail */
 
+// Tight enough that ten areas, the logo and Settings fit an 800px-tall window.
 const railItem = cn(
-  "relative flex w-full flex-col items-center gap-1 rounded-[10px] px-0.5 pb-1.5 pt-2 text-center text-[10.5px] leading-tight no-underline transition-colors",
+  "relative flex w-full shrink-0 flex-col items-center gap-[3px] rounded-[10px] px-0.5 pb-1 pt-1.5 text-center text-[10.5px] leading-tight no-underline transition-colors",
   focusRingOnPanel,
 );
 const railIdle = "font-medium text-panel-ink hover:bg-white/[0.07] hover:text-white";
@@ -276,6 +369,7 @@ function Rail({
   homeHref,
   isFullAdmin,
   onNavigate,
+  onSettingsClick,
   renderItem,
   footer,
 }: {
@@ -284,80 +378,98 @@ function Rail({
   homeHref: string;
   isFullAdmin: boolean;
   onNavigate?: () => void;
+  onSettingsClick?: (e: MouseEvent) => void;
   renderItem: (area: NavArea, item: { className: string; content: ReactNode }) => ReactNode;
   footer?: ReactNode;
 }) {
   const pathname = usePathname() ?? "";
-  const onSettings = pathname === SETTINGS_HREF || pathname.startsWith(SETTINGS_HREF + "/");
+  // Marked when its panel shows, or on its pages if there's no panel to show.
+  const onSettings = activeKey === SETTINGS_AREA || (activeKey === null && isSettingsPage(pathname));
+  // An area made only of Approvals and My team shows only to people those
+  // apply to. The lines between groups go by what's left, so a hidden area
+  // never takes its group's line with it.
+  const { data: summary } = useApprovalsSummary();
+  const shown = areas.filter((area) => {
+    const onlyFor = relevanceOf(area);
+    return !onlyFor || onlyFor.some((badge) => appliesTo(badge, summary));
+  });
 
   return (
-    <div className="no-scrollbar flex w-[76px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-nav px-2 pb-3">
+    // The name stays put; on a short screen the areas below it scroll.
+    <div className="flex min-h-0 w-[76px] shrink-0 flex-col items-center bg-nav px-2 pb-2.5">
       <Link
         href={homeHref}
         onClick={onNavigate}
-        className={cn("mb-1.5 flex h-14 shrink-0 items-center justify-center rounded-lg px-1", focusRingOnPanel)}
+        className={cn("mb-1 flex h-12 shrink-0 items-center justify-center rounded-lg px-1", focusRingOnPanel)}
       >
-        <Image src={CENTA_LOGO_SRC} alt="Centa home" width={56} height={19} priority className="h-[19px] w-auto" />
+        {/* The logo's own lettering and coral, without the ring. */}
+        <Image src={centaWordmark} alt="Centa home" priority className="h-[13px] w-auto" />
       </Link>
 
-      <ul aria-label="Areas" className="flex w-full flex-col gap-0.5">
-        {areas.map((area) => {
+      <ul
+        aria-label="Areas"
+        className="no-scrollbar -mx-1 flex min-h-0 w-[calc(100%+0.5rem)] flex-1 flex-col gap-1 overflow-y-auto px-1 py-0.5"
+      >
+        {shown.map((area, i) => {
           const active = area.key === activeKey;
           const Icon = area.icon;
-          const onlyFor = relevanceOf(area);
-          const entry = (
-            <li key={area.key}>
-              {renderItem(area, {
-                className: cn(railItem, active ? railActive : railIdle),
-                content: (
-                  <>
-                    <span className="relative flex">
-                      <Icon className={cn("size-5", active && "text-coral")} strokeWidth={active ? 2 : 1.8} />
-                      <AreaCount area={area} />
-                    </span>
-                    <span className="max-w-full truncate">{area.label}</span>
-                  </>
-                ),
-              })}
-            </li>
-          );
-          return onlyFor ? (
-            <IfRelevant key={area.key} badge={onlyFor}>
-              {entry}
-            </IfRelevant>
-          ) : (
-            entry
+          // A thin line before each new group.
+          const startsGroup = i > 0 && area.band !== shown[i - 1].band;
+          return (
+            <Fragment key={area.key}>
+              {startsGroup ? <GroupLine /> : null}
+              <li>
+                {renderItem(area, {
+                  className: cn(railItem, active ? railActive : railIdle),
+                  content: (
+                    <>
+                      <span className="relative flex">
+                        <Icon className={cn("size-[18px]", active && "text-coral")} strokeWidth={active ? 2 : 1.8} />
+                        <AreaCount area={area} />
+                      </span>
+                      <span className="max-w-full truncate">{area.label}</span>
+                    </>
+                  ),
+                })}
+              </li>
+            </Fragment>
           );
         })}
-        {/* Straight after Reports, as one of the list. */}
+        {/* Right after Reports, in its group, for admins and HR. */}
         {isFullAdmin ? (
           <li>
             <Link
               href={SETTINGS_HREF}
-              onClick={onNavigate}
-              aria-current={onSettings ? "page" : undefined}
+              onClick={(e) => {
+                onSettingsClick?.(e);
+                onNavigate?.();
+              }}
+              aria-current={onSettings ? (pathname === SETTINGS_HREF ? "page" : "true") : undefined}
               className={cn(railItem, onSettings ? railActive : railIdle)}
             >
-              <SettingsIcon className={cn("size-5", onSettings && "text-coral")} />
+              <SettingsIcon className={cn("size-[18px]", onSettings && "text-coral")} />
               <span>Settings</span>
             </Link>
           </li>
         ) : null}
       </ul>
 
-      {footer ? (
-        <>
-          <div className="min-h-3 flex-1" />
-          <div className="flex w-full flex-col gap-0.5">{footer}</div>
-        </>
-      ) : null}
+      {footer ? <div className="flex w-full shrink-0 flex-col gap-0.5 pt-2">{footer}</div> : null}
     </div>
   );
 }
 
+/** The thin line between two groups of the rail. */
+function GroupLine() {
+  return <li aria-hidden="true" className="mx-auto my-1 h-px w-9 shrink-0 bg-white/20" />;
+}
+
 type LiveBadge = "approvals" | "team";
 
-/** An area made only of Approvals and My team: shown to people either applies to. */
+/**
+ * An area made only of Approvals and My team (for someone who sees nothing
+ * else in it): shown to people it applies to.
+ */
 function relevanceOf(area: NavArea): LiveBadge[] | null {
   const badges = area.modules.map((mod) => mod.badge);
   return badges.every((badge) => badge === "approvals" || badge === "team")
@@ -370,31 +482,54 @@ function appliesTo(badge: LiveBadge, data: ApprovalsSummary | undefined) {
   return Boolean(badge === "approvals" ? data?.relevant : data?.hasTeam);
 }
 
-function IfRelevant({ badge, children }: { badge: LiveBadge[]; children: ReactNode }) {
-  const { data } = useApprovalsSummary();
-  return badge.some((b) => appliesTo(b, data)) ? children : null;
-}
+const railPill = "absolute -right-2.5 -top-1.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-nav";
+const topBarPill = "absolute right-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-white";
 
-/** Unread messages on Messages; things waiting on Team. */
-function AreaCount({ area }: { area: NavArea }) {
+/** Unread messages on Messages; what's waiting on the area that holds Approvals. */
+function AreaCount({ area, className = railPill }: { area: NavArea; className?: string }) {
   const badges = area.modules.map((mod) => mod.badge);
-  if (badges.includes("messages")) return <UnreadCount />;
-  if (badges.includes("approvals")) return <WaitingCount />;
+  if (badges.includes("messages")) return <UnreadCount className={className} />;
+  if (badges.includes("approvals")) return <WaitingCount className={className} />;
   return null;
 }
 
-const railPill = "absolute -right-2.5 -top-1.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-nav";
-
-function UnreadCount() {
+function UnreadCount({ className }: { className: string }) {
   const { data } = useChatUnread();
-  return data ? <CountPill count={data} label="unread" className={railPill} /> : null;
+  return data ? <CountPill count={data} label="unread" className={className} /> : null;
 }
 
-function WaitingCount() {
+function WaitingCount({ className }: { className: string }) {
   const { data } = useApprovalsSummary();
   return data?.relevant && data.count ? (
-    <CountPill count={data.count} label="waiting" className={railPill} />
+    <CountPill count={data.count} label="waiting" className={className} />
   ) : null;
+}
+
+/**
+ * The areas drawn in the top bar instead of the rail (Messages): an icon
+ * link each, with its count.
+ */
+export function TopBarAreas({ nav, className }: { nav: AdminNav; className: string }) {
+  const pathname = usePathname() ?? "";
+  return nav.sections
+    .filter(isArea)
+    .filter((area) => area.topBar)
+    .map((area) => {
+      const href = area.modules[0].href;
+      const Icon = area.icon;
+      return (
+        <Link
+          key={area.key}
+          href={href}
+          aria-label={area.label}
+          aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}
+          className={cn(className, "relative")}
+        >
+          <Icon className="size-[21px]" />
+          <AreaCount area={area} className={topBarPill} />
+        </Link>
+      );
+    });
 }
 
 function CountPill({ count, label, className }: { count: number; label: string; className?: string }) {
@@ -420,41 +555,25 @@ type Block =
   | { kind: "pages"; key: string; heading?: string; children: NavChild[] }
   | { kind: "rule"; key: string };
 
-type ModuleSettings = { mod: NavModule; links: NavLink[] };
-
-/** A module's pages, and apart from them its settings pages. */
-function splitSettings(children: readonly NavChild[]) {
-  const pages: NavChild[] = [];
-  const settings: NavLink[] = [];
-  let inSettings = false;
-  for (const child of children) {
-    if (child.kind === "divider") {
-      inSettings = Boolean(child.groups);
-      if (!inSettings) pages.push(child);
-    } else if (inSettings) {
-      settings.push(child);
-    } else {
-      pages.push(child);
-    }
-  }
-  // No line left hanging at either end.
+/** A module's pages, with no line left hanging at either end. */
+function pagesOf(children: readonly NavChild[]) {
+  const pages = [...children];
   while (pages.length) {
     const first = pages[0];
     if (first.kind !== "divider" || first.label) break;
     pages.shift();
   }
   while (pages.length && pages[pages.length - 1].kind === "divider") pages.pop();
-  return { pages, settings };
+  return pages;
 }
 
 /**
- * What an area's panel lists: each module's pages under its name (no name
- * when it's the only module: the panel's title says it), modules with no
- * pages as single links, and every module's settings together at the end.
+ * What an area's panel lists: each module's pages under its name (none when
+ * it's the only module, as the panel's title says it, or the module is
+ * untitled), and modules with no pages as single links.
  */
 function panelOf(area: NavArea) {
   const blocks: Block[] = [];
-  const settings: ModuleSettings[] = [];
   const named = area.modules.length > 1;
   let afterPages = false;
   for (const mod of area.modules) {
@@ -465,14 +584,12 @@ function panelOf(area: NavArea) {
       blocks.push({ kind: "module", mod });
       continue;
     }
-    const { pages, settings: links } = splitSettings(mod.children);
-    if (pages.length) {
-      blocks.push({ kind: "pages", key: mod.key, heading: named ? mod.label : undefined, children: pages });
-      afterPages = true;
-    }
-    if (links.length) settings.push({ mod, links });
+    const pages = pagesOf(mod.children);
+    if (!pages.length) continue;
+    blocks.push({ kind: "pages", key: mod.key, heading: named && !mod.untitled ? mod.label : undefined, children: pages });
+    afterPages = true;
   }
-  return { blocks, settings };
+  return blocks;
 }
 
 const panelRow = cn(
@@ -481,7 +598,7 @@ const panelRow = cn(
 );
 const panelIdle = "font-medium text-ink-2 hover:bg-tint hover:text-ink";
 const panelActive = "bg-primary-soft font-semibold text-primary hover:text-primary";
-const panelHeading = "mb-1 mt-4 px-2.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-3";
+const panelHeading = "mb-1 mt-4 px-2.5 text-[12px] font-bold uppercase tracking-[0.06em] text-ink";
 
 function AreaPanel({
   area,
@@ -499,7 +616,7 @@ function AreaPanel({
   headerClassName?: string;
 }) {
   const id = useId();
-  const { blocks, settings } = useMemo(() => panelOf(area), [area]);
+  const blocks = useMemo(() => panelOf(area), [area]);
   const { activeHref, activeModuleKey } = nav;
 
   return (
@@ -537,8 +654,14 @@ function AreaPanel({
         ) : null}
       </div>
 
+      {area.key === REPORTS_AREA ? (
+        <div className="shrink-0 px-2.5 pt-3">
+          <ReportsSearch onNavigate={onNavigate} />
+        </div>
+      ) : null}
+
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-2.5 pb-6 pt-2">
-        <ul className="flex flex-col gap-px [&>li:first-child>p:first-child]:mt-1">
+        <ul className="flex flex-col gap-[3px] [&>li:first-child>p:first-child]:mt-1">
           {blocks.map((block) => {
             if (block.kind === "rule") {
               return (
@@ -565,7 +688,7 @@ function AreaPanel({
                     {block.heading}
                   </p>
                 ) : null}
-                <ul aria-labelledby={block.heading ? headingId : undefined} className="flex flex-col gap-px">
+                <ul aria-labelledby={block.heading ? headingId : undefined} className="flex flex-col gap-[3px]">
                   {block.children.map((child, i) =>
                     child.kind === "link" ? (
                       <li key={child.href + child.label}>
@@ -591,76 +714,32 @@ function AreaPanel({
             );
           })}
         </ul>
-
-        {settings.length ? (
-          <SettingsList
-            settings={settings}
-            headingId={`${id}-settings`}
-            activeHref={activeHref}
-            onNavigate={onNavigate}
-          />
-        ) : null}
       </div>
+
+      {area.settings ? <SettingsFoot settings={area.settings} onNavigate={onNavigate} /> : null}
     </section>
   );
 }
 
 /**
- * The area's settings. One module's are listed as they are; with several,
- * each module is one link, and its pages show under it while you're on one.
+ * The area's one settings page, pinned to the foot of its panel: admins and
+ * HR only (the nav drops it for everyone else).
  */
-function SettingsList({
-  settings,
-  headingId,
-  activeHref,
-  onNavigate,
-}: {
-  settings: ModuleSettings[];
-  headingId: string;
-  activeHref: string | null;
-  onNavigate?: () => void;
-}) {
-  const links = (list: NavLink[]) =>
-    list.map((link) => (
-      <li key={link.href + link.label}>
-        <PanelLink href={link.href} label={link.label} active={activeHref === link.href} onNavigate={onNavigate} />
-      </li>
-    ));
-
+function SettingsFoot({ settings, onNavigate }: { settings: ModuleSettings; onNavigate?: () => void }) {
+  const pathname = usePathname() ?? "";
+  const active = Boolean(tabFor(settings.tabs, pathname));
   return (
-    <>
-      <p id={headingId} className={panelHeading}>
-        Settings
-      </p>
-      <ul aria-labelledby={headingId} className="flex flex-col gap-px">
-        {settings.length === 1
-          ? links(settings[0].links)
-          : settings.map(({ mod, links: pages }) => {
-              const open = pages.some((link) => link.href === activeHref);
-              const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
-              return (
-                <li key={mod.key}>
-                  <PanelLink
-                    href={pages[0].href}
-                    label={mod.label}
-                    active={false}
-                    onNavigate={onNavigate}
-                    className={open ? "font-semibold text-ink" : undefined}
-                    trailing={<Chevron className="size-4 text-ink-3" strokeWidth={2} />}
-                  />
-                  {open ? (
-                    <ul
-                      aria-label={`${mod.label} settings`}
-                      className="mb-1 ml-3.5 mt-px flex flex-col gap-px border-l border-line-soft pl-2"
-                    >
-                      {links(pages)}
-                    </ul>
-                  ) : null}
-                </li>
-              );
-            })}
-      </ul>
-    </>
+    <div className="shrink-0 border-t border-line-soft px-2.5 py-2">
+      <Link
+        href={settings.tabs[0].href}
+        aria-current={active ? "page" : undefined}
+        onClick={onNavigate}
+        className={cn(panelRow, active ? panelActive : panelIdle)}
+      >
+        <SettingsIcon className="size-4 shrink-0" strokeWidth={active ? 2.1 : 1.9} />
+        <span className="min-w-0 flex-1 truncate">{settings.module} settings</span>
+      </Link>
+    </div>
   );
 }
 

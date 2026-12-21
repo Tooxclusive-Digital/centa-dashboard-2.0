@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { reportAreaHref } from "@/features/reports/config/catalog";
 import type { payrollOverview } from "@/types/analytics.type";
 
 import { formatNairaCompact, longMonth, shortMonth } from "../model/format";
@@ -59,7 +60,7 @@ export function PayrollCostCard({
     <DashboardCard
       title="Payroll cost"
       description="Total payroll cost, last 6 months"
-      action={<CardLink href="/dashboard/reports?area=payroll">Payroll reports</CardLink>}
+      action={<CardLink href={reportAreaHref("payroll")}>Payroll reports</CardLink>}
       className="flex-[2_1_560px] max-sm:basis-full"
     >
       {loading ? (

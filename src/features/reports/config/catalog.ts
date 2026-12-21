@@ -1,10 +1,11 @@
 /**
  * Every report in Centa, in one place: the Reports page lists them, the
- * sidebar shows Reports to anyone who can open one, the command menu finds
- * them, and the reports layout guards each page with its permission.
+ * Reports panel has a link per area, the command menu finds them, and the
+ * reports layout guards each page with its permission.
  *
  * A report's permission is the one its API checks, so nobody is shown a
- * report that would refuse them. Permissions are ALL-of.
+ * report that would refuse them. Permissions are ALL-of, and the reports
+ * of one area share one set (the constants below).
  */
 
 export type ReportArea =
@@ -270,6 +271,19 @@ export const REPORTS: readonly ReportEntry[] = [
     keywords: "skills levels",
   },
 ];
+
+/** An area's own page of reports, linked from the Reports panel: /dashboard/reports/payroll. */
+export const reportAreaHref = (area: ReportArea) => `${REPORTS_HOME}/${area}`;
+
+/** What it takes to see an area's page: what its reports need. */
+export function reportAreaPermissions(area: ReportArea): readonly string[] {
+  return REPORTS.find((report) => report.area === area)?.permissions ?? [];
+}
+
+/** The area whose page a path is: its own page, not a report in it. */
+export function reportAreaAt(pathname: string): ReportArea | undefined {
+  return REPORT_AREAS.find((area) => pathname === reportAreaHref(area.key))?.key;
+}
 
 const can = (permissions: readonly string[], report: ReportEntry) =>
   report.permissions.every((key) => permissions.includes(key));

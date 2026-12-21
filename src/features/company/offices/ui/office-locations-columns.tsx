@@ -66,7 +66,7 @@ export const officeLocationsColumns: ColumnDef<officeLocation>[] = [
             {
               label: "Edit",
               icon: PencilIcon,
-              href: `/dashboard/company/offices/${loc.id}/edit`,
+              href: `/dashboard/org/structure/offices/${loc.id}/edit`,
             },
             { label: "Delete", icon: TrashIcon, destructive: true, host: <DeleteOfficeLocationDialog id={loc.id} name={loc.name} /> },
           ]}

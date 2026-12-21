@@ -1,18 +1,23 @@
-import { ANY_REPORT_PERMISSIONS, REPORTS_HOME } from "@/features/reports/config/catalog";
+import {
+  ANY_REPORT_PERMISSIONS,
+  REPORTS_HOME,
+  REPORT_AREAS,
+  reportAreaHref,
+  reportAreaPermissions,
+} from "@/features/reports/config/catalog";
 import {
   BoxIcon,
   BriefcaseIcon,
-  BuildingIcon,
   CalendarIcon,
   ChartIcon,
   ClockIcon,
   FolderIcon,
   GiftIcon,
+  GraduationCapIcon,
   GridIcon,
   HeartIcon,
   InboxIcon,
   MessageIcon,
-  NetworkIcon,
   ReceiptIcon,
   TargetIcon,
   TrendingUpIcon,
@@ -20,6 +25,20 @@ import {
   WalletIcon,
   type IconComponent,
 } from "@/shared/ui/icons";
+
+import {
+  CULTURE_SETTINGS,
+  DOCUMENTS_SETTINGS,
+  HIRING_SETTINGS,
+  LEARNING_SETTINGS,
+  ORG_SETTINGS,
+  PAY_SETTINGS,
+  PERFORMANCE_SETTINGS,
+  TIME_SETTINGS,
+  type ModuleSettings,
+} from "./settings-nav";
+
+export { FULL_ADMIN_ROLES } from "./settings-nav";
 
 /**
  * Admin navigation. Links and permissions mirror the previous sidebar config
@@ -34,13 +53,15 @@ export type NavLink = {
   permissions: readonly string[];
   /** Shown beside the label in the menu; else the label's icon in nav-icons. */
   icon?: IconComponent;
+  /** A page made of tabs (Structure): each is in the search. */
+  tabs?: readonly { key: string; label: string; href: string }[];
 };
 
 /**
  * Starts a new group in a module's menu, optionally under a small heading.
- * With `groups`, the links after it are the module's settings: the rail's
- * panel gathers them under Settings, at the end; the portal's list shows
- * them indented under the heading.
+ * With `groups`, the portal's list shows the links after it indented under
+ * the heading. The dashboard's panels hold pages only: settings are in
+ * settings-nav.ts.
  */
 export type NavDivider = { kind: "divider"; label?: string; groups?: boolean };
 
@@ -62,6 +83,8 @@ export type NavModule = {
    */
   unlisted?: readonly string[];
   children?: readonly NavChild[];
+  /** No heading over its pages in a panel of several modules (People's staff pages). */
+  untitled?: boolean;
   /**
    * Shown only to people it applies to. "approvals" also carries a live
    * count; "messages" is for everyone, with your unread count.
@@ -80,10 +103,26 @@ export type NavSection = {
   label?: string;
   icon?: IconComponent;
   modules: readonly NavModule[];
+  /**
+   * The area's one settings page, linked at the foot of its panel for
+   * admins and HR (settings-nav.ts).
+   */
+  settings?: ModuleSettings | null;
 };
 
 /** An area of the dashboard: one icon in the rail, and the panel of pages it opens. */
-export type NavArea = NavSection & { key: string; label: string; icon: IconComponent };
+export type NavArea = NavSection & {
+  key: string;
+  label: string;
+  icon: IconComponent;
+  /** Its group in the rail: a line parts one group from the next. */
+  band: NavBand;
+  /** An icon in the top bar instead of the rail (Messages), with its count. */
+  topBar?: boolean;
+};
+
+/** Yours; the organisation and its time; hiring and growing people; pay; things you look up. */
+export type NavBand = "you" | "org" | "talent" | "pay" | "reports";
 
 const LOGIN = "dashboard.login";
 
@@ -93,8 +132,16 @@ const link = (
   ...permissions: string[]
 ): NavLink => ({ kind: "link", label, href, permissions: [LOGIN, ...permissions] });
 
-/** A module's settings pages: they follow it. In the rail's panel they go under Settings, at the end. */
-const grouped = (label: "Settings"): NavDivider => ({ kind: "divider", label, groups: true });
+/** People › Structure: Departments, Teams, Offices and Job roles, as tabs of one page. */
+export const STRUCTURE_TABS = [
+  { key: "departments", label: "Departments", href: "/dashboard/org/structure/departments" },
+  { key: "teams", label: "Teams", href: "/dashboard/org/structure/teams" },
+  { key: "offices", label: "Offices", href: "/dashboard/org/structure/offices" },
+  { key: "job-roles", label: "Job roles", href: "/dashboard/org/structure/job-roles" },
+] as const;
+
+/** A settings page's tabs: pages of the module that keep you in its area, with none marked. */
+const settingsPages = (settings: ModuleSettings) => settings.tabs.map((tab) => tab.href);
 
 const hiring: NavModule = {
   key: "hiring",
@@ -102,52 +149,43 @@ const hiring: NavModule = {
   href: "/dashboard/recruitment/jobs",
   icon: BriefcaseIcon,
   permissions: [LOGIN, "jobs.manage"],
-  unlisted: ["/dashboard/recruitment/checklist"],
+  unlisted: ["/dashboard/recruitment/checklist", ...settingsPages(HIRING_SETTINGS)],
   children: [
     // In the order hiring happens: the job, its candidates, interviews, the offer.
     link("Jobs", "/dashboard/recruitment/jobs", "jobs.manage"),
     link("Talent pool", "/dashboard/recruitment/candidates", "jobs.manage"),
     link("Calendar", "/dashboard/recruitment/interviews", "jobs.manage"),
     link("Offers", "/dashboard/recruitment/offers", "jobs.manage"),
-    grouped("Settings"),
-    link("Pipeline", "/dashboard/recruitment/pipelines", "jobs.manage"),
-    link("Scorecards", "/dashboard/recruitment/scorecards", "jobs.manage"),
-    link("Email templates", "/dashboard/recruitment/email-templates", "jobs.manage"),
-    link("Offer templates", "/dashboard/recruitment/offer-templates", "jobs.manage"),
   ],
 };
 
 const staff: NavModule = {
   key: "staff",
-  label: "Staff",
+  // People's own pages; untitled in its panel.
+  label: "People",
   href: "/dashboard/employees",
   icon: UsersIcon,
   permissions: [LOGIN, "employees.manage"],
-  unlisted: ["/dashboard/employees/checklist"],
+  unlisted: ["/dashboard/employees/checklist", ...settingsPages(ORG_SETTINGS)],
+  untitled: true,
   children: [
     // Everyone first, then joining and leaving, then how people are grouped.
     link("Employees", "/dashboard/employees", "employees.manage"),
     link("Onboarding", "/dashboard/employees/onboarding", "employees.manage"),
     link("Offboarding", "/dashboard/employees/offboarding", "employees.manage"),
-    link("Teams", "/dashboard/employees/groups", "employees.manage"),
-    link("Org chart", "/dashboard/company/org-chart", "employees.manage"),
-    // The company's structure is set up once, so it sits with the settings.
-    grouped("Settings"),
-    link("Departments", "/dashboard/company/departments", "employees.manage"),
-    link("Offices", "/dashboard/company/offices", "employees.manage"),
-    link("Job roles", "/dashboard/company/job-roles", "employees.manage"),
-    link("Onboarding templates", "/dashboard/employees/onboarding-templates", "employees.manage"),
-    link("Offboarding process", "/dashboard/employees/offboarding-process", "employees.manage"),
+    // Departments, Teams and Offices, as tabs.
+    { ...link("Structure", "/dashboard/org/structure", "employees.manage"), tabs: STRUCTURE_TABS },
+    link("Org chart", "/dashboard/org/org-chart", "employees.manage"),
   ],
 };
 
 const performance: NavModule = {
   key: "performance",
-  label: "Performance",
+  label: "Growth",
   href: "/dashboard/performance",
   icon: TargetIcon,
   permissions: [LOGIN, "performance.reviews.read"],
-  unlisted: ["/dashboard/performance/checklist"],
+  unlisted: ["/dashboard/performance/checklist", ...settingsPages(PERFORMANCE_SETTINGS)],
   children: [
     link("Overview", "/dashboard/performance", "performance.reviews.read"),
     // Through the cycle: what's aimed for, the work towards it, the
@@ -159,13 +197,6 @@ const performance: NavModule = {
     link("360° feedback", "/dashboard/performance/feedback", "performance.reviews.read"),
     link("Appraisals", "/dashboard/performance/reviews", "performance.reviews.read_team"),
     link("Calibration", "/dashboard/performance/calibration", "performance.reviews.read_team"),
-    // In the order the setup guide takes them.
-    grouped("Settings"),
-    link("General settings", "/dashboard/performance/settings", "performance.reviews.manage_all"),
-    link("Values & competencies", "/dashboard/performance/settings/competency", "performance.reviews.manage_all"),
-    link("Templates", "/dashboard/performance/settings/templates", "performance.reviews.manage_all"),
-    link("Task policies", "/dashboard/performance/settings/goals-policy", "performance.reviews.manage_all"),
-    link("Feedback settings", "/dashboard/performance/settings/feedback", "performance.reviews.manage_all"),
   ],
 };
 
@@ -175,13 +206,10 @@ const attendance: NavModule = {
   href: "/dashboard/attendance",
   icon: ClockIcon,
   permissions: [LOGIN, "attendance.manage"],
-  unlisted: ["/dashboard/attendance/checklist"],
+  unlisted: ["/dashboard/attendance/checklist", ...settingsPages(TIME_SETTINGS)],
   children: [
     link("Timesheet", "/dashboard/attendance", "attendance.manage"),
     link("Rota", "/dashboard/attendance/rota-shifts", "attendance.manage"),
-    grouped("Settings"),
-    link("Attendance settings", "/dashboard/attendance/settings", "attendance.settings"),
-    link("Shift management", "/dashboard/attendance/settings/shift-management", "attendance.settings"),
   ],
 };
 
@@ -199,9 +227,6 @@ const leave: NavModule = {
     link("Holidays", "/dashboard/leave/holidays"),
     link("Blocked days", "/dashboard/leave/blocked-days", "leave.blocked_days.manage"),
     link("Reserved days", "/dashboard/leave/reserved-days", "reserved_days.manage"),
-    grouped("Settings"),
-    link("Leave settings", "/dashboard/leave/settings"),
-    link("Leave types & policies", "/dashboard/leave/settings/types-policies"),
   ],
 };
 
@@ -211,7 +236,8 @@ const payroll: NavModule = {
   href: "/dashboard/payroll/overview",
   icon: WalletIcon,
   permissions: [LOGIN, "payroll.run.calculate"],
-  unlisted: ["/dashboard/payroll/checklist"],
+  unlisted: ["/dashboard/payroll/checklist", ...settingsPages(PAY_SETTINGS)],
+  untitled: true,
   children: [
     link("Overview", "/dashboard/payroll/overview", "payroll.run.calculate"),
     // A run, then the taxes and pensions it creates, then advances between runs.
@@ -219,18 +245,12 @@ const payroll: NavModule = {
     link("Remittances", "/dashboard/payroll/taxes", "payroll.run.calculate"),
     link("Salary advance", "/dashboard/payroll/salary-advance", "payroll.run.calculate"),
     link("Payroll history", "/dashboard/payroll/history", "payroll.run.calculate"),
-    grouped("Settings"),
-    link("General settings", "/dashboard/payroll/settings", "payroll.run.calculate"),
-    link("Pay schedules", "/dashboard/payroll/settings/pay-schedules", "payroll.run.calculate"),
-    link("Pay groups", "/dashboard/payroll/settings/pay-groups", "payroll.run.calculate"),
-    link("Pay adjustments", "/dashboard/payroll/settings/adjustments", "payroll.run.calculate"),
-    link("Cost centers", "/dashboard/payroll/settings/cost-centers", "payroll.run.calculate"),
   ],
 };
 
 /**
- * The feed and what makes it: shoutouts, celebrations and the company's
- * values. Reported chat messages are HR's to look at here.
+ * The feed and what makes it: shoutouts and celebrations. Reported chat
+ * messages are a queue HR works through, so a page, for HR only.
  */
 const culture: NavModule = {
   key: "culture",
@@ -238,12 +258,11 @@ const culture: NavModule = {
   href: "/dashboard/announcement",
   icon: HeartIcon,
   permissions: [LOGIN, "announcements.read"],
+  unlisted: settingsPages(CULTURE_SETTINGS),
   children: [
     link("Feed", "/dashboard/announcement", "announcements.read"),
     link("Shoutouts", "/dashboard/announcement/shoutouts", "announcements.read"),
     link("Celebrations", "/dashboard/announcement/celebrations", "announcements.read"),
-    grouped("Settings"),
-    link("Feed and values", "/dashboard/settings/announcements", "announcements.manage", "company.manage"),
     link("Reported messages", "/dashboard/culture/reported-messages", "announcements.manage", "company.manage"),
   ],
 };
@@ -274,19 +293,33 @@ const assets: NavModule = {
     link("Assets management", "/dashboard/assets", "assets.manage"),
     link("Requests", "/dashboard/assets/requests", "assets.manage"),
     link("Health", "/dashboard/assets/reports", "assets.manage"),
-    // Who approves asset requests is in Settings, with Reimbursement approvals.
+    // Who approves asset requests is a tab of People settings.
   ],
 };
 
 const documents: NavModule = {
   key: "documents",
-  label: "Documents",
+  label: "Docs",
   href: "/dashboard/documents",
   icon: FolderIcon,
   permissions: [LOGIN, "payroll.reports.read"],
+  unlisted: settingsPages(DOCUMENTS_SETTINGS),
 };
 
-/** Every report, in one place (features/reports/config/catalog.ts). */
+/** Courses and training: coming soon. */
+const learning: NavModule = {
+  key: "learning",
+  label: "Learn",
+  href: "/dashboard/learning",
+  icon: GraduationCapIcon,
+  permissions: [LOGIN],
+  unlisted: settingsPages(LEARNING_SETTINGS),
+};
+
+/**
+ * Every report, in one place (features/reports/config/catalog.ts): all of
+ * them, then a page per area. The panel's search looks through them too.
+ */
 const reports: NavModule = {
   key: "reports",
   label: "Reports",
@@ -294,46 +327,41 @@ const reports: NavModule = {
   icon: ChartIcon,
   permissions: [LOGIN],
   anyPermissions: ANY_REPORT_PERMISSIONS,
+  children: [
+    link("All", REPORTS_HOME),
+    ...REPORT_AREAS.map((area) => link(area.label, reportAreaHref(area.key), ...reportAreaPermissions(area.key))),
+  ],
 };
 
 /**
- * The dashboard's areas, top to bottom in the rail. An area opens a panel of
- * its modules' pages; one with a single page of its own (Home, Messages,
- * Reports) is a plain link. My HR goes after Team (app-nav.ts).
+ * The dashboard's areas, top to bottom in the rail, with a line between
+ * groups:
+ *
+ * - Yours: Home (the dashboard, Approvals, My team and Culture), then My HR
+ *   (added in app-nav.ts). Messages is yours too, in the top bar.
+ * - The organisation and its time: People (staff, structure and assets), Time.
+ * - Hiring and growing people: Hiring, Growth (performance: its routes are
+ *   still /dashboard/performance), Learn.
+ * - Pay, on its own.
+ * - Things you look up: Docs, Reports, then Settings (admins and HR).
+ *
+ * Panels hold pages only. Each area's settings are one page with tabs
+ * (settings-nav.ts), linked at the foot of its panel for admins and HR. An
+ * area with one page and nothing under it (Docs, Learn) is a plain link,
+ * and its settings open from Settings › Modules.
  */
 export const ADMIN_NAV: readonly NavArea[] = [
   {
     key: "home",
     label: "Home",
     icon: GridIcon,
+   
+    band: "you",
+    settings: CULTURE_SETTINGS,
     modules: [
       { key: "dashboard", label: "Dashboard", href: "/dashboard", icon: GridIcon, permissions: [LOGIN] },
-    ],
-  },
-  {
-    key: "messages",
-    label: "Messages",
-    icon: MessageIcon,
-    modules: [
       {
-        // Staff chat, private to the people in each conversation.
-        key: "messages",
-        label: "Messages",
-        href: "/dashboard/messages",
-        icon: MessageIcon,
-        permissions: [LOGIN],
-        badge: "messages",
-      },
-    ],
-  },
-  {
-    // What's waiting on you, and the people you manage. Shown to those either
-    // applies to; carries the approvals count.
-    key: "team",
-    label: "Team",
-    icon: NetworkIcon,
-    modules: [
-      {
+        // With what's waiting; only for people who approve something.
         key: "approvals",
         label: "Approvals",
         href: "/dashboard/approvals",
@@ -349,27 +377,76 @@ export const ADMIN_NAV: readonly NavArea[] = [
         permissions: [LOGIN],
         badge: "team",
       },
+      culture,
     ],
   },
-  { key: "people", label: "People", icon: UsersIcon, modules: [staff, hiring] },
-  { key: "culture", label: "Culture", icon: HeartIcon, modules: [culture] },
-  // E-learning joins Performance here.
-  { key: "growth", label: "Growth", icon: TrendingUpIcon, modules: [performance] },
-  { key: "time", label: "Time", icon: ClockIcon, modules: [attendance, leave] },
-  { key: "pay", label: "Pay", icon: WalletIcon, modules: [payroll, expenses, benefits] },
-  { key: "company", label: "Company", icon: BuildingIcon, modules: [assets, documents] },
-  { key: "reports", label: "Reports", icon: ChartIcon, modules: [reports] },
+  {
+    key: "messages",
+    label: "Messages",
+    icon: MessageIcon,
+    band: "you",
+    topBar: true,
+    modules: [
+      {
+        // Staff chat, private to the people in each conversation.
+        key: "messages",
+        label: "Messages",
+        href: "/dashboard/messages",
+        icon: MessageIcon,
+        permissions: [LOGIN],
+        badge: "messages",
+      },
+    ],
+  },
+  { key: "org", label: "People", icon: UsersIcon, band: "org", settings: ORG_SETTINGS, modules: [staff, assets] },
+  {
+    key: "time",
+    label: "Time",
+    icon: ClockIcon,
+   
+    band: "org",
+    settings: TIME_SETTINGS,
+    modules: [attendance, leave],
+  },
+  { key: "hiring", label: "Hiring", icon: BriefcaseIcon, band: "talent", settings: HIRING_SETTINGS, modules: [hiring] },
+  {
+    key: "performance",
+    label: "Growth",
+    icon: TrendingUpIcon,
+   
+    band: "talent",
+    settings: PERFORMANCE_SETTINGS,
+    modules: [performance],
+  },
+  // One page each, so plain links; their settings open from Settings › Modules.
+  {
+    key: "learning",
+    label: "Learn",
+    icon: GraduationCapIcon,
+   
+    band: "talent",
+    settings: LEARNING_SETTINGS,
+    modules: [learning],
+  },
+  {
+    key: "pay",
+    label: "Pay",
+    icon: WalletIcon,
+   
+    band: "pay",
+    settings: PAY_SETTINGS,
+    modules: [payroll, expenses, benefits],
+  },
+  { key: "documents", label: "Docs", icon: FolderIcon, band: "reports", settings: DOCUMENTS_SETTINGS, modules: [documents] },
+  { key: "reports", label: "Reports", icon: ChartIcon, band: "reports", modules: [reports] },
 ];
 
 /** Account pages, reached from the avatar menu and the command menu. */
 export const ACCOUNT_LINKS = [
   { label: "Profile", href: "/dashboard/settings/profile" },
-  { label: "Company", href: "/dashboard/settings/organization" },
-  { label: "Users", href: "/dashboard/settings/access-control" },
+  { label: "Company profile", href: "/dashboard/settings/organization" },
+  { label: "Roles & permissions", href: "/dashboard/settings/access-control" },
 ] as const;
 
 /** Shown to managers and above: anyone who can see billing (billing.read). */
 export const BILLING_LINK = { label: "Billing and plan", href: "/dashboard/settings/billing" } as const;
-
-/** Roles that see admin-only chrome (settings, account pages, payroll on home). */
-export const FULL_ADMIN_ROLES = ["admin", "super_admin", "hr_manager"] as const;

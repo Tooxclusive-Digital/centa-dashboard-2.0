@@ -1,5 +1,4 @@
-import recorded from "./fixtures/api.json";
-import { expect, overlayState, settle, test } from "./support/app";
+import { expect, overlayState, settle, signInAs, test } from "./support/app";
 
 /*
  * Dialogs and sheets (src/shared/ui/overlay). These pin down what broke in
@@ -61,7 +60,7 @@ test("a dialog is modal, keeps focus, and works with a select inside", async ({ 
 });
 
 test("dialogs from a table row open, take input and give focus back", async ({ page }) => {
-  await page.goto("/dashboard/employees/groups");
+  await page.goto("/dashboard/org/structure/teams");
   await expect(page.locator("tbody tr").first()).toBeVisible();
 
   // The row menu opens its dialogs directly: no hidden trigger buttons.
@@ -154,32 +153,15 @@ test("on a narrow screen the menu opens as a sheet and a link closes it", async 
   await settle(page);
   expect((await overlayState(page)).rect).toMatchObject({ left: 12, top: 12 });
   const menu = page.locator("[data-overlay-panel]");
-  await menu.getByRole("button", { name: /Team/ }).click();
+  await menu.getByRole("button", { name: /Home$/ }).click();
   await menu.getByRole("link", { name: /Approvals/ }).click();
   await expect(page).toHaveURL(/\/dashboard\/approvals/);
   await expect.poll(async () => (await overlayState(page)).count).toBe(0);
 });
 
-/** Signed in as an employee: the portal, without the dashboard. */
-async function signInAsEmployee(page: import("@playwright/test").Page) {
-  const session = recorded.session;
-  // The recording keeps the permissions as a JSON string.
-  const raw = session.permissions as unknown;
-  const keys: string[] = typeof raw === "string" ? JSON.parse(raw) : (raw as string[]);
-  await page.route("**/api/auth/session", (route) =>
-    route.fulfill({
-      json: {
-        ...session,
-        user: { ...session.user, role: "employee" },
-        permissions: keys.filter((key) => key !== "dashboard.login"),
-      },
-    }),
-  );
-}
-
 test("on a phone, More opens as a bottom sheet", async ({ page }) => {
   // The tab bar is the portal's, for people without the dashboard.
-  await signInAsEmployee(page);
+  await signInAs(page, "employee");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ess/leave");
   await page.getByRole("button", { name: /more/i }).last().click();

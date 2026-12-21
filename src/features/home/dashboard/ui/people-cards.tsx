@@ -294,7 +294,7 @@ export function DepartmentsCard({
           ))}
         </ul>
       )}
-      <CardLink href="/dashboard/company/org-chart" className="mt-auto self-start">
+      <CardLink href="/dashboard/org/org-chart" className="mt-auto self-start">
         Open org chart
       </CardLink>
     </DashboardCard>

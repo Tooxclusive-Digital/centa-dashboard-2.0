@@ -13,6 +13,7 @@ import {
   type NavSection,
 } from "../config/admin-nav";
 import { DASHBOARD_USER_NAV } from "../config/app-nav";
+import { visibleSettings } from "../config/settings-nav";
 
 /** Workspace home pages only match themselves; other links also match sub-routes. */
 export function matchesPath(pathname: string, href: string) {
@@ -50,11 +51,15 @@ export type AdminNav = {
   activeHref: string | null;
 };
 
-/** Filters a nav config by permission and works out the active link. */
+/**
+ * Filters a nav config by permission and works out the active link. An
+ * area's settings stay only for admins and HR who may open them.
+ */
 export function buildNav(
   config: readonly NavSection[],
   permissions: string[],
   pathname: string,
+  role?: unknown,
 ): AdminNav {
   const sections: NavSection[] = [];
 
@@ -79,7 +84,9 @@ export function buildNav(
       modules.push({ ...mod, children });
     }
 
-    if (modules.length) sections.push({ ...section, modules });
+    if (modules.length) {
+      sections.push({ ...section, modules, settings: visibleSettings(section.settings ?? undefined, role, permissions) });
+    }
   }
 
   // Flatten for active-route matching and search.
@@ -130,9 +137,10 @@ export function useAdminNav(): AdminNav {
     () => (session?.permissions ?? []) as string[],
     [session?.permissions],
   );
+  const role = session?.user?.role;
 
   return useMemo(
-    () => buildNav(DASHBOARD_USER_NAV, permissions, pathname),
-    [permissions, pathname],
+    () => buildNav(DASHBOARD_USER_NAV, permissions, pathname, role),
+    [permissions, pathname, role],
   );
 }

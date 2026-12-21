@@ -30,14 +30,7 @@ export function canUseDashboard(role: unknown): boolean {
 }
 
 /** Admins, super admins and HR managers: they see settings and account pages. */
-export function isFullAdminRole(role: unknown): boolean {
-  const roles = Array.isArray(role) ? role : [role];
-  return roles.some(
-    (r) =>
-      typeof r === "string" &&
-      (FULL_ADMIN_ROLES as readonly string[]).includes(r.trim().toLowerCase()),
-  );
-}
+export { isFullAdminRole } from "./settings-nav";
 
 const [ESS_TOP, ...PERSONAL_SECTIONS] = ESS_NAV;
 
@@ -89,10 +82,10 @@ const MY_HR: NavModule = {
   ],
 };
 
-const MY_HR_AREA: NavArea = { key: "myhr", label: "My HR", icon: UserIcon, modules: [MY_HR] };
-const afterYours = ADMIN_NAV.findIndex((area) => area.key === "team") + 1;
+const MY_HR_AREA: NavArea = { key: "myhr", label: "My HR", icon: UserIcon, band: "you", modules: [MY_HR] };
+const afterYours = ADMIN_NAV.findIndex((area) => area.band !== "you");
 
-/** Home, Messages and Team, then your own HR, then the company's areas. */
+/** Your own areas (Home, and Messages in the top bar), then your own HR, then the company's. */
 export const DASHBOARD_USER_NAV: readonly NavArea[] = [
   ...ADMIN_NAV.slice(0, afterYours),
   MY_HR_AREA,

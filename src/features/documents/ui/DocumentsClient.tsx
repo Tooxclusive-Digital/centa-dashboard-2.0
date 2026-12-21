@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import { DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
@@ -9,7 +11,6 @@ import type { FolderItem } from "../types/documents.type";
 import { FileTable } from "./FileTable";
 import { FolderDialog } from "./FolderDialog";
 import { FolderList } from "./FolderList";
-import { UploadDocumentDialog } from "./UploadDocumentDialog";
 
 type FolderNode = FolderItem & { children?: FolderNode[] };
 
@@ -27,39 +28,50 @@ export default function DocumentsClient() {
   const { folders, isPending, failed, refetch, activeFolderId, setActiveFolderId } = useFolders();
   const nodes = folders as FolderNode[];
   const activeFolder = findFolderById(nodes, activeFolderId);
+  const filesRef = useRef<HTMLDivElement>(null);
+
+  /** Only when the first file has scrolled away under the top bar. */
+  const toTop = () => {
+    const files = filesRef.current;
+    if (!files) return;
+    const bar = parseFloat(getComputedStyle(files).scrollMarginTop);
+    if (files.getBoundingClientRect().top < bar) files.scrollIntoView({ block: "start" });
+  };
 
   return (
     <>
-      <PageHeader title="Documents">
-        <FolderDialog mode="create" />
-        <UploadDocumentDialog folderId={activeFolderId} />
-      </PageHeader>
+      <PageHeader title="Docs" />
 
       {isPending ? (
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
-          <Skeleton className="h-[420px] rounded-[20px] xl:col-span-4" />
-          <Skeleton className="h-[420px] rounded-[20px] xl:col-span-8" />
-        </div>
+        <Skeleton className="h-[480px] rounded-[20px]" />
       ) : failed ? (
-        <LoadError message="Documents didn’t load." onRetry={() => refetch()} />
+        <LoadError message="Docs didn’t load." onRetry={() => refetch()} />
       ) : nodes.length === 0 ? (
-        <DashboardCard title="No folders yet">
+        <DashboardCard title="No folders yet" action={<FolderDialog mode="create" />}>
           <EmptyNote>Create a folder to start storing company files.</EmptyNote>
         </DashboardCard>
       ) : (
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12">
+        // One frame, two halves: they start and end together. Clipped rather than
+        // hidden, or the rows that stay put while you scroll wouldn't.
+        <div className="overflow-clip rounded-[20px] border border-line-soft bg-white lg:grid lg:min-h-[480px] lg:grid-cols-[320px_minmax(0,1fr)]">
           <FolderList
-            className="xl:col-span-4"
+            className="border-b border-line-soft lg:border-b-0 lg:border-r"
             folders={nodes}
             activeFolderId={activeFolderId}
-            onSelectFolder={setActiveFolderId}
+            onSelectFolder={(id) => {
+              toTop();
+              setActiveFolderId(id);
+            }}
           />
-          <section className="min-w-0 xl:col-span-8">
-            <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
-              {activeFolder?.name ?? "Files"}
-            </h2>
-            <FileTable files={activeFolder?.files ?? []} />
-          </section>
+          <div ref={filesRef} className="min-w-0 scroll-mt-14">
+            <FileTable
+              key={activeFolderId}
+              folderId={activeFolderId}
+              title={activeFolder?.name ?? "Files"}
+              files={activeFolder?.files ?? []}
+              toTop={toTop}
+            />
+          </div>
         </div>
       )}
     </>

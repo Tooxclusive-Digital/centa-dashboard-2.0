@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Asset approvals moved to Settings; old links and bookmarks still land there. */
+/** Asset approvals are a tab of People settings; old links and bookmarks still land there. */
 export default function Page() {
-  redirect("/dashboard/settings/asset-approvals");
+  redirect("/dashboard/org/settings/asset-approvals");
 }

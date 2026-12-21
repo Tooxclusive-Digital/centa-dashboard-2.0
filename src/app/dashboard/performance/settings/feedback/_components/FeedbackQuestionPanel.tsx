@@ -91,6 +91,7 @@ export default function FeedbackQuestionManager() {
       {/* Right Column: Questions Table */}
       <div className="md:col-span-3 space-y-4">
         <PageHeader
+          section
           title={
             selectedType ? selectedType.replace(/_/g, " ") : "Select a type"
           }

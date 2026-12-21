@@ -23,8 +23,9 @@ export function useNextPayDate(options?: { staleTime?: number }) {
     queryFn: async () => {
       try {
         const res = await axios.get("/api/pay-schedules/next-pay-date");
-        const raw = res.data?.data as string | null | undefined;
-        return raw ? raw.slice(0, 10) : "";
+        const raw: unknown = res.data?.data;
+        // Anything but a date string means there's no next pay date.
+        return typeof raw === "string" ? raw.slice(0, 10) : "";
       } catch (error) {
         if (isAxiosError(error) && error.response?.status === 403) return "";
         throw error;

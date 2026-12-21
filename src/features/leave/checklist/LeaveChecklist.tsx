@@ -16,14 +16,14 @@ export default function LeaveChecklist() {
       label: "Leave settings",
       description: "Configure global time-off rules and defaults.",
       icon: FaCogs,
-      url: "/dashboard/leave/settings",
+      url: "/dashboard/time/settings/leave",
       tags: ["extra"],
     },
     leave_types_policies: {
       label: "Leave types and policies",
       description: "Define leave categories and entitlement rules.",
       icon: FaClipboardList,
-      url: "/dashboard/leave/settings/types-policies",
+      url: "/dashboard/time/settings/leave-types",
       tags: ["extra"],
     },
     holidays: {
