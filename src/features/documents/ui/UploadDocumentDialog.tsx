@@ -42,9 +42,14 @@ const documentSchema = z.object({
 
 type DocumentFormData = z.infer<typeof documentSchema>;
 
+/** Sits with the open folder's files, and names the folder the file goes into. */
 export function UploadDocumentDialog({
   folderId,
-}: { folderId?: string | null } = {}) {
+  folderName,
+}: {
+  folderId: string | null;
+  folderName: string;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const form = useForm<DocumentFormData>({
@@ -84,14 +89,14 @@ export function UploadDocumentDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button disabled={!folderId}>
+        <Button size="sm" className="h-8 shadow-none" disabled={!folderId}>
           <UploadIcon />
           Upload file
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Upload file</DialogTitle>
+          <DialogTitle className="break-words">Upload to {folderName}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>

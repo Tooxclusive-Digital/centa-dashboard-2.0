@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/shared/ui/button";
-import { DashboardCard, EmptyNote } from "@/shared/ui/dashboard-card";
+import { EmptyNote } from "@/shared/ui/dashboard-card";
 import { focusRing } from "@/shared/ui/focus-ring";
 import {
   ChevronDownIcon,
@@ -14,12 +14,12 @@ import {
   PencilIcon,
   TrashIcon,
 } from "@/shared/ui/icons";
-import { Input } from "@/shared/ui/input";
 import { RowActions } from "@/shared/ui/row-actions";
 
 import type { FolderItem } from "../types/documents.type";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 import { FolderDialog } from "./FolderDialog";
+import { COLUMN_ROW, FOLDERS_STICKY, LIST_ROW, MORE_BELOW, PaneHead } from "./pane";
 
 type FolderNode = FolderItem & { children?: FolderNode[] };
 
@@ -30,6 +30,7 @@ const matches = (node: FolderNode, query: string): boolean =>
 function FolderRow({
   folder,
   depth,
+  nested,
   query,
   activeFolderId,
   onSelectFolder,
@@ -38,6 +39,8 @@ function FolderRow({
 }: {
   folder: FolderNode;
   depth: number;
+  /** Some folder holds others, so every row leaves room for the arrow. */
+  nested: boolean;
   query: string;
   activeFolderId: string | null;
   onSelectFolder: (id: string) => void;
@@ -55,36 +58,44 @@ function FolderRow({
     <li>
       <div
         className={cn(
-          "flex items-center gap-1 rounded-xl pr-1 transition-colors",
+          "flex items-center border-b border-line-faint pr-2 transition-colors",
+          LIST_ROW,
           isActive ? "bg-primary-soft" : "hover:bg-subtle",
         )}
-        style={{ paddingLeft: 4 + depth * 16 }}
+        style={{ paddingLeft: (nested ? 8 : 16) + depth * 20 }}
       >
-        {hasChildren ? (
-          <button
-            type="button"
-            aria-label={isOpen ? `Collapse ${folder.name}` : `Expand ${folder.name}`}
-            onClick={() => onToggle(depth, folder.id)}
-            className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-3", focusRing)}
-          >
-            <Chevron className="size-4" strokeWidth={2} />
-          </button>
-        ) : (
-          <span className="size-7 shrink-0" />
-        )}
+        {nested ? (
+          hasChildren ? (
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-label={isOpen ? `Collapse ${folder.name}` : `Expand ${folder.name}`}
+              onClick={() => onToggle(depth, folder.id)}
+              className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-3", focusRing)}
+            >
+              <Chevron className="size-4" strokeWidth={2} />
+            </button>
+          ) : (
+            <span className="size-7 shrink-0" />
+          )
+        ) : null}
 
         <button
           type="button"
           aria-current={isActive ? "true" : undefined}
           onClick={() => onSelectFolder(folder.id)}
-          className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-2.5 text-left", focusRing)}
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/40"
         >
           <FolderIcon className={cn("size-[18px] shrink-0", isActive ? "text-primary" : "text-ink-3")} />
-          <span className={cn("truncate text-sm font-medium", isActive ? "text-primary" : "text-ink")}>
+          <span
+            title={folder.name}
+            className={cn("truncate text-sm font-medium", isActive ? "text-primary" : "text-ink")}
+          >
             {folder.name}
           </span>
-          <span className="ml-auto shrink-0 pl-2 text-[13px] tabular-nums text-ink-3">
+          <span className="ml-auto shrink-0 px-2 text-[13px] tabular-nums text-ink-3">
             {folder.files.length}
+            <span className="sr-only">{folder.files.length === 1 ? " file" : " files"}</span>
           </span>
         </button>
 
@@ -119,12 +130,13 @@ function FolderRow({
       </div>
 
       {hasChildren && isOpen ? (
-        <ul className="mt-0.5 flex flex-col gap-0.5">
+        <ul>
           {children.map((child) => (
             <FolderRow
               key={child.id}
               folder={child}
               depth={depth + 1}
+              nested={nested}
               query={query}
               activeFolderId={activeFolderId}
               onSelectFolder={onSelectFolder}
@@ -138,6 +150,7 @@ function FolderRow({
   );
 }
 
+/** The left half of Docs: every folder, with how many files each holds. */
 export function FolderList({
   folders,
   activeFolderId,
@@ -149,6 +162,8 @@ export function FolderList({
   onSelectFolder: (id: string) => void;
   className?: string;
 }) {
+  const titleId = useId();
+  const nested = folders.some((folder) => folder.children?.length);
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
@@ -171,31 +186,56 @@ export function FolderList({
   );
 
   return (
-    <DashboardCard title="Folders" className={className}>
-      <Input
-        aria-label="Search folders"
-        placeholder="Search folders"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      {visible.length ? (
-        <ul className="-mx-1 flex flex-col gap-0.5 xl:max-h-[calc(100vh-340px)] xl:overflow-y-auto">
-          {visible.map((folder) => (
-            <FolderRow
-              key={folder.id}
-              folder={folder}
-              depth={0}
-              query={query}
-              activeFolderId={activeFolderId}
-              onSelectFolder={onSelectFolder}
-              openKeys={openKeys}
-              onToggle={toggle}
-            />
-          ))}
-        </ul>
-      ) : (
-        <EmptyNote>No folders match that search.</EmptyNote>
-      )}
-    </DashboardCard>
+    <section aria-labelledby={titleId} className={cn("min-w-0", className)}>
+      <div className={cn("flex flex-col", FOLDERS_STICKY)}>
+        <PaneHead
+          id={titleId}
+          title="Folders"
+          search={search}
+          onSearch={setSearch}
+          searchLabel="Search folders"
+          searchClassName="w-[180px]"
+        />
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-between border-b border-line-faint bg-subtle pr-4 text-[13px] font-semibold text-ink-2",
+            nested ? "pl-9" : "pl-4",
+            COLUMN_ROW,
+          )}
+        >
+          <span aria-hidden="true">Name</span>
+          {/* Level with the files' own upload button. */}
+          <FolderDialog
+            mode="create"
+            trigger={
+              <Button variant="outline" size="sm" className="h-8">
+                <FolderIcon />
+                New folder
+              </Button>
+            }
+          />
+        </div>
+        {visible.length ? (
+          // On a phone the files come below, so a long list shows five and a half and scrolls.
+          <ul className={cn("max-h-[286px] min-h-0 overflow-y-auto lg:max-h-none", MORE_BELOW)}>
+            {visible.map((folder) => (
+              <FolderRow
+                key={folder.id}
+                folder={folder}
+                depth={0}
+                nested={nested}
+                query={query}
+                activeFolderId={activeFolderId}
+                onSelectFolder={onSelectFolder}
+                openKeys={openKeys}
+                onToggle={toggle}
+              />
+            ))}
+          </ul>
+        ) : (
+          <EmptyNote>No folders match that search.</EmptyNote>
+        )}
+      </div>
+    </section>
   );
 }
