@@ -170,6 +170,10 @@ OverlayDescription.displayName = "OverlayDescription";
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const noSubscription = () => () => {};
+const inBrowser = () => true;
+const onServer = () => false;
+
 /** Longest closing animation, so a missed animationend can't leave it stuck. */
 const CLOSE_FALLBACK_MS = 400;
 
@@ -198,9 +202,10 @@ export const OverlayContent = React.forwardRef<HTMLDivElement, OverlayContentPro
   ) => {
     const { open, setOpen, titleId, descriptionId, hasDescription } = useOverlay("Content");
 
-    // Portals need the browser; render nothing on the server.
-    const [mounted, setMounted] = React.useState(false);
-    React.useEffect(() => setMounted(true), []);
+    // Portals need the browser; render nothing on the server. In the browser
+    // it's there from the first render, so one overlay can follow another
+    // without the page showing between them.
+    const mounted = React.useSyncExternalStore(noSubscription, inBrowser, onServer);
 
     // Stay on screen through the closing animation. Worked out during render
     // so it never unmounts for a frame between "closed" and "closing".

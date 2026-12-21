@@ -30,7 +30,6 @@ import {
   CULTURE_SETTINGS,
   DOCUMENTS_SETTINGS,
   HIRING_SETTINGS,
-  LEARNING_SETTINGS,
   ORG_SETTINGS,
   PAY_SETTINGS,
   PERFORMANCE_SETTINGS,
@@ -306,14 +305,16 @@ const documents: NavModule = {
   unlisted: settingsPages(DOCUMENTS_SETTINGS),
 };
 
-/** Courses and training: coming soon. */
+/**
+ * Courses made by Centa: assigning them and who has finished. Taking your own
+ * is in My HR (My learning).
+ */
 const learning: NavModule = {
   key: "learning",
   label: "Learn",
   href: "/dashboard/learning",
   icon: GraduationCapIcon,
-  permissions: [LOGIN],
-  unlisted: settingsPages(LEARNING_SETTINGS),
+  permissions: [LOGIN, "learning.manage"],
 };
 
 /**
@@ -347,8 +348,8 @@ const reports: NavModule = {
  *
  * Panels hold pages only. Each area's settings are one page with tabs
  * (settings-nav.ts), linked at the foot of its panel for admins and HR. An
- * area with one page and nothing under it (Docs, Learn) is a plain link,
- * and its settings open from Settings › Modules.
+ * area with one page and nothing under it (Docs, Learn) is a plain link:
+ * Docs' settings open from Settings › Modules, and Learn has none.
  */
 export const ADMIN_NAV: readonly NavArea[] = [
   {
@@ -418,14 +419,13 @@ export const ADMIN_NAV: readonly NavArea[] = [
     settings: PERFORMANCE_SETTINGS,
     modules: [performance],
   },
-  // One page each, so plain links; their settings open from Settings › Modules.
+  // One page each, so plain links; Docs' settings open from Settings › Modules.
   {
     key: "learning",
     label: "Learn",
     icon: GraduationCapIcon,
    
     band: "talent",
-    settings: LEARNING_SETTINGS,
     modules: [learning],
   },
   {

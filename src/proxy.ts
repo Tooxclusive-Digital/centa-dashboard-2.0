@@ -36,7 +36,6 @@ export const config = {
     "/dashboard/documents/settings/:path*",
     "/dashboard/recruitment/settings/:path*",
     "/dashboard/performance/settings/:path*",
-    "/dashboard/learning/settings/:path*",
     "/dashboard/time/settings/:path*",
     "/dashboard/payroll/settings/:path*",
   ],

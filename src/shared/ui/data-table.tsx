@@ -82,6 +82,9 @@ interface DataTableProps<TData, TValue> {
   /** optional */
   showSearch?: boolean;
 
+  /** What a row is known by, so a tick stays with it when the rows given change. */
+  getRowId?: (row: TData) => string;
+
   /** ✅ selection */
   enableSelection?: boolean; // default false
   selectionActions?: DataTableSelectionAction<TData>[]; // actions shown when any selected
@@ -169,6 +172,7 @@ export function DataTable<TData, TValue>({
 
   showSearch = true,
 
+  getRowId,
   enableSelection = false,
   selectionActions = [],
 
@@ -256,7 +260,7 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data: searched,
     columns: finalColumns,
-    getRowId: (row, index) => rowIds.get(row) ?? String(index),
+    getRowId: (row, index) => getRowId?.(row) ?? rowIds.get(row) ?? String(index),
 
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
@@ -301,11 +305,11 @@ export function DataTable<TData, TValue>({
       toolbarRight ||
       hasSelection ? (
         <div className="flex w-full flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
+          <div className={`flex items-center gap-2 ${hasSelection ? "flex-wrap" : ""}`}>
             {toolbarLeft}
 
             {hasSelection && selectionActions.length > 0 ? (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm text-ink-3">
                   {selectedRows.length} selected
                 </span>

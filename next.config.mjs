@@ -73,6 +73,8 @@ const nextConfig = {
       ["/dashboard/employees/offboarding-process", "/dashboard/org/settings/offboarding-process"],
       ["/dashboard/settings/asset-approvals", "/dashboard/org/settings/asset-approvals"],
       ["/dashboard/settings/announcements", "/dashboard/culture/settings/posts"],
+      // Learn has no settings: a course's rules are on the course.
+      ["/dashboard/learning/settings/:path*", "/dashboard/learning"],
       ["/dashboard/settings/expense-configuration", "/dashboard/payroll/settings/reimbursement-approvals"],
       ["/dashboard/recruitment/pipelines", "/dashboard/recruitment/settings/pipeline"],
       ["/dashboard/recruitment/scorecards", "/dashboard/recruitment/settings/scorecards"],

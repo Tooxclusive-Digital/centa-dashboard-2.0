@@ -1,0 +1,85 @@
+/* On a slide, so in em like the rest of it. */
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+}
+.answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  width: 100%;
+  min-height: 5.4em;
+  padding: 1em 1.8em;
+  border: 0.16em solid #d8d2c4;
+  border-radius: 1.2em;
+  background: #fff;
+  text-align: left;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.answer span {
+  font-size: 1.68em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.answer svg {
+  flex: none;
+  width: 2em;
+  height: 2em;
+}
+.answer:not(:disabled) {
+  cursor: pointer;
+}
+.answer:not(:disabled):hover {
+  border-color: #00626f;
+  background: #f1f8f9;
+}
+.answer.right {
+  border-color: #166443;
+  background: #e2f4ea;
+  color: #11573a;
+}
+.answer.wrong {
+  border-color: #c8283d;
+  background: #fff1f2;
+  color: #8f1d2c;
+}
+.off {
+  color: #6b7785;
+}
+.says {
+  margin-top: 1.1em;
+  padding: 0.85em 1.1em;
+  border-radius: 0.75em;
+  font-size: 1.5em;
+  line-height: 1.42;
+}
+.says strong {
+  font-weight: 700;
+}
+.saysRight {
+  background: #d3eedd;
+  color: #11573a;
+}
+.saysWrong {
+  background: #ffe1e4;
+  color: #8f1d2c;
+}
+
+@container (max-width: 860px) or (max-height: 430px) {
+  .answers {
+    gap: 0.7em;
+  }
+  .answer {
+    min-height: 3.5em;
+    padding: 0.8em 1em;
+    border-radius: 0.95em;
+  }
+  .answer span,
+  .says {
+    font-size: 1.04em;
+  }
+}

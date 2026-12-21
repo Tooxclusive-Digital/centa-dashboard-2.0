@@ -144,7 +144,7 @@ test("Docs and Learn are plain links, with no panel", async ({ page }) => {
   await rail.getByRole("link", { name: "Learn" }).click();
   await expect(page).toHaveURL(/\/dashboard\/learning$/);
   await expect(page.getByRole("heading", { level: 1, name: "Learn" })).toBeVisible();
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByPlaceholder("Search courses")).toBeVisible();
   await expect(sidebar.getByRole("region")).toHaveCount(0);
 });
 

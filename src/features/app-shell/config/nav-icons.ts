@@ -14,6 +14,7 @@ import {
   FolderIcon,
   FunnelIcon,
   GiftIcon,
+  GraduationCapIcon,
   GridIcon,
   HeartIcon,
   HistoryIcon,
@@ -136,6 +137,7 @@ export const NAV_CHILD_ICONS: Record<string, IconComponent> = {
 
   // My HR
   "Profile and payslips": UserIcon,
+  "My learning": GraduationCapIcon,
   Leave: CalendarIcon,
   Reimbursements: ReceiptIcon,
   Benefits: GiftIcon,

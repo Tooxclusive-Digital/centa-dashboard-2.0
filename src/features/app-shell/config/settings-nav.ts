@@ -166,29 +166,6 @@ export const PERFORMANCE_SETTINGS: ModuleSettings = {
   ],
 };
 
-export const LEARNING_SETTINGS: ModuleSettings = {
-  key: "learning",
-  module: "Learn",
-  moduleHref: "/dashboard/learning",
-  description: "Courses, the training everyone must do, and certificates.",
-  permissions: [LOGIN],
-  tabs: [
-    {
-      key: "course-catalogue",
-      label: "Course catalogue",
-      href: "/dashboard/learning/settings/course-catalogue",
-      soon: true,
-    },
-    {
-      key: "mandatory-training",
-      label: "Mandatory training",
-      href: "/dashboard/learning/settings/mandatory-training",
-      soon: true,
-    },
-    { key: "certificates", label: "Certificates", href: "/dashboard/learning/settings/certificates", soon: true },
-  ],
-};
-
 export const TIME_SETTINGS: ModuleSettings = {
   key: "time",
   module: "Time",
@@ -276,7 +253,6 @@ export const MODULE_SETTINGS: readonly ModuleSettings[] = [
   TIME_SETTINGS,
   HIRING_SETTINGS,
   PERFORMANCE_SETTINGS,
-  LEARNING_SETTINGS,
   PAY_SETTINGS,
   DOCUMENTS_SETTINGS,
 ];

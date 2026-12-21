@@ -1,0 +1,626 @@
+/*
+ * A slide is one page of a presentation: 80em wide and 45em tall, with its em
+ * set from the width it's given. The same slide fills a screen or sits in a
+ * list as a thumbnail. In a narrow or short player it stops being a page and
+ * reads top to bottom instead (see the end). Those rules ask about height, so
+ * they only see the player's stage, the one container with a height.
+ */
+
+.frame {
+  container-type: inline-size;
+  width: 100%;
+}
+.slide {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  color: #14212b;
+  background: #fbf7ef;
+  font-size: 1.25cqw;
+  line-height: 1.4;
+  text-align: left;
+}
+.slide * {
+  min-width: 0;
+}
+.slide h1,
+.coverWords p {
+  font-family: var(--font-bricolage), var(--font-figtree), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  outline: none;
+  text-wrap: balance;
+}
+
+/* --- First slide: what this is, on the course's ground --- */
+
+.intro {
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--ground);
+  color: #fbf7ef;
+}
+.introWords {
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  width: 46em;
+  min-height: 0;
+  padding: 3em 0 2.4em 4.5em;
+}
+.code {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  color: rgb(251 247 239 / 0.78);
+  font-size: 1.35em;
+}
+.code b {
+  flex: none;
+  padding: 0.14em 0.62em;
+  border-radius: 0.4em;
+  background: #ffb54d;
+  color: #14212b;
+  font-weight: 700;
+}
+.introTitle {
+  margin-top: 0.38em;
+  font-size: 4.5em;
+}
+.aim {
+  margin-top: 1em;
+  color: rgb(251 247 239 / 0.86);
+  font-size: 1.55em;
+  line-height: 1.45;
+}
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.5em;
+  margin-top: 1.7em;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+.flow li {
+  position: relative;
+  padding: 0.35em 0.95em;
+  border-radius: 99em;
+  background: rgb(255 255 255 / 0.13);
+}
+.flow li + li::before {
+  content: "→";
+  position: absolute;
+  left: -1.18em;
+  color: rgb(251 247 239 / 0.6);
+  font-weight: 400;
+}
+.flow li[aria-current] {
+  background: #ffb54d;
+  color: #14212b;
+}
+/* The lesson's first screen, running off the corner. */
+.peek {
+  position: absolute;
+  top: 6em;
+  left: 52em;
+  width: 46em;
+}
+.band {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 1.7em 4.5em;
+  background: color-mix(in srgb, var(--ground), #000 28%);
+}
+.band > div + div {
+  padding-left: 1.6em;
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+}
+.band > div {
+  padding-right: 1.2em;
+}
+.band dt {
+  color: rgb(251 247 239 / 0.7);
+  font-size: 1.05em;
+}
+.band dd {
+  margin-top: 0.15em;
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* --- A step: its points, and the screen they happen on --- */
+
+.step {
+  grid-template-columns: 34em minmax(0, 1fr);
+}
+.stepWords {
+  display: grid;
+  align-items: center;
+  height: 45em;
+  padding: 2.6em 2.6em 2.6em 3.6em;
+}
+.kicker {
+  color: #00626f;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+.title {
+  margin-top: 0.25em;
+  font-size: 2.9em;
+}
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72em;
+  margin-top: 1.15em;
+  font-size: 1.36em;
+}
+.points li {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  gap: 0.7em;
+  margin: -0.28em -0.5em;
+  padding: 0.28em 0.5em;
+  border-radius: 0.6em;
+  transition: background-color 160ms ease;
+}
+.points b {
+  display: grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  background: #ffb54d;
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1;
+}
+.points strong,
+.tip strong,
+.careful strong {
+  font-weight: 700;
+}
+.points .pointOn {
+  background: #fff1d6;
+}
+.careful,
+.tip {
+  margin-top: 1.25em;
+  font-size: 1.16em;
+  line-height: 1.42;
+}
+.careful {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7em;
+  padding: 0.8em 1em;
+  border-radius: 0.8em;
+  background: #ffe9ea;
+  color: #7d1826;
+}
+.careful svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.tip {
+  padding-top: 1em;
+  border-top: 1px solid #e3dccd;
+  color: #4a5866;
+}
+.tip strong {
+  color: #14212b;
+}
+.art {
+  display: grid;
+  align-items: center;
+  height: 45em;
+  padding: 2em 2.6em;
+  background: #d5e8ea;
+}
+
+/* --- A bold panel, with what matters large beside it --- */
+
+.panel {
+  --panel: 27em;
+  grid-template-columns: var(--panel) minmax(0, 1fr);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--panel);
+  background: var(--side);
+}
+.panelSide {
+  z-index: 1;
+  height: 45em;
+  padding: 4.2em 2.6em 3em 3.6em;
+  color: #fff;
+}
+.panelSide h1 {
+  font-size: 4em;
+}
+.panelSide p {
+  margin-top: 1.1em;
+  color: rgb(255 255 255 / 0.84);
+  font-size: 1.4em;
+}
+.watermark {
+  position: absolute;
+  bottom: -5em;
+  left: 9.5em;
+  overflow: hidden;
+  width: 17.5em;
+  color: #fff;
+  opacity: 0.13;
+}
+.watermark svg {
+  width: 21em;
+  height: 21em;
+}
+.panelBody {
+  display: grid;
+  align-items: center;
+  height: 45em;
+  padding: 3em 4em;
+}
+.ground {
+  --side: var(--ground);
+  --ink: #166443;
+  --soft: #e2f4ea;
+}
+.never {
+  --side: #a11d31;
+  --ink: #c8283d;
+  --soft: #ffe1e4;
+  background: #fff4f4;
+}
+.trouble {
+  --side: #7a4b00;
+  --ink: #7a4b00;
+  --soft: #fff1d6;
+}
+.rules {
+  --side: #1f4e9c;
+  background: #e8f0ff;
+}
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+}
+.items li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5em;
+  padding: 1.35em 1.6em;
+  border-radius: 1.3em;
+  background: #fff;
+  box-shadow: 0 0.1em 0.2em rgb(20 33 43 / 0.06);
+}
+.items svg {
+  width: 2.9em;
+  height: 2.9em;
+  padding: 0.65em;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+}
+.items span {
+  font-size: 1.72em;
+  font-weight: 500;
+  line-height: 1.32;
+}
+.callout {
+  margin-top: 1.6em;
+  padding: 1.35em 1.6em;
+  border-radius: 1.3em;
+  background: #ffe3b3;
+}
+.callout strong {
+  font-size: 1.65em;
+  font-weight: 700;
+}
+.callout p {
+  font-size: 1.4em;
+  line-height: 1.42;
+}
+.callout strong + p {
+  margin-top: 0.3em;
+}
+.fixes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+}
+.fixes > div {
+  display: grid;
+  grid-template-columns: 15em minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 1.3em;
+  background: #fff;
+  box-shadow: 0 0.1em 0.2em rgb(20 33 43 / 0.06);
+}
+.fixes dt,
+.fixes dd {
+  display: flex;
+  align-items: center;
+  padding: 1em 1.1em;
+  line-height: 1.35;
+}
+.fixes dt {
+  padding-left: 1.2em;
+  background: var(--soft);
+  color: #5d3900;
+  font-size: 1.36em;
+  font-weight: 700;
+}
+.fixes dd {
+  font-size: 1.44em;
+}
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.7em;
+}
+.panelBody .rule {
+  color: #14212b;
+  font-size: 2.3em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+.panelBody .rule strong {
+  background: #fff;
+}
+.panelBody .rule span {
+  font-size: 0.76em;
+}
+
+/* A question: the panel asks, the body answers. */
+.long .panelSide {
+  display: grid;
+  align-items: center;
+  padding-block: 3em;
+}
+.panel.long {
+  --panel: 33em;
+}
+.long .panelSide h1 {
+  margin-top: 0.4em;
+  font-size: 2.9em;
+  line-height: 1.16;
+}
+.long .panelSide p {
+  margin: 0;
+  color: #ffb54d;
+  font-weight: 600;
+}
+
+/* --- Covers, for lists --- */
+
+.cover {
+  align-items: center;
+  background: var(--ground);
+  color: #fbf7ef;
+}
+.coverPeek {
+  position: absolute;
+  top: 9em;
+  left: 46em;
+  width: 52em;
+  font-size: 1.15em;
+}
+.coverWords {
+  z-index: 1;
+  width: 46em;
+  padding: 3em 1em 3em 5em;
+}
+.coverWords b {
+  display: inline-block;
+  padding: 0.12em 0.6em;
+  border-radius: 0.38em;
+  background: #ffb54d;
+  color: #14212b;
+  font-size: 2.6em;
+  font-weight: 700;
+}
+.coverWords p {
+  margin-top: 0.4em;
+  font-size: 5.6em;
+}
+
+/* The corner of a screen, large enough to tell one lesson from another. */
+.corner {
+  display: block;
+  background: var(--ground);
+}
+.corner > * {
+  position: absolute;
+  top: 4em;
+  left: 5em;
+  width: 40em;
+  font-size: 2.1em;
+}
+
+/* --- Coming in --- */
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-stage]) .introWords > *,
+  :global([data-stage]) .stepWords > *,
+  :global([data-stage]) .panelSide > *,
+  :global([data-stage]) .panelBody > * {
+    animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  :global([data-stage]) .peek,
+  :global([data-stage]) .art > * {
+    animation: rise 560ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.4em;
+  }
+}
+
+/* --- On a phone, or in a short window: top to bottom, at a readable size --- */
+
+@container (max-width: 860px) or (max-height: 430px) {
+  .slide:not(.cover) {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    min-height: 100cqh;
+    font-size: 16px;
+  }
+  .slide h1.title,
+  .slide h1.introTitle,
+  .panelSide h1,
+  .long .panelSide h1 {
+    font-size: 1.85em;
+    line-height: 1.14;
+  }
+
+  .introWords {
+    display: block;
+    width: auto;
+    padding: 1.75em 1.25em 1.5em;
+  }
+  .slide h1.introTitle {
+    font-size: 2.2em;
+  }
+  .code,
+  .flow {
+    font-size: 0.94em;
+  }
+  .aim {
+    font-size: 1.06em;
+  }
+  .peek {
+    position: relative;
+    order: 1;
+    top: auto;
+    left: auto;
+    overflow: hidden;
+    flex: 1;
+    width: auto;
+    height: 13em;
+    padding: 0 0 0 1.25em;
+    font-size: 0.8em;
+  }
+  .peek > * {
+    width: 34em;
+  }
+  .band {
+    order: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9em 1em;
+    padding: 1.1em 1.25em 1.25em;
+  }
+  .band > div,
+  .band > div + div {
+    padding: 0;
+    border: 0;
+  }
+  .band dt {
+    font-size: 0.82em;
+  }
+  .band dd {
+    font-size: 0.95em;
+  }
+
+  .stepWords,
+  .art,
+  .panelSide,
+  .long .panelSide,
+  .panelBody {
+    display: block;
+    height: auto;
+  }
+  .art {
+    order: -1;
+    padding: 1.1em;
+    font-size: 0.8em;
+  }
+  .stepWords {
+    padding: 1.35em 1.25em 1.75em;
+  }
+  .kicker {
+    font-size: 0.9em;
+  }
+  .points {
+    gap: 0.85em;
+    margin-top: 1em;
+    font-size: 1.04em;
+  }
+  .careful,
+  .tip {
+    font-size: 0.98em;
+  }
+
+  .panel::before,
+  .watermark {
+    display: none;
+  }
+  .panelSide,
+  .long .panelSide {
+    padding: 1.6em 1.25em 1.5em;
+    background: var(--side);
+  }
+  .panelSide p,
+  .long .panelSide p {
+    font-size: 0.98em;
+  }
+  .panelSide p {
+    margin-top: 0.5em;
+  }
+  .panelBody {
+    padding: 1.25em 1.25em 1.75em;
+  }
+  .items,
+  .fixes {
+    gap: 0.75em;
+  }
+  .items li {
+    gap: 0.9em;
+    padding: 0.95em 1em;
+  }
+  .items svg {
+    width: 2.1em;
+    height: 2.1em;
+    padding: 0.45em;
+  }
+  .items span {
+    font-size: 1.04em;
+  }
+  .callout {
+    margin-top: 1em;
+    padding: 1em 1.1em;
+  }
+  .callout strong {
+    font-size: 1.06em;
+  }
+  .callout p {
+    font-size: 1em;
+  }
+  .fixes > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fixes dt,
+  .fixes dd {
+    padding: 0.7em 1em;
+    font-size: 1em;
+  }
+  .ruleList {
+    gap: 1.2em;
+  }
+  .panelBody .rule {
+    font-size: 1.3em;
+  }
+}
