@@ -30,14 +30,7 @@ export function canUseDashboard(role: unknown): boolean {
 }
 
 /** Admins, super admins and HR managers: they see settings and account pages. */
-export function isFullAdminRole(role: unknown): boolean {
-  const roles = Array.isArray(role) ? role : [role];
-  return roles.some(
-    (r) =>
-      typeof r === "string" &&
-      (FULL_ADMIN_ROLES as readonly string[]).includes(r.trim().toLowerCase()),
-  );
-}
+export { isFullAdminRole } from "./settings-nav";
 
 const [ESS_TOP, ...PERSONAL_SECTIONS] = ESS_NAV;
 

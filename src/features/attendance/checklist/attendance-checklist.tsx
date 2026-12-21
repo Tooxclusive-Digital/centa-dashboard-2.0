@@ -10,14 +10,14 @@ export default function AttendanceChecklist() {
       description:
         "Configure use of shifts, default start/end times and working days, late tolerance and early clock-in window, public-holiday blocking, overtime and half-day options, plus half-day duration.",
       icon: Settings,
-      url: "/dashboard/attendance/settings",
+      url: "/dashboard/time/settings/attendance",
       tags: ["extra"],
     },
     shift_management: {
       label: "Shift management",
       description: "Create and manage shift patterns and rules.",
       icon: CalendarRange,
-      url: "/dashboard/attendance/settings/shift-management",
+      url: "/dashboard/time/settings/shifts",
       tags: ["extra"],
     },
     assign_rota: {
@@ -31,7 +31,7 @@ export default function AttendanceChecklist() {
       label: "Office locations",
       description: "Add work sites for attendance and rota planning.",
       icon: MapPin,
-      url: "/dashboard/company/offices",
+      url: "/dashboard/org/structure/offices",
       tags: ["extra"],
     },
   };

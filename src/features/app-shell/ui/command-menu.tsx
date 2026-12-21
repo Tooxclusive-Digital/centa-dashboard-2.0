@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 
 import { REPORT_AREAS, reportsFor } from "@/features/reports/config/catalog";
-import { settingsItems } from "@/features/settings/config/settings.data";
 
 import {
   Command,
@@ -19,6 +18,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/shared/ui/dialog";
 import { ArrowRightIcon } from "@/shared/ui/icons";
 
 import { ACCOUNT_LINKS } from "../config/admin-nav";
+import { COMPANY_SETTINGS, SETTINGS_HREF, canSeeCompanySetting } from "../config/settings-nav";
 import type { AdminNav } from "../model/use-admin-nav";
 
 type Entry = { label: string; href: string; keywords: string };
@@ -43,16 +43,23 @@ export function CommandMenu({
   const router = useRouter();
   const { data: session } = useSession();
   const permissions = session?.permissions;
+  const role = session?.user?.role;
+  const { links, sections, rail } = nav;
 
   const groups = useMemo(() => {
     const byModule = new Map<string, Entry[]>();
-    for (const { module, link } of nav.links) {
+    for (const { module, link } of links) {
       const list = byModule.get(module.label) ?? [];
       list.push({
         label: link.label === module.label ? module.label : link.label,
         href: link.href,
-        keywords: `${module.label} ${link.label}`,
+        // The key too, so an old name finds a renamed area ("performance" finds Growth).
+        keywords: `${module.label} ${module.key} ${link.label}`,
       });
+      // A page of tabs (Structure): each tab by name, so "offices" finds it.
+      for (const tab of link.tabs ?? []) {
+        list.push({ label: tab.label, href: tab.href, keywords: `${module.label} ${link.label} ${tab.label}` });
+      }
       byModule.set(module.label, list);
     }
     // Each report by name, under Reports, so "variance" finds it.
@@ -68,27 +75,42 @@ export function CommandMenu({
       }
     }
     const out = Array.from(byModule, ([heading, entries]) => ({ heading, entries }));
-    const settings: Entry[] = announcementHref
+
+    // Each module's settings, a tab at a time, from the same config as the
+    // link at the foot of its panel (the nav keeps them for admins and HR).
+    for (const section of sections) {
+      const settings = section.settings;
+      if (!settings) continue;
+      const heading = `${settings.module} settings`;
+      out.push({
+        heading,
+        entries: settings.tabs.map((tab) => ({
+          label: tab.label,
+          href: tab.href,
+          keywords: `${heading} settings ${settings.module} ${settings.key} ${tab.keywords ?? ""}`,
+        })),
+      });
+    }
+
+    const account: Entry[] = announcementHref && !rail
       ? [{ label: "Feed", href: announcementHref, keywords: "announcements news posts shoutouts celebrations" }]
       : [];
     if (showAccountLinks) {
-      settings.unshift({ label: "Settings", href: "/dashboard/settings", keywords: "preferences" });
-      for (const l of ACCOUNT_LINKS) {
-        settings.push({ label: l.label, href: l.href, keywords: "account settings" });
-      }
-      // The rest of Settings, such as Asset approvals, which is in no menu.
-      for (const item of settingsItems) {
-        if (settings.some((entry) => entry.href === item.link)) continue;
-        settings.push({
-          label: item.title,
-          href: item.link,
-          keywords: `settings ${item.category} ${item.description}`,
-        });
+      account.unshift({ label: "Settings", href: SETTINGS_HREF, keywords: "preferences" });
+      account.push({ label: "Your profile", href: ACCOUNT_LINKS[0].href, keywords: "account name picture" });
+    }
+    // Settings › Company, and its pages' tabs.
+    for (const setting of COMPANY_SETTINGS) {
+      if (!canSeeCompanySetting(setting, role, permissions)) continue;
+      account.push({ label: setting.title, href: setting.href, keywords: `settings company ${setting.keywords ?? ""}` });
+      for (const tab of setting.tabs ?? []) {
+        if (tab.href === setting.href) continue;
+        account.push({ label: tab.label, href: tab.href, keywords: `settings ${setting.title}` });
       }
     }
-    if (settings.length) out.push({ heading: "Account", entries: settings });
+    if (account.length) out.push({ heading: "Settings", entries: account });
     return out;
-  }, [nav.links, showAccountLinks, announcementHref, permissions]);
+  }, [links, sections, rail, showAccountLinks, announcementHref, permissions, role]);
 
   const go = (href: string) => {
     onOpenChange(false);

@@ -49,7 +49,7 @@ export default function PerformanceTemplates() {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["templates"],
+    queryKey: ["performance-templates"],
     queryFn: fetchTemplates,
     enabled: Boolean(session?.backendTokens?.accessToken),
   });

@@ -84,7 +84,7 @@ export const ESS_NAV: readonly NavSection[] = [
     ],
   },
   {
-    label: "Growth",
+    label: "Performance",
     modules: [
       {
         key: "performance",

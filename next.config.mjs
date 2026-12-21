@@ -27,12 +27,14 @@ const nextConfig = {
     root: path.dirname(fileURLToPath(import.meta.url)),
   },
 
-  // Reports moved out of each module into one place (/dashboard/reports), and
-  // Holidays, Blocked days and Reserved days moved out of Leave settings.
-  // Old addresses, from bookmarks, emails and the help centre, still work.
+  // Reports moved out of each module into one place (/dashboard/reports);
+  // Holidays, Blocked days and Reserved days moved out of Leave settings;
+  // Company left the menu (its pages went to Org and Settings) and each
+  // module's settings became one page with tabs. Old addresses, from
+  // bookmarks, emails and the help centre, still work.
   async redirects() {
     const moved = [
-      ["/dashboard/payroll/reports", "/dashboard/reports?area=payroll"],
+      ["/dashboard/payroll/reports", "/dashboard/reports/payroll"],
       ["/dashboard/payroll/reports/summary", "/dashboard/payroll/history"],
       ["/dashboard/payroll/reports/summary/approvals/:id", "/dashboard/payroll/history/:id"],
       ["/dashboard/payroll/reports/salary-report-monthly", "/dashboard/reports/payroll/salaries"],
@@ -45,25 +47,59 @@ const nextConfig = {
       ["/dashboard/payroll/reports/loan-summary", "/dashboard/reports/payroll/loans"],
       ["/dashboard/payroll/reports/loan-repayment", "/dashboard/reports/payroll/loan-repayments"],
       ["/dashboard/payroll/reports/reimbursement-report", "/dashboard/reports/expenses/reimbursements"],
-      ["/dashboard/attendance/reports", "/dashboard/reports?area=attendance"],
+      ["/dashboard/attendance/reports", "/dashboard/reports/attendance"],
       ["/dashboard/attendance/reports/attendance-summary", "/dashboard/reports/attendance/summary"],
       ["/dashboard/attendance/reports/department-summary", "/dashboard/reports/attendance/departments"],
       ["/dashboard/attendance/reports/shift-reports", "/dashboard/reports/attendance/shifts"],
       ["/dashboard/leave/settings/holidays", "/dashboard/leave/holidays"],
       ["/dashboard/leave/settings/blocked-days", "/dashboard/leave/blocked-days"],
       ["/dashboard/leave/settings/reserved-days", "/dashboard/leave/reserved-days"],
-      ["/dashboard/leave/reports", "/dashboard/reports?area=leave"],
+      ["/dashboard/leave/reports", "/dashboard/reports/leave"],
       ["/dashboard/leave/reports/leave-balance", "/dashboard/reports/leave/balances"],
       ["/dashboard/leave/reports/leave-utilization", "/dashboard/reports/leave/utilization"],
-      ["/dashboard/performance/reports", "/dashboard/reports?area=performance"],
+      ["/dashboard/performance/reports", "/dashboard/reports/performance"],
       ["/dashboard/performance/reports/appraisal-summary", "/dashboard/reports/performance/appraisals"],
       ["/dashboard/performance/reports/goal-achievement", "/dashboard/reports/performance/tasks"],
       ["/dashboard/performance/reports/feedback", "/dashboard/reports/performance/feedback"],
       ["/dashboard/performance/reports/competency-heatmap", "/dashboard/reports/performance/competencies"],
-      ["/dashboard/performance/reports/participation-analysis", "/dashboard/reports?area=performance"],
+      ["/dashboard/performance/reports/participation-analysis", "/dashboard/reports/performance"],
+      ["/dashboard/company", "/dashboard/org/structure/departments"],
+      ["/dashboard/company/departments", "/dashboard/org/structure/departments"],
+      ["/dashboard/company/offices/:path*", "/dashboard/org/structure/offices/:path*"],
+      ["/dashboard/company/org-chart", "/dashboard/org/org-chart"],
+      ["/dashboard/company/job-roles", "/dashboard/org/structure/job-roles"],
+      ["/dashboard/employees/groups", "/dashboard/org/structure/teams"],
+      ["/dashboard/employees/onboarding-templates/:path*", "/dashboard/org/settings/onboarding-templates/:path*"],
+      ["/dashboard/employees/offboarding-process", "/dashboard/org/settings/offboarding-process"],
+      ["/dashboard/settings/asset-approvals", "/dashboard/org/settings/asset-approvals"],
+      ["/dashboard/settings/announcements", "/dashboard/culture/settings/posts"],
+      ["/dashboard/settings/expense-configuration", "/dashboard/payroll/settings/reimbursement-approvals"],
+      ["/dashboard/recruitment/pipelines", "/dashboard/recruitment/settings/pipeline"],
+      ["/dashboard/recruitment/scorecards", "/dashboard/recruitment/settings/scorecards"],
+      ["/dashboard/recruitment/email-templates", "/dashboard/recruitment/settings/email-templates"],
+      ["/dashboard/recruitment/offer-templates/:path*", "/dashboard/recruitment/settings/offer-templates/:path*"],
+      ["/dashboard/attendance/settings", "/dashboard/time/settings/attendance"],
+      ["/dashboard/attendance/settings/shift-management/:path*", "/dashboard/time/settings/shifts/:path*"],
+      ["/dashboard/leave/settings", "/dashboard/time/settings/leave"],
+      ["/dashboard/leave/settings/types-policies/:path*", "/dashboard/time/settings/leave-types/:path*"],
     ];
     // Not permanent: browsers would cache a 308 for good.
-    return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
+    return [
+      ...moved.map(([source, destination]) => ({ source, destination, permanent: false })),
+      // Reports picked an area with ?area=; each area has its own page now.
+      {
+        source: "/dashboard/reports",
+        has: [
+          {
+            type: "query",
+            key: "area",
+            value: "(?<area>people|culture|payroll|expenses|attendance|leave|performance)",
+          },
+        ],
+        destination: "/dashboard/reports/:area",
+        permanent: false,
+      },
+    ];
   },
 
   // Browsers call /backend/... here (src/lib/backend-url.ts); this forwards

@@ -489,6 +489,11 @@ export const GridIcon = createIcon(
   </>,
 );
 
+export const ListIcon = createIcon(
+  "ListIcon",
+  <path d="M8.5 6H21M8.5 12H21M8.5 18H21M3.5 6h.01M3.5 12h.01M3.5 18h.01" />,
+);
+
 export const StarIcon = createIcon(
   "StarIcon",
   <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />,
@@ -535,6 +540,15 @@ export const GiftIcon = createIcon(
 export const FolderIcon = createIcon(
   "FolderIcon",
   <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+);
+
+/** Learning: a mortarboard. */
+export const GraduationCapIcon = createIcon(
+  "GraduationCapIcon",
+  <>
+    <path d="M2 9l10-5 10 5-10 5z" />
+    <path d="M6 11v5c3 2 9 2 12 0v-5" />
+  </>,
 );
 
 /* ── Menu icons (added with sidebar sub-item icons) ── */

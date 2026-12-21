@@ -184,7 +184,7 @@ export default function PerformanceSettingsPage() {
           <Skeleton className="h-[180px] rounded-[20px]" />
         </div>
       ) : !data ? (
-        <LoadError message="Performance settings didn’t load." onRetry={() => refetch()} />
+        <LoadError message="Growth settings didn’t load." onRetry={() => refetch()} />
       ) : (
         <SettingsForm
           initial={{

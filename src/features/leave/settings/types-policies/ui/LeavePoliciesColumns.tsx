@@ -61,7 +61,7 @@ export const LeavePoliciesColumns: ColumnDef<LeavePolicy>[] = [
         row={row}
         basePath="leave-policies"
         getId={(data) => data?.id}
-        extraActions={[{ label: "Edit", icon: PencilIcon, href: `/dashboard/leave/settings/types-policies/policies/${row.original.id}/edit` }]}
+        extraActions={[{ label: "Edit", icon: PencilIcon, href: `/dashboard/time/settings/leave-types/policies/${row.original.id}/edit` }]}
       />
     ),
   },

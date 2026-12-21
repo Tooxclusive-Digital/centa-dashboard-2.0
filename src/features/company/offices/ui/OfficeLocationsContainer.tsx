@@ -34,7 +34,7 @@ export function OfficeLocationsContainer() {
           Assign Remote Location
         </Button>
         <Button asChild>
-          <Link href="/dashboard/company/offices/new">
+          <Link href="/dashboard/org/structure/offices/new">
             <PlusIcon />
             Add office
           </Link>

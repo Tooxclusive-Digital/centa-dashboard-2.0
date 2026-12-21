@@ -44,7 +44,7 @@ export default function OffboardingPage() {
       <div>
         <PageHeader title="Offboarding">
           <Button variant="outline" asChild>
-            <Link href="/dashboard/employees/offboarding-process">
+            <Link href="/dashboard/org/settings/offboarding-process">
               <SettingsIcon />
               Offboarding settings
             </Link>

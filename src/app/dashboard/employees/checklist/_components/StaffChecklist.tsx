@@ -16,19 +16,19 @@ const TASK_META: Record<string, TaskMeta> = {
     label: "Create job roles",
     description: "Standardize titles and responsibilities across the org.",
     icon: BriefcaseBusiness,
-    url: "/dashboard/company/job-roles",
+    url: "/dashboard/org/structure/job-roles",
   },
   departments: {
     label: "Set up departments",
     description: "Organize teams for reporting and approvals.",
     icon: FaSitemap,
-    url: "/dashboard/company/departments",
+    url: "/dashboard/org/structure/departments",
   },
   company_locations: {
     label: "Add company locations",
     description: "Define offices/sites that employees belong to.",
     icon: MapPin,
-    url: "/dashboard/company/offices",
+    url: "/dashboard/org/structure/offices",
   },
   upload_employees: {
     label: "Upload employees",
@@ -40,14 +40,14 @@ const TASK_META: Record<string, TaskMeta> = {
     label: "Create onboarding templates",
     description: "Task lists and documents for smooth new-hire onboarding.",
     icon: ClipboardList,
-    url: "/dashboard/employees/onboarding-templates",
+    url: "/dashboard/org/settings/onboarding-templates",
     tags: ["extra"], // click will mark done immediately
   },
   offboarding_process: {
     label: "Define offboarding process",
     description: "Checklist and steps to ensure clean exits.",
     icon: DoorOpen,
-    url: "/dashboard/employees/offboarding-process",
+    url: "/dashboard/org/settings/offboarding-process",
     tags: ["extra"], // click will mark done immediately
   },
 };

@@ -1,12 +1,6 @@
-import { Suspense } from "react";
-
 import { ReportsHub } from "@/features/reports/ui/reports-hub";
 
+/** Reports › All: every report you can open, with your starred ones first. */
 export default function ReportsPage() {
-  // The hub reads ?area= from the address.
-  return (
-    <Suspense>
-      <ReportsHub />
-    </Suspense>
-  );
+  return <ReportsHub />;
 }

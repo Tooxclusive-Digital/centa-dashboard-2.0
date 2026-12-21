@@ -29,7 +29,7 @@ import { useOfficeLocationsQuery } from "../hooks/use-office-locations-query";
 import { useShiftMutation } from "../hooks/use-shift-mutation";
 import { useShiftForm } from "../hooks/use-shift-form";
 
-const LIST = "/dashboard/attendance/settings/shift-management";
+const LIST = "/dashboard/time/settings/shifts";
 
 export function ShiftFormPage({
   isEditing = false,

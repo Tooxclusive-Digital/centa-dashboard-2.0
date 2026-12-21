@@ -8,6 +8,11 @@ There's no backend. Every page is signed in as a demo HR manager, and every
 API call (`/backend/...`) is answered from `fixtures/api.json`. Calls that
 aren't recorded get an empty success; outside requests are blocked.
 
+The server checks the session too (`src/proxy.ts` keeps settings to admins
+and HR), so each page also gets the recorded session as a signed cookie,
+made with the web server's `AUTH_SECRET`. `signInAs(page, "manager")` or
+`"employee"` swaps both for someone else (`support/app.ts`).
+
 ## Running them
 
 ```bash

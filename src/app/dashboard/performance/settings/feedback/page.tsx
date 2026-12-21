@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/shared/ui/page-header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import FeedbackSettings from "./_components/FeedbackSettings";
 import FeedbackQuestionPanel from "./_components/FeedbackQuestionPanel";
@@ -7,7 +8,7 @@ import FeedbackQuestionPanel from "./_components/FeedbackQuestionPanel";
 export default function PerformanceSettingsPage() {
   return (
     <div>
-      <h1 className="mb-6 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">Performance Settings</h1>
+      <PageHeader title="Feedback" />
 
       <Tabs defaultValue="feedback" className="w-full">
         <TabsList className="mb-8">

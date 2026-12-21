@@ -19,10 +19,22 @@ import { SettingRow } from "@/shared/ui/setting-controls";
 import { Switch } from "@/shared/ui/switch";
 import { extractErrorMessage } from "@/shared/utils/errorHandler";
 
-import { useCompanyValues, useFeedSettings, type CompanyValue, type FeedSettings } from "../api";
+import {
+  useCompanyValues,
+  useFeedSettings,
+  type CompanyValue,
+  type FeedSettings,
+} from "../api";
 
 const MAX_VALUES = 10;
-const STARTER_VALUES = ["Ownership", "Teamwork", "Customer first", "Integrity", "Excellence", "Kindness"];
+const STARTER_VALUES = [
+  "Ownership",
+  "Teamwork",
+  "Customer first",
+  "Integrity",
+  "Excellence",
+  "Kindness",
+];
 
 const AUTOMATIC: { name: keyof FeedSettings; label: string; hint: string }[] = [
   {
@@ -42,31 +54,50 @@ const AUTOMATIC: { name: keyof FeedSettings; label: string; hint: string }[] = [
   },
 ];
 
-/** The feed's switches and the values a shoutout can name. */
-export function FeedSettingsView() {
+type FeedSettingsPart = "posts" | "shoutouts" | "values";
+
+const PART_TITLES: Record<FeedSettingsPart, string> = {
+  posts: "Automatic posts",
+  shoutouts: "Shoutouts",
+  values: "Company values",
+};
+
+/**
+ * The feed's switches and the values a shoutout can name. Culture settings
+ * shows one part per tab; without `part`, all of them.
+ */
+export function FeedSettingsView({ part }: { part?: FeedSettingsPart }) {
   return (
     <>
-      <PageHeader title="Feed and celebrations" />
+      <PageHeader title={part ? PART_TITLES[part] : "Feed and celebrations"} />
       <div className="flex max-w-[840px] flex-col gap-4 sm:gap-5">
-        <Switches />
-        <Values />
+        {part !== "values" ? <Switches only={part} /> : null}
+        {!part || part === "values" ? <Values /> : null}
       </div>
     </>
   );
 }
 
-function Switches() {
+function Switches({ only }: { only?: "posts" | "shoutouts" }) {
   const axios = useAxiosAuth();
   const queryClient = useQueryClient();
   const { data: state, isPending, refetch } = useFeedSettings();
 
   if (isPending) return <Skeleton className="h-[320px] rounded-[20px]" />;
-  if (!state) return <LoadError message="These settings didn’t load." onRetry={() => refetch()} />;
+  if (!state)
+    return (
+      <LoadError
+        message="These settings didn’t load."
+        onRetry={() => refetch()}
+      />
+    );
 
   // The switch moves at once; it moves back if the save fails.
   const toggle = async (name: keyof FeedSettings, next: boolean) => {
     const set = (on: boolean) =>
-      queryClient.setQueryData<FeedSettings>(["feed-settings"], (s) => (s ? { ...s, [name]: on } : s));
+      queryClient.setQueryData<FeedSettings>(["feed-settings"], (s) =>
+        s ? { ...s, [name]: on } : s,
+      );
     set(next);
     try {
       const res = await axios.patch("/api/feed/settings", { [name]: next });
@@ -80,34 +111,47 @@ function Switches() {
 
   return (
     <>
-      <DashboardCard
-        title="Automatic posts"
-        description="Centa posts these to the feed for you, and tells the person and their team."
-      >
-        <div>
-          {AUTOMATIC.map(({ name, label, hint }) => (
-            <SettingRow key={name} label={label} hint={hint} htmlFor={`feed_${name}`}>
-              <Switch id={`feed_${name}`} checked={state[name]} onCheckedChange={(next) => toggle(name, next)} />
-            </SettingRow>
-          ))}
-        </div>
-      </DashboardCard>
+      {only === "shoutouts" ? null : (
+        <DashboardCard
+          title="Automatic posts"
+          description="Centa posts these to the feed for you, and tells the person and their team."
+        >
+          <div>
+            {AUTOMATIC.map(({ name, label, hint }) => (
+              <SettingRow
+                key={name}
+                label={label}
+                hint={hint}
+                htmlFor={`feed_${name}`}
+              >
+                <Switch
+                  id={`feed_${name}`}
+                  checked={state[name]}
+                  onCheckedChange={(next) => toggle(name, next)}
+                />
+              </SettingRow>
+            ))}
+          </div>
+        </DashboardCard>
+      )}
 
-      <DashboardCard title="Shoutouts">
-        <div>
-          <SettingRow
-            label="Let people give shoutouts"
-            hint="Anyone can thank a colleague in the feed. The shoutout also counts as praise in that person’s feedback, which their manager sees."
-            htmlFor="feed_shoutouts"
-          >
-            <Switch
-              id="feed_shoutouts"
-              checked={state.shoutouts}
-              onCheckedChange={(next) => toggle("shoutouts", next)}
-            />
-          </SettingRow>
-        </div>
-      </DashboardCard>
+      {only === "posts" ? null : (
+        <DashboardCard title="Shoutouts">
+          <div>
+            <SettingRow
+              label="Let people give shoutouts"
+              hint="Anyone can thank a colleague in the feed. The shoutout also counts as praise in that person’s feedback, which their manager sees."
+              htmlFor="feed_shoutouts"
+            >
+              <Switch
+                id="feed_shoutouts"
+                checked={state.shoutouts}
+                onCheckedChange={(next) => toggle("shoutouts", next)}
+              />
+            </SettingRow>
+          </div>
+        </DashboardCard>
+      )}
     </>
   );
 }
@@ -121,7 +165,8 @@ function Values() {
 
   const values = data ?? [];
   const full = values.length >= MAX_VALUES;
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["company-values"] });
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: ["company-values"] });
 
   const add = async (name: string) => {
     const trimmed = name.trim();
@@ -146,19 +191,28 @@ function Values() {
       {isPending ? (
         <Skeleton className="h-[120px] rounded-2xl" />
       ) : !data ? (
-        <LoadError message="Your values didn’t load." onRetry={() => refetch()} />
+        <LoadError
+          message="Your values didn’t load."
+          onRetry={() => refetch()}
+        />
       ) : (
         <div className="flex flex-col gap-4">
           {values.length ? (
             <ul className="flex flex-col">
               {values.map((value) => (
                 // Keyed on what's saved, so a saved change restarts the fields.
-                <ValueRow key={`${value.id}:${value.name}:${value.description ?? ""}`} value={value} onChanged={refresh} />
+                <ValueRow
+                  key={`${value.id}:${value.name}:${value.description ?? ""}`}
+                  value={value}
+                  onChanged={refresh}
+                />
               ))}
             </ul>
           ) : (
             <div className="flex flex-col gap-3">
-              <EmptyNote>No values yet. Add your own, or start with one of these.</EmptyNote>
+              <EmptyNote>
+                No values yet. Add your own, or start with one of these.
+              </EmptyNote>
               <div className="flex flex-wrap gap-1.5">
                 {STARTER_VALUES.map((name) => (
                   <button
@@ -166,7 +220,12 @@ function Values() {
                     type="button"
                     disabled={adding}
                     onClick={() => add(name)}
-                    className={cn(PILL_BASE, PILL_IDLE, focusRing, "disabled:opacity-50")}
+                    className={cn(
+                      PILL_BASE,
+                      PILL_IDLE,
+                      focusRing,
+                      "disabled:opacity-50",
+                    )}
                   >
                     <PlusIcon className="size-3.5" />
                     {name}
@@ -177,7 +236,9 @@ function Values() {
           )}
 
           {full ? (
-            <p className="text-[13px] text-ink-3">That’s {MAX_VALUES}. Remove one to add another.</p>
+            <p className="text-[13px] text-ink-3">
+              That’s {MAX_VALUES}. Remove one to add another.
+            </p>
           ) : (
             <form
               className="flex gap-2"
@@ -194,7 +255,12 @@ function Values() {
                 onChange={(event) => setDraft(event.target.value)}
                 className="flex-1"
               />
-              <Button type="submit" variant="outline" disabled={!draft.trim()} isLoading={adding}>
+              <Button
+                type="submit"
+                variant="outline"
+                disabled={!draft.trim()}
+                isLoading={adding}
+              >
                 Add
               </Button>
             </form>
@@ -206,7 +272,13 @@ function Values() {
 }
 
 /** A value's name and description, each saved when the field is left. */
-function ValueRow({ value, onChanged }: { value: CompanyValue; onChanged: () => void }) {
+function ValueRow({
+  value,
+  onChanged,
+}: {
+  value: CompanyValue;
+  onChanged: () => void;
+}) {
   const axios = useAxiosAuth();
   const [name, setName] = useState(value.name);
   const [description, setDescription] = useState(value.description ?? "");
@@ -229,7 +301,9 @@ function ValueRow({ value, onChanged }: { value: CompanyValue; onChanged: () => 
       toast.success("Value removed");
       onChanged();
     } catch (error) {
-      throw new Error(extractErrorMessage(error) || "That didn’t remove. Try again.");
+      throw new Error(
+        extractErrorMessage(error) || "That didn’t remove. Try again.",
+      );
     }
   };
 
@@ -259,7 +333,8 @@ function ValueRow({ value, onChanged }: { value: CompanyValue; onChanged: () => 
           onChange={(event) => setDescription(event.target.value)}
           onBlur={() => {
             const next = description.trim();
-            if (next !== (value.description ?? "")) void save({ description: next });
+            if (next !== (value.description ?? ""))
+              void save({ description: next });
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.blur();
@@ -272,7 +347,12 @@ function ValueRow({ value, onChanged }: { value: CompanyValue; onChanged: () => 
         confirmLabel="Remove"
         onConfirm={remove}
         trigger={
-          <Button variant="ghost" size="icon" aria-label={`Remove ${value.name}`} className="shrink-0 text-ink-3 hover:text-danger">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Remove ${value.name}`}
+            className="shrink-0 text-ink-3 hover:text-danger"
+          >
             <TrashIcon className="size-[18px]" />
           </Button>
         }

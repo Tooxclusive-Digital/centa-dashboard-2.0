@@ -14,7 +14,7 @@ import { AppFrame } from "./app-frame";
 const FULL_BLEED_EXACT = new Set(["/dashboard"]);
 const FULL_BLEED_PREFIXES = [
   "/dashboard/employees",
-  "/dashboard/company",
+  "/dashboard/org",
   "/dashboard/performance",
   "/dashboard/attendance",
   "/dashboard/payroll",
@@ -31,6 +31,8 @@ const FULL_BLEED_PREFIXES = [
   "/dashboard/team",
   "/dashboard/messages",
   "/dashboard/culture",
+  "/dashboard/time",
+  "/dashboard/learning",
 ];
 
 function isFullBleed(pathname: string) {

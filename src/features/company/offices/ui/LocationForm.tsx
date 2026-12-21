@@ -27,7 +27,7 @@ import { useLocationForm, type LocationRecord } from "../hooks/use-location-form
 
 const DynamicMap = dynamic(() => import("./MapComponent"), { ssr: false });
 
-const LIST = "/dashboard/company/offices";
+const LIST = "/dashboard/org/structure/offices";
 const FORM_ID = "location-form";
 
 export function LocationForm({ location }: { location?: LocationRecord }) {

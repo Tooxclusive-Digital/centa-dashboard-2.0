@@ -49,7 +49,8 @@ export default function PerformanceTemplates() {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["templates"],
+    // Not "templates": onboarding templates are cached under that key.
+    queryKey: ["performance-templates"],
     queryFn: fetchTemplates,
     enabled: Boolean(session?.backendTokens?.accessToken),
   });

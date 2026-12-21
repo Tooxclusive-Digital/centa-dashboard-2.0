@@ -114,7 +114,7 @@ const deleteConfigMap: Record<
   "performance-template": {
     endpoint: (id) => `/api/templates/${id}`,
     successMessage: "Performance template deleted",
-    refetchKey: "templates",
+    refetchKey: "performance-templates",
   },
   cycle: {
     endpoint: (id) => `/api/performance-cycle/${id}`,

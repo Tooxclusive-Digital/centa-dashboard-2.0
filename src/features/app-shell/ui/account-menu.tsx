@@ -39,8 +39,8 @@ const ROLE_LABELS: Record<string, string> = {
 
 const LINK_ICONS: Record<string, IconComponent> = {
   Profile: UserIcon,
-  Company: BuildingIcon,
-  Users: UsersIcon,
+  "Company profile": BuildingIcon,
+  "Roles & permissions": UsersIcon,
   "Billing and plan": WalletIcon,
 };
 

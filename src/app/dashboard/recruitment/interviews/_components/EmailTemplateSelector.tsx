@@ -23,7 +23,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import CreateEmailTemplateModal from "../../email-templates/_components/CreateEmailTemplateModal";
+import CreateEmailTemplateModal from "@/app/dashboard/recruitment/settings/email-templates/_components/CreateEmailTemplateModal";
 
 export type EmailTemplate = {
   id: string;

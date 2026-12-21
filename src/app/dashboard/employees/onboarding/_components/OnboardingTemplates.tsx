@@ -93,7 +93,7 @@ export default function OnboardingTemplates({
                     </div>
                     <div className="flex justify-end">
                       <Link
-                        href={`/dashboard/employees/onboarding-templates/${template.id}`}
+                        href={`/dashboard/org/settings/onboarding-templates/${template.id}`}
                       >
                         <Button variant="outline" size="sm">
                           Edit
