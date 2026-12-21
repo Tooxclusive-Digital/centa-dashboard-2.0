@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
+import BackButton from "./back-button";
 import { PILL_ACTIVE, PILL_BASE, PILL_IDLE } from "./filter-pills";
 import { focusRing } from "./focus-ring";
 
@@ -74,16 +75,25 @@ export function LinkTabs({ tabs, label, className }: { tabs: readonly PageTab[];
 export function TabbedPage({
   title,
   badge,
+  action,
   crumbs,
+  back,
   tabs,
   tabsLabel,
+  tabsBesideTitle = false,
   children,
 }: {
   title: string;
   badge?: string;
+  /** At the end of the title's row, whichever tab is open. */
+  action?: React.ReactNode;
   crumbs?: { label: string; href?: string }[];
+  /** The round back button over the title, for one record opened from a list. */
+  back?: { label: string; href: string };
   tabs: readonly PageTab[];
   tabsLabel?: string;
+  /** Puts the tabs at the end of the title's row, for a page with two or three short ones. */
+  tabsBesideTitle?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "";
@@ -93,8 +103,11 @@ export function TabbedPage({
 
   return (
     <>
-      <div className="flex flex-col gap-4">
+      <div
+        className={cn("flex flex-col", tabsBesideTitle ? "gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6" : "gap-4")}
+      >
         <div className="min-w-0">
+          {back ? <BackButton href={back.href} label={back.label} className="mb-4" /> : null}
           {crumbs?.length ? (
             <nav aria-label="Breadcrumb" className="mb-1.5">
               <ol className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-ink-3">
@@ -125,6 +138,7 @@ export function TabbedPage({
                 {badge}
               </span>
             ) : null}
+            {action}
           </div>
         </div>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

@@ -196,7 +196,7 @@ export function UpcomingCard({
       ) : rows.length === 0 ? (
         <EmptyNote>No holidays coming up.</EmptyNote>
       ) : (
-        <ul className="flex flex-col gap-3.5">
+        <ul className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
           {rows.map((row) => (
             <li key={row.key} className="flex items-center gap-3">
               <DateBlock date={row.date} />

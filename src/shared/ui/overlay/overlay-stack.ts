@@ -126,7 +126,15 @@ function sync() {
   }
 }
 
+/** Where an overlay closing right now gives focus back to. */
+let handingBack: HTMLElement | null = null;
+
 export function pushOverlay(entry: OverlayEntry) {
+  // One overlay taking over from another (a loading screen, then what it was
+  // loading): it gives focus back to where the first one would have. The same
+  // goes for an overlay React mounts twice, as it does in development.
+  const from = entry.returnFocus;
+  if (handingBack && (!from || from === document.body || entry.root.contains(from))) entry.returnFocus = handingBack;
   stack.push(entry);
   sync();
 }
@@ -143,7 +151,9 @@ export function removeOverlay(entry: OverlayEntry) {
   // an update (the closing panel), which would undo it.
   const target = entry.returnFocus;
   if (!wasTop || !target) return;
+  handingBack = target;
   queueMicrotask(() => {
+    handingBack = null;
     const active = document.activeElement;
     const userMovedOn = active && active !== document.body && !entry.root.contains(active);
     if (userMovedOn || !target.isConnected || target.closest("[inert]")) return;

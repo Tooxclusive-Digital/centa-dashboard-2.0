@@ -4,6 +4,7 @@ import {
   CalendarIcon,
   ClockIcon,
   GiftIcon,
+  GraduationCapIcon,
   GridIcon,
   InboxIcon,
   MessageIcon,
@@ -84,7 +85,7 @@ export const ESS_NAV: readonly NavSection[] = [
     ],
   },
   {
-    label: "Performance",
+    label: "Growth",
     modules: [
       {
         key: "performance",
@@ -101,6 +102,8 @@ export const ESS_NAV: readonly NavSection[] = [
           link("Appraisals", "/ess/performance/reviews", "performance.reviews.read"),
         ],
       },
+      // Anyone can be given a course.
+      { key: "learning", label: "My learning", href: "/ess/learning", icon: GraduationCapIcon, permissions: [LOGIN] },
     ],
   },
   {

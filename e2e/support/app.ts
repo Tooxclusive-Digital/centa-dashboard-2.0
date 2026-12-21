@@ -21,11 +21,14 @@ const COOKIE_CHUNK = 3936;
  */
 export type Persona = "hr" | "manager" | "employee";
 
+/** What HR has been given since the recording was made. */
+const HR_SINCE = ["learning.manage"];
+
 /** The recorded session as that person. The recording keeps permissions as a JSON string, as sign-in does. */
 export function sessionFor(persona: Persona) {
   const session = recorded.session;
-  if (persona === "hr") return session;
   const keys = JSON.parse(session.permissions) as string[];
+  if (persona === "hr") return { ...session, permissions: JSON.stringify([...new Set([...keys, ...HR_SINCE])]) };
   return {
     ...session,
     user: { ...session.user, role: persona },
@@ -75,7 +78,7 @@ export const test = base.extend<{ unrecorded: string[]; pageErrors: string[] }>(
     await page.context().addCookies(await sessionCookies("hr", baseURL ?? ""));
 
     await page.route(/^(?!http:\/\/localhost)https?:\/\//, (route) => route.abort());
-    await page.route("**/api/auth/session", (route) => route.fulfill({ json: recorded.session }));
+    await page.route("**/api/auth/session", (route) => route.fulfill({ json: sessionFor("hr") }));
     await page.route("**/backend/**", (route) => {
       const request = route.request();
       const url = new URL(request.url());

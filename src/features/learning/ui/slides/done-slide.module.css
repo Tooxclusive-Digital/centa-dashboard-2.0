@@ -1,0 +1,96 @@
+.done {
+  align-items: center;
+  background: var(--ground);
+  color: #fbf7ef;
+}
+.withNext {
+  grid-template-columns: minmax(0, 1fr) 32em;
+}
+.words {
+  display: grid;
+  align-items: center;
+  height: 45em;
+  padding: 3em 3em 3em 5.5em;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 7em;
+  height: 7em;
+  border-radius: 50%;
+  background: #ffb54d;
+  color: #14212b;
+}
+.mark svg {
+  width: 3.8em;
+  height: 3.8em;
+}
+.words h1 {
+  margin-top: 0.45em;
+  font-size: 4.8em;
+}
+.line {
+  max-width: 24em;
+  margin-top: 0.7em;
+  color: rgb(251 247 239 / 0.86);
+  font-size: 1.7em;
+}
+.progress {
+  overflow: hidden;
+  max-width: 34em;
+  height: 0.9em;
+  margin-top: 2.6em;
+  border-radius: 99em;
+  background: rgb(255 255 255 / 0.16);
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: 99em;
+  background: #ffb54d;
+}
+.count {
+  margin-top: 0.6em;
+  font-size: 1.35em;
+  font-weight: 600;
+}
+.next {
+  padding-right: 5em;
+}
+.next p {
+  margin-bottom: 0.7em;
+  font-size: 1.3em;
+  font-weight: 600;
+}
+.cover {
+  overflow: hidden;
+  border-radius: 1em;
+  box-shadow: 0 0 0 0.12em rgb(255 255 255 / 0.22);
+}
+
+@container (max-width: 860px) or (max-height: 430px) {
+  .words {
+    display: block;
+    height: auto;
+    padding: 2.5em 1.4em 1.5em;
+  }
+  .mark {
+    width: 4.5em;
+    height: 4.5em;
+  }
+  .mark svg {
+    width: 2.4em;
+    height: 2.4em;
+  }
+  .words h1 {
+    font-size: 2.3em;
+  }
+  .line,
+  .count,
+  .next p {
+    font-size: 1.05em;
+  }
+  .next {
+    padding: 0 1.4em 2em;
+  }
+}

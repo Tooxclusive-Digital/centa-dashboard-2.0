@@ -15,7 +15,8 @@ export type ReportArea =
   | "expenses"
   | "attendance"
   | "leave"
-  | "performance";
+  | "performance"
+  | "learning";
 
 export const REPORT_AREAS: { key: ReportArea; label: string }[] = [
   { key: "people", label: "People" },
@@ -25,6 +26,7 @@ export const REPORT_AREAS: { key: ReportArea; label: string }[] = [
   { key: "attendance", label: "Attendance" },
   { key: "leave", label: "Leave" },
   { key: "performance", label: "Performance" },
+  { key: "learning", label: "Learn" },
 ];
 
 export type ReportEntry = {
@@ -50,6 +52,8 @@ const ATTENDANCE = ["attendance.settings"] as const;
 const LEAVE = ["leave.reports"] as const;
 // The company's appraisal scores and feedback: HR, admins and super admins.
 const PERFORMANCE = ["performance.settings"] as const;
+// Everyone's courses: the people who run Learn.
+const LEARNING = ["learning.manage"] as const;
 
 export const REPORTS_HOME = "/dashboard/reports";
 
@@ -269,6 +273,15 @@ export const REPORTS: readonly ReportEntry[] = [
     href: "/dashboard/reports/performance/competencies",
     permissions: PERFORMANCE,
     keywords: "skills levels",
+  },
+  {
+    id: "learning.completion",
+    area: "learning",
+    title: "Course completion",
+    description: "Who has finished each course, who is late, and how many questions they got right first time.",
+    href: "/dashboard/reports/learning/completion",
+    permissions: LEARNING,
+    keywords: "learn training courses certificates lessons overdue",
   },
 ];
 

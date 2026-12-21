@@ -1,11 +1,5 @@
-import { ComingSoon } from "@/shared/ui/coming-soon";
-import PageHeader from "@/shared/ui/page-header";
+import { LibraryView } from "@/features/learning/ui/library-view";
 
 export default function Page() {
-  return (
-    <>
-      <PageHeader title="Learn" />
-      <ComingSoon description="Courses, mandatory training and certificates, all in one place." />
-    </>
-  );
+  return <LibraryView />;
 }

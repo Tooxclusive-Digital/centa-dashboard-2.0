@@ -21,15 +21,16 @@ test.afterEach(async ({ pageErrors }) => {
 
 /**
  * The rail, top to bottom: where each area opens, whether it has a panel,
- * and whether that panel ends in the area's settings.
+ * and whether that panel ends in the area's settings. Learn is for the
+ * people who run it; everyone's own courses are in My HR.
  */
-const AREAS: { label: string; href: string; panel: boolean; settings?: false }[] = [
+const AREAS: { label: string; href: string; panel: boolean; settings?: false; hrOnly?: true }[] = [
   { label: "Home", href: "/dashboard", panel: true },
   { label: "People", href: "/dashboard/employees", panel: true },
   { label: "Time", href: "/dashboard/attendance", panel: true },
   { label: "Hiring", href: "/dashboard/recruitment/jobs", panel: true },
   { label: "Growth", href: "/dashboard/performance", panel: true },
-  { label: "Learn", href: "/dashboard/learning", panel: false },
+  { label: "Learn", href: "/dashboard/learning", panel: false, hrOnly: true },
   { label: "Pay", href: "/dashboard/payroll/overview", panel: true },
   { label: "Docs", href: "/dashboard/documents", panel: false },
   { label: "Reports", href: "/dashboard/reports", panel: true, settings: false },
@@ -52,7 +53,7 @@ for (const { persona, who } of PEOPLE) {
       if (persona !== "hr") await signInAs(page, persona);
     });
 
-    for (const area of AREAS) {
+    for (const area of AREAS.filter((area) => persona === "hr" || !area.hrOnly)) {
       test(`${area.label}: the rail link, then every page in its panel`, async ({ page }) => {
         const sidebar = page.getByRole("complementary", { name: "Main navigation" });
         const rail = sidebar.getByRole("list", { name: "Areas" });
@@ -122,7 +123,6 @@ test("a settings page's own address opens its first tab", async ({ page }) => {
     ["/dashboard/culture/settings", "/dashboard/culture/settings/posts"],
     ["/dashboard/documents/settings", "/dashboard/documents/settings/folders"],
     ["/dashboard/recruitment/settings", "/dashboard/recruitment/settings/pipeline"],
-    ["/dashboard/learning/settings", "/dashboard/learning/settings/course-catalogue"],
     ["/dashboard/time/settings", "/dashboard/time/settings/attendance"],
     ["/dashboard/org/structure", "/dashboard/org/structure/departments"],
   ]) {
@@ -261,6 +261,9 @@ test("old addresses land on the new ones", async ({ page }) => {
     ["/dashboard/settings/asset-approvals", "/dashboard/org/settings/asset-approvals"],
     ["/dashboard/settings/announcements", "/dashboard/culture/settings/posts"],
     ["/dashboard/settings/expense-configuration", "/dashboard/payroll/settings/reimbursement-approvals"],
+    // Learn has no settings: a course's rules are on the course.
+    ["/dashboard/learning/settings", "/dashboard/learning"],
+    ["/dashboard/learning/settings/certificates", "/dashboard/learning"],
     ["/dashboard/recruitment/pipelines", "/dashboard/recruitment/settings/pipeline"],
     ["/dashboard/recruitment/scorecards", "/dashboard/recruitment/settings/scorecards"],
     ["/dashboard/recruitment/email-templates", "/dashboard/recruitment/settings/email-templates"],
@@ -294,6 +297,7 @@ test("a manager sees no settings, and the server turns settings addresses away",
   await expect(sidebar.getByRole("region", { name: "Growth" })).toBeVisible();
   await expect(sidebar.locator('a[href="/dashboard/settings"]')).toHaveCount(0);
   await expect(sidebar.getByRole("link", { name: /settings/i })).toHaveCount(0);
+  await expect(sidebar.getByRole("list", { name: "Areas" }).getByRole("link", { name: "Learn" })).toHaveCount(0);
 
   for (const href of [...ALL_TABS, "/dashboard/settings", "/dashboard/settings/organization", "/dashboard/settings/permissions"]) {
     const response = await page.request.get(href, { maxRedirects: 0 });

@@ -21,7 +21,7 @@ import {
   FormMessage,
 } from "@/shared/ui/form";
 import { CloseIcon, PlusIcon } from "@/shared/ui/icons";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
 /** Kept for callers that store labels with the IDs (`showName`). */
 export type Option = { label: string; value: string };
@@ -109,60 +109,63 @@ export function EmployeeMultiSelect({
           <FormItem className={className}>
             {label ? <FormLabel>{label}</FormLabel> : null}
             <div className="mt-2">
-              <FormControl>
-                <div
-                  aria-invalid={Boolean(fieldState.error)}
-                  className={cn(
-                    "flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-xl border-[1.5px] border-line bg-white px-2 py-1.5",
-                    fieldState.error && "border-danger",
-                  )}
-                >
-                  {current.map((option) => (
-                    <EmployeeChip
-                      key={option.value}
-                      id={option.value}
-                      label={names[option.value] || option.label}
-                      onRemove={() => write(current.filter((o) => o.value !== option.value))}
-                    />
-                  ))}
+              {/* Hangs from the field, at its width, so it never runs off the screen. */}
+              <Popover open={open} onOpenChange={setOpen} modal>
+                <FormControl>
+                  <PopoverAnchor asChild>
+                    <div
+                      aria-invalid={Boolean(fieldState.error)}
+                      className={cn(
+                        "flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-xl border-[1.5px] border-line bg-white px-2 py-1.5",
+                        fieldState.error && "border-danger",
+                      )}
+                    >
+                      {current.map((option) => (
+                        <EmployeeChip
+                          key={option.value}
+                          id={option.value}
+                          label={names[option.value] || option.label}
+                          onRemove={() => write(current.filter((o) => o.value !== option.value))}
+                        />
+                      ))}
 
-                  <Popover open={open} onOpenChange={setOpen} modal>
-                    <PopoverTrigger asChild>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            "inline-flex h-7 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-ink-3 hover:text-primary",
+                            focusRing,
+                          )}
+                        >
+                          <PlusIcon className="size-3.5" strokeWidth={2.5} />
+                          {placeholder}
+                        </button>
+                      </PopoverTrigger>
+                    </div>
+                  </PopoverAnchor>
+                </FormControl>
+                <PopoverContent
+                  side="bottom"
+                  align="start"
+                  avoidCollisions={false}
+                  className="w-(--radix-popover-trigger-width) p-0"
+                >
+                  <EmployeeSearchPanel
+                    isSelected={(id) => current.some((option) => option.value === id)}
+                    onPick={toggle}
+                    allowAddNew={allowAddNew ?? canAdd}
+                    footerEnd={
                       <button
                         type="button"
-                        className={cn(
-                          "inline-flex h-7 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-ink-3 hover:text-primary",
-                          focusRing,
-                        )}
+                        onClick={() => setOpen(false)}
+                        className={cn("rounded-md font-semibold text-ink-2 hover:text-ink", focusRing)}
                       >
-                        <PlusIcon className="size-3.5" strokeWidth={2.5} />
-                        {placeholder}
+                        Done
                       </button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      side="bottom"
-                      align="start"
-                      avoidCollisions={false}
-                      className="w-[min(26rem,calc(100vw-2rem))] p-0"
-                    >
-                      <EmployeeSearchPanel
-                        isSelected={(id) => current.some((option) => option.value === id)}
-                        onPick={toggle}
-                        allowAddNew={allowAddNew ?? canAdd}
-                        footerEnd={
-                          <button
-                            type="button"
-                            onClick={() => setOpen(false)}
-                            className={cn("rounded-md font-semibold text-ink-2 hover:text-ink", focusRing)}
-                          >
-                            Done
-                          </button>
-                        }
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              </FormControl>
+                    }
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
             {description ? <FormDescription>{description}</FormDescription> : null}
             <FormMessage />

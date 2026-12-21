@@ -1,0 +1,30 @@
+/* The one container with a height: slides ask it whether they're a page or a phone. */
+.stage {
+  container-type: size;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  overflow: hidden auto;
+  min-height: 0;
+  margin-inline: 1.25rem;
+  overscroll-behavior: contain;
+}
+.page {
+  overflow: hidden;
+  width: min(100cqw, 100cqh * 16 / 9);
+  border-radius: 0.9rem;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.35);
+}
+
+@container (max-width: 860px) or (max-height: 430px) {
+  .page {
+    width: 100cqw;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+@media (max-width: 860px) {
+  .stage {
+    margin-inline: 0;
+  }
+}

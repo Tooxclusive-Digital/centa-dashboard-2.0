@@ -1,0 +1,841 @@
+/*
+ * Pictures of SalesCenta's screens, in its own blue and greys. Sizes are all
+ * em: a picture grows and shrinks with the slide it's on.
+ */
+
+.picture {
+  --sc: #0050a3;
+  --sc-text: #30313d;
+  --sc-soft: #5b6b7f;
+  --sc-line: #e0e6ed;
+  --sc-fill: #f5f8fb;
+  --mark: #ffb54d;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.8em;
+  background: #fff;
+  color: var(--sc-text);
+  font-size: 1em;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow:
+    0 0 0 1px rgb(13 59 65 / 0.08),
+    0 1.4em 3em -0.9em rgb(13 59 65 / 0.34);
+}
+.picture * {
+  min-width: 0;
+}
+.picture em,
+.picture i {
+  font-style: normal;
+}
+.picture strong,
+.picture b {
+  font-weight: 600;
+}
+
+/* --- Numbers and rings: what to press, and which point it's about --- */
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--mark);
+  color: #14212b;
+  font-size: 0.88em;
+  line-height: 1;
+  vertical-align: middle;
+  box-shadow: 0 0 0 0.12em #fff;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.picture .mark {
+  font-weight: 700;
+}
+.markOn {
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 0.14em #fff,
+    0 0 0 0.42em rgb(255 181 77 / 0.5);
+}
+.ring {
+  border-radius: 0.4em;
+  box-shadow:
+    0 0 0 0.17em var(--mark),
+    0 0 0 0.24em rgb(13 59 65 / 0.45);
+}
+
+/* --- What it's a picture of --- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  height: 2.1em;
+  padding: 0 0.9em;
+  border-bottom: 1px solid var(--sc-line);
+  background: #edf1f5;
+}
+.bar i {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: #cbd4de;
+}
+.bar span {
+  overflow: hidden;
+  margin-left: 0.6em;
+  padding: 0.12em 0.9em;
+  border-radius: 0.4em;
+  background: #fff;
+  color: var(--sc-soft);
+  font-size: 0.82em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app {
+  display: grid;
+  grid-template-columns: 10.8em minmax(0, 1fr);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.7em 0.5em;
+  border-right: 1px solid var(--sc-line);
+  background: var(--sc-fill);
+  color: #4a5568;
+}
+.side > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3em 0.45em;
+  border-radius: 0.4em;
+}
+.side span {
+  overflow: hidden;
+  flex: 1;
+  font-size: 0.9em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side i {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  border: 0.12em solid currentcolor;
+  border-radius: 0.24em;
+  opacity: 0.6;
+}
+.side .mark {
+  margin: 0;
+}
+.side > .sideOn {
+  background: #e3ecf7;
+  color: var(--sc);
+  font-weight: 600;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1em 1.1em 1.2em;
+}
+
+.paper {
+  width: 34em;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: 0.35em;
+  background: #fffdf8;
+  box-shadow:
+    0 0 0 1px rgb(13 59 65 / 0.08),
+    0.5em 0.6em 0 -0.05em #fff,
+    0.5em 0.6em 0 0 rgb(13 59 65 / 0.08),
+    0 1.4em 3em -0.9em rgb(13 59 65 / 0.34);
+}
+.paper .main {
+  gap: 1em;
+  padding: 1.7em 1.7em 1.9em;
+}
+.paper .head {
+  padding-bottom: 0.7em;
+  border-bottom: 0.16em solid #14212b;
+}
+
+.phone {
+  width: 21em;
+  max-width: 100%;
+  margin-inline: auto;
+  border: 0.6em solid #14212b;
+  border-radius: 2.4em;
+}
+.phone .main {
+  min-height: 26em;
+}
+
+/* --- Parts --- */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em 0.8em;
+}
+.head > strong {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  color: #14212b;
+  font-size: 1.22em;
+  letter-spacing: -0.01em;
+}
+.head > strong .mark {
+  margin-right: -0.1em;
+  font-size: 0.72em;
+}
+.back {
+  flex-basis: 100%;
+  margin-bottom: -0.35em;
+  color: var(--sc-soft);
+  font-size: 0.85em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6em 0.8em;
+}
+.button {
+  position: relative;
+  padding: 0.38em 0.8em;
+  border-radius: 0.45em;
+  background: #fff;
+  font-size: 0.92em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.button:not(.ring) {
+  box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+.mainButton,
+.mainButton:not(.ring) {
+  background: var(--sc);
+  color: #fff;
+}
+/* On the corner, so a row of buttons keeps its shape. */
+.button .mark {
+  position: absolute;
+  top: -0.85em;
+  right: -0.75em;
+  margin: 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.14em 0.7em;
+  border-radius: 99em;
+  font-size: 0.84em;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.head .tag {
+  font-size: 0.7em;
+}
+.tag.ring {
+  border-radius: 99em;
+}
+.grey {
+  background: #edf1f5;
+  color: #4a5866;
+}
+.blue {
+  background: #e2edfa;
+  color: #004a96;
+}
+.green {
+  background: #e0f4e8;
+  color: #155f38;
+}
+.amber {
+  background: #fdefd6;
+  color: #7a4b00;
+}
+.red {
+  background: #fde8e4;
+  color: #a02a16;
+}
+.redText,
+.redText small {
+  color: #b42d17;
+}
+
+.tabs,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em;
+  font-size: 0.92em;
+}
+.tabs {
+  border-bottom: 1px solid var(--sc-line);
+}
+.tabs span {
+  padding: 0.35em 0.65em;
+  border-bottom: 0.16em solid transparent;
+  color: var(--sc-soft);
+  white-space: nowrap;
+}
+.tabs .on {
+  border-color: var(--sc);
+  color: var(--sc);
+  font-weight: 600;
+}
+.chips {
+  gap: 0.45em;
+}
+.chips span {
+  padding: 0.22em 0.8em;
+  border: 1px solid var(--sc-line);
+  border-radius: 99em;
+  color: var(--sc-soft);
+  white-space: nowrap;
+}
+.chips .on {
+  border-color: var(--sc);
+  background: #eef4fb;
+  color: var(--sc);
+  font-weight: 600;
+}
+.tabs .mark,
+.chips .mark {
+  margin: 0 0 0 0.45em;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0.5em 0.8em;
+  border-radius: 0.45em;
+  color: var(--sc-soft);
+  font-size: 0.95em;
+}
+.search:not(.ring) {
+  box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+.search.ring {
+  overflow: visible;
+  color: var(--sc-text);
+}
+
+.table {
+  overflow: hidden;
+  border: 1px solid var(--sc-line);
+  border-radius: 0.55em;
+}
+.table > div {
+  display: grid;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.62em 0.85em;
+}
+.table > div + div {
+  border-top: 1px solid var(--sc-line);
+}
+.table > div:first-child {
+  padding-block: 0.45em;
+  background: var(--sc-fill);
+  color: var(--sc-soft);
+  font-size: 0.88em;
+}
+.table .ring {
+  padding: 0.02em 0.3em;
+}
+.table small,
+.lines small {
+  display: block;
+  color: var(--sc-soft);
+  font-size: 0.85em;
+}
+.paper .table {
+  border-radius: 0;
+}
+
+.fields {
+  display: grid;
+  gap: 0.75em 0.9em;
+}
+.fields label,
+.pick label {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.35em;
+  font-size: 0.88em;
+  font-weight: 500;
+}
+.input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  min-height: 2.2em;
+  padding: 0.35em 0.7em;
+  border-radius: 0.45em;
+  font-size: 0.95em;
+}
+.input:not(.ring) {
+  box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+.input span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.input em {
+  overflow: hidden;
+  color: var(--sc-soft);
+  font-size: 0.88em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facts,
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+.facts > div,
+.lines > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.42em 0;
+}
+.lines > div + div {
+  border-top: 1px solid var(--sc-line);
+}
+.facts em,
+.factsAcross em,
+.stats em {
+  color: var(--sc-soft);
+}
+.facts > div > span,
+.lines > div > span:last-child {
+  text-align: right;
+}
+.facts .ring,
+.lines .ring,
+.factsAcross .ring {
+  padding: 0.06em 0.4em;
+}
+.facts i,
+.factsAcross i {
+  margin-left: 0.45em;
+  color: var(--sc);
+}
+.factsAcross {
+  display: grid;
+  gap: 1em;
+}
+.factsAcross > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+.factsAcross em {
+  font-size: 0.85em;
+}
+.strong {
+  color: #14212b;
+  font-weight: 600;
+}
+.strong small {
+  font-weight: 400;
+}
+
+.pick > div {
+  display: flex;
+  overflow: hidden;
+  border-radius: 0.45em;
+}
+.pick > div:not(.ring) {
+  box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+.pick span {
+  overflow: hidden;
+  flex: 1 1 auto;
+  padding: 0.42em 0.5em;
+  font-size: 0.9em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick .on {
+  background: var(--sc);
+  color: #fff;
+  font-weight: 600;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+}
+.choices > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  padding: 0.6em 0.8em;
+  border-radius: 0.5em;
+}
+.choices > div:not(.ring) {
+  box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+.choices strong {
+  color: #14212b;
+}
+.choices > div > span {
+  color: var(--sc-soft);
+  font-size: 0.88em;
+}
+.choices .on {
+  background: #eef4fb;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+}
+.checks > div {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.checks i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  border: 0.12em solid #97a5b4;
+  border-radius: 0.3em;
+  font-size: 0.95em;
+  font-weight: 700;
+  line-height: 1;
+}
+.checks .ticked {
+  border-color: var(--sc);
+  background: var(--sc);
+  color: #fff;
+}
+.checks .mark {
+  margin: 0;
+}
+
+.file {
+  padding: 0.7em;
+  text-align: center;
+}
+.file:not(.ring) {
+  border: 0.1em dashed #bcc8d4;
+  border-radius: 0.5em;
+}
+.file.ring {
+  background: var(--sc-fill);
+}
+.file span {
+  display: block;
+  color: var(--sc-soft);
+  font-size: 0.88em;
+}
+
+.stats {
+  display: grid;
+  gap: 0.7em;
+}
+.stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.6em 0.75em;
+  border-radius: 0.5em;
+  background: var(--sc-fill);
+}
+.stats em {
+  display: flex;
+  align-items: center;
+  font-size: 0.86em;
+}
+.stats strong {
+  color: #14212b;
+  font-size: 1.4em;
+  letter-spacing: -0.01em;
+}
+.stats small {
+  color: var(--sc-soft);
+  font-size: 0.85em;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.bars > div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr) 2em;
+  align-items: center;
+  gap: 0.7em;
+}
+.bars i {
+  display: block;
+  height: 0.75em;
+  border-radius: 0.3em;
+  background: var(--sc);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6em;
+}
+.chat p {
+  max-width: 82%;
+  padding: 0.5em 0.85em;
+  border-radius: 0.8em;
+}
+.chat .them {
+  background: #edf1f5;
+}
+.chat .temi {
+  background: #e2edfa;
+}
+.chat .us {
+  align-self: flex-end;
+  background: var(--sc);
+  color: #fff;
+}
+.chat .note {
+  max-width: none;
+  align-self: stretch;
+}
+.chat .note,
+.note {
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  font-size: 0.95em;
+}
+.chat .note {
+  background: #fdefd6;
+  color: #7a4b00;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6em;
+}
+.split .tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05em;
+  padding: 0.5em;
+  border: 1px solid var(--sc-line);
+  border-radius: 0.55em;
+  font-size: 0.92em;
+}
+.tiles i {
+  height: 2.5em;
+  margin-bottom: 0.3em;
+  border-radius: 0.35em;
+}
+.tiles .mark {
+  margin: 0 0 0 0.4em;
+}
+.tiles small {
+  color: var(--sc-soft);
+  font-size: 0.88em;
+}
+.tiles .soldOut {
+  opacity: 0.75;
+}
+.tiles .soldOut small {
+  color: #b42d17;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+  padding: 0.75em 0.9em;
+  border-radius: 0.6em;
+}
+.card:not(.ring) {
+  box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+.card > strong {
+  color: #14212b;
+}
+.card > strong .mark {
+  margin: 0 0 0 0.5em;
+}
+.card .table {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.9em;
+}
+.split > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+
+/* --- Windows open over a screen: both share one cell, so neither is cut off --- */
+
+.stack {
+  display: grid;
+  flex: 1;
+  margin: 0 -1.1em -1.2em;
+}
+.stack > div {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+}
+.under {
+  gap: 0.75em;
+  padding: 0.2em 1.1em 1.2em;
+  opacity: 0.4;
+}
+.overs {
+  z-index: 1;
+  gap: 0.8em;
+  padding: 0.9em 0 1.3em;
+}
+.menu {
+  align-self: flex-end;
+  min-width: 12em;
+  margin-right: 1.1em;
+  padding: 0.35em;
+  border-radius: 0.6em;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--sc-line),
+    0 0.8em 1.8em rgb(20 33 43 / 0.2);
+}
+.menu > div {
+  padding: 0.4em 0.7em;
+  border-radius: 0.4em;
+}
+.menuOn {
+  background: #eaf2fb;
+}
+.dialog,
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85em;
+  padding: 1.1em 1.2em;
+  background: #fff;
+}
+.dialog {
+  align-self: center;
+  width: 82%;
+  margin-block: auto;
+  border-radius: 0.8em;
+  box-shadow:
+    0 0 0 1px var(--sc-line),
+    0 1.2em 2.8em rgb(20 33 43 / 0.26);
+}
+.panel {
+  flex: 1;
+  align-self: flex-end;
+  width: 72%;
+  margin-bottom: -1.3em;
+  border-left: 1px solid var(--sc-line);
+  border-top: 1px solid var(--sc-line);
+  border-top-left-radius: 0.8em;
+  box-shadow: -1em 0 2.4em rgb(20 33 43 / 0.14);
+}
+.dialog > strong,
+.panel > strong {
+  color: #14212b;
+  font-size: 1.14em;
+}
+.dialog > p:not(.note),
+.panel > p:not(.note) {
+  margin-top: -0.6em;
+  color: var(--sc-soft);
+  font-size: 0.92em;
+}
+.panel .actions,
+.dialog .actions {
+  margin-top: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    transition: none;
+  }
+}
+
+/* On a phone the side menu is one line, saying where you are, and halves stack. */
+@container (max-width: 860px) or (max-height: 430px) {
+  .app,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    padding: 0.35em 0.6em;
+    border-right: 0;
+    border-bottom: 1px solid var(--sc-line);
+  }
+  .side > div:not(.sideOn) {
+    display: none;
+  }
+  .split .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .panel {
+    width: 86%;
+  }
+  /* Room for amounts, and nothing cut short. */
+  .table {
+    font-size: 0.86em;
+  }
+  .table > div {
+    gap: 0.6em;
+    padding-inline: 0.65em;
+  }
+  .table span {
+    overflow-wrap: break-word;
+  }
+  .input span,
+  .input em {
+    white-space: normal;
+  }
+}

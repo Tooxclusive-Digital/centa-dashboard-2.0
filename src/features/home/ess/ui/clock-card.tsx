@@ -34,9 +34,12 @@ export function hoursAndMinutes(seconds: number) {
 
 export const clockTime = (date: Date | null) => (date ? format(date, "h:mm a") : "–");
 
-const heroButton = "h-12 w-full px-7 text-[15px] shadow-none sm:w-auto";
+const heroButton = "h-12 w-full px-7 text-[15px] shadow-none @md:w-auto";
 
-/** Today's clock: the main thing an employee opens the app to do. */
+/**
+ * Today's clock: the main thing an employee opens the app to do. It sizes itself
+ * to its column (@md), so it fits beside the feed as well as full width.
+ */
 export function ClockCard({ className }: { className?: string }) {
   const { ready, phase, clockIn, clockOut, now, busy, startWork, finishWork } = useClock();
   const [confirming, setConfirming] = useState(false);
@@ -58,8 +61,8 @@ export function ClockCard({ className }: { className?: string }) {
         : "Worked today";
 
   return (
-    <section aria-label="Clock in" className={cn(PANEL_CLASS, "min-h-[300px] gap-7", className)}>
-      <BrandRing className="-bottom-[170px] -right-24 size-80 max-md:hidden" />
+    <section aria-label="Clock in" className={cn(PANEL_CLASS, "@container min-h-[300px] gap-7", className)}>
+      <BrandRing className="-bottom-[170px] -right-24 hidden size-80 @md:block" />
 
       <div className="relative flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-panel-ink">Today</span>
@@ -74,15 +77,15 @@ export function ClockCard({ className }: { className?: string }) {
       <div className="relative flex flex-col gap-2">
         <span
           role="timer"
-          className="font-display text-[52px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-cream sm:text-[64px]"
+          className="font-display text-[48px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-cream @md:text-[64px]"
         >
           {big}
         </span>
         <span className="text-[15px] text-panel-ink">{caption}</span>
       </div>
 
-      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="grid grid-cols-2 gap-x-8 sm:flex">
+      <div className="relative flex flex-col gap-5 @md:flex-row @md:items-center @md:justify-between">
+        <div className="grid grid-cols-2 gap-x-4 @md:flex @md:gap-x-8">
           <HeroFigure label="Clocked in" value={clockTime(clockIn)} />
           <HeroFigure label="Clocked out" value={clockTime(clockOut)} />
         </div>
