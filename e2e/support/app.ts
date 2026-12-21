@@ -2,9 +2,12 @@ import { test as base, expect, type Page } from "@playwright/test";
 import { encode } from "next-auth/jwt";
 
 import recorded from "../fixtures/api.json";
+import empty from "../fixtures/empty.json";
 
 type Recorded = { status: number; body: unknown };
 const api = recorded.api as Record<string, Recorded>;
+/** Answers with a shape of their own when there's nothing yet; everything else is an empty list. */
+const emptyAnswers = empty.api as Record<string, unknown>;
 
 /** The web server's secret (playwright.config.ts), so it can read the session cookie. */
 const AUTH_SECRET = "e2e-only-secret";
@@ -58,8 +61,9 @@ export async function signInAs(page: Page, persona: Persona) {
 
 /**
  * Every page starts signed in as the demo HR manager, and every API call is
- * answered from the recording. Anything unrecorded gets an empty success,
- * and is listed in `unrecorded` so a test can show what it missed. Nothing
+ * answered from the recording. Anything unrecorded gets the answer of a
+ * company with nothing there yet (fixtures/empty.json, else an empty
+ * success), and is listed in `unrecorded` so a test can show what it missed. Nothing
  * leaves the machine.
  */
 export const test = base.extend<{ unrecorded: string[]; pageErrors: string[] }>({
@@ -79,7 +83,10 @@ export const test = base.extend<{ unrecorded: string[]; pageErrors: string[] }>(
       const hit = api[`${request.method()} ${path}${url.search}`] ?? api[`${request.method()} ${path}`];
       if (hit) return route.fulfill({ status: hit.status, json: hit.body });
       unrecorded.push(`${request.method()} ${path}`);
-      return route.fulfill({ json: { status: "success", data: request.method() === "GET" ? [] : {} } });
+      const nothingYet = emptyAnswers[`${request.method()} ${path}`];
+      return route.fulfill({
+        json: nothingYet ?? { status: "success", data: request.method() === "GET" ? [] : {} },
+      });
     });
 
     await use(page);

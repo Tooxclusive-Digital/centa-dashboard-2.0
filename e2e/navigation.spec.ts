@@ -7,6 +7,10 @@ import { expect, settle, signInAs, test, type Persona } from "./support/app";
  * panel, as HR and as a manager (the dashboard without settings); every
  * settings page and tab; the old addresses; and the server turning away
  * anyone who isn't admin or HR from settings.
+ *
+ * Each page settles before the next click. Next.js 16.0.10 fetches a page
+ * twice when it's opened before its prefetch is done, and a click before the
+ * second answer arrives is lost (on main too, before this menu).
  */
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -81,6 +85,7 @@ for (const { persona, who } of PEOPLE) {
           await panel.locator(`a[href="${href}"]`).click();
           await expect(page).toHaveURL(new RegExp(`${href}(/[\\w-]+)?$`));
           await expect(panel.locator(`a[href="${href}"]`)).toHaveAttribute("aria-current", "page");
+          await settle(page);
         }
 
         if (hasFoot) {
@@ -121,9 +126,9 @@ test("a settings page's own address opens its first tab", async ({ page }) => {
     ["/dashboard/time/settings", "/dashboard/time/settings/attendance"],
     ["/dashboard/org/structure", "/dashboard/org/structure/departments"],
   ]) {
-    const response = await page.request.get(from, { maxRedirects: 0 });
-    expect(response.status(), from).toBe(307);
-    expect(pathOf(response.headers().location), from).toBe(to);
+    // Next sends this redirect in the page, not as a 307, so follow it as a browser does.
+    await page.goto(from);
+    await expect(page, from).toHaveURL(new RegExp(`${to}$`));
   }
 });
 
@@ -156,6 +161,7 @@ test("Settings: its panel lists the company's pages and each module's settings; 
   await roles.click();
   await expect(page.getByRole("heading", { level: 1, name: "Roles & permissions" })).toBeVisible();
   await expect(roles).toHaveAttribute("aria-current", "page");
+  await settle(page);
   const tabs = page.getByRole("navigation", { name: "Roles & permissions" });
   await expect(tabs.getByRole("link")).toHaveText(["Team & security", "Permissions"]);
   await expect(page.getByRole("link", { name: "Back to settings" })).toHaveCount(0);
@@ -163,8 +169,10 @@ test("Settings: its panel lists the company's pages and each module's settings; 
   await tabs.getByRole("link", { name: "Permissions" }).click();
   await expect(page).toHaveURL(/\/dashboard\/settings\/permissions$/);
   await expect(roles).toHaveAttribute("aria-current", "page");
+  await settle(page);
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Settings" }).click();
   await expect(page).toHaveURL(/\/dashboard\/settings$/);
+  await settle(page);
 
   // A module's settings page is in that module's panel, not this one.
   await panel.locator(`a[href="${MODULE_SETTINGS[0].tabs[0].href}"]`).click();
@@ -191,6 +199,7 @@ test("Reports: a panel with a search, All and a page per area", async ({ page })
     await expect(page).toHaveURL(new RegExp(`/dashboard/reports/${area.key}$`));
     await expect(link).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1, name: area.label })).toBeVisible();
+    await settle(page);
     opened++;
   }
   expect(opened).toBeGreaterThan(0);

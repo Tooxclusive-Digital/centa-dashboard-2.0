@@ -1,0 +1,102 @@
+{
+  "_note": "What the API answers for a company with nothing there yet, for endpoints whose answer isn't a plain list. Written from the backend's services, not recorded; a recorded answer in api.json wins. Anything in neither file gets an empty list.",
+  "api": {
+    "GET /api/candidates": [],
+    "GET /api/performance-objectives": {
+      "status": "success",
+      "data": {
+        "cycleId": null,
+        "cycles": [],
+        "canCreateCompany": true,
+        "canCreateTeam": true,
+        "objectives": []
+      }
+    },
+    "GET /api/calibration": {
+      "status": "success",
+      "data": {
+        "cycleId": null,
+        "cycles": [],
+        "rows": [],
+        "distribution": [
+          {
+            "label": "Under 60",
+            "count": 0
+          },
+          {
+            "label": "60–69",
+            "count": 0
+          },
+          {
+            "label": "70–79",
+            "count": 0
+          },
+          {
+            "label": "80–89",
+            "count": 0
+          },
+          {
+            "label": "90–100",
+            "count": 0
+          }
+        ],
+        "byReviewer": []
+      }
+    },
+    "GET /api/payroll-report/analytics-report": {
+      "status": "success",
+      "data": {
+        "month": "2026-12",
+        "summary": [],
+        "salaryInsights": {
+          "breakdown": [],
+          "stats": {
+            "avgSalary": null,
+            "highestPaid": null,
+            "lowestPaid": null
+          },
+          "distribution": [],
+          "byDepartment": []
+        },
+        "ytdData": {
+          "totals": {
+            "gross_salary_ytd": null,
+            "net_salary_ytd": null,
+            "paye_tax_ytd": null,
+            "pension_contribution_ytd": null,
+            "employer_pension_contribution_ytd": null,
+            "nhf_contribution_ytd": null
+          },
+          "employees": []
+        }
+      }
+    },
+    "GET /api/payroll-report/payroll-preview": {
+      "status": "success",
+      "data": {
+        "payrollSummary": [],
+        "nextPayDate": null
+      }
+    },
+    "GET /api/permissions/company-all": {
+      "status": "success",
+      "data": {
+        "roles": [],
+        "permissions": [],
+        "rolePermissions": {}
+      }
+    },
+    "GET /api/people-report/headcount": {
+      "status": "success",
+      "data": {
+        "asOf": "2026-12-21",
+        "total": 0,
+        "startOfPeriod": 0,
+        "byDepartment": [],
+        "byLocation": [],
+        "byStatus": [],
+        "trend": []
+      }
+    }
+  }
+}
