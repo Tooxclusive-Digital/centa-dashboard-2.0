@@ -22,10 +22,10 @@ export type Draw =
   | { is: "file"; name: string; text: string; mark?: number }
   | { is: "stats"; items: { label: string; value: string; small?: string; mark?: number }[] }
   | { is: "bars"; title: string; items: { label: string; share: number; value: string }[]; mark?: number }
-  | { is: "chat"; items: { from: "them" | "temi" | "us" | "note"; text: string }[] }
+  | { is: "chat"; items: { from: "them" | "temi" | "us" | "note"; text: string; who?: string; mark?: number }[] }
   | { is: "note"; text: string; tone?: Tone; mark?: number }
   | { is: "tiles"; items: { name: string; price: string; stock: number }[]; mark?: number }
-  | { is: "card"; title?: string; body: Draw[]; mark?: number }
+  | { is: "card"; title?: string; body: Draw[]; mark?: number; way?: "wrong" | "right" }
   | { is: "split"; left: Draw[]; right: Draw[] };
 
 export type Over =
@@ -33,7 +33,7 @@ export type Over =
   | { as: "menu"; items: { text: string; on?: boolean; red?: boolean; mark?: number }[] };
 
 export type Picture = {
-  on: "web" | "paper" | "phone";
+  on: "web" | "paper" | "phone" | "scene";
   /** What it shows, in words, for people who can't see it. */
   alt: string;
   path?: string;

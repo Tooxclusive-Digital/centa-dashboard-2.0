@@ -11,8 +11,8 @@ import css from "./picture.module.css";
 export const ActiveMark = createContext<number | null>(null);
 
 /**
- * A picture on a slide: a screen, a sheet of paper or a phone, drawn from its
- * parts. Everything is sized in em, so it scales with the slide.
+ * A picture on a slide: a screen, a sheet of paper, a phone or people talking,
+ * drawn from its parts. Everything is sized in em, so it scales with the slide.
  */
 export function PictureView({ picture, className }: { picture: Picture; className?: string }) {
   const { on, alt, path, menu, body, over } = picture;
@@ -358,11 +358,21 @@ function Part({ part }: { part: Draw }) {
     case "chat":
       return (
         <div className={css.chat}>
-          {part.items.map((message, i) => (
-            <p key={i} className={css[message.from]}>
-              {message.text}
-            </p>
-          ))}
+          {part.items.map((message, i) => {
+            const words = (
+              <p key={i} className={cn(css[message.from], ring(message.mark))}>
+                <Mark n={message.mark} />
+                {message.text}
+              </p>
+            );
+            if (!message.who) return words;
+            return (
+              <div key={i} className={cn(css.said, message.from === "us" && css.saidByUs)}>
+                <small>{message.who}</small>
+                {words}
+              </div>
+            );
+          })}
         </div>
       );
     case "note":
@@ -390,9 +400,10 @@ function Part({ part }: { part: Draw }) {
       );
     case "card":
       return (
-        <div className={cn(css.card, ring(part.mark))}>
+        <div className={cn(css.card, part.way && css[part.way], ring(part.mark))}>
           {part.title ? (
             <strong>
+              {part.way ? <i>{part.way === "right" ? "✓" : "✕"}</i> : null}
               {part.title}
               <Mark n={part.mark} />
             </strong>
