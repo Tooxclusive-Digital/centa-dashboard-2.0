@@ -19,12 +19,15 @@ import { KindBadge } from "./post-parts";
 export function FeedCard({
   basePath = "/dashboard/announcement",
   compact = false,
+  shoutoutButton = true,
   className,
 }: {
   /** Where the feed and its posts open. */
   basePath?: string;
   /** Two posts instead of four, to share a column with another card. */
   compact?: boolean;
+  /** Off where the page already has the shoutout form. */
+  shoutoutButton?: boolean;
   className?: string;
 }) {
   const count = compact ? 2 : 4;
@@ -44,7 +47,7 @@ export function FeedCard({
         <h2 id="home-feed" className="text-base font-semibold text-ink">
           Feed
         </h2>
-        <GiveShoutoutButton size="sm" />
+        {shoutoutButton ? <GiveShoutoutButton size="sm" /> : null}
       </div>
 
       {isPending ? (
