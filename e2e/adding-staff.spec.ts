@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, settle, test } from "./support/app";
+import { expect, sessionFor, settle, test } from "./support/app";
 
 /*
  * Adding staff: one short form, the company's own spreadsheet, and then what
@@ -100,6 +100,112 @@ test.describe("one at a time", () => {
     await expect(page).toHaveURL(/\/dashboard\/employees\/onboarding$/);
     // The only set of tasks is chosen for them.
     expect(sent[0].body).toMatchObject({ onboardingTemplateId: "t1" });
+  });
+});
+
+/** The bank knows 0123456789 at Access Bank, and no other account. */
+async function bankKnowsOne(page: Page) {
+  await page.route("**/backend/api/employee-finance/verify-account/**", (route) =>
+    route.request().url().endsWith("/0123456789/044")
+      ? route.fulfill({ json: { status: "success", data: { account_name: "ADA OBI" } } })
+      : route.fulfill({ status: 400, json: { status: "error", error: { message: "Could not resolve account name" } } }),
+  );
+}
+
+test.describe("the name on a bank account", () => {
+  const lookingFailed = /We couldn’t look this account up/;
+
+  test("goes when the account changes, so it can't be saved for another one", async ({ page }) => {
+    const sent = await answer(page, { "GET /company/company-elements": elements, "POST /employees/multi": "e1" });
+    await bankKnowsOne(page);
+    await page.goto("/dashboard/employees/invite");
+    await settle(page);
+    await page.getByLabel("First name").fill("Ada");
+    await page.getByLabel("Last name").fill("Obi");
+    await page.getByLabel("Work email").fill("ada@example.com");
+    await button(page, "Pick a date").first().click();
+    await page.getByRole("button", { name: /^Today, / }).click();
+    await button(page, /personal and bank/i).click();
+
+    const number = page.getByLabel("Account number");
+    const name = page.getByLabel("Account name");
+    await page.getByRole("combobox", { name: "Bank", exact: true }).click();
+    await page.getByRole("option", { name: "Access Bank", exact: true }).click();
+    await number.fill("0123456789");
+    await expect(name).toHaveValue("ADA OBI");
+
+    // Gone as soon as the number changes, before the bank has answered.
+    await number.fill("012345678");
+    await expect(name).toHaveValue("");
+    await number.fill("0123456780");
+    await expect(page.getByText(lookingFailed)).toBeVisible();
+    await expect(name).toHaveValue("");
+
+    // A name typed for an account the bank can't find is kept.
+    await name.fill("Ada N Obi");
+    await button(page, "Add employee").first().click();
+    await expect(page.getByText("Ada Obi added")).toBeVisible();
+    expect(sent[0].body).toMatchObject({
+      bankName: "Access Bank",
+      bankAccountNumber: "0123456780",
+      bankAccountName: "Ada N Obi",
+    });
+  });
+
+  test("works the same on a new joiner's own form", async ({ page }) => {
+    const hr = sessionFor("hr");
+    await page.route("**/api/auth/session", (route) =>
+      route.fulfill({ json: { ...hr, user: { ...hr.user, role: "employee", employmentStatus: "onboarding" } } }),
+    );
+    const field = (fieldKey: string, label: string, fieldType: string) => ({
+      id: fieldKey, fieldKey, label, fieldType, required: true, tag: "finance",
+    });
+    const sent = await answer(page, {
+      [`GET /onboarding/employees-onboarding/${hr.user.id}`]: {
+        checklist: [
+          {
+            id: "c1", title: "Bank details", order: 1, status: "pending",
+            fields: [
+              field("bankName", "Bank", "select"),
+              field("bankAccountNumber", "Account number", "text"),
+              field("bankAccountName", "Account name", "text"),
+            ],
+          },
+        ],
+      },
+      "POST /onboarding/employee": {},
+    });
+    await bankKnowsOne(page);
+    await page.goto("/onboarding");
+    await settle(page);
+
+    const [number, name] = [page.getByRole("textbox").nth(0), page.getByRole("textbox").nth(1)];
+    await page.getByRole("combobox").click();
+    await page.getByRole("option", { name: "Access Bank", exact: true }).click();
+    await number.fill("0123456780");
+    await expect(page.getByText(lookingFailed)).toHaveCount(1);
+    await number.fill("0123456789");
+    await expect(name).toHaveValue("ADA OBI");
+    await expect(page.getByText(lookingFailed)).toHaveCount(0);
+
+    // Without a name for the new account, it isn't sent.
+    await number.fill("0123456780");
+    await expect(name).toHaveValue("");
+    await button(page, "Finish").click();
+    await expect(name).toBeFocused();
+    expect(await name.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
+    expect(sent).toEqual([]);
+
+    await number.fill("0123456789");
+    await expect(name).toHaveValue("ADA OBI");
+    await button(page, "Finish").click();
+    await expect.poll(() => sent.length).toBe(1);
+    // The bank's name, as payroll prints it, not its code.
+    expect(sent[0].body).toMatchObject({
+      bankName: "Access Bank",
+      bankAccountNumber: "0123456789",
+      bankAccountName: "ADA OBI",
+    });
   });
 });
 
