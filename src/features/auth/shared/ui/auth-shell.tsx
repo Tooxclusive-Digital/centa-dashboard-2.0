@@ -45,7 +45,7 @@ export function AuthShell({
       <main className="flex min-w-0 flex-[1.1_1_520px] flex-col px-[clamp(8px,3vw,40px)] py-4">
         <header className="flex min-h-14 flex-wrap items-center justify-between gap-4">
           <Link href="/">
-            <CentaLogo className="h-5 w-auto text-ink sm:h-6" />
+            <CentaLogo className="h-4 w-auto text-ink sm:h-5" />
           </Link>
           {headerAction}
         </header>

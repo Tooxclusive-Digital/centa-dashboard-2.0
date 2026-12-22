@@ -47,7 +47,7 @@ export function AdminTopBar({
         href={homeHref}
         className={cn("shrink-0 rounded-lg lg:hidden", focusRing)}
       >
-        <CentaLogo label="CentaHR home" className="h-[15px] w-auto text-ink sm:h-[18px]" />
+        <CentaLogo label="CentaHR home" className="h-3 w-auto text-ink sm:h-3.5" />
       </Link>
 
       {/* Search: full field from 640px, icon button below. */}

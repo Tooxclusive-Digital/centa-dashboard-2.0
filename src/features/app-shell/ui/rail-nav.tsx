@@ -401,7 +401,7 @@ function Rail({
         onClick={onNavigate}
         className={cn("mb-1 flex h-12 shrink-0 items-center justify-center rounded-lg", focusRingOnPanel)}
       >
-        <CentaLogo label="CentaHR home" className="h-auto w-[58px] text-white" />
+        <CentaLogo label="CentaHR home" className="h-auto w-12 text-white" />
       </Link>
 
       <ul

@@ -64,7 +64,7 @@ export function MobileNav({
         >
           <SheetTitle className="sr-only">Main menu</SheetTitle>
           <div className="mb-5 px-2.5">
-            <CentaLogo className="h-5 w-auto" />
+            <CentaLogo className="h-4 w-auto" />
           </div>
           <SidebarNav
             nav={nav}
