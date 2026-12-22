@@ -1,52 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 
 import { nigerianBanks } from "../../config/banks.data";
+import { useAccountCheck } from "../../hooks/use-account-check";
 import type { AddEmployeeValues } from "../schema";
 import { TextField } from "./text-field";
-
-type Check = { state: "idle" | "checking" | "found" | "unknown"; for: string };
 
 /** Their bank, with the name on the account looked up once the number is in. */
 export function BankFields() {
   const { control, setValue } = useFormContext<AddEmployeeValues>();
-  const [bankName, number = ""] = useWatch({ control, name: ["bankName", "bankAccountNumber"] });
-  const axios = useAxiosAuth();
-  const [check, setCheck] = useState<Check>({ state: "idle", for: "" });
-
-  const account = number.trim();
-  const code = nigerianBanks.find((bank) => bank.name === bankName)?.code;
-  const key = code && /^\d{10}$/.test(account) ? `${account}/${code}` : "";
-
-  useEffect(() => {
-    if (!key) return;
-    let current = true;
-    const wait = setTimeout(async () => {
-      setCheck({ state: "checking", for: key });
-      try {
-        const res = await axios.get(`/api/employee-finance/verify-account/${key}`);
-        if (!current) return;
-        const name = res.data?.data?.account_name as string | undefined;
-        if (name) setValue("bankAccountName", name, { shouldDirty: true });
-        setCheck({ state: name ? "found" : "unknown", for: key });
-      } catch {
-        if (current) setCheck({ state: "unknown", for: key });
-      }
-    }, 600);
-    return () => {
-      current = false;
-      clearTimeout(wait);
-    };
-  }, [axios, key, setValue]);
-
-  const state = key && check.for === key ? check.state : "idle";
+  const [bankName, accountNumber] = useWatch({ control, name: ["bankName", "bankAccountNumber"] });
+  const state = useAccountCheck({
+    bankName,
+    accountNumber,
+    onName: (name) => setValue("bankAccountName", name, { shouldDirty: true }),
+  });
 
   return (
     <>

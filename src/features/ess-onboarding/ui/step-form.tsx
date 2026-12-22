@@ -14,10 +14,8 @@ import {
 } from "@/shared/ui/form";
 import DynamicField from "./dynamic-field";
 import { ChecklistItem } from "@/types/onboarding.type";
-import { toast } from "sonner";
-import { getErrorMessage } from "@/shared/utils/getErrorMessage";
-import { useEffect, useMemo, useState } from "react";
-import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
+import { useMemo } from "react";
+import { useAccountCheck } from "@/features/employees/hooks/use-account-check";
 
 export default function StepForm({
   item,
@@ -30,11 +28,6 @@ export default function StepForm({
   onPrev: () => void;
   onNext: (answers: Record<string, unknown>) => void;
 }) {
-  const axiosAuth = useAxiosAuth();
-
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [bankError, setBankError] = useState<string | null>(null);
-
   // Build Zod schema from the fields (with real "required" enforcement)
   const buildSchema = (fields: ChecklistItem["fields"]) => {
     const shape: Record<string, z.ZodTypeAny> = {};
@@ -102,43 +95,16 @@ export default function StepForm({
   const bankName = form.watch("bankName");
   const bankAccountNumber = form.watch("bankAccountNumber");
 
-  const verifyBankDetails = async (accountNumber: string, bankCode: string) => {
-    if (!accountNumber || !bankCode) return;
-
-    setIsVerifying(true);
-    try {
-      const res = await axiosAuth.get(`/api/employee-finance/verify-account/${accountNumber}/${bankCode}`,
-      );
-
-      if (res.data?.status) {
-        form.setValue("bankAccountName", res.data.data.account_name, {
-          shouldValidate: true,
-          shouldTouch: true,
-          shouldDirty: true,
-        });
-        toast.success("Account Verified", { description: `Account Name: ${res.data.data.account_name}` });
-        setBankError(null);
-      } else {
-        setBankError("Invalid account details. Please check again.");
-      }
-    } catch (err) {
-      getErrorMessage(err);
-      // setBankError("Failed to verify account. Please try again.");
-    } finally {
-      setIsVerifying(false);
-    }
-  };
-
-  // Debounce bank verification
-  useEffect(() => {
-    if (!bankName && !bankAccountNumber) return;
-    const t = setTimeout(
-      () => verifyBankDetails(bankAccountNumber, bankName),
-      800,
-    );
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bankName, bankAccountNumber]);
+  const account = useAccountCheck({
+    bankName,
+    accountNumber: bankAccountNumber,
+    onName: (name) =>
+      form.setValue("bankAccountName", name, {
+        shouldValidate: Boolean(name),
+        shouldTouch: true,
+        shouldDirty: true,
+      }),
+  });
 
   const submit = (values: FormValues) => onNext(values);
 
@@ -152,8 +118,6 @@ export default function StepForm({
         className="space-y-6 max-w-2xl"
       >
         {item.fields.map((f) => {
-          const isBankField =
-            f.fieldKey === "bankName" || f.fieldKey === "bankAccountNumber";
           const isAccountName = f.fieldKey === "bankAccountName";
 
           return (
@@ -169,10 +133,12 @@ export default function StepForm({
                       field={f}
                       value={field.value}
                       onChange={field.onChange}
-                      // Show verifying only on related fields
-                      disabled={isVerifying && (isBankField || isAccountName)}
-                      // Show verification error only on bank fields
-                      error={isBankField ? bankError : null}
+                      checking={isAccountName && account === "checking"}
+                      error={
+                        isAccountName && account === "unknown" && !field.value
+                          ? "We couldn’t look this account up. Check the number, or type the name yourself."
+                          : null
+                      }
                     />
                   </FormControl>
                   <FormMessage />

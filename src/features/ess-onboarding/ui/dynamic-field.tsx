@@ -66,13 +66,14 @@ export default function DynamicField({
   field,
   value,
   onChange,
-  disabled = false,
+  checking = false,
   error = null,
 }: {
   field: Field;
   value: FieldValue;
   onChange: (v: FieldValue) => void;
-  disabled?: boolean;
+  /** Their bank is being asked for the name on the account. */
+  checking?: boolean;
   error?: string | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -102,7 +103,11 @@ export default function DynamicField({
     // top-right status row (bank select used this before)
     return (
       <div className="flex justify-end mb-1">
-        {disabled && <p className="text-blue-500 text-sm">Verifying...</p>}
+        {checking && (
+          <p role="status" className="text-blue-500 text-sm">
+            Looking up the name on this account…
+          </p>
+        )}
         {effectiveError && (
           <p role="alert" className="text-red-500 text-xs ml-auto">
             {effectiveError}
@@ -110,7 +115,7 @@ export default function DynamicField({
         )}
       </div>
     );
-  }, [disabled, effectiveError]);
+  }, [checking, effectiveError]);
 
   /* ─────────────── BANK SELECT ─────────────── */
   if (field.fieldKey === "bankName" && field.fieldType === "select") {
@@ -141,7 +146,8 @@ export default function DynamicField({
           </SelectTrigger>
           <SelectContent>
             {nigerianBanks.map((bank) => (
-              <SelectItem key={bank.code} value={bank.code}>
+              // By name, as every other form saves it: payroll prints it.
+              <SelectItem key={bank.code} value={bank.name}>
                 {bank.name}
               </SelectItem>
             ))}
@@ -173,11 +179,6 @@ export default function DynamicField({
           required={isRequired}
           className={cn(effectiveError && "ring-1 ring-red-500")}
         />
-        {effectiveError && (
-          <p role="alert" className="text-red-500 text-xs mt-1">
-            {effectiveError}
-          </p>
-        )}
       </div>
     );
   }
