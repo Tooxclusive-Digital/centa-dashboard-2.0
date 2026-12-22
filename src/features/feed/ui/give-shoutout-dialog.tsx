@@ -86,6 +86,7 @@ function ShoutoutDialogForm({ recipient, onClose }: { recipient?: ShoutoutRecipi
           Send shoutout
         </Button>
       </DialogFooter>
+      {form.rulesDialog}
     </>
   );
 }

@@ -5,13 +5,22 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/shared/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
+import { MoreHorizontalIcon } from "@/shared/ui/icons";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { PersonAvatar } from "@/shared/ui/person-avatar";
 
 import { type ChatPerson, type ChatSummary, chatKeys, refreshChat, useChatAction, useChatClient } from "../api";
+import { useBlockedIds, useBlocking } from "../safety";
 import { PeoplePicker } from "./people-picker";
+import { useRulesGate } from "./rules-dialog";
 
 function useSaveSummary() {
   const qc = useQueryClient();
@@ -35,9 +44,13 @@ export function RenameGroupDialog({
   const save = useSaveSummary();
   const [name, setName] = useState(chat.name);
   const [busy, setBusy] = useState(false);
+  const rules = useRulesGate();
 
-  const submit = async () => {
-    if (!name.trim()) return;
+  const submit = () => {
+    if (name.trim()) void rules.ask(() => void rename());
+  };
+
+  const rename = async () => {
     setBusy(true);
     const updated = await run<ChatSummary>(
       (api) => api.patch(`/api/chat/conversations/${chat.id}`, { name: name.trim() }),
@@ -65,7 +78,7 @@ export function RenameGroupDialog({
             maxLength={80}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") void submit();
+              if (event.key === "Enter") submit();
             }}
             autoFocus
           />
@@ -78,6 +91,7 @@ export function RenameGroupDialog({
             Save
           </Button>
         </DialogFooter>
+        {rules.dialog}
       </DialogContent>
     </Dialog>
   );
@@ -116,10 +130,16 @@ function AddPeopleForm({ chat, basePath, onClose }: { chat: ChatSummary; basePat
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const direct = chat.kind === "direct";
+  const rules = useRulesGate();
 
-  const submit = async () => {
+  const submit = () => {
     if (!people.length) return;
     if (direct && !name.trim()) return setError("Give the group a name.");
+    if (direct) void rules.ask(() => void add());
+    else void add();
+  };
+
+  const add = async () => {
     setBusy(true);
     const userIds = people.map((p) => p.userId);
     const updated = await run<ChatSummary>(
@@ -182,6 +202,7 @@ function AddPeopleForm({ chat, basePath, onClose }: { chat: ChatSummary; basePat
           {direct ? "Start group" : people.length > 1 ? `Add ${people.length} people` : "Add"}
         </Button>
       </DialogFooter>
+      {rules.dialog}
     </>
   );
 }
@@ -192,16 +213,22 @@ export function GroupPeopleDialog({
   open,
   onOpenChange,
   onAdd,
+  onBlock,
+  onReport,
 }: {
   chat: ChatSummary;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: () => void;
+  onBlock: (person: ChatPerson) => void;
+  onReport: (person: ChatPerson) => void;
 }) {
   const { me } = useChatClient();
   const run = useChatAction();
   const save = useSaveSummary();
   const [removing, setRemoving] = useState<string | null>(null);
+  const blockedIds = useBlockedIds();
+  const { unblock } = useBlocking();
 
   const remove = async (userId: string) => {
     setRemoving(userId);
@@ -236,19 +263,37 @@ export function GroupPeopleDialog({
                   {member.userId === me ? <span className="font-normal text-ink-3"> (you)</span> : null}
                 </span>
                 <span className="block truncate text-[13px] text-ink-3">
-                  {member.role === "owner" ? "Started the group" : (member.jobRole ?? "")}
+                  {blockedIds.has(member.userId)
+                    ? "Blocked"
+                    : member.role === "owner"
+                      ? "Started the group"
+                      : (member.jobRole ?? "")}
                 </span>
               </span>
               {member.userId !== me ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => remove(member.userId)}
-                  isLoading={removing === member.userId}
-                  aria-label={`Remove ${member.name}`}
-                >
-                  Remove
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      isLoading={removing === member.userId}
+                      aria-label={`Options for ${member.name}`}
+                    >
+                      <MoreHorizontalIcon />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" sideOffset={4} className="min-w-[180px]">
+                    <DropdownMenuItem onSelect={() => remove(member.userId)}>Remove from the group</DropdownMenuItem>
+                    {blockedIds.has(member.userId) ? (
+                      <DropdownMenuItem onSelect={() => void unblock(member.userId)}>Unblock</DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem onSelect={() => onBlock(member)}>Block</DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem className="text-danger-ink" onSelect={() => onReport(member)}>
+                      Report to HR
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : null}
             </li>
           ))}

@@ -7,15 +7,24 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/dashboard-card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
 import { focusRing } from "@/shared/ui/focus-ring";
-import { BellIcon, MessageIcon, PencilIcon, SearchIcon } from "@/shared/ui/icons";
+import { BellIcon, MessageIcon, MoreVerticalIcon, PencilIcon, SearchIcon } from "@/shared/ui/icons";
 import { Input } from "@/shared/ui/input";
 import { LoadError } from "@/shared/ui/load-error";
 
 import { type ChatSummary, useChatClient, useConversations } from "../api";
 import { listTime, preview } from "../format";
+import { useBlockedIds } from "../safety";
+import { BlockedPeopleDialog } from "./blocked-dialog";
 import { ChatAvatar } from "./chat-avatar";
 import { NewChatDialog } from "./new-chat-dialog";
+import { ChatRulesDialog } from "./rules-dialog";
 
 /**
  * Messages: your chats on the left, the open one on the right. On a phone
@@ -60,6 +69,8 @@ function ConversationList({ basePath, selected }: { basePath: string; selected: 
   const { data, isPending, refetch } = useConversations();
   const [search, setSearch] = useState("");
   const [composing, setComposing] = useState(false);
+  const [dialog, setDialog] = useState<"blocked" | "rules" | null>(null);
+  const blocked = useBlockedIds();
   const term = search.trim().toLowerCase();
   const chats = (data ?? []).filter(
     (c) => !term || c.name.toLowerCase().includes(term) || c.members.some((m) => m.name.toLowerCase().includes(term)),
@@ -70,10 +81,23 @@ function ConversationList({ basePath, selected }: { basePath: string; selected: 
       <div className="flex flex-col gap-3 border-b border-line-soft px-4 pb-3 pt-4">
         <div className="flex items-center justify-between gap-3">
           <h1 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-ink">Messages</h1>
-          <Button size="sm" onClick={() => setComposing(true)}>
-            <PencilIcon />
-            New
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button size="sm" onClick={() => setComposing(true)}>
+              <PencilIcon />
+              New
+            </Button>
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="More for messages">
+                  <MoreVerticalIcon />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={4} className="min-w-[180px]">
+                <DropdownMenuItem onSelect={() => setDialog("blocked")}>Blocked people</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setDialog("rules")}>Chat rules</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
@@ -116,7 +140,13 @@ function ConversationList({ basePath, selected }: { basePath: string; selected: 
           <ul className="flex flex-col gap-0.5">
             {chats.map((chat) => (
               <li key={chat.id}>
-                <ConversationRow chat={chat} me={me} href={`${basePath}/${chat.id}`} active={chat.id === selected} />
+                <ConversationRow
+                  chat={chat}
+                  me={me}
+                  blocked={blocked}
+                  href={`${basePath}/${chat.id}`}
+                  active={chat.id === selected}
+                />
               </li>
             ))}
           </ul>
@@ -124,6 +154,8 @@ function ConversationList({ basePath, selected }: { basePath: string; selected: 
       </div>
 
       <NewChatDialog open={composing} onOpenChange={setComposing} basePath={basePath} />
+      <BlockedPeopleDialog open={dialog === "blocked"} onOpenChange={(open) => setDialog(open ? "blocked" : null)} />
+      <ChatRulesDialog open={dialog === "rules"} onOpenChange={(open) => setDialog(open ? "rules" : null)} />
     </>
   );
 }
@@ -131,11 +163,13 @@ function ConversationList({ basePath, selected }: { basePath: string; selected: 
 function ConversationRow({
   chat,
   me,
+  blocked,
   href,
   active,
 }: {
   chat: ChatSummary;
   me: string | null;
+  blocked: Set<string>;
   href: string;
   active: boolean;
 }) {
@@ -160,7 +194,7 @@ function ConversationRow({
         </span>
         <span className="mt-0.5 flex items-center gap-2">
           <span className={cn("min-w-0 flex-1 truncate text-[13px]", unread ? "font-medium text-ink" : "text-ink-3")}>
-            {preview(chat, me)}
+            {preview(chat, me, blocked)}
           </span>
           {chat.muted ? (
             <BellIcon aria-label="Muted" role="img" className="size-3.5 shrink-0 text-ink-3 opacity-60" />

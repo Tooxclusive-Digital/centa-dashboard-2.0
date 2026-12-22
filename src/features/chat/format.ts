@@ -35,9 +35,11 @@ export function fileSize(bytes: number) {
 }
 
 /** The last line in the chat list: "You: …", "Kemi: …" or a system line. */
-export function preview(summary: ChatSummary, me: string | null) {
+export function preview(summary: ChatSummary, me: string | null, blocked: Set<string>) {
   const last = summary.lastMessage;
+  if (summary.other && blocked.has(summary.other.userId)) return "You blocked them";
   if (!last) return summary.kind === "group" ? "No messages yet" : "Say hello";
+  if (last.senderId && blocked.has(last.senderId)) return "Hidden message";
   if (last.deletedAt) return "Message deleted";
   if (last.kind === "system") return last.body;
   if (!last.body.trim() && last.attachments?.length) {

@@ -5,9 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useSession } from "next-auth/react";
+import { useState } from "react";
 
 import CommentCard from "@/features/announcements/comments/ui/comment-card";
 import CommentForm from "@/features/announcements/comments/ui/comment-form";
+import { useBlockedIds } from "@/features/chat/safety";
+import { ReportDialog, type ReportTarget } from "@/features/chat/ui/report-dialog";
 import { isCelebration, useModeratesFeed } from "@/features/feed/api";
 import { KindBadge, SubjectLine, ValueChip } from "@/features/feed/ui/post-parts";
 import { RemovePostDialog } from "@/features/feed/ui/remove-post-dialog";
@@ -28,6 +31,8 @@ export function AnnouncementDetailView() {
   const router = useRouter();
   const { data: session } = useSession();
   const moderates = useModeratesFeed();
+  const blockedIds = useBlockedIds();
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
   const { data, isPending, refetch } = useAnnouncementDetail();
   const isEss = pathname.startsWith("/ess");
   const feedHref = isEss ? "/ess/announcement" : "/dashboard/announcement";
@@ -52,7 +57,8 @@ export function AnnouncementDetailView() {
     );
   }
 
-  const { announcement, likeCount, likedByCurrentUser, comments, author, subject, value } = data;
+  const { announcement, likeCount, likedByCurrentUser, author, subject, value } = data;
+  const comments = data.comments.filter((c) => !c.authorId || !blockedIds.has(c.authorId));
   const kind = data.kind ?? announcement.kind ?? "announcement";
   const mine = Boolean(author?.userId && author.userId === session?.user?.id);
   const canEdit = kind === "announcement" && moderates && !isEss;
@@ -129,13 +135,25 @@ export function AnnouncementDetailView() {
           <SubjectLine subject={subject} className="rounded-2xl bg-surface p-3" />
         ) : null}
 
-        <div className="border-t border-line-faint pt-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-faint pt-3.5">
           <ReactionButton
             announcementId={announcement.id}
             reactionCounts={likeCount}
             userHasReacted={likedByCurrentUser}
           />
+          {author?.userId && !mine ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                setReporting({ kind: "post", id: announcement.id, name: author.name, quote: announcement.title })
+              }
+            >
+              Report this post
+            </Button>
+          ) : null}
         </div>
+        <ReportDialog target={reporting} onClose={() => setReporting(null)} />
       </article>
 
       <DashboardCard title={comments.length ? `Comments (${comments.length})` : "Comments"}>

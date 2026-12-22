@@ -91,6 +91,14 @@ export function useCompanyValues() {
   });
 }
 
+/**
+ * A shoutout from someone you've blocked. News and celebrations are the
+ * company's, so those always show.
+ */
+export function fromBlocked(post: Announcement, blockedIds: Set<string>) {
+  return kindOf(post) === "shoutout" && Boolean(post.createdById && blockedIds.has(post.createdById));
+}
+
 /** Whether this person can thank a colleague in the feed right now. */
 export function useCanShoutout() {
   const permissions = usePermissions();

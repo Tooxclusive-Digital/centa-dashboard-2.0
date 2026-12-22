@@ -41,11 +41,13 @@ import {
   useUploadAttachment,
 } from "../api";
 import { continues, dayLabel, linkify, messageTime } from "../format";
+import { type SafetyPerson, useBlockedIds, useBlocking } from "../safety";
 import { MessageAttachments, type PendingFile, PendingFiles } from "./attachments";
 import { ChatAvatar } from "./chat-avatar";
 import { ChatPaneSkeleton } from "./chat-shell";
 import { AddPeopleDialog, GroupPeopleDialog, RenameGroupDialog } from "./group-dialogs";
-import { ReportMessageDialog } from "./report-dialog";
+import { BlockDialog, ReportDialog, type ReportTarget } from "./report-dialog";
+import { useRulesGate } from "./rules-dialog";
 
 /** Unsent text, per chat, kept while you look at another one. */
 const drafts = new Map<string, string>();
@@ -116,7 +118,14 @@ function ConversationHeader({ chat, basePath }: { chat: ChatSummary; basePath: s
   const { me } = useChatClient();
   const run = useChatAction();
   const [dialog, setDialog] = useState<"rename" | "people" | "add" | "leave" | null>(null);
+  const [blocking, setBlocking] = useState<SafetyPerson | null>(null);
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  const blockedIds = useBlockedIds();
+  const { unblock } = useBlocking();
   const isGroup = chat.kind === "group";
+  const other = chat.other;
+
+  const report = (person: ChatPerson) => setReporting({ kind: "person", id: person.userId, name: person.name });
 
   const subtitle = isGroup
     ? `${chat.members.length} ${chat.members.length === 1 ? "person" : "people"}`
@@ -181,6 +190,19 @@ function ConversationHeader({ chat, basePath }: { chat: ChatSummary; basePath: s
           {!isGroup && chat.other?.active ? (
             <DropdownMenuItem onSelect={() => setDialog("add")}>Add people</DropdownMenuItem>
           ) : null}
+          {other ? (
+            <>
+              <DropdownMenuSeparator />
+              {blockedIds.has(other.userId) ? (
+                <DropdownMenuItem onSelect={() => void unblock(other.userId)}>Unblock {other.firstName}</DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onSelect={() => setBlocking(other)}>Block {other.firstName}</DropdownMenuItem>
+              )}
+              <DropdownMenuItem className="text-danger-ink" onSelect={() => report(other)}>
+                Report {other.firstName} to HR
+              </DropdownMenuItem>
+            </>
+          ) : null}
           {isGroup ? (
             <>
               <DropdownMenuItem onSelect={() => setDialog("people")}>People in this group</DropdownMenuItem>
@@ -208,6 +230,14 @@ function ConversationHeader({ chat, basePath }: { chat: ChatSummary; basePath: s
             open={dialog === "people"}
             onOpenChange={(open) => setDialog(open ? "people" : null)}
             onAdd={() => setDialog("add")}
+            onBlock={(person) => {
+              setDialog(null);
+              setBlocking(person);
+            }}
+            onReport={(person) => {
+              setDialog(null);
+              report(person);
+            }}
           />
           <ConfirmDialog
             open={dialog === "leave"}
@@ -225,6 +255,8 @@ function ConversationHeader({ chat, basePath }: { chat: ChatSummary; basePath: s
         open={dialog === "add"}
         onOpenChange={(open) => setDialog(open ? "add" : null)}
       />
+      <BlockDialog person={blocking} onClose={() => setBlocking(null)} />
+      <ReportDialog target={reporting} onClose={() => setReporting(null)} />
     </header>
   );
 }
@@ -241,7 +273,14 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
   const keepFromBottom = useRef<number | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ChatMessage | null>(null);
-  const [reporting, setReporting] = useState<ChatMessage | null>(null);
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  const [blocking, setBlocking] = useState<SafetyPerson | null>(null);
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
+  const blockedIds = useBlockedIds();
+  const isHidden = (message: ChatMessage | undefined) =>
+    chat.kind === "group" &&
+    message?.kind !== "system" &&
+    Boolean(message?.senderId && blockedIds.has(message.senderId) && !revealed.has(message.id));
 
   const pages = useMemo(() => query.data?.pages ?? [], [query.data]);
   const list = useMemo(() => [...pages].reverse().flatMap((p) => p.messages), [pages]);
@@ -322,6 +361,11 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
             const previous = list[index - 1];
             const next = list[index + 1];
             const newDay = !previous || dayLabel(previous.createdAt) !== dayLabel(message.createdAt);
+            const sender = message.senderId ? people[message.senderId] : undefined;
+            const hidden = isHidden(message);
+            // A run from someone you've blocked is one line, under its first message.
+            const inRun = hidden && !newDay && isHidden(previous) && previous.senderId === message.senderId;
+            if (inRun) return null;
             return (
               <li key={message.clientId ?? message.id}>
                 {newDay ? (
@@ -335,6 +379,12 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
                   <p className="my-2 text-center text-[12.5px] text-ink-3">
                     {message.body} · {messageTime(message.createdAt)}
                   </p>
+                ) : hidden ? (
+                  <HiddenMessages
+                    name={nameOf(message.senderId)}
+                    ids={runFrom(list, index, isHidden)}
+                    onShow={(ids) => setRevealed((now) => new Set([...now, ...ids]))}
+                  />
                 ) : (
                   <MessageBubble
                     conversationId={chat.id}
@@ -343,7 +393,7 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
                     group={chat.kind === "group"}
                     first={!continues(previous, message)}
                     lastOfBlock={!next || !continues(message, next)}
-                    sender={message.senderId ? people[message.senderId] : undefined}
+                    sender={sender}
                     senderName={nameOf(message.senderId)}
                     seen={seen?.id === message.id ? seen.label : null}
                     editing={editing === message.id}
@@ -351,7 +401,17 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
                     onCancelEdit={() => setEditing(null)}
                     onSaveEdit={(body) => saveEdit(message, body)}
                     onDelete={() => setDeleting(message)}
-                    onReport={() => setReporting(message)}
+                    onReport={() =>
+                      setReporting({
+                        kind: "message",
+                        id: message.id,
+                        name: nameOf(message.senderId),
+                        quote: message.body || undefined,
+                      })
+                    }
+                    onBlock={
+                      sender?.active && !blockedIds.has(sender.userId) ? () => setBlocking(sender) : undefined
+                    }
                     onRetry={() =>
                       message.clientId && void send(message.body, message.attachments ?? [], message.clientId)
                     }
@@ -371,12 +431,44 @@ function MessageList({ chat, query }: { chat: ChatSummary; query: MessagesQuery 
         confirmLabel="Delete"
         onConfirm={remove}
       />
-      <ReportMessageDialog
-        message={reporting}
-        senderName={nameOf(reporting?.senderId ?? null)}
-        onClose={() => setReporting(null)}
-      />
+      <ReportDialog target={reporting} onClose={() => setReporting(null)} />
+      <BlockDialog person={blocking} onClose={() => setBlocking(null)} />
     </div>
+  );
+}
+
+/** The ids of a run of hidden messages from one person, on one day. */
+function runFrom(list: ChatMessage[], start: number, isHidden: (message: ChatMessage) => boolean) {
+  const first = list[start];
+  const ids: string[] = [];
+  for (const message of list.slice(start)) {
+    if (!isHidden(message) || message.senderId !== first.senderId) break;
+    if (dayLabel(message.createdAt) !== dayLabel(first.createdAt)) break;
+    ids.push(message.id);
+  }
+  return ids;
+}
+
+function HiddenMessages({
+  name,
+  ids,
+  onShow,
+}: {
+  name: string;
+  ids: string[];
+  onShow: (ids: string[]) => void;
+}) {
+  return (
+    <p className="my-2 px-1 text-[13px] text-ink-3">
+      {ids.length === 1 ? "A message" : `${ids.length} messages`} from {name}, who you blocked.{" "}
+      <button
+        type="button"
+        onClick={() => onShow(ids)}
+        className={cn("cursor-pointer rounded font-semibold text-primary hover:underline", focusRing)}
+      >
+        Show
+      </button>
+    </p>
   );
 }
 
@@ -407,6 +499,7 @@ function MessageBubble({
   onSaveEdit,
   onDelete,
   onReport,
+  onBlock,
   onRetry,
 }: {
   conversationId: string;
@@ -424,6 +517,8 @@ function MessageBubble({
   onSaveEdit: (body: string) => void;
   onDelete: () => void;
   onReport: () => void;
+  /** Left out for someone who has left, or is blocked already. */
+  onBlock?: () => void;
   onRetry: () => void;
 }) {
   const qc = useQueryClient();
@@ -507,9 +602,16 @@ function MessageBubble({
                     </DropdownMenuItem>
                   </>
                 ) : (
-                  <DropdownMenuItem className="text-danger-ink" onSelect={onReport}>
-                    Report to HR
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem className="text-danger-ink" onSelect={onReport}>
+                      Report to HR
+                    </DropdownMenuItem>
+                    {onBlock ? (
+                      <DropdownMenuItem className="text-danger-ink" onSelect={onBlock}>
+                        Block {sender?.firstName ?? senderName}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </>
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
@@ -614,7 +716,13 @@ function Composer({ chat }: { chat: ChatSummary }) {
   const [files, setFiles] = useState<PendingFile[]>([]);
   const box = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const blocked = chat.kind === "direct" && chat.other && !chat.other.active;
+  const left = chat.kind === "direct" && chat.other && !chat.other.active;
+  const rules = useRulesGate();
+  const { unblock } = useBlocking();
+  const blockedIds = useBlockedIds();
+  const [unblocking, setUnblocking] = useState(false);
+  const blockedOther =
+    chat.kind === "direct" && chat.other && blockedIds.has(chat.other.userId) ? chat.other : null;
 
   // Grows with what you type, up to about six lines.
   useLayoutEffect(() => {
@@ -668,17 +776,48 @@ function Composer({ chat }: { chat: ChatSummary }) {
   const submit = () => {
     const body = text.trim();
     if (!canSend) return;
-    update("");
-    setFiles([]);
-    void send(body, ready);
-    box.current?.focus();
+    void rules.ask(async () => {
+      update("");
+      setFiles([]);
+      box.current?.focus();
+      if (await send(body, ready)) return;
+      // Refused as it stands: hand it back to change, unless they've moved on.
+      setText((now) => {
+        if (now) return now;
+        drafts.set(chat.id, body);
+        return body;
+      });
+      setFiles((now) => (now.length ? now : files));
+    });
   };
 
-  if (blocked) {
+  if (left) {
     return (
       <p className="border-t border-line-soft px-5 py-4 text-center text-[13px] text-ink-3">
         {chat.name} no longer works here, so you can’t send them messages.
       </p>
+    );
+  }
+
+  if (blockedOther) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line-soft px-5 py-3.5">
+        <p className="text-[13px] text-ink-3">
+          You blocked {blockedOther.firstName}, so you can’t message each other here.
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          isLoading={unblocking}
+          onClick={async () => {
+            setUnblocking(true);
+            await unblock(blockedOther.userId);
+            setUnblocking(false);
+          }}
+        >
+          Unblock {blockedOther.firstName}
+        </Button>
+      </div>
     );
   }
 
@@ -708,7 +847,7 @@ function Composer({ chat }: { chat: ChatSummary }) {
           variant="ghost"
           size="icon"
           className="size-11 shrink-0 rounded-xl"
-          onClick={() => picker.current?.click()}
+          onClick={() => void rules.ask(() => picker.current?.click())}
           disabled={files.length >= MAX_ATTACHMENTS}
           aria-label="Attach photos or documents"
         >
@@ -729,7 +868,7 @@ function Composer({ chat }: { chat: ChatSummary }) {
               const pasted = Array.from(event.clipboardData.files);
               if (!pasted.length) return;
               event.preventDefault();
-              addFiles(pasted);
+              void rules.ask(() => addFiles(pasted));
             }}
             rows={1}
             maxLength={MAX_MESSAGE_LENGTH}
@@ -753,6 +892,7 @@ function Composer({ chat }: { chat: ChatSummary }) {
           <SendIcon />
         </Button>
       </div>
+      {rules.dialog}
     </form>
   );
 }

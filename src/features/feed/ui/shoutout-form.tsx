@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useSession } from "next-auth/react";
 
 import { cn } from "@/lib/utils";
+import { useRulesGate } from "@/features/chat/ui/rules-dialog";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { Button } from "@/shared/ui/button";
 import { DashboardCard, Skeleton } from "@/shared/ui/dashboard-card";
@@ -37,6 +38,7 @@ export function useShoutoutForm({
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const rules = useRulesGate();
 
   const name = recipient?.name ?? (picked ? employeeName(picked) : "");
   const first = name.split(" ")[0] || "them";
@@ -55,10 +57,14 @@ export function useShoutoutForm({
     setError(null);
   };
 
-  const submit = async () => {
+  const submit = () => {
     setError(null);
     if (!recipientId) return setError("Choose who it’s for.");
     if (!message.trim()) return setError("Say what you’re thanking them for.");
+    void rules.ask(() => void post());
+  };
+
+  const post = async () => {
     setSaving(true);
     const saved = await send(
       { recipientId, message: message.trim(), ...(valueId ? { valueId } : {}) },
@@ -82,6 +88,8 @@ export function useShoutoutForm({
     error,
     saving,
     submit,
+    /** Goes anywhere in the form: asks people to agree to the rules, once. */
+    rulesDialog: rules.dialog,
   };
 }
 
@@ -199,7 +207,7 @@ export function ShoutoutCard({ className }: { className?: string }) {
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          void form.submit();
+          form.submit();
         }}
       >
         <Label htmlFor={`${id}-recipient`} className="sr-only">
@@ -235,6 +243,7 @@ export function ShoutoutCard({ className }: { className?: string }) {
             </Button>
           </div>
         </div>
+        {form.rulesDialog}
       </form>
     </DashboardCard>
   );
