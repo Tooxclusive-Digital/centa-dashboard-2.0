@@ -10,6 +10,8 @@ export type Comment = {
   comment: string;
   createdAt: string;
   reactions?: CommentReaction[];
+  /** Who wrote it: their user id. Older APIs don't say. */
+  authorId?: string | null;
   /** Whether the signed-in person wrote it. */
   mine?: boolean;
 };

@@ -7,6 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { useSession } from "next-auth/react";
 import { useCallback } from "react";
 import { toast } from "sonner";
@@ -98,12 +99,19 @@ export type MessagesPage = {
 
 export type ChatReport = {
   id: string;
+  /** Older APIs only had messages, and don't say. */
+  kind?: "message" | "person" | "comment" | "post";
   body: string;
   attachments: ChatAttachment[];
   reason: string | null;
   status: "open" | "resolved";
-  messageSentAt: string;
+  /** Null for a person. */
+  messageSentAt: string | null;
   reportedAt: string;
+  /** The post it's on, or the post itself, while it's still there. */
+  announcementId?: string | null;
+  /** It has already been taken down. */
+  removed?: boolean;
   sender: ChatPerson & { employeeId: string | null };
   reportedBy: ChatPerson & { employeeId: string | null };
   resolvedBy: (ChatPerson & { employeeId: string | null }) | null;
@@ -118,6 +126,8 @@ export const chatKeys = {
   unread: ["chat", "unread"] as const,
   people: (search: string) => ["chat", "people", search] as const,
   reports: (status: string) => ["chat", "reports", status] as const,
+  rules: ["chat", "rules"] as const,
+  blocks: ["chat", "blocks"] as const,
 };
 
 /** The signed-in person and an API client, once there's a session. */
@@ -258,6 +268,16 @@ export function markFailed(qc: QueryClient, conversationId: string, clientId: st
   );
 }
 
+/** Takes out a message the server refused, so it can be changed and sent again. */
+export function dropMessage(qc: QueryClient, conversationId: string, clientId: string) {
+  updateMessages(qc, conversationId, (pages) =>
+    pages.map((page) => ({
+      ...page,
+      messages: page.messages.filter((m) => m.clientId !== clientId),
+    })),
+  );
+}
+
 /** Someone read up to a time: their "Seen" moves on. */
 export function putRead(qc: QueryClient, conversationId: string, userId: string, lastReadAt: string) {
   const update = (summary: ChatSummary | undefined) =>
@@ -324,7 +344,11 @@ export function useUploadAttachment(conversationId: string) {
   );
 }
 
-/** Sends a message: shown at once, confirmed or marked failed when the API answers. */
+/**
+ * Sends a message: shown at once, confirmed or marked failed when the API
+ * answers. False when the server refused what it says or who it's for, so
+ * sending it again unchanged is no use.
+ */
 export function useSendMessage(conversationId: string) {
   const qc = useQueryClient();
   const { axios, me } = useChatClient();
@@ -351,9 +375,22 @@ export function useSendMessage(conversationId: string) {
         });
         putMessage(qc, res.data.data as ChatMessage);
         refreshChat(qc);
+        return true;
       } catch (error) {
-        markFailed(qc, conversationId, clientId);
         toast.error("Message not sent", { description: extractErrorMessage(error) });
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        if (status !== 400 && status !== 403) {
+          markFailed(qc, conversationId, clientId);
+          return true;
+        }
+        dropMessage(qc, conversationId, clientId);
+        // A block, or new rules to agree to, may be why.
+        if (status === 403) {
+          void qc.invalidateQueries({ queryKey: chatKeys.rules });
+          void qc.invalidateQueries({ queryKey: chatKeys.blocks });
+          refreshChat(qc, conversationId);
+        }
+        return false;
       }
     },
     [axios, conversationId, me, qc],

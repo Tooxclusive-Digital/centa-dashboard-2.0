@@ -4,11 +4,12 @@ import Link from "next/link";
 import { formatDistanceToNowStrict } from "date-fns";
 
 import { cn } from "@/lib/utils";
+import { useBlockedIds } from "@/features/chat/safety";
 import { Avatars } from "@/shared/ui/avatars";
 import { CardLink, Skeleton } from "@/shared/ui/dashboard-card";
 import { focusRing } from "@/shared/ui/focus-ring";
 
-import { kindOf, useLatestPosts } from "../api";
+import { fromBlocked, kindOf, useLatestPosts } from "../api";
 import { GiveShoutoutButton } from "./give-shoutout-dialog";
 import { KindBadge } from "./post-parts";
 
@@ -32,7 +33,8 @@ export function FeedCard({
 }) {
   const count = compact ? 2 : 4;
   const { data, isPending } = useLatestPosts(count);
-  const posts = data ?? [];
+  const blockedIds = useBlockedIds();
+  const posts = (data ?? []).filter((post) => !fromBlocked(post, blockedIds));
 
   return (
     <section

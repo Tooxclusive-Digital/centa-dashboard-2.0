@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-import { FILTER_KINDS, type FeedFilter } from "@/features/feed/api";
+import { useBlockedIds } from "@/features/chat/safety";
+import { FILTER_KINDS, fromBlocked, type FeedFilter } from "@/features/feed/api";
 import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 
 import type { Announcement } from "../../types/announcements.types";
@@ -35,7 +36,11 @@ export function useAnnouncementsList(initialFilter: FeedFilter = "all") {
       lastPage.length === PAGE_SIZE ? pages.length * PAGE_SIZE : undefined,
   });
 
-  const announcements = useMemo(() => feed.data?.pages.flat() ?? [], [feed.data]);
+  const blockedIds = useBlockedIds();
+  const announcements = useMemo(
+    () => (feed.data?.pages.flat() ?? []).filter((post) => !fromBlocked(post, blockedIds)),
+    [blockedIds, feed.data],
+  );
 
   return {
     announcements,

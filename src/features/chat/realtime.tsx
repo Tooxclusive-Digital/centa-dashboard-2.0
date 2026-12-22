@@ -59,6 +59,9 @@ export function ChatRealtime() {
       void qc.invalidateQueries({ queryKey: chatKeys.messages(data.conversationId) });
     });
 
+    // You blocked or unblocked someone on another device.
+    channel.bind("blocks", () => void qc.invalidateQueries({ queryKey: chatKeys.all }));
+
     return () => {
       channel.unbind_all();
       pusherClient.unsubscribe(name);

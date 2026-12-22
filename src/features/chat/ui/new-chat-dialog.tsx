@@ -11,6 +11,7 @@ import { Label } from "@/shared/ui/label";
 
 import { type ChatPerson, type ChatSummary, chatKeys, refreshChat, useChatAction } from "../api";
 import { PeoplePicker } from "./people-picker";
+import { useRulesGate } from "./rules-dialog";
 
 /**
  * One person opens your chat with them; two or more make a group, which
@@ -43,11 +44,18 @@ function NewChatForm({ basePath, onClose }: { basePath: string; onClose: () => v
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const isGroup = people.length > 1;
+  const rules = useRulesGate();
 
-  const submit = async () => {
+  const submit = () => {
     setError(null);
     if (!people.length) return setError("Choose who to message.");
     if (isGroup && !name.trim()) return setError("Give the group a name.");
+    // A group's name is the first thing people read from you.
+    if (isGroup) void rules.ask(() => void start());
+    else void start();
+  };
+
+  const start = async () => {
     setBusy(true);
     const chat = await run<ChatSummary>(
       (api) =>
@@ -94,6 +102,7 @@ function NewChatForm({ basePath, onClose }: { basePath: string; onClose: () => v
           {isGroup ? "Create group" : "Start chat"}
         </Button>
       </DialogFooter>
+      {rules.dialog}
     </>
   );
 }
