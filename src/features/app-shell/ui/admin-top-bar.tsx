@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
-import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
+import { CentaLogo } from "@/shared/ui/centa-logo";
 import { focusRing } from "@/shared/ui/focus-ring";
 import { MegaphoneIcon, SearchIcon, SettingsIcon } from "@/shared/ui/icons";
 
@@ -48,13 +47,7 @@ export function AdminTopBar({
         href={homeHref}
         className={cn("shrink-0 rounded-lg lg:hidden", focusRing)}
       >
-        <Image
-          src={CENTA_LOGO_SRC}
-          alt="Centa home"
-          width={75}
-          height={26}
-          className="h-[26px] w-auto"
-        />
+        <CentaLogo label="CentaHR home" className="h-[15px] w-auto text-ink sm:h-[18px]" />
       </Link>
 
       {/* Search: full field from 640px, icon button below. */}
