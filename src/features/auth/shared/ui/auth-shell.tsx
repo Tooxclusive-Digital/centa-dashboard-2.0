@@ -2,16 +2,11 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import ApplicationLogo from "@/shared/ui/applicationLogo";
-
 import { BrandRing } from "@/shared/ui/brand-ring";
+import { CentaLogo } from "@/shared/ui/centa-logo";
 
 import { AuthAside, type AuthAsideVariant } from "./auth-aside";
 import { authFocusRing } from "./auth-primitives";
-
-import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
-
-export { CENTA_LOGO_SRC };
 
 const CONTENT_WIDTHS = {
   default: "max-w-[420px]",
@@ -49,11 +44,9 @@ export function AuthShell({
     <div className="flex min-h-dvh gap-4 p-2 sm:p-4">
       <main className="flex min-w-0 flex-[1.1_1_520px] flex-col px-[clamp(8px,3vw,40px)] py-4">
         <header className="flex min-h-14 flex-wrap items-center justify-between gap-4">
-          <ApplicationLogo
-            className="h-7 w-[81px] sm:h-[34px] sm:w-[98px]"
-            src={CENTA_LOGO_SRC}
-            alt="Centa"
-          />
+          <Link href="/">
+            <CentaLogo className="h-5 w-auto text-ink sm:h-6" />
+          </Link>
           {headerAction}
         </header>
 

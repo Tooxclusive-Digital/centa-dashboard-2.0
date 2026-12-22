@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 
 import { cn } from "@/lib/utils";
-import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
+import { CentaLogo } from "@/shared/ui/centa-logo";
 import { focusRing } from "@/shared/ui/focus-ring";
 import { MenuIcon } from "@/shared/ui/icons";
 import {
@@ -65,13 +64,7 @@ export function MobileNav({
         >
           <SheetTitle className="sr-only">Main menu</SheetTitle>
           <div className="mb-5 px-2.5">
-            <Image
-              src={CENTA_LOGO_SRC}
-              alt="Centa"
-              width={87}
-              height={30}
-              className="h-[30px] w-auto"
-            />
+            <CentaLogo className="h-5 w-auto" />
           </div>
           <SidebarNav
             nav={nav}

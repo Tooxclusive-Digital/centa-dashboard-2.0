@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { CENTA_LOGO_SRC } from "@/shared/constants/brand";
+import { CentaLogo } from "@/shared/ui/centa-logo";
 import { focusRingOnPanel } from "@/shared/ui/focus-ring";
 
 import type { AdminNav } from "../model/use-admin-nav";
@@ -35,14 +34,7 @@ export function AdminSidebar({
         href={homeHref}
         className={cn("flex shrink-0 items-center rounded-lg px-2.5 py-1", focusRingOnPanel)}
       >
-        <Image
-          src={CENTA_LOGO_SRC}
-          alt="Centa home"
-          width={87}
-          height={30}
-          priority
-          className="h-[26px] w-auto"
-        />
+        <CentaLogo label="CentaHR home" className="my-1 h-[18px] w-auto text-white" />
       </Link>
 
       <div className="flex-1">

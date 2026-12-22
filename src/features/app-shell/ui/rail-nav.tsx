@@ -2,12 +2,12 @@
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 
 import { cn } from "@/lib/utils";
+import { CentaLogo } from "@/shared/ui/centa-logo";
 import { focusRing, focusRingOnPanel } from "@/shared/ui/focus-ring";
 import { SettingsIcon, SidebarCollapseIcon, SidebarExpandIcon } from "@/shared/ui/icons";
 import { useApprovalsSummary } from "@/features/approvals/hooks/use-approvals";
@@ -25,7 +25,6 @@ import {
   type ModuleSettings,
 } from "../config/settings-nav";
 import type { AdminNav } from "../model/use-admin-nav";
-import centaWordmark from "./centa-wordmark.png";
 import { landingHref } from "./sidebar-nav";
 
 /**
@@ -400,10 +399,9 @@ function Rail({
       <Link
         href={homeHref}
         onClick={onNavigate}
-        className={cn("mb-1 flex h-12 shrink-0 items-center justify-center rounded-lg px-1", focusRingOnPanel)}
+        className={cn("mb-1 flex h-12 shrink-0 items-center justify-center rounded-lg", focusRingOnPanel)}
       >
-        {/* The logo's own lettering and coral, without the ring. */}
-        <Image src={centaWordmark} alt="Centa home" priority className="h-[13px] w-auto" />
+        <CentaLogo label="CentaHR home" className="h-auto w-[58px] text-white" />
       </Link>
 
       <ul
