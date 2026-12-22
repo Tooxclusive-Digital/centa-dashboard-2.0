@@ -34,7 +34,7 @@ export function AdminSidebar({
         href={homeHref}
         className={cn("flex shrink-0 items-center rounded-lg px-2.5 py-1", focusRingOnPanel)}
       >
-        <CentaLogo label="CentaHR home" className="my-1 h-[18px] w-auto text-white" />
+        <CentaLogo label="CentaHR home" className="my-1.5 h-3.5 w-auto text-white" />
       </Link>
 
       <div className="flex-1">
