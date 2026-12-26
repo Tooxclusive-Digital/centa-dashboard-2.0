@@ -13,7 +13,8 @@ export interface Compensation {
 }
 
 interface CompensationCardProps {
-  compensations: Compensation;
+  /** Null until someone's pay has been recorded, as for a new starter. */
+  compensations: Compensation | null | undefined;
   employeeId: string;
   editBase?: string;
   readOnly?: boolean;
@@ -25,7 +26,7 @@ export function CompensationCard({
   editBase,
   readOnly,
 }: CompensationCardProps) {
-  const items: KeyValueCardProps["items"] = [
+  const items: KeyValueCardProps["items"] = !compensations ? [] : [
     {
       label: "Effective",
       value: compensations.startDate
@@ -64,6 +65,7 @@ export function CompensationCard({
       employeeId={employeeId}
       editBase={editBase}
       readOnly={readOnly}
+      emptyText="No pay recorded yet."
     />
   );
 }

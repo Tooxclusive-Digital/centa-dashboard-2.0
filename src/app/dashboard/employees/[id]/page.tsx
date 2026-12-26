@@ -21,6 +21,7 @@ import { CompensationCard } from "../_components/jobs/CompensationCard";
 import { FinancialsCard } from "../_components/jobs/FinancialsCard";
 import { EmploymentDetailsCard } from "../_components/jobs/EmploymentDetailsCard";
 import Loading from "@/shared/ui/loading";
+import { LoadError } from "@/shared/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import LeaveBalanceAndRequest from "../_components/LeaveBalanceAndRequest";
@@ -171,6 +172,11 @@ const EmployeeDetailPageDemo = ({ params }: Params) => {
         <TabsContent value="job" className="space-y-6">
           {jobQ.isLoading ? (
             <Loading />
+          ) : !jobQ.data ? (
+            <LoadError
+              message="These employment details didn’t load."
+              onRetry={() => jobQ.refetch()}
+            />
           ) : (
             <>
               <EmploymentDetailsCard

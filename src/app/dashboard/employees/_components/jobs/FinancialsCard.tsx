@@ -13,7 +13,8 @@ export interface Financials {
 }
 
 interface FinancialsCardProps {
-  financials: Financials;
+  /** Null when the server couldn't read them. */
+  financials: Financials | null | undefined;
   employeeId: string;
   editBase?: string;
 }
@@ -23,7 +24,7 @@ export function FinancialsCard({
   employeeId,
   editBase,
 }: FinancialsCardProps) {
-  const items: KeyValueCardProps["items"] = [
+  const items: KeyValueCardProps["items"] = !financials ? [] : [
     {
       label: "Bank",
       value: financials.bankName,
@@ -76,6 +77,7 @@ export function FinancialsCard({
       fieldName="finance"
       employeeId={employeeId}
       editBase={editBase}
+      emptyText="These details didn’t load. Refresh the page to try again."
     />
   );
 }
