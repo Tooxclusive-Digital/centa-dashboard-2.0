@@ -20,6 +20,8 @@ export interface KeyValueCardProps {
   readOnly?: boolean;
   /** Employee page the edit link sits under. Defaults to the dashboard. */
   editBase?: string;
+  /** Shown when there are no items. */
+  emptyText?: string;
 }
 
 export function KeyValueCard({
@@ -29,6 +31,7 @@ export function KeyValueCard({
   employeeId,
   readOnly = false,
   editBase,
+  emptyText,
 }: KeyValueCardProps) {
   const base = editBase ?? employeeBase(employeeId);
 
@@ -53,6 +56,9 @@ export function KeyValueCard({
         )}
       </div>
       <div className="space-y-2 text-md">
+        {items.length === 0 && emptyText ? (
+          <p className="text-sm text-ink-3">{emptyText}</p>
+        ) : null}
         {items.map((item) => (
           <div key={item.label} className="flex justify-between">
             <p className="font-semibold">{item.label}</p>

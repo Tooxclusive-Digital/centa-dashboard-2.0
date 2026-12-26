@@ -151,6 +151,11 @@ function MyProfile() {
         <TabsContent value="job" className="space-y-6">
           {jobQ.isPending ? (
             <TabSkeleton />
+          ) : !jobQ.data ? (
+            <LoadError
+              message="Your employment details didn’t load."
+              onRetry={() => jobQ.refetch()}
+            />
           ) : (
             <>
               <EmploymentDetailsCard details={data.core} employeeId={employeeId} selfService />
