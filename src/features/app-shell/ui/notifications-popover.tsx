@@ -48,19 +48,23 @@ export function NotificationsPopover() {
     if (fetched) setNotifications(fetched);
   }, [fetched]);
 
-  // Live updates for the whole company channel.
+  // The channel only says there's something new; what you see comes from the API.
+  const companyId = session?.user?.companyId;
+  const employeeId = session?.employeeId;
   useEffect(() => {
-    const companyId = session?.user?.companyId;
-    if (!companyId) return;
-    const channelName = `company-${companyId}`;
-    const channel = pusherClient.subscribe(channelName);
-    channel.bind("new-notification", (data: Notification) => {
-      setNotifications((prev) => [data, ...prev]);
-    });
+    const names = [
+      companyId && `company-${companyId}`,
+      employeeId && `employee-${employeeId}`,
+    ].filter((name): name is string => Boolean(name));
+    const refresh = () =>
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    for (const name of names) {
+      pusherClient.subscribe(name).bind("notifications-changed", refresh);
+    }
     return () => {
-      pusherClient.unsubscribe(channelName);
+      for (const name of names) pusherClient.unsubscribe(name);
     };
-  }, [session?.user?.companyId]);
+  }, [companyId, employeeId, queryClient]);
 
   const markAsRead = async (id: number) => {
     try {
