@@ -1,4 +1,7 @@
+"use client";
+
 import type { ColumnDef } from "@tanstack/react-table";
+import { useSession } from "next-auth/react";
 
 import { DetailRow, formatDay } from "@/app/dashboard/performance/_components/detail-row";
 import { moneyColumn } from "@/features/reports/ui/report-columns";
@@ -11,6 +14,7 @@ import { SortHeader } from "@/shared/ui/sort-header";
 import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 
+import { handlesEveryonesClaims } from "../lib/claims-access";
 import { ExpenseModal } from "./ExpenseModal";
 
 export type Expense = {
@@ -27,6 +31,57 @@ export type Expense = {
   paymentMethod?: string;
   employeeId: string;
 };
+
+function ExpenseActions({ expense }: { expense: Expense }) {
+  const { data: session } = useSession();
+  // Once a claim is decided, only the people who handle everyone's can change it.
+  const canChange = expense.status === "requested" || handlesEveryonesClaims(session?.user?.role);
+
+  return (
+    <RowActions
+      actions={[
+        expense.status === "requested" && {
+          label: "Review",
+          icon: CheckCircleIcon,
+          host: (
+            <ApprovalReviewSheet
+              title="Review reimbursement"
+              noun="Reimbursement"
+              statusPath={`/api/expenses/${expense.id}/approval-status`}
+              approvePath={`/api/expenses/${expense.id}/approve`}
+              refetchKey="expenses"
+              summary={
+                <dl>
+                  <DetailRow label="Requester">
+                    <span className="capitalize">{expense.requester}</span>
+                  </DetailRow>
+                  <DetailRow label="Amount">{formatCurrency(Number(expense.amount))}</DetailRow>
+                  <DetailRow label="Category">{expense.category}</DetailRow>
+                  <DetailRow label="Purpose">{expense.purpose}</DetailRow>
+                  <DetailRow label="Payment method">{expense.paymentMethod || "–"}</DetailRow>
+                </dl>
+              }
+            />
+          ),
+        },
+        canChange && {
+          label: "Edit",
+          icon: PencilIcon,
+          host: <ExpenseModal initialData={expense} id={expense.id} isEditing />,
+        },
+        expense.receiptUrl
+          ? { label: "View receipt", icon: ExternalLinkIcon, href: expense.receiptUrl, external: true }
+          : null,
+        canChange && {
+          label: "Delete",
+          icon: TrashIcon,
+          destructive: true,
+          host: <DeleteIconDialog itemId={expense.id} type="expenses" />,
+        },
+      ]}
+    />
+  );
+}
 
 export const ExpenseColumns: ColumnDef<Expense>[] = [
   {
@@ -65,52 +120,6 @@ export const ExpenseColumns: ColumnDef<Expense>[] = [
     id: "actions",
     enableHiding: false,
     header: () => <span className="sr-only">Actions</span>,
-    cell: ({ row }) => {
-      const expense = row.original;
-      return (
-        <RowActions
-          actions={[
-            expense.status === "requested" && {
-              label: "Review",
-              icon: CheckCircleIcon,
-              host: (
-                <ApprovalReviewSheet
-                  title="Review reimbursement"
-                  noun="Reimbursement"
-                  statusPath={`/api/expenses/${expense.id}/approval-status`}
-                  approvePath={`/api/expenses/${expense.id}/approve`}
-                  refetchKey="expenses"
-                  summary={
-                    <dl>
-                      <DetailRow label="Requester">
-                        <span className="capitalize">{expense.requester}</span>
-                      </DetailRow>
-                      <DetailRow label="Amount">{formatCurrency(Number(expense.amount))}</DetailRow>
-                      <DetailRow label="Category">{expense.category}</DetailRow>
-                      <DetailRow label="Purpose">{expense.purpose}</DetailRow>
-                      <DetailRow label="Payment method">{expense.paymentMethod || "–"}</DetailRow>
-                    </dl>
-                  }
-                />
-              ),
-            },
-            {
-              label: "Edit",
-              icon: PencilIcon,
-              host: <ExpenseModal initialData={expense} id={expense.id} isEditing />,
-            },
-            expense.receiptUrl
-              ? { label: "View receipt", icon: ExternalLinkIcon, href: expense.receiptUrl, external: true }
-              : null,
-            {
-              label: "Delete",
-              icon: TrashIcon,
-              destructive: true,
-              host: <DeleteIconDialog itemId={expense.id} type="expenses" />,
-            },
-          ]}
-        />
-      );
-    },
+    cell: ({ row }) => <ExpenseActions expense={row.original} />,
   },
 ];

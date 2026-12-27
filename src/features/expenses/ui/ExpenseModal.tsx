@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/ui/button";
@@ -35,6 +36,8 @@ import { cn } from "@/lib/utils";
 import { FileUploader } from "@/shared/ui/file-uploader";
 import { EmployeeSingleSelect } from "@/shared/ui/employee-single-select";
 
+import { handlesEveryonesClaims } from "../lib/claims-access";
+
 const expenseCategories = [
   "Travel",
   "Meals",
@@ -55,6 +58,7 @@ export function ExpenseModal({
   id?: string;
   employeeName?: string;
 }) {
+  const { data: session } = useSession();
   const [open, setOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState("");
@@ -153,6 +157,7 @@ export function ExpenseModal({
               name="employeeId"
               label="Assign to"
               placeholder="Search employees..."
+              scope={handlesEveryonesClaims(session?.user?.role) ? "all" : "team"}
             />
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
