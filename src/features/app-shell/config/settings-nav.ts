@@ -306,11 +306,11 @@ export const COMPANY_SETTINGS: readonly CompanySetting[] = [
   {
     key: "billing",
     title: "Billing",
-    description: "Your plan, seats and invoices.",
+    description: "Your plan, how you pay and your receipts.",
     href: "/dashboard/settings/billing",
     permissions: ["billing.read"],
     anyRole: true,
-    keywords: "plan subscription invoices",
+    keywords: "plan subscription invoices receipts pay card",
   },
   {
     key: "audit-logs",
