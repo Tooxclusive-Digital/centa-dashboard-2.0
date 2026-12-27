@@ -129,7 +129,9 @@ const PaystubDownload = <TData,>({
                 <TableRow>
                   <TableCell>Salary</TableCell>
                   <TableCell className="text-right tabular-nums whitespace-nowrap">
-                    {formatCurrency(paystub.grossSalary)}
+                    {formatCurrency(
+                      Number(paystub.grossSalary) - Number(paystub.bonuses || 0),
+                    )}
                   </TableCell>
                 </TableRow>
                 {Number(paystub.bonuses) !== 0 && (
@@ -176,9 +178,7 @@ const PaystubDownload = <TData,>({
                 <p>Total Payments</p>
                 <p className="text-md font-semibold">
                   {formatCurrency(
-                    Number(paystub.grossSalary) +
-                      Number(paystub.bonuses || 0) +
-                      totalReimbursementAmount,
+                    Number(paystub.grossSalary) + totalReimbursementAmount,
                   )}
                 </p>
               </div>

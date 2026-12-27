@@ -129,7 +129,7 @@ export function FinalPayRunTable({
 
   const bonusesColumn: ColumnDef<EmployeeDetail> = {
     accessorKey: "bonuses",
-    header: () => <div className="text-right">Bonus</div>,
+    header: () => <div className="text-right">Bonus (in gross)</div>,
     cell: ({ row }) => (
       <div className="text-right font-medium tabular-nums whitespace-nowrap">
         {formatCurrency(Number(row.original.bonuses ?? 0))}

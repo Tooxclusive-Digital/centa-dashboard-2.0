@@ -193,7 +193,7 @@ export default function Payroll() {
   });
 
   const reSyncPayroll = useCreateMutation({
-    endpoint: `/api/payroll/calculate-payroll-for-company/${payrollSummary[0]?.payrollDate}?includeLeavers=true`,
+    endpoint: `/api/payroll/calculate-payroll-for-company/${payrollSummary[0]?.payrollDate}`,
     successMessage: "Payroll synced successfully",
     refetchKey: "payroll pay-date",
     onSuccess: async (created) => {
