@@ -35,10 +35,12 @@ const DEDUCTIONS: { key: DeductionKey; label: string; hint: string }[] = [
   { key: "apply_nsitf", label: "NSITF", hint: "Nigeria Social Insurance Trust Fund" },
 ];
 
+const TIN_FIELD: FieldDef = { name: "tin", label: "Company TIN", placeholder: "1234567890" };
+
 /** Turning these on asks for the company's registration numbers first. */
 const REQUIRED_FIELDS: Partial<Record<DeductionKey, FieldDef[]>> = {
   apply_paye: [
-    { name: "tin", label: "Company TIN", placeholder: "1234567890" },
+    TIN_FIELD,
     { name: "vatNumber", label: "VAT number", placeholder: "1234567890" },
   ],
   apply_pension: [{ name: "pensionCode", label: "Pension number" }],
@@ -159,6 +161,12 @@ export const RemittanceSettings = ({
     );
   }
 
+  // Every filing carries the TIN, so whichever is switched on first asks for it.
+  const fieldsFor = (key: DeductionKey) => {
+    const fields = REQUIRED_FIELDS[key] ?? [];
+    return details.data?.companyId || fields.includes(TIN_FIELD) ? fields : [TIN_FIELD, ...fields];
+  };
+
   const promptLabel = DEDUCTIONS.find((item) => item.key === prompting)?.label;
 
   return (
@@ -185,7 +193,7 @@ export const RemittanceSettings = ({
           isOpen
           onClose={() => setPrompting(null)}
           onSubmit={handleDetails}
-          fields={REQUIRED_FIELDS[prompting] ?? []}
+          fields={fieldsFor(prompting)}
           title={`${promptLabel} details`}
           confirmText="Save"
         />
