@@ -1,5 +1,4 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { differenceInMinutes } from "date-fns";
 
 import { safeFormatTime } from "@/features/attendance/core/ui/attendance-columns";
 import { AttendanceDayStatus } from "@/shared/ui/attendance-status-badge";
@@ -7,12 +6,8 @@ import { formatDay } from "@/app/dashboard/performance/_components/detail-row";
 
 import type { AttendanceRecord } from "../types/employee-attendance.types";
 
-export function workedTime({ checkInTime, checkOutTime, date }: AttendanceRecord) {
-  if (!checkInTime || !checkOutTime || !date) return "--";
-  const start = new Date(`${date}T${checkInTime}`);
-  const end = new Date(`${date}T${checkOutTime}`);
-  if (isNaN(start.getTime()) || isNaN(end.getTime())) return "--";
-  const minutes = differenceInMinutes(end, start);
+export function workedTime({ workedMinutes: minutes }: AttendanceRecord) {
+  if (minutes == null) return "--";
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 

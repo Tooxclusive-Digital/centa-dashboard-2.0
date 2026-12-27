@@ -24,4 +24,9 @@ export const shiftSchema = z.object({
   notes: z.string().optional(),
 });
 
+/** 22:00 to 06:00 runs past midnight. So does 08:00 to 08:00: a 24-hour shift. */
+export function endsNextDay(startTime?: string, endTime?: string) {
+  return Boolean(startTime && endTime && endTime.slice(0, 5) <= startTime.slice(0, 5));
+}
+
 export type ShiftFormValues = z.infer<typeof shiftSchema>;

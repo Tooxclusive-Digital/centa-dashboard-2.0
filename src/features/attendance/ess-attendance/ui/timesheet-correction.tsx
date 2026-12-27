@@ -86,6 +86,7 @@ export function RequestCorrectionButton() {
             <div className="flex flex-col gap-2">
               <Label>Day</Label>
               <DateInput value={workDate} onChange={setWorkDate} />
+              <p className="text-[13px] text-ink-3">For a shift that ran past midnight, the day it started.</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-2">

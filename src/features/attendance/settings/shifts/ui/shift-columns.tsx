@@ -7,6 +7,8 @@ import { RowActions } from "@/shared/ui/row-actions";
 import { SortHeader } from "@/shared/ui/sort-header";
 import type { Shift } from "@/types/shift.type";
 
+import { endsNextDay } from "../schema/shift.schema";
+
 
 const minutes = (allowed: boolean | undefined, value: number | undefined) =>
   allowed ? `${value || 0} mins` : "Off";
@@ -31,6 +33,7 @@ export const ShiftColumns: ColumnDef<Shift>[] = [
       <span className="whitespace-nowrap">
         {safeFormatTime(row.original.startTime, "h:mm a")} –{" "}
         {safeFormatTime(row.original.endTime, "h:mm a")}
+        {endsNextDay(row.original.startTime, row.original.endTime) ? " next day" : ""}
       </span>
     ),
   },

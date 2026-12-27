@@ -10,6 +10,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import {
   Form,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -138,6 +139,9 @@ const CreateEmailTemplateModal: React.FC<CreateEmailTemplateModalProps> = ({
                       />
                     </div>
                     <RichTextEditor value={field.value} onChange={field.onChange} />
+                    <FormDescription>
+                      These are filled in when it’s sent: {"{{candidateName}}, {{jobTitle}}, {{stage}}, {{interviewDate}}, {{interviewTime}}, {{interviewMode}}, {{meetingLink}}, {{onsiteLocation}}, {{recruiterName}} and {{companyName}}"}.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

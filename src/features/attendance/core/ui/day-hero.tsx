@@ -56,8 +56,9 @@ export function DayHero({
   const { rate, clockedIn, late, absent, weekend, holiday, averageCheckIn } = summary;
 
   return (
-    <section aria-label="Attendance for this day" className={cn(PANEL_CLASS, "gap-7", className)}>
-      <BrandRing className="-bottom-[170px] -right-24 size-80 max-md:hidden" />
+    <section aria-label="Attendance for this day" className={cn(PANEL_CLASS, "@container gap-7", className)}>
+      {/* Large beside the figures where there's room, else in the empty top corner. */}
+      <BrandRing className="-right-28 -top-28 hidden size-56 @min-[480px]:block @min-[960px]:-bottom-[170px] @min-[960px]:-right-24 @min-[960px]:top-auto @min-[960px]:size-80" />
 
       <div className="relative flex flex-col gap-2">
         <span className="text-sm font-medium text-panel-ink">

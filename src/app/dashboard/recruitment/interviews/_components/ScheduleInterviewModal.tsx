@@ -6,6 +6,7 @@ import { Skeleton } from "@/shared/ui/dashboard-card";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,
@@ -46,6 +47,16 @@ const scheduleSchema = z.object({
 });
 
 type ScheduleFormValues = z.infer<typeof scheduleSchema>;
+
+/** The interview is booked either way; the email may not have gone. */
+function warnIfUntold(result: unknown) {
+  const { data } = result as { data?: { candidateTold?: string } };
+  if (data?.candidateTold === "failed") {
+    toast.error("The candidate’s email didn’t send", {
+      description: "The interview is booked. Write to them from their Messages tab.",
+    });
+  }
+}
 
 interface ScheduleInterviewModalProps {
   isOpen: boolean;
@@ -162,7 +173,8 @@ export function ScheduleInterviewModal({
   const saveInterview = useCreateMutation({
     endpoint: "/api/interviews/schedule",
     successMessage: "Interview scheduled successfully",
-    onSuccess: () => {
+    onSuccess: (created) => {
+      warnIfUntold(created);
       if (onSuccess) onSuccess();
       onClose();
     },
@@ -171,7 +183,8 @@ export function ScheduleInterviewModal({
   const rescheduleInterview = useUpdateMutation({
     endpoint: `/api/interviews/${interviewId}/reschedule`,
     successMessage: "Interview rescheduled successfully",
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      warnIfUntold(updated);
       if (onSuccess) onSuccess();
       onClose();
     },
@@ -205,6 +218,7 @@ export function ScheduleInterviewModal({
   const watchedMinutes = Number(form.watch("durationMins")) || 30;
   const watchedInterviewers = form.watch("interviewerIds");
   const watchedMode = form.watch("mode");
+  const watchedTemplate = form.watch("emailTemplateId");
 
   if (
     status === "loading" ||
@@ -384,7 +398,15 @@ export function ScheduleInterviewModal({
               start={watchedTime ? new Date(watchedTime) : null}
               minutes={watchedMinutes}
             />
-            <BookingCalendarNote feature="interviews" video={watchedMode === "virtual"} />
+            <BookingCalendarNote
+              feature="interviews"
+              video={watchedMode === "virtual"}
+              fallback={
+                watchedTemplate
+                  ? "The candidate gets the email you chose as soon as you book."
+                  : "Choose an email template to tell the candidate, or write to them from their Messages tab."
+              }
+            />
           </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

@@ -46,7 +46,7 @@ const DeleteBonusDialog = ({
 /** "2026-11" or "2026-11-30" as "November 2026". */
 const payMonth = (value: string | null | undefined) => {
   const d = value ? parseISO(value.length === 7 ? `${value}-01` : value) : null;
-  return d && isValid(d) ? format(d, "MMMM yyyy") : "–";
+  return d && isValid(d) ? format(d, "MMMM yyyy") : "Next pay run";
 };
 
 const bonusColumns: ColumnDef<Bonus>[] = [

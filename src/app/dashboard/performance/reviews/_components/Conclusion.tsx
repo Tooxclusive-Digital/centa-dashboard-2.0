@@ -163,6 +163,13 @@ export default function ConclusionSection({
   const suggested = grading?.enabled ? grading.suggestedScore : null;
   const lastSuggested = useRef<number | null>(saved?.suggestedScore ?? null);
 
+  const status: ConclusionStatus = saved?.reviewStatus ?? "draft";
+  // The reviewer writes and completes it. HR can only finish reviews left
+  // waiting for them from before the HR step was dropped.
+  const editable =
+    status !== "approved" &&
+    (viewer.isReviewer || (status === "pending_hr" && viewer.isHr));
+
   // The score follows the ratings until the reviewer moves it themselves.
   useEffect(() => {
     // A finished review never moves, even if HR changes the split later.
@@ -185,12 +192,6 @@ export default function ConclusionSection({
   const exists = useRef(Boolean(saved));
 
   const aiKey = `ai_conclusion_${assessmentId}`;
-  const status: ConclusionStatus = saved?.reviewStatus ?? "draft";
-  // The reviewer writes and completes it. HR can only finish reviews left
-  // waiting for them from before the HR step was dropped.
-  const editable =
-    status !== "approved" &&
-    (viewer.isReviewer || (status === "pending_hr" && viewer.isHr));
   const complete =
     hasText(form.summary) &&
     hasText(form.strengths) &&

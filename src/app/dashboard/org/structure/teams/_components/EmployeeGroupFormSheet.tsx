@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -18,7 +20,10 @@ import { Edit } from "lucide-react";
 import FormError from "@/shared/ui/form-error";
 import { useCreateMutation } from "@/shared/hooks/useCreateMutation";
 import { useUpdateMutation } from "@/shared/hooks/useUpdateMutation";
+import useAxiosAuth from "@/shared/hooks/useAxiosAuth";
 import { EmployeeMultiSelect } from "@/shared/ui/employee-multi-select";
+import { Skeleton } from "@/shared/ui/dashboard-card";
+import { LoadError } from "@/shared/ui/load-error";
 
 import {
   Dialog,
@@ -37,6 +42,14 @@ import {
   SelectItem,
 } from "@/shared/ui/select";
 import { EmployeeGroup, GroupType, MemberRole } from "@/types/team.type";
+
+type MemberMeta = { role: MemberRole; isPrimary: boolean };
+
+type TeamMember = MemberMeta & {
+  employeeId: string;
+  firstName: string;
+  lastName: string;
+};
 
 interface Props {
   isEditing?: boolean;
@@ -92,18 +105,36 @@ export default function EmployeeGroupFormModal({
   const [open, setOpen] = useState(false);
   const [slugAuto, setSlugAuto] = useState(true);
 
+  // The list only counts the members, so an edit starts by loading them.
+  const { data: session } = useSession();
+  const axios = useAxiosAuth();
+  const {
+    data: team,
+    isError: teamFailed,
+    refetch: reloadTeam,
+  } = useQuery<{ members: TeamMember[] }>({
+    queryKey: ["employee-groups", selected?.id],
+    queryFn: async () => (await axios.get(`/api/employee-groups/${selected?.id}`)).data.data,
+    enabled: Boolean(isEditing && open && selected?.id && session?.backendTokens?.accessToken),
+    // Always from the server: saving takes out whoever isn't listed.
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  const ready = !isEditing || Boolean(team);
+
   const defaults = useMemo(
     () => ({
       name: selected?.name || "",
       slug: selected?.slug || "",
       type: (selected?.type as GroupType) || GroupType.TEAM,
       headcountCap: selected?.headcountCap ?? undefined,
-      // Default to ids[]; EmployeeMultiSelect(showName) will normalize to Option[] internally
-      employeeIds: Array.isArray(selected?.members)
-        ? selected!.members.map((m: { employeeId: string }) => m.employeeId)
-        : [],
+      employeeIds: (team?.members ?? []).map((m) => ({
+        value: m.employeeId,
+        label: `${m.firstName} ${m.lastName}`,
+      })),
     }),
-    [selected],
+    [selected, team],
   );
 
   const form = useForm<z.infer<typeof groupSchema>>({
@@ -170,19 +201,24 @@ export default function EmployeeGroupFormModal({
   }, [selectedIds, form]);
 
   // ---- Member Meta (roles + primary) ----
-  type MemberMeta = { role: MemberRole; isPrimary: boolean };
   const [memberMeta, setMemberMeta] = useState<Record<string, MemberMeta>>({});
 
-  // Keep meta in sync with selection (add defaults, drop removed)
+  // Keep meta in sync with selection (add defaults, drop removed). Someone
+  // already in the team keeps the role they have.
   useEffect(() => {
     setMemberMeta((prev) => {
       const next: Record<string, MemberMeta> = {};
       for (const id of selectedIds) {
-        next[id] = prev[id] ?? { role: MemberRole.MEMBER, isPrimary: false };
+        const saved = team?.members.find((m) => m.employeeId === id);
+        next[id] =
+          prev[id] ??
+          (saved
+            ? { role: saved.role, isPrimary: saved.isPrimary }
+            : { role: MemberRole.MEMBER, isPrimary: false });
       }
       return next;
     });
-  }, [selectedIds]);
+  }, [selectedIds, team]);
 
   // Helpers
   const leadId = useMemo(
@@ -223,6 +259,8 @@ export default function EmployeeGroupFormModal({
       role: MemberRole;
       isPrimary: boolean;
     }[];
+    /** The list is the whole team. */
+    replaceMembers?: boolean;
   };
 
   // Build backend payload (CreateGroupDto-compatible)
@@ -243,7 +281,8 @@ export default function EmployeeGroupFormModal({
   const onSubmit = async (values: z.infer<typeof groupSchema>) => {
     const dto = buildPayload(values);
     if (isEditing) {
-      await updateGroup(dto, setError, form.reset);
+      if (!team) return;
+      await updateGroup({ ...dto, replaceMembers: true }, setError);
     } else {
       await createGroup(dto, setError, form.reset);
     }
@@ -269,9 +308,16 @@ export default function EmployeeGroupFormModal({
           <DialogTitle>{isEditing ? "Edit Team" : "Create Team"}</DialogTitle>
         </DialogHeader>
 
+        {teamFailed ? (
+          <LoadError message="This team didn’t load." onRetry={() => reloadTeam()} />
+        ) : !ready ? (
+          <Skeleton className="h-[280px] rounded-2xl" />
+        ) : null}
+
         <Form {...form}>
           <form
             id="employee-group-form"
+            hidden={!ready}
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-6 py-2"
           >
@@ -410,7 +456,7 @@ export default function EmployeeGroupFormModal({
           <Button
             form="employee-group-form"
             type="submit"
-            disabled={form.formState.isSubmitting}
+            disabled={form.formState.isSubmitting || !ready}
             isLoading={form.formState.isSubmitting}
             className="bg-brand text-white"
           >

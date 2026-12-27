@@ -27,6 +27,8 @@ import { StatusBadge, type StatusBadgeProps } from "@/shared/ui/status-badge";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { Taxes } from "@/types/taxes.type";
 
+import { payMonth, remittanceDue } from "./due-date";
+
 const statusOf = (tax: Taxes) => tax.status as StatusBadgeProps["status"];
 
 const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
@@ -35,30 +37,6 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSheetOpen, setSheetOpen] = useState(false);
   const axiosInstance = useAxiosAuth();
-
-  const getFirstAndLastDates = (month: string) => {
-    const date = new Date(month);
-    const nextMonth = new Date(date.getFullYear(), date.getMonth(), 1);
-    const firstDate = new Date(
-      nextMonth.getFullYear(),
-      nextMonth.getMonth(),
-      1,
-    );
-    const lastDate = new Date(
-      nextMonth.getFullYear(),
-      nextMonth.getMonth(),
-      10,
-    );
-    const options: Intl.DateTimeFormatOptions = {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    };
-    return `${firstDate.toLocaleDateString(
-      "en-GB",
-      options,
-    )} - ${lastDate.toLocaleDateString("en-GB", options)}`;
-  };
 
   const downloadTaxExcel = async (id: string, type: string) => {
     setIsLoading(true);
@@ -148,8 +126,13 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
     },
     {
       accessorKey: "month",
-      header: "Deposit period",
-      cell: ({ row }) => getFirstAndLastDates(row.original.month),
+      header: "Pay month",
+      cell: ({ row }) => payMonth(row.original.month),
+    },
+    {
+      id: "due",
+      header: "Due by",
+      cell: ({ row }) => remittanceDue(row.original),
     },
     {
       accessorKey: "status",
@@ -221,7 +204,7 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
         <GenericSheet
           trigger={<></>}
           title={selectedTax.tax_type}
-          description={getFirstAndLastDates(selectedTax.month)}
+          description={payMonth(selectedTax.month)}
           position="right"
           open={isSheetOpen}
           onOpenChange={setSheetOpen}
@@ -250,7 +233,8 @@ const TaxesPage = ({ taxes }: { taxes: Taxes[] }) => {
             <DetailRow label="Amount due">
               {formatCurrency(Number(selectedTax.total_deductions))}
             </DetailRow>
-            <DetailRow label="Deposit period">{getFirstAndLastDates(selectedTax.month)}</DetailRow>
+            <DetailRow label="Pay month">{payMonth(selectedTax.month)}</DetailRow>
+            <DetailRow label="Due by">{remittanceDue(selectedTax)}</DetailRow>
           </dl>
         </GenericSheet>
       ) : null}

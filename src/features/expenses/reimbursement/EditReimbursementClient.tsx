@@ -112,6 +112,11 @@ export default function EditReimbursementClient({ id }: { id: string }) {
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold text-ink">Amount (₦)</label>
             <Input {...form.register("amount")} inputMode="decimal" />
+            {reimbursementQuery.data?.status === "requested" ? (
+              <p className="text-sm text-ink-2">
+                If you change it, the approvals start again.
+              </p>
+            ) : null}
           </div>
 
           <div className="flex flex-col gap-2">

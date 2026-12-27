@@ -108,7 +108,7 @@ const DraggableCard = ({
         )}
       </div>
       <Separator className="my-3" />
-      <div className="flex justify-between">
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
         <p className="text-xs text-ink-3">
           Applied: {formatDateHumanReadable(new Date(application.appliedAt))}
         </p>

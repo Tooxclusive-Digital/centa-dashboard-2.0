@@ -5,5 +5,6 @@ export type Bonus = {
   employee_id: string;
   bonus_type: string;
   amount: number;
-  payroll_month: string;
+  /** The month of the pay run it's in; null until one takes it. */
+  payroll_month: string | null;
 };
