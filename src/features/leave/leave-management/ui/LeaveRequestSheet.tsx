@@ -22,20 +22,18 @@ import {
   FormMessage,
   FormControl,
 } from "@/shared/ui/form";
+import { EmployeeSingleSelect } from "@/shared/ui/employee-single-select";
 import FormError from "@/shared/ui/form-error";
 import { Textarea } from "@/shared/ui/textarea";
-import { cn } from "@/lib/utils";
 import { Skeleton } from "@/shared/ui/dashboard-card";
 import { LoadError } from "@/shared/ui/load-error";
 import { LeaveRequestForm, leaveRequestSchema } from "../schema/schema";
-import { useEmployees } from "../hooks/use-employees";
 import { useLeaveTypes } from "../hooks/use-leave-types";
 import { useCreateLeaveRequest } from "../hooks/use-create-leave-request";
 
 export const LeaveRequestSheet = () => {
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
 
   const form = useForm<LeaveRequestForm>({
     resolver: zodResolver(leaveRequestSchema),
@@ -49,7 +47,6 @@ export const LeaveRequestSheet = () => {
     },
   });
 
-  const employees = useEmployees(searchTerm, isSheetOpen); // only fetch when sheet is open
   const leaveTypes = useLeaveTypes(isSheetOpen);
 
   const createLeaveRequest = useCreateLeaveRequest(
@@ -57,7 +54,6 @@ export const LeaveRequestSheet = () => {
       form.reset();
       setSheetOpen(false);
       setError(null);
-      setSearchTerm("");
     },
     (m) => setError(m),
   );
@@ -65,9 +61,6 @@ export const LeaveRequestSheet = () => {
   const onSubmit = async (values: LeaveRequestForm) => {
     await createLeaveRequest(values, setError, form.reset);
   };
-
-  const loading = employees.isPending || leaveTypes.isPending;
-  const fetchError = employees.isError || leaveTypes.isError;
 
   const trigger = (
     <Button onClick={() => setSheetOpen(true)}>Request leave</Button>
@@ -82,63 +75,20 @@ export const LeaveRequestSheet = () => {
       onOpenChange={setSheetOpen}
       position="right"
     >
-      {isSheetOpen && loading ? (
+      {isSheetOpen && leaveTypes.isPending ? (
         <Skeleton className="mt-6 h-[420px] rounded-xl" />
-      ) : fetchError ? (
+      ) : leaveTypes.isError ? (
         <div className="mt-6">
           <LoadError
-            message="Employees or leave types didn’t load."
-            onRetry={() => {
-              employees.refetch();
-              leaveTypes.refetch();
-            }}
+            message="Leave types didn’t load."
+            onRetry={() => leaveTypes.refetch()}
           />
         </div>
       ) : (
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 mt-6">
-          {/* Employee Field */}
-          <FormField
-            name="employeeId"
-            control={form.control}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Employee</FormLabel>
-
-                <Input
-                  placeholder="Search employees"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-
-                <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-line-soft bg-white">
-                  {employees.filteredEmployees?.length ? (
-                    employees.filteredEmployees.map((emp) => (
-                      <button
-                        type="button"
-                        key={emp.id}
-                        aria-pressed={field.value === emp.id}
-                        className={cn(
-                          "block w-full px-4 py-2.5 text-left text-sm capitalize text-ink transition-colors hover:bg-subtle",
-                          field.value === emp.id && "bg-primary-soft font-medium text-primary",
-                        )}
-                        onClick={() => {
-                          form.setValue("employeeId", emp.id, { shouldValidate: true });
-                          setSearchTerm(`${emp.firstName} ${emp.lastName}`);
-                        }}
-                      >
-                        {emp.firstName} {emp.lastName}
-                      </button>
-                    ))
-                  ) : (
-                    <p className="px-4 py-2.5 text-sm text-ink-3">No matches found</p>
-                  )}
-                </div>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {/* HR picks from everyone, a line manager from their team. */}
+          <EmployeeSingleSelect name="employeeId" label="Employee" scope="team" />
 
           {/* Leave Type Field */}
           <FormField
