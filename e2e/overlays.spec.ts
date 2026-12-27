@@ -60,6 +60,21 @@ test("a dialog is modal, keeps focus, and works with a select inside", async ({ 
 });
 
 test("dialogs from a table row open, take input and give focus back", async ({ page }) => {
+  // The list only counts a team's people, so the edit form asks for them.
+  await page.route("**/backend/api/employee-groups/*", (route) =>
+    route.fulfill({
+      json: {
+        status: "success",
+        data: {
+          members: [
+            { employeeId: "2459ee33-fb76-4019-b326-f8d633ebd77b", firstName: "Ada", lastName: "Obi", role: "lead", isPrimary: true },
+            { employeeId: "9c088a31-6c98-4d24-a933-8dd5f7a2ccb8", firstName: "Amara", lastName: "Okafor", role: "member", isPrimary: false },
+          ],
+        },
+      },
+    }),
+  );
+
   await page.goto("/dashboard/org/structure/teams");
   await expect(page.locator("tbody tr").first()).toBeVisible();
 
@@ -77,12 +92,13 @@ test("dialogs from a table row open, take input and give focus back", async ({ p
 
   // The people picker (a popover) works inside the dialog.
   const chips = page.locator('[data-overlay-panel] button[aria-label^="Remove "]');
-  const before = await chips.count();
+  await expect(chips).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Remove Ada Obi" })).toBeVisible();
   await page.locator('[data-overlay-panel] button[aria-haspopup="dialog"]').first().click();
   const people = page.locator("[data-radix-popper-content-wrapper] [cmdk-item]");
   await expect(people.first()).toBeVisible();
   await people.first().click();
-  await expect(chips).not.toHaveCount(before);
+  await expect(chips).not.toHaveCount(2);
   await page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: "Done" }).click();
   // The picker closes; the dialog stays.
   await expect(page.locator("[data-radix-popper-content-wrapper]")).toHaveCount(0);

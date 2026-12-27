@@ -44,6 +44,7 @@ test("the panel lists the area's pages, and its settings at the foot", async ({ 
   await expect(tabs.getByRole("link")).toHaveText([
     "General",
     "Values & competencies",
+    "Expected levels",
     "Templates",
     "Task policies",
     "Feedback",
