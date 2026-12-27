@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
 import { LuImport } from "react-icons/lu";
 
 import { useReport } from "@/features/reports/hooks/use-report";
@@ -12,6 +13,7 @@ import { FilterPills } from "@/shared/ui/filter-pills";
 import { FilterSelect } from "@/shared/ui/filter-select";
 import { LoadError } from "@/shared/ui/load-error";
 import PageHeader from "@/shared/ui/page-header";
+import { hasPermission } from "@/shared/utils/has-permission";
 
 import { Expense, ExpenseColumns } from "./ExpenseColumns";
 import { ExpenseModal } from "./ExpenseModal";
@@ -21,6 +23,8 @@ import { importExampleUrl } from "@/shared/config/templates";
 type StatusFilter = "all" | Expense["status"];
 
 export default function ExpenseClient() {
+  const { data: session } = useSession();
+  const canImport = hasPermission(session?.permissions ?? [], ["expenses.bulk_upload"]);
   const [importing, setImporting] = useState(false);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [category, setCategory] = useState("all");
@@ -46,10 +50,12 @@ export default function ExpenseClient() {
   return (
     <>
       <PageHeader title="Reimbursements">
-        <Button variant="outline" onClick={() => setImporting(true)}>
-          <LuImport />
-          Import
-        </Button>
+        {canImport ? (
+          <Button variant="outline" onClick={() => setImporting(true)}>
+            <LuImport />
+            Import
+          </Button>
+        ) : null}
         <ExpenseModal />
       </PageHeader>
 
@@ -66,7 +72,11 @@ export default function ExpenseClient() {
         <LoadError message="Reimbursements didn’t load." onRetry={() => refetch()} />
       ) : expenses.length === 0 ? (
         <DashboardCard title="No reimbursements yet">
-          <EmptyNote>Add a reimbursement or import a file to start tracking them.</EmptyNote>
+          <EmptyNote>
+            {canImport
+              ? "Add a reimbursement or import a file to start tracking them."
+              : "Claims from you and your team will show up here."}
+          </EmptyNote>
         </DashboardCard>
       ) : (
         <>
