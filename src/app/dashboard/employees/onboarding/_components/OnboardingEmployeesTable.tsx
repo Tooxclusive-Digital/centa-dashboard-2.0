@@ -53,7 +53,7 @@ const columns: ColumnDef<OnboardingEmployee>[] = [
           : status === "in_progress"
             ? "ongoing"
             : "pending";
-      return <Badge variant={variant}>{status}</Badge>;
+      return <Badge variant={variant}>{status.replace(/_/g, " ")}</Badge>;
     },
   },
   {

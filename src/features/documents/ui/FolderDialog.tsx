@@ -187,7 +187,8 @@ export function FolderDialog({
                       Restrict folder access
                     </FormLabel>
                     <FormDescription>
-                      Limit visibility by roles, departments, or offices.
+                      Only the roles, departments and offices you choose can
+                      open it, along with whoever made it and super admins.
                     </FormDescription>
                   </div>
                   <FormControl>

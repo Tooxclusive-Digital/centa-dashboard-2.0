@@ -54,7 +54,7 @@ export default function PerformanceFramework() {
 
   return (
     <section>
-      <PageHeader title="Performance Framework">
+      <PageHeader title="Expected levels">
         <Button variant="outline" onClick={() => setCompetencyOpen(true)}>
           <PlusIcon />
           Add competency

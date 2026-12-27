@@ -4,4 +4,6 @@ export interface Taxes {
   total_deductions: string;
   status: "pending" | "completed";
   month: string;
+  /** The day the run was marked as paid; not on voluntary deductions. */
+  paid_on?: string | null;
 }

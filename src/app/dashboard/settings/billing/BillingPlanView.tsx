@@ -276,8 +276,8 @@ function BillingDetails({ summary, canManage }: { summary: BillingSummary; canMa
     >
       {!summary.billing.email ? (
         <p className="mb-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-ink">
-          There’s no billing email yet. Renewal emails only go to the billing email, so add one
-          {canManage ? "." : ": ask an admin."}
+          There’s no billing email yet, so renewal emails go to your main contact or an admin. Add one to choose
+          who gets them{canManage ? "." : ": ask an admin."}
         </p>
       ) : null}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

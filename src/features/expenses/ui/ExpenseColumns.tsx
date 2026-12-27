@@ -67,7 +67,14 @@ function ExpenseActions({ expense }: { expense: Expense }) {
         canChange && {
           label: "Edit",
           icon: PencilIcon,
-          host: <ExpenseModal initialData={expense} id={expense.id} isEditing />,
+          host: (
+            <ExpenseModal
+              initialData={expense}
+              id={expense.id}
+              isEditing
+              waiting={expense.status === "requested"}
+            />
+          ),
         },
         expense.receiptUrl
           ? { label: "View receipt", icon: ExternalLinkIcon, href: expense.receiptUrl, external: true }

@@ -9,15 +9,15 @@ import type { Asset } from "@/features/assets/core/types/asset.type";
 export function useEssAssetsQuery() {
   const { data: session } = useSession();
   const axiosAuth = useAxiosAuth();
+  // An admin's user id is their login's, not their staff record's.
+  const employeeId = session?.employeeId ?? session?.user.id;
 
   return useQuery<Asset[]>({
-    queryKey: ["assets", session?.user.id],
-    enabled: !!session?.user.id,
+    queryKey: ["assets", employeeId],
+    enabled: !!employeeId,
     queryFn: async () => {
       try {
-        const res = await axiosAuth.get(
-          `/api/assets/employee/${session?.user.id}`,
-        );
+        const res = await axiosAuth.get(`/api/assets/employee/${employeeId}`);
         return res.data.data as Asset[];
       } catch (err) {
         if (isAxiosError(err))

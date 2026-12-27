@@ -150,6 +150,12 @@ export const PERFORMANCE_SETTINGS: ModuleSettings = {
       href: "/dashboard/performance/settings/competency",
       keywords: "competencies",
     },
+    {
+      key: "expected-levels",
+      label: "Expected levels",
+      href: "/dashboard/performance/settings/framework",
+      keywords: "performance framework competencies job roles expectations",
+    },
     { key: "templates", label: "Templates", href: "/dashboard/performance/settings/templates", keywords: "review questions" },
     {
       key: "task-policies",

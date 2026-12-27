@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import type { Shift } from "@/types/shift.type";
-import { shiftDays, type ShiftFormValues } from "../schema/shift.schema";
+import { endsNextDay, shiftDays, type ShiftFormValues } from "../schema/shift.schema";
 import { useOfficeLocationsQuery } from "../hooks/use-office-locations-query";
 import { useShiftMutation } from "../hooks/use-shift-mutation";
 import { useShiftForm } from "../hooks/use-shift-form";
@@ -53,6 +53,8 @@ export function ShiftFormPage({
     onClose: () => router.push(LIST),
     onError: setError,
   });
+
+  const startTime = form.watch("startTime");
 
   const onSubmit = async (values: ShiftFormValues) => {
     const payload = { ...values, workingDays: selectedWorkingDays };
@@ -150,6 +152,9 @@ export function ShiftFormPage({
                   <FormControl>
                     <Input type="time" {...field} />
                   </FormControl>
+                  {endsNextDay(startTime, field.value) ? (
+                    <FormDescription>Ends the next day. It counts on the day it starts.</FormDescription>
+                  ) : null}
                   <FormMessage />
                 </FormItem>
               )}

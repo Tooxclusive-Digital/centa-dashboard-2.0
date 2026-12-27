@@ -12,6 +12,7 @@ import {
   FormItem,
   FormLabel,
   FormControl,
+  FormDescription,
   FormMessage,
 } from "@/shared/ui/form";
 import GenericSheet from "@/shared/ui/generic-sheet";
@@ -50,10 +51,13 @@ const expenseCategories = [
 
 export function ExpenseModal({
   isEditing = false,
+  waiting = false,
   initialData,
   id,
 }: {
   isEditing?: boolean;
+  /** It hasn't been decided yet. */
+  waiting?: boolean;
   initialData?: Partial<ExpenseForm>;
   id?: string;
   employeeName?: string;
@@ -101,7 +105,8 @@ export function ExpenseModal({
       await update({
         ...data,
         employeeId: initialData?.employeeId || data.employeeId,
-        receiptUrl: receiptFile?.base64 || "",
+        // Only a new receipt is sent, so the saved one stays.
+        receiptUrl: receiptFile?.base64,
       });
     } else {
       await create(
@@ -257,6 +262,11 @@ export function ExpenseModal({
                   <FormControl>
                     <Input type="text" {...field} />
                   </FormControl>
+                  {isEditing && waiting ? (
+                    <FormDescription>
+                      If you change it, the approvals start again.
+                    </FormDescription>
+                  ) : null}
                   <FormMessage />
                 </FormItem>
               )}
@@ -279,7 +289,7 @@ export function ExpenseModal({
           <FileUploader
             value={receiptFile}
             onChange={setReceiptFile}
-            label="Upload Receipt"
+            label={isEditing ? "Replace receipt" : "Upload Receipt"}
           />
         </form>
       </Form>
