@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { isAxiosError } from "@/lib/axios";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 
+import { signupArrival } from "../lib/arrival";
 import { RegisterSchema } from "../schema/register";
 
 export type RegisterValues = z.infer<typeof RegisterSchema>;
@@ -38,6 +39,10 @@ export function useRegister() {
     },
     mode: "onSubmit",
   });
+
+  useEffect(() => {
+    signupArrival();
+  }, []);
 
   const basicStageOneCheck = useCallback(
     (values: RegisterValues): string | null => {
@@ -110,7 +115,7 @@ export function useRegister() {
       try {
         const res = await axiosInstance.post(
           "/api/auth/register",
-          { ...values, domain },
+          { ...values, domain, arrival: signupArrival() },
           { withCredentials: true },
         );
 
