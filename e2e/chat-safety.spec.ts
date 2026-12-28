@@ -215,6 +215,6 @@ test("chat knows you by your login: your own message says You, and leaving takes
   await page.getByRole("button", { name: "Chat options" }).click();
   await page.getByRole("menuitem", { name: "Leave group" }).click();
   const left = page.waitForRequest((request) => request.method() === "DELETE");
-  await page.getByRole("dialog", { name: "Leave Finance team?" }).getByRole("button", { name: "Leave group" }).click();
+  await page.getByRole("alertdialog", { name: "Leave Finance team?" }).getByRole("button", { name: "Leave group" }).click();
   expect(new URL((await left).url()).pathname).toBe(`/backend/api/chat/conversations/${GROUP}/members/${ME}`);
 });
