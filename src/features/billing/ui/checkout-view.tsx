@@ -19,7 +19,7 @@ import { extractErrorMessage } from "@/shared/utils/errorHandler";
 import { BILLING_HOME, useCheckout, usePlanOptions } from "../api";
 import { CYCLES, day, naira, people } from "../format";
 import { rememberModules } from "../modules-before";
-import { isPay, optionFor, priceLine } from "../plans";
+import { isPay, optionFor, plusVat, priceLine } from "../plans";
 import type { BillLine, BillingCycle, BillingOverview, Plan } from "../types";
 import { BillingSkeleton, WhoCanPay } from "./billing-shell";
 import { BillLines, Big, Note, OptionCard } from "./parts";
@@ -77,7 +77,7 @@ export function CheckoutView(props: Props) {
       nextNGN: nextPayment.amountNGN,
     };
   } else if (!renew && plan && isPay(picked)) {
-    bill = { ...picked, plan, planName: plan.name, nextNGN: picked.priceNGN };
+    bill = { ...picked, plan, planName: plan.name, nextNGN: picked.nextNGN };
   }
 
   if (!bill) {
@@ -127,7 +127,7 @@ export function CheckoutView(props: Props) {
                     right={
                       option.priceNGN === null
                         ? undefined
-                        : `${naira(option.priceNGN)} ${CYCLES[option.billingCycle].per}`
+                        : `${naira(option.priceNGN)} ${CYCLES[option.billingCycle].per}${plusVat(billing.vatPercent)}`
                     }
                   >
                     {option.billingCycle === "annual" && option.priceNGN !== null
@@ -301,7 +301,7 @@ function PayForm({
             <p className="mt-0.5 text-sm text-ink-2">
               {billing.amountIsAgreed || !bill.plan
                 ? "A price agreed with you"
-                : priceLine(bill.plan, billing.activeEmployees)}
+                : priceLine(bill.plan, billing.activeEmployees, billing.vatPercent)}
             </p>
           </div>
           <div className="border-t border-line-faint pt-4">

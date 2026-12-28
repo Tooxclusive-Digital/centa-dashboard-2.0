@@ -61,8 +61,8 @@ export function MoveDownView({
   }
 
   const theirCycle = billing.billingCycle ?? "monthly";
-  const now = optionFor(options, theirs.key, theirCycle)?.priceNGN ?? null;
-  const saves = theirCycle === cycle && now !== null && option.priceNGN !== null ? now - option.priceNGN : 0;
+  const now = optionFor(options, theirs.key, theirCycle)?.nextNGN ?? null;
+  const saves = theirCycle === cycle && now !== null && option.nextNGN !== null ? now - option.nextNGN : 0;
   return (
     <MoveDown
       billing={billing}
@@ -70,7 +70,7 @@ export function MoveDownView({
       theirs={theirs}
       cycle={cycle}
       from={option.from}
-      priceNGN={option.priceNGN}
+      nextNGN={option.nextNGN}
       saves={saves}
     />
   );
@@ -82,7 +82,7 @@ function MoveDown({
   theirs,
   cycle,
   from,
-  priceNGN,
+  nextNGN,
   saves,
 }: {
   billing: BillingOverview;
@@ -90,7 +90,7 @@ function MoveDown({
   theirs: Plan;
   cycle: BillingCycle;
   from: string;
-  priceNGN: number | null;
+  nextNGN: number | null;
   saves: number;
 }) {
   const router = useRouter();
@@ -147,13 +147,13 @@ function MoveDown({
             <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink">
               {plan.name} for {people(billing.activeEmployees)}
             </h2>
-            <p className="mt-0.5 text-sm text-ink-2">{priceLine(plan, billing.activeEmployees)}</p>
+            <p className="mt-0.5 text-sm text-ink-2">{priceLine(plan, billing.activeEmployees, billing.vatPercent)}</p>
           </div>
           <dl>
             <DetailRow label={`Until ${day(from)}`}>{theirs.name}, already paid</DetailRow>
-            {priceNGN !== null ? (
+            {nextNGN !== null ? (
               <DetailRow label={`From ${day(from)}`}>
-                {naira(priceNGN)} {CYCLES[cycle].per}
+                {naira(nextNGN)} {CYCLES[cycle].per}
               </DetailRow>
             ) : null}
             {saves > 0 ? (

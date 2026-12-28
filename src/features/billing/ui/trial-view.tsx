@@ -12,14 +12,15 @@ import { PANEL_CLASS } from "@/shared/ui/panel-meter";
 import { BILLING_HOME, usePlanOptions, useUsage } from "../api";
 import { count, day, daysBetween, listWords, naira, people, weekday } from "../format";
 import {
-  MODULES,
   MODULE_ORDER,
+  MODULES,
   extraModules,
   modulesInUse,
   optionFor,
   planAbove,
-  planThatFits,
   plansWith,
+  planThatFits,
+  plusVat,
   pricedPlans,
 } from "../plans";
 import type { BillingOverview, Plan, Usage } from "../types";
@@ -194,7 +195,10 @@ function FitsCard({ billing, plan, anyUsed }: { billing: BillingOverview; plan: 
       {month !== null ? (
         <div className="flex flex-col gap-0.5">
           <Big className="text-[40px]">{naira(month)}</Big>
-          <span className="font-medium text-ink">a month for {people(billing.activeEmployees)}</span>
+          <span className="font-medium text-ink">
+            a month for {people(billing.activeEmployees)}
+            {plusVat(billing.vatPercent)}
+          </span>
           {year !== null ? (
             <span className="text-[13px] text-ink-3">or {naira(year)} a year, with two months free</span>
           ) : null}

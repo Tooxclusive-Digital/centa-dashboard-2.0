@@ -18,6 +18,7 @@ const TRY_NAMES = ["first try", "second try", "last try"];
 export function DueView({ billing }: { billing: BillingOverview }) {
   const { nextPayment, declined, readOnly, lastDay, dueAt, activeEmployees, contactEmail } = billing;
   const stillWorks = !readOnly && lastDay && new Date(lastDay) > new Date();
+  const vat = nextPayment?.lines.find((line) => line.vat);
 
   return (
     <>
@@ -65,6 +66,12 @@ export function DueView({ billing }: { billing: BillingOverview }) {
               <DetailRow label="Covers">
                 {day(nextPayment.covers.from)} to {day(nextPayment.covers.to)}
               </DetailRow>
+              {vat ? (
+                <DetailRow label="VAT">
+                  {naira(vat.amount)}
+                  <span className="block text-[13px] font-normal text-ink-3">{vat.note}</span>
+                </DetailRow>
+              ) : null}
               {nextPayment.creditNGN ? (
                 <DetailRow label="Credit on your account">{naira(-nextPayment.creditNGN)}</DetailRow>
               ) : null}

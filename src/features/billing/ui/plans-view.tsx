@@ -16,8 +16,8 @@ import PageHeader from "@/shared/ui/page-header";
 import { BILLING_HOME, useChangePlan, usePlanOptions, useUsage } from "../api";
 import { CYCLES, day, naira, people } from "../format";
 import {
-  MODULES,
   MODULE_ORDER,
+  MODULES,
   agreedPlan,
   extraModules,
   has,
@@ -26,6 +26,7 @@ import {
   planBelow,
   planLines,
   planThatFits,
+  plusVat,
   pricedPlans,
 } from "../plans";
 import type { BillingCycle, BillingOverview, Plan, PlanOption, PlanOptions, Usage } from "../types";
@@ -54,7 +55,7 @@ export function PlansView({ billing }: { billing: BillingOverview }) {
       <div className="flex flex-wrap items-center justify-between gap-3.5">
         <p className="text-[15px] text-ink">
           Prices for <strong className="font-semibold">{people(billing.activeEmployees)}</strong>. We count your staff
-          each time a bill is due.
+          each time a bill is due{billing.vatPercent ? `, and add ${billing.vatPercent}% VAT` : ""}.
         </p>
         {cycles.length > 1 ? (
           <FilterPills
@@ -128,6 +129,7 @@ function PlanCard({ plan, billing, options, usage, cycle }: CardProps) {
           <Big className="text-[38px]">{naira(option.priceNGN)}</Big>
           <span className="font-medium text-ink">
             {CYCLES[cycle].per} for {people(options.people)}
+            {plusVat(billing.vatPercent)}
           </span>
           <span className="text-[13px] text-ink-3">
             {cycle === "annual" && month !== null
@@ -226,7 +228,7 @@ function PlanAction({
       <Action text={text}>
         <ConfirmDialog
           title={`Pay ${cycle.adverb} from ${day(option.from)}?`}
-          description={`You stay on ${plan.name}. Your next bill will be ${option.priceNGN === null ? "worked out then" : `about ${naira(option.priceNGN)}, for the people you have then`}.`}
+          description={`You stay on ${plan.name}. Your next bill will be ${option.nextNGN === null ? "worked out then" : `about ${naira(option.nextNGN)}, for the people you have then`}.`}
           confirmLabel={`Pay ${cycle.adverb}`}
           destructive={false}
           onConfirm={async () => {
@@ -260,8 +262,8 @@ function todayLine(option: Extract<PlanOption, { action: "pay" }>) {
   if (option.startsOn) {
     return `${today} It starts on ${day(option.startsOn)}, when your free days end.`;
   }
-  return option.billingCycle === "monthly" && option.priceNGN !== null
-    ? `${today} Then ${naira(option.priceNGN)} a month from ${day(option.paidTo)}.`
+  return option.billingCycle === "monthly" && option.nextNGN !== null
+    ? `${today} Then ${naira(option.nextNGN)} a month from ${day(option.paidTo)}.`
     : `${today} That pays for everything up to ${day(option.paidTo)}.`;
 }
 

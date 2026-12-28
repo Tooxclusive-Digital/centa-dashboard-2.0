@@ -20,7 +20,7 @@ export type Plan = {
   modules: { key: ModuleKey; label: string }[];
 };
 
-export type BillLine = { label: string; note: string | null; amount: number };
+export type BillLine = { label: string; note: string | null; amount: number; vat?: true };
 
 export type BankAccount = { bankName: string; accountName: string; accountNumber: string };
 
@@ -44,6 +44,8 @@ export type BillingOverview = {
   activeEmployees: number;
   amountNGN: number | null;
   amountIsAgreed: boolean;
+  /** Added to plan prices. 0 when there's none. */
+  vatPercent: number;
   trialStartedAt: string | null;
   trialEndsAt: string | null;
   currentPeriodStart: string | null;
@@ -100,7 +102,14 @@ export type BillingOverview = {
   } | null;
 };
 
-type OptionBase = { planKey: string; billingCycle: BillingCycle; priceNGN: number | null };
+type OptionBase = {
+  planKey: string;
+  billingCycle: BillingCycle;
+  /** The plan's price for a whole period, before VAT. */
+  priceNGN: number | null;
+  /** What that period comes to, with VAT. */
+  nextNGN: number | null;
+};
 
 export type PlanOption = OptionBase &
   (

@@ -252,13 +252,18 @@ export function plansWith(plans: Plan[], module: ModuleKey) {
   return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-/** "₦1,500 for each person, paid monthly", or the minimum if that's more. */
-export function priceLine(plan: Plan, headcount: number) {
+/** What follows a plan's price, so nobody's surprised by the bill. */
+export const plusVat = (vatPercent: number) => (vatPercent ? " plus VAT" : "");
+
+/** "₦1,500 for each person a month", or the minimum if that's more. */
+export function priceLine(plan: Plan, headcount: number, vatPercent: number) {
   if (plan.pricePerEmployeeNGN === null) return "A price agreed with you";
   const minimum = plan.minimumMonthlyNGN ?? 0;
-  return minimum > plan.pricePerEmployeeNGN * headcount
-    ? `The plan’s minimum, ${naira(minimum)} a month`
-    : `${naira(plan.pricePerEmployeeNGN)} for each person a month`;
+  const price =
+    minimum > plan.pricePerEmployeeNGN * headcount
+      ? `The plan’s minimum, ${naira(minimum)} a month`
+      : `${naira(plan.pricePerEmployeeNGN)} for each person a month`;
+  return price + plusVat(vatPercent);
 }
 
 export const optionFor = (options: PlanOptions | undefined, planKey: string, cycle: BillingCycle) =>

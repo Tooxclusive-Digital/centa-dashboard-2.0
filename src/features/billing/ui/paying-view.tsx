@@ -104,7 +104,7 @@ function PlanCard({ billing }: { billing: BillingOverview }) {
       <div className="flex flex-col gap-1">
         <Big className="text-[32px]">{theirs.name}</Big>
         <p className="text-sm text-ink-2">
-          {amountIsAgreed ? "A price agreed with you" : priceLine(theirs, activeEmployees)}
+          {amountIsAgreed ? "A price agreed with you" : priceLine(theirs, activeEmployees, billing.vatPercent)}
           {billingCycle ? `, paid ${CYCLES[billingCycle].adverb}` : null}
         </p>
       </div>
@@ -184,6 +184,7 @@ function BillCard({ billing }: { billing: BillingOverview }) {
   const each = plan?.pricePerEmployeeNGN ?? 0;
   const minimum = plan?.minimumMonthlyNGN ?? 0;
   const month = Math.max(each * activeEmployees, minimum);
+  const vat = nextPayment?.lines.find((line) => line.vat);
   const breakdown = [
     [people.active, "active"],
     [people.probation, "on probation"],
@@ -222,6 +223,7 @@ function BillCard({ billing }: { billing: BillingOverview }) {
             ) : null}
           </>
         )}
+        {vat ? <DetailRow label={`VAT (${billing.vatPercent}%)`}>{naira(vat.amount)}</DetailRow> : null}
         {nextPayment?.creditNGN ? (
           <DetailRow label="Credit on your account">{naira(-nextPayment.creditNGN)}</DetailRow>
         ) : null}
