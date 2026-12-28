@@ -34,6 +34,9 @@ ARG NEXT_PUBLIC_BACKEND_URL
 ARG NEXT_PUBLIC_PUSHER_APP_KEY
 ARG NEXT_PUBLIC_PUSHER_CLUSTER
 ARG NEXT_PUBLIC_ZENDESK_CLIENT_ID
+# Optional: without the key, the office map falls back to OpenStreetMap.
+ARG NEXT_PUBLIC_GOOGLE_MAPS_KEY
+ARG NEXT_PUBLIC_GOOGLE_MAPS_ID
 
 # Same memory ceiling as CI; the build runs out at Node's default.
 ENV NODE_OPTIONS=--max-old-space-size=6144 \
