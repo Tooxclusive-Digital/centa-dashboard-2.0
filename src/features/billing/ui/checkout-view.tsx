@@ -216,7 +216,7 @@ function PayForm({
           {openTransfer ? (
             <Note tone="warn" className="px-5 py-4 text-sm">
               You have a transfer of {naira(openTransfer.amountNGN)} waiting to arrive. If you’ve sent it already, don’t
-              pay again: give it a few minutes. This payment takes its place.
+              pay again: give it a few minutes. Paying here takes its place.
             </Note>
           ) : null}
           {howOften}

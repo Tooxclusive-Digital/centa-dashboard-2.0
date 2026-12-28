@@ -8,8 +8,9 @@ import {
   type IconComponent,
 } from "@/shared/ui/icons";
 
+import { BILLING_HOME } from "./api";
 import { count, day, naira } from "./format";
-import type { BillingCycle, ModuleKey, Plan, PlanOption, PlanOptions, Usage } from "./types";
+import type { BillingCycle, BillingOverview, ModuleKey, Payment, Plan, PlanOption, PlanOptions, Usage } from "./types";
 
 /** In every plan. */
 export const CORE = [
@@ -271,3 +272,19 @@ export const optionFor = (options: PlanOptions | undefined, planKey: string, cyc
 
 export const isPay = (option: PlanOption | null): option is Extract<PlanOption, { action: "pay" }> =>
   option?.action === "pay";
+
+/** The checkout for a bill they said they'd transfer for, by card. Null when they can't. */
+export function cardInstead(
+  { canPay, online, plans, nextPayment }: BillingOverview,
+  bill: Pick<Payment, "kind" | "planName" | "billingCycle">,
+) {
+  if (!canPay || !online) return null;
+  const sameAsNext =
+    nextPayment?.planName === bill.planName && nextPayment?.billingCycle === bill.billingCycle;
+  const plan = plans.find(({ name }) => name === bill.planName);
+  const what =
+    (bill.kind === "renewal" && sameAsNext) || !plan
+      ? "renew=1"
+      : `plan=${plan.key}&cycle=${bill.billingCycle ?? "monthly"}`;
+  return `${BILLING_HOME}/checkout?${what}&with=card`;
+}

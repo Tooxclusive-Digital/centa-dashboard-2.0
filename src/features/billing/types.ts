@@ -96,7 +96,9 @@ export type BillingOverview = {
   lastDay: string | null;
   openTransfer: {
     reference: string;
+    kind: Payment["kind"];
     planName: string | null;
+    billingCycle: BillingCycle | null;
     amountNGN: number;
     createdAt: string;
   } | null;

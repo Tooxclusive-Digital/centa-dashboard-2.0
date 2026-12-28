@@ -7,6 +7,7 @@ import PageHeader from "@/shared/ui/page-header";
 
 import { BILLING_HOME, usePayments } from "../api";
 import { naira } from "../format";
+import { cardInstead } from "../plans";
 import type { BillingOverview } from "../types";
 import { BillingDetails } from "./billing-details";
 import { DueView } from "./due-view";
@@ -61,6 +62,9 @@ function Payments({ always }: { always: boolean }) {
 function WaitingForTransfer({ billing }: { billing: BillingOverview }) {
   const { openTransfer } = billing;
   if (!openTransfer) return null;
+  const byCard = cardInstead(billing, openTransfer);
+  const link =
+    "font-semibold text-warning-ink underline underline-offset-[3px] hover:text-warning-ink";
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft px-5 py-4 text-sm text-warning-ink">
       <p>
@@ -69,12 +73,16 @@ function WaitingForTransfer({ billing }: { billing: BillingOverview }) {
         </strong>{" "}
         {openTransfer.planName ? `It’s for ${openTransfer.planName}.` : null}
       </p>
-      <Link
-        href={`${BILLING_HOME}/transfer/${encodeURIComponent(openTransfer.reference)}`}
-        className="font-semibold text-warning-ink underline underline-offset-[3px] hover:text-warning-ink"
-      >
-        See where to pay
-      </Link>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link href={`${BILLING_HOME}/transfer/${encodeURIComponent(openTransfer.reference)}`} className={link}>
+          See where to pay
+        </Link>
+        {byCard ? (
+          <Link href={byCard} className={link}>
+            Pay by card instead
+          </Link>
+        ) : null}
+      </div>
     </div>
   );
 }

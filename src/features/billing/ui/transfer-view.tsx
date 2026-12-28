@@ -13,6 +13,7 @@ import PageHeader from "@/shared/ui/page-header";
 
 import { BILLING_HOME, useTransfer } from "../api";
 import { naira } from "../format";
+import { cardInstead } from "../plans";
 import type { BillingOverview, Transfer } from "../types";
 import { BillingSkeleton } from "./billing-shell";
 import { CopyButton, Note, Steps, TWO_COLUMNS } from "./parts";
@@ -61,6 +62,7 @@ export function TransferView({ billing, reference }: { billing: BillingOverview;
 function WhereToPay({ transfer, billing }: { transfer: Transfer; billing: BillingOverview }) {
   const { bank, toPayNGN, receivedNGN } = transfer;
   const amount = naira(toPayNGN);
+  const byCard = cardInstead(billing, transfer);
 
   return (
     <DashboardCard title={`Transfer ${amount}`} description="From any bank app, online banking or a branch.">
@@ -119,6 +121,16 @@ function WhereToPay({ transfer, billing }: { transfer: Transfer; billing: Billin
           for our bank details, and mention {transfer.reference}.
         </p>
       )}
+      {byCard ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line-faint bg-subtle px-4 py-3.5 text-sm text-ink">
+          <p>
+            <strong className="font-semibold">Rather pay by card?</strong> It goes through straight away. Don’t do both.
+          </p>
+          <Button asChild variant="outline" size="sm">
+            <Link href={byCard}>Pay by card</Link>
+          </Button>
+        </div>
+      ) : null}
     </DashboardCard>
   );
 }
