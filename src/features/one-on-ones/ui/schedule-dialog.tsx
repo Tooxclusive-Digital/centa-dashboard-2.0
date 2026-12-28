@@ -98,7 +98,7 @@ export function ScheduleOneOnOneDialog({
             </div>
           </div>
           <BusyWarning
-            userIds={session?.user?.id ? [session.user.id] : []}
+            userIds={session?.loginId ? [session.loginId] : []}
             employeeIds={person ? [person] : []}
             start={start}
             minutes={minutes}

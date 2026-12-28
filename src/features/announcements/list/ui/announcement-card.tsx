@@ -46,7 +46,7 @@ export default function AnnouncementCard({
     .filter(Boolean)
     .join(" · ");
   const comments = announcement.commentCount;
-  const mine = Boolean(announcement.createdById && announcement.createdById === session?.user?.id);
+  const mine = Boolean(announcement.createdById && announcement.createdById === session?.loginId);
 
   const actions: RowAction[] = [];
   if (kind === "announcement" && moderates) {

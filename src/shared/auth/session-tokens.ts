@@ -4,6 +4,8 @@ import { getCsrfToken, getSession, signOut } from "next-auth/react";
 import { logClientEvent } from "@/lib/logger/client-logger";
 import { backendUrl } from "@/lib/backend-url";
 
+import { readToken } from "./token-payload";
+
 /**
  * The current backend tokens, shared by every request.
  *
@@ -34,13 +36,8 @@ export function syncSessionTokens(
 }
 
 function isExpiring(token: string) {
-  try {
-    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const { exp } = JSON.parse(atob(payload)) as { exp?: number };
-    return typeof exp === "number" && exp * 1000 - Date.now() < EXPIRY_MARGIN_MS;
-  } catch {
-    return false;
-  }
+  const exp = readToken(token)?.exp;
+  return typeof exp === "number" && exp * 1000 - Date.now() < EXPIRY_MARGIN_MS;
 }
 
 async function updateSessionCookie(data: Record<string, unknown>) {

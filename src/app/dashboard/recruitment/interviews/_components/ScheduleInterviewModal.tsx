@@ -392,7 +392,7 @@ export function ScheduleInterviewModal({
           <div className="flex flex-col gap-3">
             <BusyWarning
               userIds={[
-                ...(session?.user?.id ? [session.user.id] : []),
+                ...(session?.loginId ? [session.loginId] : []),
                 ...(watchedInterviewers ?? []),
               ]}
               start={watchedTime ? new Date(watchedTime) : null}

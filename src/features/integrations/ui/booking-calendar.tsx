@@ -97,7 +97,7 @@ export function BusyWarning({
     (a) => a.status === "busy",
   );
   if (!busy.length) return null;
-  const me = session?.user?.id;
+  const me = session?.loginId;
   const names = busy.map((a) => (a.userId === me ? "You" : a.name));
   const text =
     names.length === 1
