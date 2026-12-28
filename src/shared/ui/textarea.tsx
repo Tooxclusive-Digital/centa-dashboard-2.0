@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { keepControlled } from "./keep-controlled";
 
 const Textarea = React.forwardRef<
   HTMLTextAreaElement,
@@ -13,7 +14,7 @@ const Textarea = React.forwardRef<
         className,
       )}
       ref={ref}
-      {...props}
+      {...keepControlled(props)}
     />
   );
 });

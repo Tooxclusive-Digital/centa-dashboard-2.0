@@ -116,6 +116,7 @@ export const departmentsColumns: ColumnDef<Department>[] = [
         basePath="departments"
         getId={(data) => data.id}
         getName={(data) => data.name}
+        getHeadId={(data) => data.head?.id}
       />
     ),
   },

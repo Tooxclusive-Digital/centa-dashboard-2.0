@@ -2,7 +2,7 @@
 
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,6 +27,8 @@ interface DepartmentModalProps {
   isEditing?: boolean;
   id?: string;
   name?: string;
+  /** Who heads it now. */
+  headId?: string;
 }
 
 const DepartmentModal = ({
@@ -35,18 +37,13 @@ const DepartmentModal = ({
   id,
   isEditing = false,
   name,
+  headId,
 }: DepartmentModalProps) => {
   const [error, setError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof departmentSchema>>({
     resolver: zodResolver(departmentSchema),
+    defaultValues: { name: name ?? "", headId },
   });
-
-  // Populate form when editing
-  useEffect(() => {
-    if (isEditing && name) {
-      form.reset({ name });
-    }
-  }, [isEditing, name, form]);
 
   const updateDepartment = useUpdateMutation({
     endpoint: `/api/department/${id}`,
@@ -62,7 +59,9 @@ const DepartmentModal = ({
 
   const onSubmit = async (values: z.infer<typeof departmentSchema>) => {
     if (isEditing && id) {
-      await updateDepartment(values, setError, onClose);
+      // null takes the head away; leaving it out would keep them.
+      const head = values.headId ?? (headId ? null : undefined);
+      await updateDepartment({ ...values, headId: head }, setError, onClose);
     } else {
       await createDepartment(values, setError, form.reset, onClose);
     }
