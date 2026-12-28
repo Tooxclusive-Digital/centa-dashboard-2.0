@@ -1,5 +1,5 @@
 import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
-import { getCsrfToken, signOut } from "next-auth/react";
+import { getCsrfToken, getSession, signOut } from "next-auth/react";
 
 import { logClientEvent } from "@/lib/logger/client-logger";
 import { backendUrl } from "@/lib/backend-url";
@@ -43,19 +43,37 @@ function isExpiring(token: string) {
   }
 }
 
+async function updateSessionCookie(data: Record<string, unknown>) {
+  const csrfToken = await getCsrfToken();
+  await fetch("/api/auth/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ csrfToken, data }),
+  });
+}
+
 async function saveToSessionCookie(token: string, expiresIn?: number) {
   try {
-    const csrfToken = await getCsrfToken();
-    await fetch("/api/auth/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        csrfToken,
-        data: { backendTokens: { accessToken: token, expiresIn } },
-      }),
+    await updateSessionCookie({
+      backendTokens: { accessToken: token, expiresIn },
+      // Their plan or role may have changed since they signed in. The menus
+      // pick it up when they next open or come back to the tab.
+      refreshPermissions: true,
     });
   } catch {
     // Not fatal: the next page load just refreshes again.
+  }
+}
+
+/** After a change of plan: opens the new pages without signing in again. */
+export async function refreshPermissions() {
+  try {
+    await updateSessionCookie({ refreshPermissions: true });
+    // NextAuth tells every tab, this one included, to read the cookie again.
+    // Unlike its update(), that doesn't show the session as loading.
+    await getSession();
+  } catch {
+    // Not fatal: they get them when the token is next renewed.
   }
 }
 

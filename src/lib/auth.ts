@@ -1,6 +1,7 @@
 import NextAuth, { type User } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
+import { serverBackendUrl } from "@/lib/backend-url";
 import type { SupportSession } from "@/types/next-auth";
 
 /**
@@ -60,7 +61,29 @@ type SessionUpdate = {
   user?: { avatar?: string; firstName?: string; lastName?: string };
   backendTokens?: Pick<BackendTokens, "accessToken" | "expiresIn">;
   activeWorkspace?: Workspace;
+  /** Ask the API again what they may do: their plan or role has changed. */
+  refreshPermissions?: boolean;
 };
+
+/**
+ * Their permissions as they are now, or null if the API doesn't say. They
+ * come from the API, never from the browser.
+ */
+async function currentPermissions(accessToken: string): Promise<string[] | null> {
+  try {
+    const response = await fetch(`${serverBackendUrl()}/api/auth/user`, {
+      headers: { authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const body = await response.json();
+    const permissions = (body?.data ?? body)?.permissions;
+    return Array.isArray(permissions) ? permissions : null;
+  } catch {
+    return null;
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
@@ -179,6 +202,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           };
           token.accessTokenExpires =
             Date.now() + (refreshed.expiresIn ?? 0) * 1000;
+        }
+
+        if (update?.refreshPermissions && token.backendTokens) {
+          const { accessToken } = token.backendTokens as BackendTokens;
+          token.permissions = (await currentPermissions(accessToken)) ?? token.permissions;
         }
 
         const ws = update?.activeWorkspace;

@@ -1,12 +1,9 @@
-import { ClientGuard } from "@/lib/guard/ClientGuard";
+"use client";
 
-import { BillingPlanView } from "./BillingPlanView";
+import { BillingHome } from "@/features/billing/ui/billing-home";
+import { BillingPage } from "@/features/billing/ui/billing-shell";
 
-/** Managers and above see the plan and billing; admins edit the details. */
-export default function BillingPage() {
-  return (
-    <ClientGuard need={["dashboard.login", "billing.read"]} onMissing="/dashboard">
-      <BillingPlanView />
-    </ClientGuard>
-  );
+/** Managers and above see the plan and what's paid; admins pay and change it. */
+export default function Page() {
+  return <BillingPage>{(billing) => <BillingHome billing={billing} />}</BillingPage>;
 }

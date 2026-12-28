@@ -276,6 +276,25 @@ export const UploadIcon = createIcon(
   </>,
 );
 
+export const DownloadIcon = createIcon(
+  "DownloadIcon",
+  <>
+    <path d="M12 4v11" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" />
+  </>,
+);
+
+export const CopyIcon = createIcon(
+  "CopyIcon",
+  <>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15h-.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+  </>,
+);
+
+export const MinusIcon = createIcon("MinusIcon", <path d="M7 12h10" />);
+
 export const SpinnerIcon = createIcon(
   "SpinnerIcon",
   <path d="M21 12a9 9 0 1 1-6.2-8.6" />,
@@ -514,6 +533,24 @@ export const WalletIcon = createIcon(
     <path d="M3 7a2 2 0 0 1 2-2h12v3" />
     <rect x="3" y="7" width="18" height="13" rx="2.5" />
     <path d="M16 13.5h2" />
+  </>,
+);
+
+export const CreditCardIcon = createIcon(
+  "CreditCardIcon",
+  <>
+    <rect x="3" y="5" width="18" height="14" rx="2.5" />
+    <path d="M3 10h18" />
+    <path d="M7 15h3" />
+  </>,
+);
+
+export const BankIcon = createIcon(
+  "BankIcon",
+  <>
+    <path d="M3 10l9-6 9 6z" />
+    <path d="M6 10v7M10 10v7M14 10v7M18 10v7" />
+    <path d="M3 20h18" />
   </>,
 );
 
