@@ -136,7 +136,7 @@ export function useChatClient() {
   const axios = useAxiosAuth();
   return {
     axios,
-    me: session?.user?.id ?? null,
+    me: session?.loginId ?? null,
     enabled: Boolean(session?.backendTokens?.accessToken),
   };
 }

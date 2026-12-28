@@ -2,6 +2,7 @@ import NextAuth, { type User } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import { serverBackendUrl } from "@/lib/backend-url";
+import { readToken } from "@/shared/auth/token-payload";
 import type { SupportSession } from "@/types/next-auth";
 
 /**
@@ -237,6 +238,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       session.activeWorkspace = token.activeWorkspace;
       session.employeeId = token.employeeId ?? null;
       session.userAccountId = token.userAccountId ?? null;
+      // From the token, so it's there for everyone, however they signed in.
+      session.loginId =
+        readToken((token.backendTokens as BackendTokens | undefined)?.accessToken)?.sub ?? null;
       session.support = token.support ?? null;
 
       return session;

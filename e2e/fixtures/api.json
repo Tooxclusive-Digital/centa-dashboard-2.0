@@ -28,7 +28,8 @@
     },
     "activeWorkspace": "employee",
     "employeeId": "434eb0a2-62f4-4b90-bc93-251f18cf5647",
-    "userAccountId": "0534e095-b5c2-4e7b-be6d-482d02a68744"
+    "userAccountId": "0534e095-b5c2-4e7b-be6d-482d02a68744",
+    "loginId": "0534e095-b5c2-4e7b-be6d-482d02a68744"
   },
   "api": {
     "GET /api/approvals/delegations": {

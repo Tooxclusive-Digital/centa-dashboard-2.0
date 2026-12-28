@@ -60,7 +60,7 @@ export function AnnouncementDetailView() {
   const { announcement, likeCount, likedByCurrentUser, author, subject, value } = data;
   const comments = data.comments.filter((c) => !c.authorId || !blockedIds.has(c.authorId));
   const kind = data.kind ?? announcement.kind ?? "announcement";
-  const mine = Boolean(author?.userId && author.userId === session?.user?.id);
+  const mine = Boolean(author?.userId && author.userId === session?.loginId);
   const canEdit = kind === "announcement" && moderates && !isEss;
   const canRemove =
     (kind === "shoutout" && (mine || moderates)) || (isCelebration(kind) && moderates);

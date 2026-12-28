@@ -53,6 +53,11 @@ declare module "next-auth" {
     activeWorkspace?: Workspace;
     employeeId?: string | null;
     userAccountId?: string | null;
+    /**
+     * Their login's ID, which chat, posts and interviews know people by. Not
+     * `user.id`: that's their employee ID, and it's null without a record.
+     */
+    loginId?: string | null;
     support?: SupportSession | null;
   }
 }

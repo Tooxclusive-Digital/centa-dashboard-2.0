@@ -11,7 +11,7 @@ test.afterEach(async ({ pageErrors }) => {
   expect(pageErrors, "the page threw").toEqual([]);
 });
 
-const ME = sessionFor("hr").user.id;
+const ME = sessionFor("hr").loginId;
 const DIRECT = "00000000-0000-4000-8000-000000000301";
 const GROUP = "00000000-0000-4000-8000-000000000302";
 
@@ -60,7 +60,10 @@ async function chatService(page: Page, { accepted = false } = {}) {
   const state = { accepted, blocked: [] as string[], posts: [] as { path: string; body: unknown }[] };
   const chats = [
     chat(DIRECT, "direct", "Bola Ade", [me, bola]),
-    chat(GROUP, "group", "Finance team", [me, bola, zainab]),
+    {
+      ...chat(GROUP, "group", "Finance team", [me, bola, zainab]),
+      lastMessage: { ...said("m5", GROUP, me, "Thanks, both."), senderName: "Demo" },
+    },
   ];
   const messages = {
     [DIRECT]: [said("m1", DIRECT, bola, "Did the Apapa invoices come in?")],
@@ -201,4 +204,17 @@ test("reporting a person needs what happened, and says HR has it", async ({ page
     path: `/people/${bola.userId}/report`,
     body: { reason: "Rude messages on Monday." },
   });
+});
+
+test("chat knows you by your login: your own message says You, and leaving takes you out", async ({ page }) => {
+  expect(ME, "the login and the employee record have different IDs").not.toBe(sessionFor("hr").user.id);
+  await chatService(page, { accepted: true });
+  await page.goto(`/dashboard/messages/${GROUP}`);
+  await expect(page.getByText("You: Thanks, both.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Chat options" }).click();
+  await page.getByRole("menuitem", { name: "Leave group" }).click();
+  const left = page.waitForRequest((request) => request.method() === "DELETE");
+  await page.getByRole("dialog", { name: "Leave Finance team?" }).getByRole("button", { name: "Leave group" }).click();
+  expect(new URL((await left).url()).pathname).toBe(`/backend/api/chat/conversations/${GROUP}/members/${ME}`);
 });

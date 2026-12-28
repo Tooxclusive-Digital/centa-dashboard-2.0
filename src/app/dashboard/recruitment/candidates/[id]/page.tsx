@@ -30,7 +30,7 @@ export default function CandidateViewPage({ params }: { params: Promise<{ id: st
   if (!data) return <LoadError message="This candidate didn’t load." onRetry={() => refetch()} />;
 
   const currentInterviewer = data.interview?.interviewers.find(
-    (interviewer) => interviewer.id === session?.user?.id,
+    (interviewer) => interviewer.id === session?.loginId,
   );
 
   return (
