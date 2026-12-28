@@ -30,25 +30,25 @@ export function PaydayCard({
   return (
     <section
       aria-label="Next payday"
-      className="relative flex min-h-[200px] min-w-0 flex-[1.35_1_420px] flex-col justify-between gap-6 overflow-hidden rounded-[20px] bg-panel px-7 py-[26px] text-cream max-sm:min-h-0 max-sm:basis-full max-sm:p-5"
+      className="relative flex w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-[20px] bg-panel px-6 py-5 text-cream max-sm:px-5"
     >
-      <BrandRing className="-bottom-[150px] -right-24 size-80 max-sm:-bottom-[110px] max-sm:-right-20 max-sm:size-[220px]" />
+      <BrandRing className="-bottom-[110px] -right-20 size-[220px]" />
 
-      <div className="relative flex flex-col gap-2.5">
-        <span className="text-sm font-medium text-panel-ink">Next payday</span>
-        {loading ? (
-          <span className="h-10 w-64 animate-pulse rounded-lg bg-white/10" />
-        ) : date ? (
-          <>
-            <span className="font-display text-[28px] font-semibold leading-[1.05] tracking-[-0.025em] text-cream sm:text-[38px]">
-              {format(date, "EEEE, d MMMM")}
+      <div className="relative flex flex-col gap-2">
+        <div className="flex min-h-7 flex-wrap items-center gap-2.5">
+          <span className="text-sm font-medium text-panel-ink">Next payday</span>
+          {!loading && days !== null && days >= 0 ? (
+            <span className="rounded-full bg-white/12 px-2.5 py-1 text-[13px] font-semibold text-cream">
+              {countdown(days)}
             </span>
-            {days !== null && days >= 0 ? (
-              <span className="self-start rounded-full bg-white/12 px-3 py-1.5 text-[13px] font-semibold text-cream">
-                {countdown(days)}
-              </span>
-            ) : null}
-          </>
+          ) : null}
+        </div>
+        {loading ? (
+          <span className="h-8 w-64 animate-pulse rounded-lg bg-white/10" />
+        ) : date ? (
+          <span className="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] text-cream sm:text-[30px]">
+            {format(date, "EEEE, d MMMM")}
+          </span>
         ) : (
           <span className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-cream">
             No pay schedule yet
@@ -64,7 +64,7 @@ export function PaydayCard({
             focusRingOnPanel,
           )}
         >
-          {date ? "View pay schedule" : "Set up a pay schedule"}
+          {loading || date ? "View pay schedule" : "Set up a pay schedule"}
           <ArrowRightIcon className="size-4" strokeWidth={2} />
         </Link>
       ) : null}

@@ -106,11 +106,15 @@ export function DashboardHomeView() {
         <ApprovalsHomeCard href="/dashboard/approvals" />
 
         <div className="flex flex-wrap gap-4 sm:gap-5">
-          <PaydayCard
-            nextPayDate={payDateQuery.data}
-            loading={payDateQuery.isLoading}
-            canManagePayroll={isAdmin}
-          />
+          {/* The payday card keeps its own height; who's on leave fills the rest. */}
+          <div className="flex min-w-0 flex-[1.35_1_420px] flex-col gap-4 max-sm:basis-full sm:gap-5">
+            <PaydayCard
+              nextPayDate={payDateQuery.data}
+              loading={payDateQuery.isLoading}
+              canManagePayroll={isAdmin}
+            />
+            <OnLeaveCard leaves={summary?.recentLeaves} loading={loading} className="flex-1" />
+          </div>
           {myDay.show ? (
             <LeaveBalanceCard
               balance={myDay.summary?.leaveBalance}
@@ -118,11 +122,7 @@ export function DashboardHomeView() {
               className="min-w-0 flex-[1_1_280px]"
             />
           ) : null}
-          {/* A short feed card, with who's on leave under it. */}
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 sm:gap-5">
-            <FeedCard compact />
-            <OnLeaveCard leaves={summary?.recentLeaves} loading={loading} />
-          </div>
+          <FeedCard />
         </div>
 
         <HeadcountTiles data={summary} />

@@ -21,9 +21,11 @@ import { CardLink, DashboardCard, EmptyNote, Skeleton } from "@/shared/ui/dashbo
 export function OnLeaveCard({
   leaves,
   loading,
+  className,
 }: {
   leaves?: SummaryData["recentLeaves"];
   loading: boolean;
+  className?: string;
 }) {
   const today = startOfDay(new Date());
   const week = {
@@ -62,7 +64,7 @@ export function OnLeaveCard({
           </span>
         ) : undefined
       }
-      className="gap-3.5"
+      className={cn("gap-3.5", className)}
     >
       {loading ? (
         <ListSkeleton />

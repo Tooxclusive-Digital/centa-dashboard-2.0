@@ -13,26 +13,24 @@ import { fromBlocked, kindOf, useLatestPosts } from "../api";
 import { GiveShoutoutButton } from "./give-shoutout-dialog";
 import { KindBadge } from "./post-parts";
 
+const COUNT = 4;
+
 /**
  * The newest posts on Home: news, shoutouts and celebrations, with a way
  * to thank someone without leaving the page.
  */
 export function FeedCard({
   basePath = "/dashboard/announcement",
-  compact = false,
   shoutoutButton = true,
   className,
 }: {
   /** Where the feed and its posts open. */
   basePath?: string;
-  /** Two posts instead of four, to share a column with another card. */
-  compact?: boolean;
   /** Off where the page already has the shoutout form. */
   shoutoutButton?: boolean;
   className?: string;
 }) {
-  const count = compact ? 2 : 4;
-  const { data, isPending } = useLatestPosts(count);
+  const { data, isPending } = useLatestPosts(COUNT);
   const blockedIds = useBlockedIds();
   const posts = (data ?? []).filter((post) => !fromBlocked(post, blockedIds));
 
@@ -40,8 +38,7 @@ export function FeedCard({
     <section
       aria-labelledby="home-feed"
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-[20px] border border-line-soft bg-white px-5 py-4 max-sm:px-[18px]",
-        !compact && "flex-[1_1_320px] gap-4 px-6 py-[22px]",
+        "flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-[20px] border border-line-soft bg-white px-6 py-[22px] max-sm:px-[18px]",
         className,
       )}
     >
@@ -54,7 +51,7 @@ export function FeedCard({
 
       {isPending ? (
         <div className="flex flex-col gap-3">
-          {Array.from({ length: count }, (_, i) => (
+          {Array.from({ length: COUNT }, (_, i) => (
             <div key={i} className="flex items-center gap-3">
               <Skeleton className="size-9 rounded-full" />
               <div className="flex flex-1 flex-col gap-1.5">
