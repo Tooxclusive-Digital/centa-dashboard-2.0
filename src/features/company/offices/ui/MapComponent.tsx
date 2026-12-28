@@ -1,19 +1,14 @@
 "use client";
 
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
-import { useEffect, useRef } from "react";
+import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { useEffect, useEffectEvent } from "react";
 import { GeoSearchControl, OpenStreetMapProvider } from "leaflet-geosearch";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 
-// Fix Leaflet marker icons
+import { CLOCK_IN_METRES, NIGERIA, type Coords, type Pin } from "../lib/position";
+
 // Leaflet's own icon lookup breaks under bundlers; use the CDN images below.
 delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -25,68 +20,55 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.3/images/marker-shadow.png",
 });
 
-type Coords = { lat: number; lng: number };
+const BUILDING_ZOOM = 17;
 
-const SearchControl = ({ setCoords }: { setCoords: (coords: Coords) => void }) => {
+/** The search bar, and clicks on the map. */
+function Controls({ onMove }: { onMove: (to: Coords) => void }) {
   const map = useMap();
-  const controlRef = useRef<L.Control | null>(null);
+  const moved = useEffectEvent(onMove);
+  useMapEvents({ click: (event) => onMove({ lat: event.latlng.lat, lng: event.latlng.lng }) });
 
   useEffect(() => {
-    const provider = new OpenStreetMapProvider();
-
     // A factory, not a class.
-    const searchControl = GeoSearchControl({
-      provider,
+    const search = GeoSearchControl({
+      provider: new OpenStreetMapProvider(),
       style: "bar",
       autoClose: true,
       showMarker: false,
       retainZoomLevel: false,
       animateZoom: true,
     });
-
-    controlRef.current = searchControl;
-    map.addControl(searchControl);
-
-    map.on("geosearch/showlocation", (e) => {
-      const { x, y } = (e as L.LeafletEvent & { location: { x: number; y: number } }).location;
-      setCoords({ lat: y, lng: x });
-      map.setView([y, x], 15);
-    });
-
-    return () => {
-      if (controlRef.current) {
-        map.removeControl(controlRef.current);
-      }
+    const found = (event: L.LeafletEvent) => {
+      const { x, y } = (event as L.LeafletEvent & { location: { x: number; y: number } }).location;
+      moved({ lat: y, lng: x });
     };
-  }, [map, setCoords]);
+    map.addControl(search);
+    map.on("geosearch/showlocation", found);
+    return () => {
+      map.off("geosearch/showlocation", found);
+      map.removeControl(search);
+    };
+  }, [map]);
 
   return null;
-};
+}
 
-const MapClickHandler = ({
-  setCoords,
-}: {
-  setCoords: (coords: Coords) => void;
-}) => {
-  useMapEvents({
-    click(e) {
-      setCoords(e.latlng);
-    },
-  });
+/** Keeps the pin in view, close enough to tell buildings apart. */
+function Follow({ pin }: { pin: Coords | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (pin) map.setView([pin.lat, pin.lng], Math.max(map.getZoom(), BUILDING_ZOOM));
+  }, [map, pin]);
   return null;
-};
+}
 
-export default function MapComponent({
-  coords,
-  setCoords,
-}: {
-  coords: Coords;
-  setCoords: (coords: Coords) => void;
-}) {
+/** The OpenStreetMap map, for when Google's isn't available. */
+export default function MapComponent({ pin, onMove }: { pin: Pin | null; onMove: (to: Coords) => void }) {
+  const start = pin ?? NIGERIA;
   return (
     <MapContainer
-      center={[coords.lat, coords.lng]}
-      zoom={13}
+      center={[start.lat, start.lng]}
+      zoom={pin ? BUILDING_ZOOM : 6}
       scrollWheelZoom
       className="h-full z-0"
     >
@@ -94,9 +76,28 @@ export default function MapComponent({
         attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <Marker position={[coords.lat, coords.lng]} />
-      <SearchControl setCoords={setCoords} />
-      <MapClickHandler setCoords={setCoords} />
+      {pin ? (
+        <>
+          <Circle
+            center={[pin.lat, pin.lng]}
+            radius={CLOCK_IN_METRES}
+            interactive={false}
+            pathOptions={{ color: "#00626f", weight: 2, fillOpacity: 0.12 }}
+          />
+          <Marker
+            position={[pin.lat, pin.lng]}
+            draggable
+            eventHandlers={{
+              dragend: (event) => {
+                const { lat, lng } = (event.target as L.Marker).getLatLng();
+                onMove({ lat, lng });
+              },
+            }}
+          />
+        </>
+      ) : null}
+      <Follow pin={pin} />
+      <Controls onMove={onMove} />
     </MapContainer>
   );
 }

@@ -94,6 +94,9 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 NEXT_PUBLIC_PUSHER_KEY=
 NEXT_PUBLIC_PUSHER_CLUSTER=
+# Optional. Without the key, the office map falls back to OpenStreetMap.
+NEXT_PUBLIC_GOOGLE_MAPS_KEY=
+NEXT_PUBLIC_GOOGLE_MAPS_ID=
 ```
 
 ### Running the App

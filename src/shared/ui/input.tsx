@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Eye, EyeOff, Lock } from "lucide-react";
+import { keepControlled } from "./keep-controlled";
 
 interface InputProps extends React.ComponentProps<"input"> {
   leftIcon?: React.ReactNode;
@@ -32,7 +33,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             className,
           )}
           ref={ref}
-          {...props}
+          {...keepControlled(props)}
         />
 
         {isPassword ? (

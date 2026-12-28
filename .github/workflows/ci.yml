@@ -98,6 +98,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
           NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
           NEXT_PUBLIC_CLIENT_URL: http://localhost:3000
+          NEXT_PUBLIC_GOOGLE_MAPS_KEY: ci-placeholder
           NEXT_PUBLIC_PUSHER_APP_KEY: ci-placeholder
           NEXT_PUBLIC_PUSHER_CLUSTER: eu
           NEXT_PUBLIC_ZENDESK_CLIENT_ID: ci-placeholder

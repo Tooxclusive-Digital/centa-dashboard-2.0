@@ -245,11 +245,7 @@ export function ScheduleInterviewModal({
                     <FormItem>
                       <FormLabel>Date & time</FormLabel>
                       <FormControl>
-                        <Input
-                          type="datetime-local"
-                          {...field}
-                          defaultValue="10:30:00"
-                        />
+                        <Input type="datetime-local" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

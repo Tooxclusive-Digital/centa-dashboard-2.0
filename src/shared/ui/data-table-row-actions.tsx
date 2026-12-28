@@ -19,6 +19,7 @@ interface DataTableRowActionsProps<TData> {
   getName?: (data: TData) => string;
   getDescription?: (data: TData) => string;
   getLevel?: (data: TData) => string;
+  getHeadId?: (data: TData) => string | undefined;
   /** Actions that come before the built-in ones (e.g. a hosted Edit modal). */
   extraActions?: RowAction[];
 }
@@ -30,6 +31,7 @@ const DataTableRowActions = <TData,>({
   getName,
   getDescription,
   getLevel,
+  getHeadId,
   extraActions = [],
 }: DataTableRowActionsProps<TData>) => {
   const router = useRouter();
@@ -124,6 +126,7 @@ const DataTableRowActions = <TData,>({
           id={id}
           isEditing={true}
           name={name}
+          headId={getHeadId?.(row.original)}
         />
       )}
 
