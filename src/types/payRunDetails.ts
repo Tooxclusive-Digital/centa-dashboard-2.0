@@ -17,6 +17,7 @@ export interface EmployeeDetail {
   salaryAdvance: number;
   payrollMonth: string;
   payrollRunId: string;
+  payslip_id: string | null;
   payslip_pdf_url: string;
   bonuses: number;
   totalDeductions: number;

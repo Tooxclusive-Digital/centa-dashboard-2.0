@@ -11,8 +11,8 @@ import {
   TableBody,
   TableCell,
 } from "@/shared/ui/table";
-import { CalendarDays, Download } from "lucide-react";
-import Link from "next/link";
+import { CalendarDays } from "lucide-react";
+import { PayslipPdfButton } from "./PayslipPdfButton";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
 import { EmployeeDetail } from "@/types/payRunDetails";
 import GenericSheet from "@/shared/ui/generic-sheet";
@@ -102,18 +102,14 @@ const PaystubDownload = <TData,>({
 
             {/* Earnings Section */}
             <div className="flex items-center justify-end mt-6 px-2">
-              {paystub.payslip_pdf_url && (
-                <Link
-                  href={`${paystub.payslip_pdf_url}`}
-                  download
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {paystub.payslip_id && paystub.payslip_pdf_url && (
+                <PayslipPdfButton
+                  payslipId={paystub.payslip_id}
+                  variant="secondary"
+                  className="font-semibold"
                 >
-                  <Button variant="secondary" className="font-semibold">
-                    <Download size={24} />
-                    Download paystub
-                  </Button>
-                </Link>
+                  Download paystub
+                </PayslipPdfButton>
               )}
             </div>
             <Table className="text-md font-medium text-ink-3 mt-6 border-b-2 border-line-soft">

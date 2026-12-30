@@ -2,6 +2,7 @@
 
 import { format } from "date-fns";
 
+import { PayslipPdfButton } from "@/features/payroll/core/ui/PayslipPdfButton";
 import type { DataTableMobileRowProps } from "@/shared/ui/data-table";
 import { MobileRow } from "@/shared/ui/mobile-row";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
@@ -34,14 +35,9 @@ export function PayslipSummaryMobileRow({ row }: DataTableMobileRowProps<Payslip
       ]}
     >
       {p.payslip_pdf_url ? (
-        <a
-          href={p.payslip_pdf_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="self-start text-sm font-semibold text-primary"
-        >
+        <PayslipPdfButton payslipId={p.payslip_id} variant="link" className="self-start px-0">
           Download PDF
-        </a>
+        </PayslipPdfButton>
       ) : null}
     </MobileRow>
   );
