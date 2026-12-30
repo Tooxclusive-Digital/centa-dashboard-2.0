@@ -13,7 +13,8 @@ interface PayslipEntry {
   basic: string;
   housing: string;
   transport: string;
-  payslip_pdf_url: string;
+  /** Empty until the run is marked as paid and the PDF is made. */
+  payslip_pdf_url: string | null;
   paymentStatus: string;
 }
 
@@ -58,7 +59,7 @@ export default function LastPayslipCard({ lastPayslip }: Props) {
 
   return (
     <div className="mt-10 h-full max-w-xl rounded-[20px] border border-line-soft bg-white p-5">
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center gap-4 mb-4">
         <div>
           <h2 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] text-ink">
             Latest Payslip - {formattedMonth}
@@ -70,17 +71,25 @@ export default function LastPayslipCard({ lastPayslip }: Props) {
             {paymentStatus.charAt(0).toUpperCase() + paymentStatus.slice(1)}
           </Badge>
         </div>
-        <Link
-          href={payslip_pdf_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          download
-        >
-          <Button variant="outline" className="gap-2">
-            <FaDownload className="w-4 h-4" />
-            PDF
-          </Button>
-        </Link>
+        {payslip_pdf_url ? (
+          <Link
+            href={payslip_pdf_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+          >
+            <Button variant="outline" className="gap-2">
+              <FaDownload className="w-4 h-4" />
+              PDF
+            </Button>
+          </Link>
+        ) : (
+          <p className="max-w-[200px] text-right text-sm text-ink-3">
+            {paymentStatus === "paid"
+              ? "The PDF isn’t ready yet. Refresh the page in a minute."
+              : "The PDF will be here once this pay is marked as paid."}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-y-2 text-md">
