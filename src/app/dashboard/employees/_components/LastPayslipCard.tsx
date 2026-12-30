@@ -1,11 +1,10 @@
 import React from "react";
-import { Button } from "@/shared/ui/button";
-import { FaDownload } from "react-icons/fa";
+import { PayslipPdfButton } from "@/features/payroll/core/ui/PayslipPdfButton";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
-import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
 
 interface PayslipEntry {
+  payslip_id: string;
   payroll_date: string;
   gross_salary: string;
   net_salary: string;
@@ -32,6 +31,7 @@ export default function LastPayslipCard({ lastPayslip }: Props) {
     );
   }
   const {
+    payslip_id,
     payroll_date,
     gross_salary,
     net_salary,
@@ -72,17 +72,7 @@ export default function LastPayslipCard({ lastPayslip }: Props) {
           </Badge>
         </div>
         {payslip_pdf_url ? (
-          <Link
-            href={payslip_pdf_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            download
-          >
-            <Button variant="outline" className="gap-2">
-              <FaDownload className="w-4 h-4" />
-              PDF
-            </Button>
-          </Link>
+          <PayslipPdfButton payslipId={payslip_id} className="gap-2" />
         ) : (
           <p className="max-w-[200px] text-right text-sm text-ink-3">
             {paymentStatus === "paid"

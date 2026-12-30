@@ -13,7 +13,7 @@ interface Props {
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/shared/ui/button";
-import { FaDownload } from "react-icons/fa";
+import { PayslipPdfButton } from "@/features/payroll/core/ui/PayslipPdfButton";
 import { DataTable } from "@/shared/ui/data-table";
 import LastPayslipCard from "./LastPayslipCard";
 import { formatCurrency } from "@/shared/utils/formatCurrency";
@@ -191,17 +191,10 @@ export const payslipColumns: ColumnDef<Payslip>[] = [
     id: "pdf",
     header: "Payslip",
     cell: ({ row }) => {
-      const url = row.original.payslip_pdf_url;
-      return (
-        url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer">
-            <Button variant="outline" size="sm" className="gap-1">
-              <FaDownload className="w-3 h-3" />
-              PDF
-            </Button>
-          </a>
-        ) : null
-      );
+      const { payslip_id, payslip_pdf_url } = row.original;
+      return payslip_pdf_url ? (
+        <PayslipPdfButton payslipId={payslip_id} size="sm" className="gap-1" />
+      ) : null;
     },
   },
 ];
